@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Rasid.Application\Rasid.Application.csproj" />
     <ProjectReference Include="..\Rasid.Infrastructure\Rasid.Infrastructure.csproj" />
   </ItemGroup>
