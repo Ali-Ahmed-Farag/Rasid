@@ -1,0 +1,25 @@
+# build
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.trx
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# secrets / local config
+.env
+.env.*
+appsettings.*.local.json
+appsettings.Local.json
+secrets.json
+
+# logs
+*.log
+logs/
