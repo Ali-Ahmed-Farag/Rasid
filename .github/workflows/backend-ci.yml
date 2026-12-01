@@ -1,0 +1,87 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# بدون paths filter عمدًا: الـ required check لازم يشتغل على كل PR
+# وإلا الـ PR يفضل معلّق منتظر check عمره ما هيجي.
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend-build-test:
+    name: backend-build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Detect solution
+        id: sln
+        run: |
+          if [ -f backend/Rasid.sln ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No backend/Rasid.sln yet - skipping build and test."
+          fi
+
+      - name: Restore
+        if: steps.sln.outputs.exists == 'true'
+        working-directory: backend
+        run: dotnet restore Rasid.sln
+
+      - name: Build
+        if: steps.sln.outputs.exists == 'true'
+        working-directory: backend
+        run: dotnet build Rasid.sln --no-restore --configuration Release -warnaserror
+
+      - name: Test
+        if: steps.sln.outputs.exists == 'true'
+        working-directory: backend
+        run: dotnet test Rasid.sln --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+
+      - name: Vulnerable packages
+        if: steps.sln.outputs.exists == 'true'
+        working-directory: backend
+        run: |
+          dotnet list Rasid.sln package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then
+            echo "Vulnerable packages found."
+            exit 1
+          fi
+
+      - name: Upload test results
+        if: always() && steps.sln.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: backend/**/test-results.trx
+          if-no-files-found: ignore
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
