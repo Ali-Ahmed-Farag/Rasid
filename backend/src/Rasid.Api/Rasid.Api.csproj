@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Rasid.Api</RootNamespace>
+    <AssemblyName>Rasid.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rasid.Application\Rasid.Application.csproj" />
+    <ProjectReference Include="..\Rasid.Infrastructure\Rasid.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

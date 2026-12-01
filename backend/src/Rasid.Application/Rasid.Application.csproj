@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Rasid.Application</RootNamespace>
+    <AssemblyName>Rasid.Application</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rasid.Domain\Rasid.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
