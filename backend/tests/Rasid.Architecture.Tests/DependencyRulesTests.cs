@@ -9,6 +9,8 @@ public class DependencyRulesTests
     private const string InfrastructureNs = "Rasid.Infrastructure";
     private const string ApiNs = "Rasid.Api";
     private const string EfCoreNs = "Microsoft.EntityFrameworkCore";
+    private const string EfCoreSqlServer = "Microsoft.EntityFrameworkCore.SqlServer";
+    private const string EfCoreRelational = "Microsoft.EntityFrameworkCore.Relational";
     private const string AspNetCoreNs = "Microsoft.AspNetCore";
 
     private static void AssertRule(TestResult result) =>
@@ -41,15 +43,19 @@ public class DependencyRulesTests
         AssertRule(result);
     }
 
-    // ---------- Application: يعتمد على Domain فقط ----------
+    // ---------- Application: Domain + EF Core الأساسي فقط (BD-09) ----------
 
+    // الفحص على مراجع الـ assembly مش الـ namespaces: دوال الـ raw SQL
+    // (ExecuteSqlAsync / FromSql) في namespace Microsoft.EntityFrameworkCore
+    // لكن في assembly الـ Relational، فالـ namespace لوحده ما يمسكهاش.
     [Fact]
-    public void Application_does_not_reference_outer_layers_or_frameworks()
+    public void Application_does_not_reference_outer_layers_the_provider_or_web()
     {
         var offenders = Assemblies.ReferencedNames(Assemblies.Application)
             .Where(n => n == InfrastructureNs
                         || n == ApiNs
-                        || n.StartsWith(EfCoreNs, StringComparison.Ordinal)
+                        || n == EfCoreSqlServer
+                        || n == EfCoreRelational
                         || n.StartsWith(AspNetCoreNs, StringComparison.Ordinal))
             .ToArray();
 
@@ -57,11 +63,17 @@ public class DependencyRulesTests
     }
 
     [Fact]
-    public void Application_types_do_not_depend_on_outer_layers_or_frameworks()
+    public void Application_references_EfCore_because_IAppDbContext_exposes_DbSet()
+    {
+        Assemblies.ReferencedNames(Assemblies.Application).Should().Contain(EfCoreNs);
+    }
+
+    [Fact]
+    public void Application_types_do_not_depend_on_outer_layers_the_provider_or_web()
     {
         var result = Types.InAssembly(Assemblies.Application)
             .Should()
-            .NotHaveDependencyOnAny(InfrastructureNs, ApiNs, EfCoreNs, AspNetCoreNs)
+            .NotHaveDependencyOnAny(InfrastructureNs, ApiNs, EfCoreSqlServer, AspNetCoreNs)
             .GetResult();
 
         AssertRule(result);
