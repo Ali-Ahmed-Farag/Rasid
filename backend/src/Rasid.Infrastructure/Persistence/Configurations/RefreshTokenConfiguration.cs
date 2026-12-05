@@ -29,6 +29,10 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.ExpiresAt).IsRequired();
 
+        // الإبطال ذري: EF بيضيف "AND RevokedAt IS NULL" في الـ UPDATE، فلو طلبين
+        // استخدموا نفس الرمز في نفس اللحظة، واحد بس بينجح (والتاني DbUpdateConcurrencyException).
+        builder.Property(x => x.RevokedAt).IsConcurrencyToken();
+
         // DeviceId وReplacedById بدون FK عمدًا (الأجهزة بتيجي في G8).
         builder.HasOne<User>()
             .WithMany()

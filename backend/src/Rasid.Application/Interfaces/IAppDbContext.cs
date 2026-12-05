@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Rasid.Domain.Entities;
@@ -18,6 +19,9 @@ public interface IAppDbContext
     DbSet<AuditLog> AuditLogs { get; }
 
     DatabaseFacade Database { get; }
+
+    /// <summary>بنحتاجه عشان نفضّي الـ tracker بعد DbUpdateConcurrencyException.</summary>
+    ChangeTracker ChangeTracker { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
