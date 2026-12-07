@@ -1,4 +1,11 @@
+using Microsoft.AspNetCore.Mvc;
+using Rasid.Api.Health;
+using Rasid.Api.Middleware;
+using Rasid.Api.Services;
 using Rasid.Application;
+using Rasid.Application.Common;
+using Rasid.Application.Interfaces;
+using Rasid.Application.Options;
 using Rasid.Infrastructure;
 
 namespace Rasid.Api.Extensions;
@@ -13,12 +20,66 @@ public static class RasidServiceCollectionExtensions
         services.AddApplication();
         services.AddInfrastructure();
 
-        services.AddControllers();
-        services.AddHealthChecks();
+        services.AddOptions<SeedOptions>().Configure<IConfiguration>(ConfigureSeedOptions);
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddRasidJwt();
+        services.AddRasidAuthorization();
+
+        services
+            .AddControllers(options =>
+            {
+                // خلي القيم الناقصة توصل للـ validators (رسائلها بالعربي) بدل رسائل MVC الإنجليزي.
+                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+            })
+            .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponse);
+
+        services.AddHealthChecks()
+            .AddCheck<DatabaseReadyHealthCheck>("database", tags: new[] { "ready" });
+
         services.AddRasidSwagger();
         services.AddRasidCors(configuration);
 
         return services;
+    }
+
+    private static void ConfigureSeedOptions(SeedOptions options, IConfiguration configuration)
+    {
+        configuration.GetSection(SeedOptions.SectionName).Bind(options);
+
+        options.AdminEmail = configuration["RASID_SEED_ADMIN_EMAIL"] ?? options.AdminEmail;
+        options.AdminPassword = configuration["RASID_SEED_ADMIN_PASSWORD"] ?? options.AdminPassword;
+        options.DevPassword = configuration["RASID_SEED_DEV_PASSWORD"] ?? options.DevPassword;
+    }
+
+    /// <summary>JSON تالف أو body فاضي: نفس جسم الخطأ الموحد، من غير تفاصيل داخلية.</summary>
+    private static IActionResult InvalidModelStateResponse(ActionContext context)
+    {
+        var details = context.ModelState
+            .Where(entry => entry.Value?.Errors.Count > 0)
+            .Select(entry => new ApiErrorDetail(NormalizeField(entry.Key), "القيمة غير صالحة."))
+            .ToArray();
+
+        var error = new ApiError(
+            ErrorCodes.ValidationError,
+            "المدخلات غير صالحة.",
+            details,
+            ApiErrorResponse.TraceIdFor(context.HttpContext));
+
+        return new ContentResult
+        {
+            StatusCode = StatusCodes.Status400BadRequest,
+            ContentType = "application/json; charset=utf-8",
+            Content = ApiErrorResponse.Serialize(error),
+        };
+    }
+
+    private static string NormalizeField(string key)
+    {
+        var name = key.StartsWith("$.", StringComparison.Ordinal) ? key[2..] : key;
+
+        return string.IsNullOrEmpty(name) ? "body" : char.ToLowerInvariant(name[0]) + name[1..];
     }
 
     private static IServiceCollection AddRasidCors(this IServiceCollection services, IConfiguration configuration)

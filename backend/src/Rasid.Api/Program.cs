@@ -20,10 +20,16 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
     app.UseRasidSwagger();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 
-// Liveness بس: العملية شغالة (من غير فحص DB). الـ readiness بييجي مع الـ DB في G1.
+// live: العملية شغالة (من غير فحص DB). ready: الـ DB متصلة والـ migrations مطبقة.
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+
+await app.MigrateAndSeedAsync();
 
 app.Run();
 

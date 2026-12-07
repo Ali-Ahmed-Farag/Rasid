@@ -1,6 +1,9 @@
 namespace Rasid.Application.Options;
 
-/// <summary>أول Admin للتطوير والعرض بس (BD-75). مش بيشتغل في Production.</summary>
+/// <summary>
+/// حسابات البداية للتطوير والعرض بس (BD-75). مش بتتنفذ في Production.
+/// ما فيش كلمات سر في الكود: كلها من البيئة.
+/// </summary>
 public sealed class SeedOptions
 {
     public const string SectionName = "Seed";
@@ -8,4 +11,7 @@ public sealed class SeedOptions
     public string? AdminEmail { get; set; }
 
     public string? AdminPassword { get; set; }
+
+    /// <summary>كلمة سر حسابات التطوير (User وReviewer). لو فاضية بيتخطّوا. Development فقط.</summary>
+    public string? DevPassword { get; set; }
 }
