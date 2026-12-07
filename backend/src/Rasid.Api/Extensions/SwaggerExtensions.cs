@@ -1,4 +1,5 @@
 using Microsoft.OpenApi.Models;
+using Rasid.Api.Swagger;
 
 namespace Rasid.Api.Extensions;
 
@@ -21,6 +22,18 @@ public static class SwaggerExtensions
                 var isInternal = IsInternalPath(api.RelativePath);
                 return docName == InternalDoc ? isInternal : !isInternal;
             });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                In = ParameterLocation.Header,
+                Description = "الـ access token من /api/auth/login أو /api/auth/register.",
+            });
+
+            options.OperationFilter<BearerSecurityOperationFilter>();
+            options.SchemaFilter<AuthExamplesSchemaFilter>();
         });
 
         return services;

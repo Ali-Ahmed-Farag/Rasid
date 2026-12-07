@@ -27,6 +27,16 @@ public class HostTests : IClassFixture<RasidFactory>
     }
 
     [Fact]
+    public async Task Unknown_route_returns_404()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/no/such/route");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Security_headers_are_present()
     {
         var client = _factory.CreateClient();
@@ -45,6 +55,17 @@ public class HostTests : IClassFixture<RasidFactory>
         var client = _factory.CreateClient();
 
         var response = await client.GetAsync("/api/scans/abc");
+
+        response.Headers.CacheControl.Should().NotBeNull();
+        response.Headers.CacheControl!.NoStore.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Auth_responses_are_not_cacheable_because_they_carry_tokens()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/auth/me");
 
         response.Headers.CacheControl.Should().NotBeNull();
         response.Headers.CacheControl!.NoStore.Should().BeTrue();
