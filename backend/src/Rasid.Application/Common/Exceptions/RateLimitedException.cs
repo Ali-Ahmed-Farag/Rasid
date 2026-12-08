@@ -1,11 +1,11 @@
+using Rasid.Application.Localization;
+
 namespace Rasid.Application.Common.Exceptions;
 
 public sealed class RateLimitedException : AppException
 {
-    public RateLimitedException(
-        int? retryAfterSeconds = null,
-        string message = "كتر عليك الطلبات، جرّب بعد شوية.")
-        : base(ErrorCodes.RateLimited, message)
+    public RateLimitedException(int? retryAfterSeconds = null, string? message = null)
+        : base(ErrorCodes.RateLimited, message ?? Messages.Get(ErrorCodes.RateLimited))
     {
         RetryAfterSeconds = retryAfterSeconds;
     }

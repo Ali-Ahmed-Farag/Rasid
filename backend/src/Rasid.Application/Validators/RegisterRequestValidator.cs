@@ -1,5 +1,6 @@
 using FluentValidation;
 using Rasid.Application.DTOs.Auth;
+using Rasid.Application.Localization;
 
 namespace Rasid.Application.Validators;
 
@@ -14,8 +15,8 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
         // الطول بعد التنظيف (User.Create بيعمل Trim).
         RuleFor(x => x.DisplayName)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("الاسم مطلوب.")
+            .NotEmpty().WithMessage(_ => Messages.Get(MessageKeys.Validation.DisplayNameRequired))
             .Must(name => name.Trim().Length is >= 2 and <= 60)
-            .WithMessage("الاسم لازم يكون من 2 إلى 60 حرف.");
+            .WithMessage(_ => Messages.Get(MessageKeys.Validation.DisplayNameLength));
     }
 }

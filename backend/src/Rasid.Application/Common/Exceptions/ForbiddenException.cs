@@ -1,9 +1,11 @@
+using Rasid.Application.Localization;
+
 namespace Rasid.Application.Common.Exceptions;
 
 public sealed class ForbiddenException : AppException
 {
-    public ForbiddenException(string message = "ماعندكش صلاحية للعملية دي.")
-        : base(ErrorCodes.Forbidden, message)
+    public ForbiddenException(string? message = null)
+        : base(ErrorCodes.Forbidden, message ?? Messages.Get(ErrorCodes.Forbidden))
     {
     }
 }
