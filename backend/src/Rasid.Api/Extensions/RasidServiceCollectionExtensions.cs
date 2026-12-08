@@ -5,6 +5,7 @@ using Rasid.Api.Services;
 using Rasid.Application;
 using Rasid.Application.Common;
 using Rasid.Application.Interfaces;
+using Rasid.Application.Localization;
 using Rasid.Application.Options;
 using Rasid.Infrastructure;
 
@@ -30,7 +31,7 @@ public static class RasidServiceCollectionExtensions
         services
             .AddControllers(options =>
             {
-                // خلي القيم الناقصة توصل للـ validators (رسائلها بالعربي) بدل رسائل MVC الإنجليزي.
+                // خلي القيم الناقصة توصل للـ validators (رسائلها مترجمة) بدل رسائل MVC الإنجليزي.
                 options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
             })
             .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponse);
@@ -53,17 +54,19 @@ public static class RasidServiceCollectionExtensions
         options.DevPassword = configuration["RASID_SEED_DEV_PASSWORD"] ?? options.DevPassword;
     }
 
-    /// <summary>JSON تالف أو body فاضي: نفس جسم الخطأ الموحد، من غير تفاصيل داخلية.</summary>
+    /// <summary>JSON تالف أو body فاضي: نفس جسم الخطأ الموحد، من غير تفاصيل داخلية. الرسائل بلغة الـ request.</summary>
     private static IActionResult InvalidModelStateResponse(ActionContext context)
     {
+        var invalidValue = Messages.Get(MessageKeys.Validation.InvalidValue);
+
         var details = context.ModelState
             .Where(entry => entry.Value?.Errors.Count > 0)
-            .Select(entry => new ApiErrorDetail(NormalizeField(entry.Key), "القيمة غير صالحة."))
+            .Select(entry => new ApiErrorDetail(NormalizeField(entry.Key), invalidValue))
             .ToArray();
 
         var error = new ApiError(
             ErrorCodes.ValidationError,
-            "المدخلات غير صالحة.",
+            Messages.Get(ErrorCodes.ValidationError),
             details,
             ApiErrorResponse.TraceIdFor(context.HttpContext));
 
@@ -97,7 +100,7 @@ public static class RasidServiceCollectionExtensions
                     policy.WithOrigins(origins)
                         .AllowAnyHeader()
                         .AllowAnyMethod()
-                        .WithExposedHeaders("Retry-After", "X-Pending-Count");
+                        .WithExposedHeaders("Retry-After", "X-Pending-Count", "Content-Language");
                 }
             });
         });

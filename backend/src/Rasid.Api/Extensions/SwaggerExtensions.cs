@@ -33,6 +33,7 @@ public static class SwaggerExtensions
             });
 
             options.OperationFilter<BearerSecurityOperationFilter>();
+            options.OperationFilter<AcceptLanguageOperationFilter>();
             options.SchemaFilter<AuthExamplesSchemaFilter>();
         });
 

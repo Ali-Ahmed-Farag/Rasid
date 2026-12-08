@@ -11,6 +11,10 @@ var app = builder.Build();
 
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
+
+// اللغة (Accept-Language) لازم تتحدد قبل الـ exception handler والـ auth عشان كل الرسائل تطلع بلغة الـ request.
+app.UseRasidLocalization();
+
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseCors(RasidServiceCollectionExtensions.CorsPolicyName);
 
