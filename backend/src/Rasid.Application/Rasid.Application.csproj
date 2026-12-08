@@ -3,6 +3,8 @@
   <PropertyGroup>
     <RootNamespace>Rasid.Application</RootNamespace>
     <AssemblyName>Rasid.Application</AssemblyName>
+    <!-- العربي هو اللغة الافتراضية (neutral)، والإنجليزي satellite assembly (Resources/Messages.en.resx). -->
+    <NeutralLanguage>ar</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
