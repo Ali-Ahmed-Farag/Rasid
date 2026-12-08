@@ -4,6 +4,7 @@ using Rasid.Application.Common;
 using Rasid.Application.Common.Exceptions;
 using Rasid.Application.DTOs.Auth;
 using Rasid.Application.Interfaces;
+using Rasid.Application.Localization;
 using Rasid.Application.Validators;
 using Rasid.Domain.Entities;
 using Rasid.Domain.Enums;
@@ -16,10 +17,15 @@ namespace Rasid.Application.Services;
 /// </summary>
 public sealed class AuthService : IAuthService
 {
-    private const string InvalidCredentials = "الإيميل أو كلمة السر غلط.";
-    private const string SessionExpired = "الجلسة انتهت. سجّل دخول تاني.";
-    private const string LoginRequired = "لازم تسجل دخول الأول.";
-    private const string EmailTaken = "الإيميل ده متسجل قبل كده.";
+    // الرسائل بتتقرا وقت الرمي (مش ثابتة) عشان تطلع بلغة الـ request الحالي (D1/D2).
+    private static string InvalidCredentials => Messages.Get(MessageKeys.Auth.InvalidCredentials);
+
+    private static string SessionExpired => Messages.Get(MessageKeys.Auth.SessionExpired);
+
+    private static string LoginRequired => Messages.Get(ErrorCodes.Unauthorized);
+
+    private static string EmailTaken => Messages.Get(MessageKeys.Auth.EmailTaken);
+
     private const int MaxRevocationAttempts = 3;
 
     private readonly IAppDbContext _db;

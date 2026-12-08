@@ -84,6 +84,12 @@ rasid/backend/
 │   │   ├── Security/
 │   │   │   ├── 🟩 Permissions.cs   # مصفوفة الصلاحيات في مكان واحد (BD-70)
 │   │   │   └── 🟩 TokenClaims.cs   # اتبنت ومش مكتوبة في الأصل
+│   │   ├── Localization/   # اتبنت ومش مكتوبة في الأصل (G2-P0)
+│   │   │   ├── 🟩 Messages.cs   # ResourceManager حسب CurrentUICulture + Languages (ar/en)
+│   │   │   └── 🟩 MessageKeys.cs   # مفاتيح النصوص (رسالة كود الخطأ = الـ code نفسه)
+│   │   ├── Resources/   # اتبنت ومش مكتوبة في الأصل (G2-P0)
+│   │   │   ├── 🟩 Messages.resx   # العربي (الافتراضي/neutral)
+│   │   │   └── 🟩 Messages.en.resx   # الإنجليزي (satellite assembly)
 │   │   ├── Options/
 │   │   │   ├── 🟩 JwtOptions.cs
 │   │   │   ├── ⬜ AiOptions.cs
@@ -289,7 +295,8 @@ rasid/backend/
 │       │   ├── 🟩 ErrorHttpMapping.cs   # اتبنت ومش مكتوبة في الأصل
 │       │   ├── 🟩 ApiErrorResponse.cs   # اتبنت ومش مكتوبة في الأصل
 │       │   ├── 🟩 RequestLoggingMiddleware.cs   # اتبنت ومش مكتوبة في الأصل
-│       │   └── 🟩 SecurityHeadersMiddleware.cs   # اتبنت ومش مكتوبة في الأصل
+│       │   ├── 🟩 SecurityHeadersMiddleware.cs   # اتبنت ومش مكتوبة في الأصل
+│       │   └── 🟩 ContentLanguageMiddleware.cs   # Content-Language وVary: Accept-Language (اتبنت ومش مكتوبة في الأصل، G2-P0)
 │       ├── Security/
 │       │   ├── ⬜ ServiceKeyAuthHandler.cs   # X-Service-Key للمسارات الداخلية
 │       │   └── 🟩 DbUserTokenValidation.cs   # التحقق من الدور والحالة من DB في OnTokenValidated (بدل DbRoleAuthorizationHandler)
@@ -301,13 +308,14 @@ rasid/backend/
 │       │   ├── ⬜ RateLimitingExtensions.cs
 │       │   ├── 🟩 SwaggerExtensions.cs   # وثيقتين: v1 للعملاء + internal
 │       │   ├── 🟩 LoggingExtensions.cs   # Serilog بـ allowlist (BD-84)
-│       │   └── 🟩 WebApplicationExtensions.cs   # migrate + seed + health + fail-fast للـ patterns
+│       │   ├── 🟩 WebApplicationExtensions.cs   # migrate + seed + health + fail-fast للـ patterns
+│       │   └── 🟩 LocalizationExtensions.cs   # UseRasidLocalization: اللغة من Accept-Language فقط (اتبنت ومش مكتوبة في الأصل، G2-P0)
 │       ├── Logging/
 │       │   └── 🟩 AllowlistLogEventSink.cs   # اتبنت ومش مكتوبة في الأصل
 │       ├── Health/
 │       │   └── 🟩 DatabaseReadyHealthCheck.cs   # اتبنت ومش مكتوبة في الأصل
 │       ├── Swagger/
-│       │   └── 🟩 (فلترين)   # اتبنت ومش مكتوبة في الأصل
+│       │   └── 🟩 (3 فلاتر، الثالث AcceptLanguageOperationFilter من G2-P0)   # اتبنت ومش مكتوبة في الأصل
 │       ├── ⬜ appsettings.json
 │       ├── ⬜ appsettings.Development.json
 │       └── 🟩 Program.cs
@@ -320,6 +328,8 @@ rasid/backend/
     │   ├── ⬜ ScanProcessorRetryTests.cs
     │   ├── ⬜ DedupKeyTests.cs
     │   ├── 🟩 PermissionsMatrixTests.cs
+    │   ├── 🟩 MessagesTests.cs   # تطابق مفاتيح ar/en والـ placeholders (اتبنت ومش مكتوبة في الأصل، G2-P0)
+    │   ├── 🟩 LocalizedMessagesTests.cs   # الـ validators والـ exceptions باللغتين (اتبنت ومش مكتوبة في الأصل، G2-P0)
     │   ├── ⬜ TrendsReconciliationTests.cs
     │   └── ⬜ LogsContainNoContentTests.cs
     ├── ⬜ Rasid.Contract.Tests/
@@ -334,6 +344,8 @@ rasid/backend/
         │   ├── ⬜ AiStubFixture.cs
         │   └── ⬜ AuthHelper.cs
         ├── 🟩 AuthorizationMatrixTests.cs   # فعليًا جوه AuthApiTests
+        ├── 🟩 AuthLocalizationApiTests.cs   # مسار الـ Auth باللغتين على SQL Server (اتبنت ومش مكتوبة في الأصل، G2-P0)
+        ├── 🟩 LocalizationMiddlewareTests.cs   # Accept-Language على pipeline صغير من غير DB (اتبنت ومش مكتوبة في الأصل، G2-P0)
         ├── ⬜ ScanClaimConcurrencyTests.cs
         ├── ⬜ ScanRecoveryTests.cs
         ├── ⬜ CompletionTransactionTests.cs
@@ -383,6 +395,10 @@ rasid/backend/
 - ⬜ **المسارات الداخلية** `/internal/*` بوثيقة Swagger منفصلة وبـ `X-Service-Key` (مفتاح مختلف عن مفتاح الـ AI).
 - 🟩 **الصلاحيات** من `Permissions` فقط، وفصل Reviewer عن Admin بدون وراثة (BD-70)، وتتحقق من الدور والحالة من DB في مسارات الإدارة (BD-73).
 - 🟩 **ما فيش `Idempotency-Key`** في v1: الفحص المكرر فحص جديد، والعميل يعطّل الزر (BD-17).
+- 🟩 **اللغتين (ar/en)، قرار D1 (2026-12-08):** اللغة من هيدر `Accept-Language` بس (`ar` و`en` فقط، `en-*` = `en`، وأي لغة تانية أو هيدر غايب = `ar`). مفيش `?culture=` ولا cookie، ومفيش أي تغيير في `Users` أو عقد `register`/`me`. كل رد فيه `Content-Language` و`Vary: Accept-Language`.
+- 🟩 **مكان النصوص، قرار D2 (2026-12-08):** النصوص الثابتة (رسائل الأخطاء والـ validation وعناوين المصادر المكتوبة عندنا) في `Resources/Messages.resx` (عربي، الافتراضي) و`Messages.en.resx` عبر `Messages.Get(key)` على `CurrentUICulture`. النصوص الديناميكية (ملخص الفحص وأسبابه، تنبيهات الإدارة) بتتخزن في الـ DB باللغتين (G2-P1 وG8). **الـ `code` ثابت دايمًا وبس الـ `message` بيتترجم**، وأي تغيير في `code` أو شكل جسم الخطأ = `CHG`.
+- 🟩 **التنفيذ:** `Messages` كلاس ثابت (BCL فقط، من غير حزم ولا اعتماد على ASP.NET، فمتوافق مع BD-09) عشان الـ validators والـ `AuthService` يفضلوا بـ constructors من غير parameters. الـ Api بيظبط `CurrentUICulture` في `UseRasidLocalization` قبل `ExceptionHandlingMiddleware`، والافتراضي العام للكود برا الـ request هو العربي.
+- ⬜ **D3 (ملخص الفحص وأسبابه باللغتين من `rasid-ai`، CHG-10):** مبدئيًا، بانتظار قياس DS (latency وعدد الرموز)، وهو شرط بدء G2-P1.
 
 ---
 

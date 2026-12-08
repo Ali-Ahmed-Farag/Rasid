@@ -1,5 +1,6 @@
 using FluentValidation;
 using Rasid.Application.DTOs.Auth;
+using Rasid.Application.Localization;
 
 namespace Rasid.Application.Validators;
 
@@ -12,7 +13,7 @@ public sealed class RefreshRequestValidator : AbstractValidator<RefreshRequest>
     {
         RuleFor(x => x.RefreshToken)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("الرمز مطلوب.")
-            .MaximumLength(MaxTokenLength).WithMessage("الرمز طويل أوي.");
+            .NotEmpty().WithMessage(_ => Messages.Get(MessageKeys.Validation.TokenRequired))
+            .MaximumLength(MaxTokenLength).WithMessage(_ => Messages.Get(MessageKeys.Validation.TokenTooLong));
     }
 }

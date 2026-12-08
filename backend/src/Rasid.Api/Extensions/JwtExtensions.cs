@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Rasid.Api.Middleware;
 using Rasid.Api.Security;
 using Rasid.Application.Common;
+using Rasid.Application.Localization;
 using Rasid.Application.Options;
 using Rasid.Application.Security;
 
@@ -12,9 +13,6 @@ namespace Rasid.Api.Extensions;
 
 public static class JwtExtensions
 {
-    private const string LoginRequiredMessage = "لازم تسجل دخول الأول.";
-    private const string ForbiddenMessage = "ماعندكش صلاحية للعملية دي.";
-
     public static IServiceCollection AddRasidJwt(this IServiceCollection services)
     {
         // الإعدادات بتتقرا من الـ IConfiguration النهائي (وقت الاستخدام) وبتتفحص عند بدء التشغيل:
@@ -87,6 +85,7 @@ public static class JwtExtensions
         {
             OnTokenValidated = DbUserTokenValidation.ValidateAsync,
 
+            // الرسالة بتتقرا وقت الرد عشان تطلع بلغة الـ request (الـ code ثابت).
             OnChallenge = async context =>
             {
                 context.HandleResponse();
@@ -96,14 +95,14 @@ public static class JwtExtensions
                     context.HttpContext,
                     StatusCodes.Status401Unauthorized,
                     ErrorCodes.Unauthorized,
-                    LoginRequiredMessage);
+                    Messages.Get(ErrorCodes.Unauthorized));
             },
 
             OnForbidden = context => ApiErrorResponse.WriteAsync(
                 context.HttpContext,
                 StatusCodes.Status403Forbidden,
                 ErrorCodes.Forbidden,
-                ForbiddenMessage),
+                Messages.Get(ErrorCodes.Forbidden)),
         };
     }
 }

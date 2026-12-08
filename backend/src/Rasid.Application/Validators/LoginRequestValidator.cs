@@ -1,5 +1,6 @@
 using FluentValidation;
 using Rasid.Application.DTOs.Auth;
+using Rasid.Application.Localization;
 using Rasid.Application.Services;
 
 namespace Rasid.Application.Validators;
@@ -14,8 +15,8 @@ public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
         // عشان ما نعملش hash لنص ضخم.
         RuleFor(x => x.Password)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("كلمة السر مطلوبة.")
+            .NotEmpty().WithMessage(_ => Messages.Get(MessageKeys.Validation.PasswordRequired))
             .MaximumLength(PasswordPolicy.MaxLength)
-            .WithMessage($"كلمة السر طويلة أوي (الحد {PasswordPolicy.MaxLength} حرف).");
+            .WithMessage(_ => Messages.Format(MessageKeys.Validation.PasswordMaxLength, PasswordPolicy.MaxLength));
     }
 }

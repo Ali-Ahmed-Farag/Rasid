@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Error code messages (key = code) -->
+  <data name="validation_error" xml:space="preserve"><value>The input is invalid.</value></data>
+  <data name="unauthorized" xml:space="preserve"><value>You need to sign in first.</value></data>
+  <data name="forbidden" xml:space="preserve"><value>You don't have permission to do this.</value></data>
+  <data name="not_found" xml:space="preserve"><value>The resource was not found.</value></data>
+  <data name="model_quality_unavailable" xml:space="preserve"><value>No model quality report has been published yet.</value></data>
+  <data name="conflict" xml:space="preserve"><value>The request conflicts with the current state.</value></data>
+  <data name="file_too_large" xml:space="preserve"><value>The image is larger than the allowed limit (10 MB).</value></data>
+  <data name="unsupported_media_type" xml:space="preserve"><value>Unsupported file type. Allowed: JPEG, PNG, WebP.</value></data>
+  <data name="image_unsupported" xml:space="preserve"><value>The image is unclear or not supported.</value></data>
+  <data name="pii_scrub_failed" xml:space="preserve"><value>We couldn't protect the sensitive data in the text, so it was not saved.</value></data>
+  <data name="rate_limited" xml:space="preserve"><value>Too many requests. Please try again shortly.</value></data>
+  <data name="internal_error" xml:space="preserve"><value>Something went wrong on our side. Please try again.</value></data>
+  <data name="ai_unavailable" xml:space="preserve"><value>The service is unavailable right now. Please try again shortly.</value></data>
+  <data name="ai_timeout" xml:space="preserve"><value>The scan took longer than usual. Please try again.</value></data>
+
+  <!-- Auth -->
+  <data name="auth.invalid_credentials" xml:space="preserve"><value>Incorrect email or password.</value></data>
+  <data name="auth.session_expired" xml:space="preserve"><value>Your session has expired. Please sign in again.</value></data>
+  <data name="auth.email_taken" xml:space="preserve"><value>This email is already registered.</value></data>
+
+  <!-- Validation -->
+  <data name="validation.invalid_value" xml:space="preserve"><value>The value is invalid.</value></data>
+  <data name="validation.email.required" xml:space="preserve"><value>Email is required.</value></data>
+  <data name="validation.email.too_long" xml:space="preserve"><value>Email is too long (max 256 characters).</value></data>
+  <data name="validation.email.invalid" xml:space="preserve"><value>The email format is invalid.</value></data>
+  <data name="validation.password.required" xml:space="preserve"><value>Password is required.</value></data>
+  <data name="validation.password.min_length" xml:space="preserve"><value>Password must be at least {0} characters.</value></data>
+  <data name="validation.password.max_length" xml:space="preserve"><value>Password is too long (max {0} characters).</value></data>
+  <data name="validation.password.needs_letter" xml:space="preserve"><value>Password must contain a letter.</value></data>
+  <data name="validation.password.needs_digit" xml:space="preserve"><value>Password must contain a digit.</value></data>
+  <data name="validation.display_name.required" xml:space="preserve"><value>Name is required.</value></data>
+  <data name="validation.display_name.length" xml:space="preserve"><value>Name must be between 2 and 60 characters.</value></data>
+  <data name="validation.token.required" xml:space="preserve"><value>Token is required.</value></data>
+  <data name="validation.token.too_long" xml:space="preserve"><value>Token is too long.</value></data>
+  <data name="validation.device_id.invalid" xml:space="preserve"><value>Invalid device identifier.</value></data>
+</root>

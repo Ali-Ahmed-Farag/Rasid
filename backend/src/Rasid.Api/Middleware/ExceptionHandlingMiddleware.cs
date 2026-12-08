@@ -4,17 +4,17 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Rasid.Application.Common;
 using Rasid.Application.Common.Exceptions;
+using Rasid.Application.Localization;
 
 namespace Rasid.Api.Middleware;
 
 /// <summary>
 /// بيحوّل أي Exception لجسم العقد { code, message, details?, traceId? } (مش ProblemDetails).
 /// أخطاء 5xx ما بتكشفش تفاصيل: الرسالة عامة والتفاصيل في اللوج الداخلي بس.
+/// الرسالة العامة بلغة الـ request (D1/D2)، والـ code ثابت.
 /// </summary>
 public sealed class ExceptionHandlingMiddleware
 {
-    private const string InternalMessage = "حصلت مشكلة عندنا. جرّب تاني.";
-
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
@@ -85,13 +85,15 @@ public sealed class ExceptionHandlingMiddleware
 
     private static (int Status, ApiError Body) Map(Exception ex, string traceId)
     {
+        var internalMessage = Messages.Get(ErrorCodes.InternalError);
+
         if (ex is AppException app)
         {
             var status = ErrorHttpMapping.StatusFor(app.Code);
             var details = (app as ValidationFailedException)?.Details;
 
             // 500 من AppException: الرسالة ممكن تكون داخلية، فنرجّع العامة.
-            var message = status == StatusCodes.Status500InternalServerError ? InternalMessage : app.Message;
+            var message = status == StatusCodes.Status500InternalServerError ? internalMessage : app.Message;
             var code = status == StatusCodes.Status500InternalServerError ? ErrorCodes.InternalError : app.Code;
 
             return (status, new ApiError(code, message, details, traceId));
@@ -99,6 +101,6 @@ public sealed class ExceptionHandlingMiddleware
 
         return (
             StatusCodes.Status500InternalServerError,
-            new ApiError(ErrorCodes.InternalError, InternalMessage, null, traceId));
+            new ApiError(ErrorCodes.InternalError, internalMessage, null, traceId));
     }
 }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- رسائل أكواد الأخطاء (المفتاح = الـ code) -->
+  <data name="validation_error" xml:space="preserve"><value>المدخلات غير صالحة.</value></data>
+  <data name="unauthorized" xml:space="preserve"><value>لازم تسجل دخول الأول.</value></data>
+  <data name="forbidden" xml:space="preserve"><value>ماعندكش صلاحية للعملية دي.</value></data>
+  <data name="not_found" xml:space="preserve"><value>المورد غير موجود.</value></data>
+  <data name="model_quality_unavailable" xml:space="preserve"><value>مفيش تقرير جودة منشور لسه.</value></data>
+  <data name="conflict" xml:space="preserve"><value>الطلب بيتعارض مع الحالة الحالية.</value></data>
+  <data name="file_too_large" xml:space="preserve"><value>الصورة أكبر من الحد المسموح (10 ميجا).</value></data>
+  <data name="unsupported_media_type" xml:space="preserve"><value>نوع الملف مش مدعوم. المسموح JPEG وPNG وWebP.</value></data>
+  <data name="image_unsupported" xml:space="preserve"><value>الصورة مش واضحة أو مش مدعومة.</value></data>
+  <data name="pii_scrub_failed" xml:space="preserve"><value>مقدرناش نحمي البيانات الحساسة في النص، فما اتحفظش.</value></data>
+  <data name="rate_limited" xml:space="preserve"><value>كتر عليك الطلبات، جرّب بعد شوية.</value></data>
+  <data name="internal_error" xml:space="preserve"><value>حصلت مشكلة عندنا. جرّب تاني.</value></data>
+  <data name="ai_unavailable" xml:space="preserve"><value>الخدمة مش متاحة دلوقتي. جرّب كمان شوية.</value></data>
+  <data name="ai_timeout" xml:space="preserve"><value>الفحص أخد وقت أطول من المعتاد. جرّب تاني.</value></data>
+
+  <!-- Auth -->
+  <data name="auth.invalid_credentials" xml:space="preserve"><value>الإيميل أو كلمة السر غلط.</value></data>
+  <data name="auth.session_expired" xml:space="preserve"><value>الجلسة انتهت. سجّل دخول تاني.</value></data>
+  <data name="auth.email_taken" xml:space="preserve"><value>الإيميل ده متسجل قبل كده.</value></data>
+
+  <!-- Validation -->
+  <data name="validation.invalid_value" xml:space="preserve"><value>القيمة غير صالحة.</value></data>
+  <data name="validation.email.required" xml:space="preserve"><value>الإيميل مطلوب.</value></data>
+  <data name="validation.email.too_long" xml:space="preserve"><value>الإيميل طويل أوي (الحد 256 حرف).</value></data>
+  <data name="validation.email.invalid" xml:space="preserve"><value>صيغة الإيميل مش صحيحة.</value></data>
+  <data name="validation.password.required" xml:space="preserve"><value>كلمة السر مطلوبة.</value></data>
+  <data name="validation.password.min_length" xml:space="preserve"><value>كلمة السر لازم تكون {0} حروف على الأقل.</value></data>
+  <data name="validation.password.max_length" xml:space="preserve"><value>كلمة السر طويلة أوي (الحد {0} حرف).</value></data>
+  <data name="validation.password.needs_letter" xml:space="preserve"><value>كلمة السر لازم فيها حرف.</value></data>
+  <data name="validation.password.needs_digit" xml:space="preserve"><value>كلمة السر لازم فيها رقم.</value></data>
+  <data name="validation.display_name.required" xml:space="preserve"><value>الاسم مطلوب.</value></data>
+  <data name="validation.display_name.length" xml:space="preserve"><value>الاسم لازم يكون من 2 إلى 60 حرف.</value></data>
+  <data name="validation.token.required" xml:space="preserve"><value>الرمز مطلوب.</value></data>
+  <data name="validation.token.too_long" xml:space="preserve"><value>الرمز طويل أوي.</value></data>
+  <data name="validation.device_id.invalid" xml:space="preserve"><value>معرّف الجهاز غير صالح.</value></data>
+</root>
