@@ -10,7 +10,7 @@
     <PackageVersion Include="xunit" Version="2.9.2" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="FluentAssertions" Version="8.11.0" />
+    <PackageVersion Include="FluentAssertions" Version="6.12.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.34" />
     <PackageVersion Include="Testcontainers.MsSql" Version="3.10.0" />
     <!-- تثبيت transitive: SSH.NET جاي من Testcontainers، والإصدارات القديمة فيها ثغرات High. -->
