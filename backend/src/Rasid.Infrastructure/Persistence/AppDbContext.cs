@@ -18,6 +18,14 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
+    public DbSet<Scan> Scans => Set<Scan>();
+
+    public DbSet<ScanResult> ScanResults => Set<ScanResult>();
+
+    public DbSet<Evidence> Evidence => Set<Evidence>();
+
+    public DbSet<ScanJob> ScanJobs => Set<ScanJob>();
+
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
 
