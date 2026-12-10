@@ -14,6 +14,13 @@ public static class MessageKeys
         public const string EmailTaken = "auth.email_taken";
     }
 
+    public static class Scans
+    {
+        public const string AlreadyFinished = "scan.already_finished";
+        public const string SourceModelAnalysis = "sources.model_analysis";
+        public const string SourceUserReports = "sources.user_reports";
+    }
+
     public static class Validation
     {
         public const string InvalidValue = "validation.invalid_value";

@@ -13,6 +13,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IScanService, ScanService>();
         services.AddScoped<IAuditLogger, AuditLogger>();
 
         return services;
