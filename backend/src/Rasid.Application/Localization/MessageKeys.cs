@@ -3,7 +3,7 @@ using Rasid.Application.Common;
 namespace Rasid.Application.Localization;
 
 /// <summary>
-/// مفاتيح النصوص. رسائل أكواد الأخطاء مفتاحها = الـ code نفسه (ErrorCodes.*)، وباقي النصوص هنا.
+/// Message keys. Error code messages use the code itself (ErrorCodes.*); other texts live here.
 /// </summary>
 public static class MessageKeys
 {
@@ -30,11 +30,17 @@ public static class MessageKeys
         public const string TokenRequired = "validation.token.required";
         public const string TokenTooLong = "validation.token.too_long";
         public const string DeviceIdInvalid = "validation.device_id.invalid";
+        public const string ScanInputTypeInvalid = "validation.scan.input_type_invalid";
+        public const string ScanContentRequired = "validation.scan.content_required";
+        public const string ScanTextTooLong = "validation.scan.text_too_long";
+        public const string ScanLinkTooLong = "validation.scan.link_too_long";
+        public const string ScanLinkInvalid = "validation.scan.link_invalid";
+        public const string PageMin = "validation.page.min";
+        public const string PageSizeRange = "validation.page_size.range";
     }
 
-    /// <summary>مفتاح رسالة كود الخطأ = الكود نفسه.</summary>
+    /// <summary>Error code message key equals the code itself.</summary>
     public static string ForCode(string errorCode) => errorCode;
 
-    // بيربط الملف بـ ErrorCodes عشان الاختبار يتأكد إن كل كود له رسالة.
     internal static IReadOnlyList<string> ErrorCodeKeys => ErrorCodes.All;
 }
