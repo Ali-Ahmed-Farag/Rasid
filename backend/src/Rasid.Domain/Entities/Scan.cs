@@ -8,9 +8,11 @@ public class Scan : BaseEntity
 {
     public const int MaxErrorCodeLength = 40;
 
+    private readonly List<Evidence> _evidence = [];
+
     private Scan()
     {
-        // لـ EF Core.
+        // For EF Core.
     }
 
     public Guid UserId { get; private set; }
@@ -19,10 +21,10 @@ public class Scan : BaseEntity
 
     public ScanStatus Status { get; private set; }
 
-    /// <summary>نص أو رابط. بيتصفّر مع Failed وCancelled، وبيتحذف مع الفحص.</summary>
+    /// <summary>Text or link content. Cleared on Failed/Cancelled and deleted with the scan.</summary>
     public string? Content { get; private set; }
 
-    /// <summary>مرجع ملف الصورة المؤقت (G4). بيتصفّر مع Failed وCancelled.</summary>
+    /// <summary>Temporary image file reference (G4). Cleared on Failed/Cancelled.</summary>
     public string? TempFileRef { get; private set; }
 
     public DateTime DeadlineAt { get; private set; }
@@ -31,17 +33,23 @@ public class Scan : BaseEntity
 
     public DateTime CreatedAt { get; private set; }
 
-    /// <summary>وقت الاكتمال الناجح بس (Completed). Failed وCancelled ما بيحطوش قيمة.</summary>
+    /// <summary>Successful completion timestamp (Completed only). Null for Failed/Cancelled.</summary>
     public DateTime? CompletedAt { get; private set; }
+
+    public ScanResult? Result { get; private set; }
+
+    public IReadOnlyCollection<Evidence> Evidence => _evidence;
+
+    public ScanJob? Job { get; private set; }
 
     public bool IsFinished => ScanTransitions.IsTerminal(Status);
 
-    /// <summary>الـ Deadline عدّى (الـ sweeper بيحوّل العالق لـ Failed ai_timeout).</summary>
+    /// <summary>True when the deadline has passed (sweeper marks stuck scans as Failed ai_timeout).</summary>
     public bool IsPastDeadline(DateTime now) => now > DeadlineAt;
 
     /// <summary>
-    /// نص/رابط بيحتاجوا content، والصورة بتحتاج tempFileRef ومن غير content.
-    /// الـ deadlineAt بتحسبه الخدمة من ScanOptions.
+    /// Text/Link scans require content; Image scans require tempFileRef with no text content.
+    /// DeadlineAt is computed by the service from ScanOptions.
     /// </summary>
     public static Scan Create(
         Guid userId,
@@ -98,7 +106,7 @@ public class Scan : BaseEntity
         CompletedAt = now;
     }
 
-    /// <summary>الفشل بيمسح المحتوى والملف فورًا.</summary>
+    /// <summary>Failing clears input content and temp file reference immediately.</summary>
     public void Fail(string errorCode)
     {
         if (string.IsNullOrWhiteSpace(errorCode) || errorCode.Length > MaxErrorCodeLength)
@@ -114,7 +122,7 @@ public class Scan : BaseEntity
         ClearInput();
     }
 
-    /// <summary>الإلغاء خادمي بس (ما بيوقفش الـ AI)، نهائي، وبيمسح المحتوى والملف.</summary>
+    /// <summary>Server-side cancellation (does not abort AI), terminal, clears input immediately.</summary>
     public void Cancel()
     {
         ScanTransitions.EnsureAllowed(Status, ScanStatus.Cancelled);

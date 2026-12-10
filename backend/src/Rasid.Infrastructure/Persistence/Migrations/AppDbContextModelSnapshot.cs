@@ -54,6 +54,44 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("Rasid.Domain.Entities.Evidence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ScanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScanId", "Ordinal")
+                        .HasDatabaseName("IX_Evidence_Scan");
+
+                    b.ToTable("Evidence", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Evidence_Ordinal", "[Ordinal] >= 0 AND [Ordinal] <= 7");
+
+                            t.HasCheckConstraint("CK_Evidence_Type", "[Type] IN (N'ThreatFeed', N'FactCheck', N'KnowledgeBase', N'UserReports', N'ModelAnalysis')");
+                        });
+                });
+
             modelBuilder.Entity("Rasid.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -96,6 +134,173 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId", "SessionId");
 
                     b.ToTable("RefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.Scan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DeadlineAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("InputType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TempFileRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "DeadlineAt")
+                        .HasDatabaseName("IX_Scans_Status_Deadline");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("IX_Scans_User_CreatedAt");
+
+                    b.ToTable("Scans", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Scans_InputType", "[InputType] IN (N'Text', N'Link', N'Image')");
+
+                            t.HasCheckConstraint("CK_Scans_Status", "[Status] IN (N'Pending', N'Processing', N'Completed', N'Failed', N'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.ScanJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AttemptCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastErrorCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("LeaseUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ScanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TempFileRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WorkerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScanId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_ScanJobs_Scan");
+
+                    b.HasIndex("State", "NextAttemptAt")
+                        .HasDatabaseName("IX_ScanJobs_State_Next");
+
+                    b.ToTable("ScanJobs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ScanJobs_State", "[State] IN (N'Queued', N'Running', N'Completed', N'Failed', N'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.ScanResult", b =>
+                {
+                    b.Property<Guid>("ScanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Agents")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("AgentsJson");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("Confidence")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<string>("Extracted")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ExtractedJson");
+
+                    b.Property<string>("OcrText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reasons")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ReasonsJson");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("SummaryJson");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("ScanId");
+
+                    b.ToTable("ScanResults", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ScanResults_Category", "[Category] IS NOT NULL OR [Verdict] = N'Unsure'");
+
+                            t.HasCheckConstraint("CK_ScanResults_Category_Enum", "[Category] IS NULL OR [Category] IN (N'Scam', N'Misinformation', N'Normal')");
+
+                            t.HasCheckConstraint("CK_ScanResults_Confidence", "[Confidence] >= 0 AND [Confidence] <= 1");
+
+                            t.HasCheckConstraint("CK_ScanResults_Verdict", "[Verdict] IN (N'Safe', N'Suspicious', N'Dangerous', N'Unsure')");
+                        });
                 });
 
             modelBuilder.Entity("Rasid.Domain.Entities.User", b =>
@@ -147,6 +352,15 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Rasid.Domain.Entities.Evidence", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.Scan", null)
+                        .WithMany("Evidence")
+                        .HasForeignKey("ScanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Rasid.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Rasid.Domain.Entities.User", null)
@@ -154,6 +368,42 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.Scan", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.ScanJob", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.Scan", null)
+                        .WithOne("Job")
+                        .HasForeignKey("Rasid.Domain.Entities.ScanJob", "ScanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.ScanResult", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.Scan", null)
+                        .WithOne("Result")
+                        .HasForeignKey("Rasid.Domain.Entities.ScanResult", "ScanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.Scan", b =>
+                {
+                    b.Navigation("Evidence");
+
+                    b.Navigation("Job");
+
+                    b.Navigation("Result");
                 });
 #pragma warning restore 612, 618
         }

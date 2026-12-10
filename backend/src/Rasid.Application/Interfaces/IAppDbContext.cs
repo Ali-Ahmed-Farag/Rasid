@@ -7,8 +7,7 @@ using Rasid.Domain.Entities;
 namespace Rasid.Application.Interfaces;
 
 /// <summary>
-/// بوابة الخدمات للـ DB (بدون Repositories). الـ raw SQL مكانه Infrastructure بس (BD-09).
-/// الجداول الباقية بتتضاف لما كياناتها تتبني في المجموعات الجاية.
+/// Service gateway to the database (no repositories). Raw SQL lives in Infrastructure only (BD-09).
 /// </summary>
 public interface IAppDbContext
 {
@@ -18,9 +17,17 @@ public interface IAppDbContext
 
     DbSet<AuditLog> AuditLogs { get; }
 
+    DbSet<Scan> Scans { get; }
+
+    DbSet<ScanResult> ScanResults { get; }
+
+    DbSet<Evidence> Evidence { get; }
+
+    DbSet<ScanJob> ScanJobs { get; }
+
     DatabaseFacade Database { get; }
 
-    /// <summary>بنحتاجه عشان نفضّي الـ tracker بعد DbUpdateConcurrencyException.</summary>
+    /// <summary>Used to clear the tracker after DbUpdateConcurrencyException.</summary>
     ChangeTracker ChangeTracker { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
