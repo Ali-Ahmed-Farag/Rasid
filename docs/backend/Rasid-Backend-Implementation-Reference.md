@@ -30,31 +30,36 @@ rasid/backend/
 ├── src/
 │   ├── ⬜ Rasid.Domain/
 │   │   ├── Common/
-│   │   │   └── 🟩 BaseEntity.cs   # Id (Guid)
+│   │   │   ├── 🟩 BaseEntity.cs   # Id (Guid)
+│   │   │   └── 🟩 InvalidStateTransitionException.cs   # اتبنت ومش مكتوبة في الأصل (G2-P1)
 │   │   ├── Enums/
 │   │   │   ├── 🟩 UserRole.cs
 │   │   │   ├── 🟩 UserStatus.cs
-│   │   │   ├── ⬜ InputType.cs
-│   │   │   ├── ⬜ ScanStatus.cs
-│   │   │   ├── ⬜ JobState.cs
-│   │   │   ├── ⬜ Verdict.cs
-│   │   │   ├── ⬜ Category.cs
-│   │   │   ├── ⬜ AgentStatus.cs
-│   │   │   ├── ⬜ SourceType.cs
+│   │   │   ├── 🟩 InputType.cs
+│   │   │   ├── 🟩 ScanStatus.cs
+│   │   │   ├── 🟩 JobState.cs
+│   │   │   ├── 🟩 Verdict.cs
+│   │   │   ├── 🟩 Category.cs
+│   │   │   ├── 🟩 AgentStatus.cs
+│   │   │   ├── 🟩 SourceType.cs
 │   │   │   ├── ⬜ ReportStatus.cs
 │   │   │   ├── ⬜ IngestionState.cs
 │   │   │   ├── ⬜ ReviewAction.cs
 │   │   │   ├── ⬜ TestSetName.cs
 │   │   │   └── ⬜ DevicePlatform.cs
 │   │   ├── Rules/
-│   │   │   └── ⬜ ScanTransitions.cs   # الانتقالات المسموحة بين حالات الفحص
+│   │   │   └── 🟩 ScanTransitions.cs   # الانتقالات المسموحة بين حالات الفحص
+│   │   ├── ValueObjects/   # اتبنت ومش مكتوبة في الأصل (G2-P1b)
+│   │   │   ├── 🟩 AgentStatuses.cs
+│   │   │   ├── 🟩 ExtractedData.cs
+│   │   │   └── 🟩 LocalizedText.cs
 │   │   └── Entities/
 │   │       ├── 🟩 User.cs
 │   │       ├── 🟩 RefreshToken.cs
-│   │       ├── ⬜ Scan.cs
-│   │       ├── ⬜ ScanResult.cs
-│   │       ├── ⬜ Evidence.cs
-│   │       ├── ⬜ ScanJob.cs
+│   │       ├── 🟩 Scan.cs
+│   │       ├── 🟩 ScanResult.cs
+│   │       ├── 🟩 Evidence.cs
+│   │       ├── 🟩 ScanJob.cs
 │   │       ├── ⬜ Report.cs
 │   │       ├── ⬜ ReviewDecision.cs
 │   │       ├── ⬜ Device.cs
@@ -68,6 +73,7 @@ rasid/backend/
 │   ├── ⬜ Rasid.Application/
 │   │   ├── Common/
 │   │   │   ├── 🟩 PagedResult.cs   # { items, page, pageSize, total }
+│   │   │   ├── 🟩 PageQuery.cs   # اتبنت ومش مكتوبة في الأصل (G2-P3)
 │   │   │   ├── 🟩 ErrorCodes.cs
 │   │   │   ├── 🟩 ApiError.cs   # { code, message, details?, traceId? }
 │   │   │   ├── 🟩 AuditActions.cs   # اتبنت ومش مكتوبة في الأصل
@@ -93,7 +99,7 @@ rasid/backend/
 │   │   ├── Options/
 │   │   │   ├── 🟩 JwtOptions.cs
 │   │   │   ├── ⬜ AiOptions.cs
-│   │   │   ├── ⬜ ScanOptions.cs
+│   │   │   ├── 🟩 ScanOptions.cs
 │   │   │   ├── ⬜ ImageOptions.cs
 │   │   │   ├── ⬜ TrendsOptions.cs
 │   │   │   ├── ⬜ TrendHmacOptions.cs
@@ -110,7 +116,7 @@ rasid/backend/
 │   │   │   ├── 🟩 ITokenService.cs
 │   │   │   ├── 🟩 IPasswordService.cs
 │   │   │   ├── 🟩 IAuthService.cs
-│   │   │   ├── ⬜ IScanService.cs
+│   │   │   ├── 🟩 IScanService.cs
 │   │   │   ├── ⬜ IScanProcessor.cs
 │   │   │   ├── ⬜ IScanJobClaimer.cs
 │   │   │   ├── ⬜ IScanCompletionService.cs
@@ -144,14 +150,14 @@ rasid/backend/
 │   │   │   │   ├── 🟩 TokenResponse.cs
 │   │   │   │   └── 🟩 UserDto.cs
 │   │   │   ├── Scans/
-│   │   │   │   ├── ⬜ CreateScanRequest.cs
-│   │   │   │   ├── ⬜ ScanAcceptedDto.cs
-│   │   │   │   ├── ⬜ ScanResultDto.cs
-│   │   │   │   ├── ⬜ ScanSummaryDto.cs
-│   │   │   │   ├── ⬜ SourceDto.cs
-│   │   │   │   ├── ⬜ ExtractedDto.cs
-│   │   │   │   ├── ⬜ AgentsDto.cs
-│   │   │   │   └── ⬜ ScanErrorDto.cs
+│   │   │   │   ├── 🟩 CreateScanRequest.cs
+│   │   │   │   ├── 🟩 ScanAcceptedDto.cs
+│   │   │   │   ├── 🟩 ScanResultDto.cs
+│   │   │   │   ├── 🟩 ScanSummaryDto.cs
+│   │   │   │   ├── 🟩 SourceDto.cs
+│   │   │   │   ├── 🟩 ExtractedDto.cs
+│   │   │   │   ├── 🟩 AgentsDto.cs
+│   │   │   │   └── 🟩 ScanErrorDto.cs
 │   │   │   ├── Ai/
 │   │   │   │   ├── ⬜ AiTextRequest.cs
 │   │   │   │   ├── ⬜ AiLinkRequest.cs
@@ -195,7 +201,7 @@ rasid/backend/
 │   │   │   ├── 🟩 LoginRequestValidator.cs
 │   │   │   ├── 🟩 RefreshRequestValidator.cs
 │   │   │   ├── 🟩 LogoutRequestValidator.cs
-│   │   │   ├── ⬜ CreateScanRequestValidator.cs
+│   │   │   ├── 🟩 CreateScanRequestValidator.cs
 │   │   │   ├── ⬜ CreateReportRequestValidator.cs
 │   │   │   ├── ⬜ ReviewReportRequestValidator.cs
 │   │   │   ├── ⬜ ReportOutcomeRequestValidator.cs
@@ -203,14 +209,14 @@ rasid/backend/
 │   │   │   ├── ⬜ RegisterDeviceRequestValidator.cs
 │   │   │   ├── ⬜ ChangeRoleRequestValidator.cs
 │   │   │   ├── ⬜ DeleteMyDataRequestValidator.cs
-│   │   │   ├── ⬜ PageQueryValidator.cs
+│   │   │   ├── 🟩 PageQueryValidator.cs
 │   │   │   ├── ⬜ TrendsQueryValidator.cs
 │   │   │   ├── 🟩 RuleBuilderExtensions.cs   # اتبنت ومش مكتوبة في الأصل
 │   │   │   └── 🟩 ValidationExtensions.cs   # اتبنت ومش مكتوبة في الأصل
 │   │   ├── Services/
 │   │   │   ├── 🟩 AuthService.cs
 │   │   │   ├── 🟩 PasswordPolicy.cs
-│   │   │   ├── ⬜ ScanService.cs
+│   │   │   ├── 🟩 ScanService.cs
 │   │   │   ├── ⬜ ScanProcessor.cs
 │   │   │   ├── ⬜ ScanCompletionService.cs
 │   │   │   ├── ⬜ AiResultValidator.cs
@@ -234,10 +240,10 @@ rasid/backend/
 │   │   │   ├── Configurations/
 │   │   │   │   ├── 🟩 UserConfiguration.cs
 │   │   │   │   ├── 🟩 RefreshTokenConfiguration.cs
-│   │   │   │   ├── ⬜ ScanConfiguration.cs
-│   │   │   │   ├── ⬜ ScanResultConfiguration.cs
-│   │   │   │   ├── ⬜ EvidenceConfiguration.cs
-│   │   │   │   ├── ⬜ ScanJobConfiguration.cs
+│   │   │   │   ├── 🟩 ScanConfiguration.cs
+│   │   │   │   ├── 🟩 ScanResultConfiguration.cs
+│   │   │   │   ├── 🟩 EvidenceConfiguration.cs
+│   │   │   │   ├── 🟩 ScanJobConfiguration.cs
 │   │   │   │   ├── ⬜ ReportConfiguration.cs
 │   │   │   │   ├── ⬜ ReviewDecisionConfiguration.cs
 │   │   │   │   ├── ⬜ DeviceConfiguration.cs
@@ -248,6 +254,8 @@ rasid/backend/
 │   │   │   │   ├── ⬜ ScanTrendFactConfiguration.cs
 │   │   │   │   ├── ⬜ TrendDailyCategoryCountConfiguration.cs
 │   │   │   │   └── ⬜ TrendDailyDomainCountConfiguration.cs
+│   │   │   ├── Converters/   # اتبنت ومش مكتوبة في الأصل (G2-P2)
+│   │   │   │   └── 🟩 ScanJsonConverters.cs
 │   │   │   └── Migrations/   # يولّدها EF Core
 │   │   ├── Services/
 │   │   │   ├── 🟩 JwtTokenService.cs
@@ -271,7 +279,7 @@ rasid/backend/
 │   └── ⬜ Rasid.Api/
 │       ├── Controllers/
 │       │   ├── 🟩 AuthController.cs   # /api/auth
-│       │   ├── ⬜ ScansController.cs   # /api/scans
+│       │   ├── 🟩 ScansController.cs   # /api/scans
 │       │   ├── ⬜ UsersController.cs   # /api/users/me/data
 │       │   ├── ⬜ ReportsController.cs   # /api/reports
 │       │   ├── ⬜ AlertsController.cs   # /api/alerts (عام)
@@ -321,7 +329,7 @@ rasid/backend/
 │       └── 🟩 Program.cs
 └── tests/
     ├── ⬜ Rasid.Domain.Tests/
-    │   └── ⬜ ScanTransitionsTests.cs
+    │   └── 🟩 ScanTransitionsTests.cs
     ├── ⬜ Rasid.Application.Tests/
     │   ├── ⬜ AiResultValidatorTests.cs
     │   ├── ⬜ AiErrorMappingTests.cs
@@ -391,14 +399,14 @@ rasid/backend/
 - ⬜ **مفيش Soft Delete** للبيانات الشخصية (الحذف فعلي وفوري). الاستثناء: `Alerts.DeletedAt` (CHG-02) مع Global Query Filter.
 - 🟩 **المحتوى ما يتسجلش أبدًا:** `Content` و`OcrText` ونص البلاغ والرموز والمفاتيح وأجسام الطلبات خارج أي log (BD-84).
 - 🟩 **الأخطاء** تمر عبر `ExceptionHandlingMiddleware` وتخرج بجسم العقد `{ code, message, details?, traceId? }` (مش `ProblemDetails`).
-- ⬜ **ملكية المورد:** غير المالك يشوف `404 not_found` مش `403`.
+- 🟩 **ملكية المورد:** غير المالك يشوف `404 not_found` مش `403`.
 - ⬜ **المسارات الداخلية** `/internal/*` بوثيقة Swagger منفصلة وبـ `X-Service-Key` (مفتاح مختلف عن مفتاح الـ AI).
 - 🟩 **الصلاحيات** من `Permissions` فقط، وفصل Reviewer عن Admin بدون وراثة (BD-70)، وتتحقق من الدور والحالة من DB في مسارات الإدارة (BD-73).
 - 🟩 **ما فيش `Idempotency-Key`** في v1: الفحص المكرر فحص جديد، والعميل يعطّل الزر (BD-17).
 - 🟩 **اللغتين (ar/en)، قرار D1 (2026-12-08):** اللغة من هيدر `Accept-Language` بس (`ar` و`en` فقط، `en-*` = `en`، وأي لغة تانية أو هيدر غايب = `ar`). مفيش `?culture=` ولا cookie، ومفيش أي تغيير في `Users` أو عقد `register`/`me`. كل رد فيه `Content-Language` و`Vary: Accept-Language`.
 - 🟩 **مكان النصوص، قرار D2 (2026-12-08):** النصوص الثابتة (رسائل الأخطاء والـ validation وعناوين المصادر المكتوبة عندنا) في `Resources/Messages.resx` (عربي، الافتراضي) و`Messages.en.resx` عبر `Messages.Get(key)` على `CurrentUICulture`. النصوص الديناميكية (ملخص الفحص وأسبابه، تنبيهات الإدارة) بتتخزن في الـ DB باللغتين (G2-P1 وG8). **الـ `code` ثابت دايمًا وبس الـ `message` بيتترجم**، وأي تغيير في `code` أو شكل جسم الخطأ = `CHG`.
 - 🟩 **التنفيذ:** `Messages` كلاس ثابت (BCL فقط، من غير حزم ولا اعتماد على ASP.NET، فمتوافق مع BD-09) عشان الـ validators والـ `AuthService` يفضلوا بـ constructors من غير parameters. الـ Api بيظبط `CurrentUICulture` في `UseRasidLocalization` قبل `ExceptionHandlingMiddleware`، والافتراضي العام للكود برا الـ request هو العربي.
-- ⬜ **D3 (ملخص الفحص وأسبابه باللغتين من `rasid-ai`، CHG-10):** مبدئيًا، بانتظار قياس DS (latency وعدد الرموز)، وهو شرط بدء G2-P1.
+- 🟩 **D3 (ملخص الفحص وأسبابه باللغتين من `rasid-ai`، CHG-10، تأكيد DS/DE 2026-12-10):** التخزين المتسامح كخريطة JSON (`SummaryJson`/`ReasonsJson`) يقبل لغة واحدة أو لغتين، والـ API يرجّع بلغة `Accept-Language`. التثبيت النهائي للرد باللغتين من `rasid-ai` بعد قياس DS.
 
 ---
 
@@ -455,13 +463,13 @@ await app.MigrateAndSeedAsync();                                                
 
 - 🟩 `UserRole` — User، Reviewer، Admin
 - 🟩 `UserStatus` — Active، Disabled (في v1 دايمًا Active)
-- ⬜ `InputType` — Text، Link، Image
-- ⬜ `ScanStatus` — Pending، Processing، Completed، Failed، Cancelled
-- ⬜ `JobState` — Queued، Running، Completed، Failed، Cancelled
-- ⬜ `Verdict` — Safe، Suspicious، Dangerous، Unsure
-- ⬜ `Category` — Scam، Misinformation، Normal (و`null` مسموح فقط مع `Verdict = Unsure`)
-- ⬜ `AgentStatus` — Pending، Running، Succeeded، Failed، Skipped
-- ⬜ `SourceType` — ThreatFeed، FactCheck، KnowledgeBase، UserReports، ModelAnalysis
+- 🟩 `InputType` — Text، Link، Image
+- 🟩 `ScanStatus` — Pending، Processing، Completed، Failed، Cancelled
+- 🟩 `JobState` — Queued، Running، Completed، Failed، Cancelled
+- 🟩 `Verdict` — Safe، Suspicious، Dangerous، Unsure
+- 🟩 `Category` — Scam، Misinformation، Normal (و`null` مسموح فقط مع `Verdict = Unsure`)
+- 🟩 `AgentStatus` — Pending، Running، Succeeded، Failed، Skipped
+- 🟩 `SourceType` — ThreatFeed، FactCheck، KnowledgeBase، UserReports، ModelAnalysis
 - ⬜ `ReportStatus` — PendingReview، Accepted، Rejected
 - ⬜ `IngestionState` — None، Pending، Ingested
 - ⬜ `ReviewAction` — Accept، Reject
@@ -504,7 +512,7 @@ await app.MigrateAndSeedAsync();                                                
 
 ### 6.2 الفحوص
 
-#### ⬜ Scans
+#### 🟩 Scans
 
 | العمود      | النوع            | القيود                 | ملاحظات                                                                                       |
 | ----------- | ---------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
@@ -519,7 +527,7 @@ await app.MigrateAndSeedAsync();                                                
 | CreatedAt   | datetime2        | NN                     |                                                                                               |
 | CompletedAt | datetime2        | NULL                   |                                                                                               |
 
-#### ⬜ ScanResults
+#### 🟩 ScanResults
 
 | العمود        | النوع            | القيود                 | ملاحظات                                              |
 | ------------- | ---------------- | ---------------------- | ---------------------------------------------------- |
@@ -527,13 +535,13 @@ await app.MigrateAndSeedAsync();                                                
 | Verdict       | nvarchar(20)     | NN                     |                                                      |
 | Category      | nvarchar(20)     | NULL                   | `CHECK (Category IS NOT NULL OR Verdict = 'Unsure')` |
 | Confidence    | decimal(5,4)     | NN                     | من 0 إلى 1                                           |
-| Summary       | nvarchar(400)    | NN                     | ≤ 280 حرف                                            |
+| SummaryJson   | nvarchar(max)    | NN                     | خريطة لغة ← نص (JSON)، ≤ 280 حرف لكل لغة (CHG-10)    |
 | ReasonsJson   | nvarchar(max)    | NN                     | ≤ 5 عناصر                                            |
 | ExtractedJson | nvarchar(max)    | NN                     | `claims/links/phones/entities`                       |
 | AgentsJson    | nvarchar(max)    | NN                     | حالة الوكلاء الأربعة                                 |
 | OcrText       | nvarchar(max)    | NULL                   | داخلي، لا يُعاد للعميل ولا يُسجَّل، ≤ 20,000 حرف     |
 
-#### ⬜ Evidence
+#### 🟩 Evidence
 
 | العمود  | النوع            | القيود                 | ملاحظات                                                                        |
 | ------- | ---------------- | ---------------------- | ------------------------------------------------------------------------------ |
@@ -544,7 +552,7 @@ await app.MigrateAndSeedAsync();                                                
 | Url     | nvarchar(2048)   | NULL                   | إلزامي لـ `ThreatFeed`، و`null` لـ `ModelAnalysis` و`UserReports`              |
 | Ordinal | int              | NN                     | ترتيب العرض (≤ 8 مصادر)                                                        |
 
-#### ⬜ ScanJobs
+#### 🟩 ScanJobs
 
 | العمود                | النوع            | القيود                     | ملاحظات                                                     |
 | --------------------- | ---------------- | -------------------------- | ----------------------------------------------------------- |
@@ -686,13 +694,13 @@ await app.MigrateAndSeedAsync();                                                
 
 |     | من      | إلى                | النوع                 | عند الحذف                              |
 | --- | ------- | ------------------ | --------------------- | -------------------------------------- |
-| ⬜  | Users   | Scans              | واحد لمتعدد           | Cascade                                |
+| 🟩  | Users   | Scans              | واحد لمتعدد           | Cascade                                |
 | 🟩  | Users   | RefreshTokens      | واحد لمتعدد           | Cascade                                |
 | ⬜  | Users   | Devices            | واحد لمتعدد           | Cascade                                |
 | ⬜  | Users   | Reports            | واحد لمتعدد (اختياري) | Restrict (الحذف بقواعد قسم 8.4 صراحةً) |
-| ⬜  | Scans   | ScanResults        | واحد لواحد            | Cascade                                |
-| ⬜  | Scans   | Evidence           | واحد لمتعدد           | Cascade                                |
-| ⬜  | Scans   | ScanJobs           | واحد لواحد            | Cascade                                |
+| 🟩  | Scans   | ScanResults        | واحد لواحد            | Cascade                                |
+| 🟩  | Scans   | Evidence           | واحد لمتعدد           | Cascade                                |
+| 🟩  | Scans   | ScanJobs           | واحد لواحد            | Cascade                                |
 | ⬜  | Scans   | Reports (`ScanId`) | واحد لمتعدد (اختياري) | **SetNull**                            |
 | ⬜  | Reports | ReviewDecisions    | واحد لمتعدد           | Cascade                                |
 
@@ -702,8 +710,8 @@ await app.MigrateAndSeedAsync();                                                
 
 - 🟩 `Users(Email)` فريد.
 - 🟩 `RefreshTokens(TokenHash)` فريد، و`RefreshTokens(UserId, SessionId)`.
-- ⬜ `Scans(UserId, CreatedAt DESC)` للسجل، و`Scans(Status, DeadlineAt)` للـ sweeper.
-- ⬜ `ScanJobs(State, NextAttemptAt)` للـ claim، و`ScanJobs(ScanId)` فريد.
+- 🟩 `Scans(UserId, CreatedAt DESC)` للسجل، و`Scans(Status, DeadlineAt)` للـ sweeper.
+- 🟩 `ScanJobs(State, NextAttemptAt)` للـ claim، و`ScanJobs(ScanId)` فريد.
 - ⬜ `Reports(UserId, ScanId)` **فريد مفلتر** `WHERE ScanId IS NOT NULL`، و`Reports(Status, IngestionState, ReviewedAt)` لـ FIFO.
 - ⬜ `Devices(Token)` فريد.
 - 🟩 `AuditLogs(Action, CreatedAt DESC)`.
@@ -765,12 +773,12 @@ await app.MigrateAndSeedAsync();                                                
 
 #### ⬜ `IScanService` — Application
 
-- ⬜ `CreateAsync(CreateScanRequest)` (نص/رابط: يكتب `Scans` + `ScanJobs` في معاملة ← `202`)
+- 🟩 `CreateAsync(CreateScanRequest)` (نص/رابط: يكتب `Scans` + `ScanJobs` في معاملة ← `202`)
 - ⬜ `CreateImageAsync(file)` (يتحقق من الصورة قبل إنشاء أي شيء، ثم temp + Scan + Job)
-- ⬜ `GetAsync(id)` (مالك فقط، `404` لغيره)
-- ⬜ `ListAsync(page, pageSize)` (بدون `Cancelled`)
-- ⬜ `DeleteAsync(id)` (يلغي الـ Job ثم يحذف الصف والملف)
-- ⬜ `CancelAsync(id)` (قسم 6.4 في الـ Spec)
+- 🟩 `GetAsync(id)` (مالك فقط، `404` لغيره)
+- 🟩 `ListAsync(page, pageSize)` (بدون `Cancelled`)
+- 🟩 `DeleteAsync(id)` (يلغي الـ Job ثم يحذف الصف والملف)
+- 🟩 `CancelAsync(id)` (قسم 6.4 في الـ Spec)
 
 #### ⬜ `IScanJobClaimer` — Infrastructure
 
@@ -831,7 +839,7 @@ await app.MigrateAndSeedAsync();                                                
 #### ⬜ `IReportReviewService` — Application
 
 - ⬜ `ListAsync(status?, page, pageSize)` (الافتراضي `PendingReview`، الأقدم أولًا)
-- ⬜ `GetAsync(id)` (بدون `scanId` ولا نتيجة حية)
+- 🟩 `GetAsync(id)` (بدون `scanId` ولا نتيجة حية)
 - ⬜ `ReviewAsync(id, ReviewReportRequest)` (Accept/Reject + `ReviewDecisions` + `report.review`)
 
 #### ⬜ `IInternalReportsService` — Application
@@ -973,12 +981,12 @@ await app.MigrateAndSeedAsync();                                                
 
 |     | Method   | Route                    | الصلاحية | الوصف / الحقول                                                                                                                        |
 | --- | -------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| ⬜  | `POST`   | `/api/scans`             | User     | body: `inputType (Text\|Link), content` ← `202 { id, status: Pending, inputType, createdAt }`                                         |
+| 🟩  | `POST`   | `/api/scans`             | User     | body: `inputType (Text\|Link), content` ← `202 { id, status: Pending, inputType, createdAt }`                                         |
 | ⬜  | `POST`   | `/api/scans/image`       | User     | multipart: حقل `file` واحد ← `202`. `413 file_too_large` / `415 unsupported_media_type` / `422 image_unsupported` **قبل** إنشاء الفحص |
-| ⬜  | `GET`    | `/api/scans/{id}`        | المالك   | `200 ScanResult` (بدون `ocrText`). `Failed` و`Cancelled` بيرجعوا `200` برضه                                                           |
-| ⬜  | `GET`    | `/api/scans`             | User     | query: `page, pageSize` ← `{ items: ScanSummary[] }` (`id, status, inputType, verdict, category, createdAt`) بدون `Cancelled`         |
-| ⬜  | `DELETE` | `/api/scans/{id}`        | المالك   | `204` ويحذف الفحص ومحتواه فورًا. البلاغ `PendingReview` بنسخته المستقلة يفضل                                                          |
-| ⬜  | `POST`   | `/api/scans/{id}/cancel` | المالك   | `200 ScanResult` بحالة `Cancelled` (`Completed`/`Failed` ← `409`)                                                                     |
+| 🟩  | `GET`    | `/api/scans/{id}`        | المالك   | `200 ScanResult` (بدون `ocrText`). `Failed` و`Cancelled` بيرجعوا `200` برضه                                                           |
+| 🟩  | `GET`    | `/api/scans`             | User     | query: `page, pageSize` ← `{ items: ScanSummary[] }` (`id, status, inputType, verdict, category, createdAt`) بدون `Cancelled`         |
+| 🟩  | `DELETE` | `/api/scans/{id}`        | المالك   | `204` ويحذف الفحص ومحتواه فورًا. البلاغ `PendingReview` بنسخته المستقلة يفضل                                                          |
+| 🟩  | `POST`   | `/api/scans/{id}/cancel` | المالك   | `200 ScanResult` بحالة `Cancelled` (`Completed`/`Failed` ← `409`)                                                                     |
 
 ### 9.3 حساب المستخدم
 
@@ -1134,10 +1142,10 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | `displayName`                  | مطلوب، من 2 إلى 60                                                        |
 | 🟩  | `refreshToken`                 | مطلوب                                                                     |
 | 🟩  | `deviceId` (logout)            | اختياري، GUID                                                             |
-| ⬜  | الفحص: `inputType`             | `Text` أو `Link` فقط (الصورة مسار منفصل)                                  |
-| ⬜  | الفحص `Text`: `content`        | مطلوب، حتى 4000 حرف (Unicode code points)                                 |
-| ⬜  | الفحص `Link`: `content`        | مطلوب، حتى 2048، URL مطلق `http/https`، بدون userinfo، بدون مسافات داخلية |
-| ⬜  | `page` / `pageSize`            | `page ≥ 1`، `pageSize` من 1 إلى 50 والأكتر `400` (الافتراضي 20)           |
+| 🟩  | الفحص: `inputType`             | `Text` أو `Link` فقط (الصورة مسار منفصل)                                  |
+| 🟩  | الفحص `Text`: `content`        | مطلوب، حتى 4000 حرف (Unicode code points)                                 |
+| 🟩  | الفحص `Link`: `content`        | مطلوب، حتى 2048، URL مطلق `http/https`، بدون userinfo، بدون مسافات داخلية |
+| 🟩  | `page` / `pageSize`            | `page ≥ 1`، `pageSize` من 1 إلى 50 والأكتر `400` (الافتراضي 20)           |
 | ⬜  | البلاغ: `scanId` / `text`      | بالظبط واحد منهم                                                          |
 | ⬜  | البلاغ: `consentGiven`         | لازم `true`                                                               |
 | ⬜  | البلاغ: `text`                 | من 10 إلى 4000 بعد التنظيف                                                |
@@ -1174,7 +1182,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | --- | ------------- | --------------------------------------------------------------------------------------------------- |
 | 🟩  | صيغة البيانات | JSON `camelCase`، الـ Enums نصوص بالاسم (`"Dangerous"`)، الحقول الفاضية `null`                      |
 | 🟩  | التواريخ      | ISO 8601 UTC مثل `2026-11-04T10:00:00Z`                                                             |
-| ⬜  | الترقيم       | `page` من 1، `pageSize` الافتراضي 20 والأقصى 50. الرد `{ items, page, pageSize, total }`            |
+| 🟩  | الترقيم       | `page` من 1، `pageSize` الافتراضي 20 والأقصى 50. الرد `{ items, page, pageSize, total }`            |
 | ⬜  | النجاح        | `200` للجلب والتعديل، `201` للإنشاء، `202` لقبول الفحص، `204` للحذف بدون محتوى                      |
 | 🟩  | الأخطاء       | جسم `{ code, message, details?, traceId? }` بدون `ProblemDetails`. `5xx` ما يكشفش التفاصيل الداخلية |
 | ⬜  | رفع الملفات   | `multipart/form-data`، حقل `file` واحد، حد الجسم 11 MiB للـ image و64 KiB لباقي المسارات            |
@@ -1343,16 +1351,16 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | Auth       | دخول ببيانات غلط                                                                  | `401 unauthorized` برسالة موحدة                                                     |
 | 🟩  | Auth       | refresh برمز مستخدم قبل كده                                                       | `401` وكل جلسات المستخدم تتبطل + `auth.refresh_reuse`                               |
 | 🟩  | الصلاحيات  | كل endpoint × كل دور (مصفوفة مولّدة)                                              | المسموح `2xx` والباقي `403`/`401` حسب `Permissions`                                 |
-| ⬜  | الملكية    | مستخدم يطلب فحص غيره                                                              | `404 not_found`                                                                     |
-| ⬜  | الفحص      | `POST /api/scans` نص صحيح                                                         | `202` + `Scans` و`ScanJobs` في معاملة واحدة                                         |
-| ⬜  | الفحص      | رابط فيه userinfo أو مش http/https                                                | `400 validation_error`                                                              |
-| ⬜  | الفحص      | نص أكبر من 4000                                                                   | `400`                                                                               |
+| 🟩  | الملكية    | مستخدم يطلب فحص غيره                                                              | `404 not_found`                                                                     |
+| 🟩  | الفحص      | `POST /api/scans` نص صحيح                                                         | `202` + `Scans` و`ScanJobs` في معاملة واحدة                                         |
+| 🟩  | الفحص      | رابط فيه userinfo أو مش http/https                                                | `400 validation_error`                                                              |
+| 🟩  | الفحص      | نص أكبر من 4000                                                                   | `400`                                                                               |
 | ⬜  | الصور      | 11 MiB / نوع غلط / أبعاد أكبر من 4096 / animated                                  | `413` / `415` / `422` **قبل** إنشاء Scan                                            |
 | ⬜  | Worker     | Workers متوازيين على نفس الـ Job                                                  | claim واحد بس                                                                       |
 | ⬜  | Worker     | restart بعد claim                                                                 | الـ Job يتسترد أو يفشل بعد المحاولات/المهلة، ولا نتيجة تانية                        |
 | ⬜  | Worker     | deadline عدّى والفحص عالق                                                         | `Failed` بـ `ai_timeout`                                                            |
 | ⬜  | الإلغاء    | نتيجة AI بعد `Cancelled` أو الحذف                                                 | ما تكتبش شيء                                                                        |
-| ⬜  | الإلغاء    | cancel على `Cancelled` / `Completed`                                              | `200` / `409`                                                                       |
+| 🟩  | الإلغاء    | cancel على `Cancelled` / `Completed`                                              | `200` / `409`                                                                       |
 | ⬜  | الإكمال    | إكمال مكرر لنفس الفحص                                                             | الـ Ledger يمنع fact تاني                                                           |
 | ⬜  | الإكمال    | فشل في نص المعاملة                                                                | لا `Completed` ولا ledger ولا fact                                                  |
 | ⬜  | الـ AI     | وكيل `Failed` لكن الرد صالح                                                       | `Completed`                                                                         |
@@ -1754,7 +1762,7 @@ CREATE TABLE dbo.ScanResults (
   Verdict nvarchar(20) NOT NULL CHECK (Verdict IN (N'Safe', N'Suspicious', N'Dangerous', N'Unsure')),
   Category nvarchar(20) NULL CHECK (Category IS NULL OR Category IN (N'Scam', N'Misinformation', N'Normal')),
   Confidence decimal(5,4) NOT NULL CHECK (Confidence BETWEEN 0 AND 1),
-  Summary nvarchar(400) NOT NULL,
+  SummaryJson nvarchar(max) NOT NULL,
   ReasonsJson nvarchar(max) NOT NULL,
   ExtractedJson nvarchar(max) NOT NULL,
   AgentsJson nvarchar(max) NOT NULL,
