@@ -41,4 +41,11 @@
   <data name="validation.token.required" xml:space="preserve"><value>Token is required.</value></data>
   <data name="validation.token.too_long" xml:space="preserve"><value>Token is too long.</value></data>
   <data name="validation.device_id.invalid" xml:space="preserve"><value>Invalid device identifier.</value></data>
+  <data name="validation.scan.input_type_invalid" xml:space="preserve"><value>Input type must be Text or Link only.</value></data>
+  <data name="validation.scan.content_required" xml:space="preserve"><value>Content is required.</value></data>
+  <data name="validation.scan.text_too_long" xml:space="preserve"><value>Text is too long (max {0} characters).</value></data>
+  <data name="validation.scan.link_too_long" xml:space="preserve"><value>Link is too long (max {0} characters).</value></data>
+  <data name="validation.scan.link_invalid" xml:space="preserve"><value>Link must be a valid http or https URL without spaces or userinfo.</value></data>
+  <data name="validation.page.min" xml:space="preserve"><value>Page number must be 1 or greater.</value></data>
+  <data name="validation.page_size.range" xml:space="preserve"><value>Page size must be between 1 and {0}.</value></data>
 </root>

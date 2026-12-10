@@ -41,4 +41,11 @@
   <data name="validation.token.required" xml:space="preserve"><value>الرمز مطلوب.</value></data>
   <data name="validation.token.too_long" xml:space="preserve"><value>الرمز طويل أوي.</value></data>
   <data name="validation.device_id.invalid" xml:space="preserve"><value>معرّف الجهاز غير صالح.</value></data>
+  <data name="validation.scan.input_type_invalid" xml:space="preserve"><value>نوع الإدخال لازم يكون Text أو Link فقط.</value></data>
+  <data name="validation.scan.content_required" xml:space="preserve"><value>المحتوى مطلوب.</value></data>
+  <data name="validation.scan.text_too_long" xml:space="preserve"><value>النص طويل أوي (الحد {0} حرف).</value></data>
+  <data name="validation.scan.link_too_long" xml:space="preserve"><value>الرابط طويل أوي (الحد {0} حرف).</value></data>
+  <data name="validation.scan.link_invalid" xml:space="preserve"><value>الرابط لازم يكون عنوان http أو https صالح بدون مسافات أو بيانات دخول.</value></data>
+  <data name="validation.page.min" xml:space="preserve"><value>رقم الصفحة لازم يكون 1 أو أكتر.</value></data>
+  <data name="validation.page_size.range" xml:space="preserve"><value>حجم الصفحة لازم يكون من 1 إلى {0}.</value></data>
 </root>
