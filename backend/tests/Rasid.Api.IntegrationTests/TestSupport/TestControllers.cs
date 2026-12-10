@@ -4,7 +4,7 @@ using Rasid.Application.Security;
 
 namespace Rasid.Api.IntegrationTests.TestSupport;
 
-// Controllers تجريبية بتتسجل في الاختبارات بس (الـ Api نفسه لسه مفيهوش Controllers لباقي المجموعات).
+// Test-only controllers registered in integration tests.
 
 [ApiController]
 [Route("api/ping")]
@@ -22,15 +22,7 @@ public sealed class InternalPingController : ControllerBase
     public IActionResult Get() => Ok(new { pong = true });
 }
 
-[ApiController]
-[Route("api/scans/{id}")]
-public sealed class ScanProbeController : ControllerBase
-{
-    [HttpGet]
-    public IActionResult Get(string id) => Ok(new { id });
-}
-
-/// <summary>endpoint لكل policy من Permissions، لاختبار مصفوفة الصلاحيات بتوكنات حقيقية.</summary>
+/// <summary>Probe endpoints for each Permissions policy to test the authorization matrix with real tokens.</summary>
 [ApiController]
 [Route("test/policy")]
 public sealed class PolicyProbeController : ControllerBase
