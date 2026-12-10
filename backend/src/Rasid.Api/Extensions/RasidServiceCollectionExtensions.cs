@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Rasid.Api.Health;
 using Rasid.Api.Middleware;
@@ -15,13 +16,14 @@ public static class RasidServiceCollectionExtensions
 {
     public const string CorsPolicyName = "Rasid";
 
-    /// <summary>المكان الوحيد في الـ Api اللي بيعرف Infrastructure (قاعدة المعمارية).</summary>
+    /// <summary>The only place in Api that references Infrastructure (architecture rule).</summary>
     public static IServiceCollection AddRasidServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddApplication();
         services.AddInfrastructure();
 
         services.AddOptions<SeedOptions>().Configure<IConfiguration>(ConfigureSeedOptions);
+        services.AddOptions<ScanOptions>().Configure<IConfiguration>(ConfigureScanOptions);
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
@@ -31,8 +33,13 @@ public static class RasidServiceCollectionExtensions
         services
             .AddControllers(options =>
             {
-                // خلي القيم الناقصة توصل للـ validators (رسائلها مترجمة) بدل رسائل MVC الإنجليزي.
+                // Let missing values reach FluentValidation so messages are localized.
                 options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+            })
+            .AddJsonOptions(options =>
+            {
+                // Enums are serialized and parsed by name (e.g., "Text", "Pending", "Dangerous").
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             })
             .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponse);
 
@@ -54,7 +61,22 @@ public static class RasidServiceCollectionExtensions
         options.DevPassword = configuration["RASID_SEED_DEV_PASSWORD"] ?? options.DevPassword;
     }
 
-    /// <summary>JSON تالف أو body فاضي: نفس جسم الخطأ الموحد، من غير تفاصيل داخلية. الرسائل بلغة الـ request.</summary>
+    private static void ConfigureScanOptions(ScanOptions options, IConfiguration configuration)
+    {
+        configuration.GetSection(ScanOptions.SectionName).Bind(options);
+
+        if (int.TryParse(configuration["RASID_SCAN_DEADLINE_TEXT_S"], out var textSeconds))
+        {
+            options.DeadlineTextSeconds = textSeconds;
+        }
+
+        if (int.TryParse(configuration["RASID_SCAN_DEADLINE_IMAGE_S"], out var imageSeconds))
+        {
+            options.DeadlineImageSeconds = imageSeconds;
+        }
+    }
+
+    /// <summary>Malformed JSON or empty body: unified error shape without internal details, localized.</summary>
     private static IActionResult InvalidModelStateResponse(ActionContext context)
     {
         var invalidValue = Messages.Get(MessageKeys.Validation.InvalidValue);
@@ -94,7 +116,6 @@ public static class RasidServiceCollectionExtensions
         {
             options.AddPolicy(CorsPolicyName, policy =>
             {
-                // لو مفيش origins متظبطة: مفيش أي origin مسموح (مفيش CORS headers).
                 if (origins.Length > 0)
                 {
                     policy.WithOrigins(origins)
