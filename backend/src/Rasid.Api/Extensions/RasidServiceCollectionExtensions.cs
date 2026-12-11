@@ -24,6 +24,7 @@ public static class RasidServiceCollectionExtensions
 
         services.AddOptions<SeedOptions>().Configure<IConfiguration>(ConfigureSeedOptions);
         services.AddOptions<ScanOptions>().Configure<IConfiguration>(ConfigureScanOptions);
+        services.AddOptions<AiOptions>().Configure<IConfiguration>(ConfigureAiOptions);
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
@@ -73,6 +74,24 @@ public static class RasidServiceCollectionExtensions
         if (int.TryParse(configuration["RASID_SCAN_DEADLINE_IMAGE_S"], out var imageSeconds))
         {
             options.DeadlineImageSeconds = imageSeconds;
+        }
+    }
+
+    private static void ConfigureAiOptions(AiOptions options, IConfiguration configuration)
+    {
+        configuration.GetSection(AiOptions.SectionName).Bind(options);
+
+        options.BaseUrl = configuration["RASID_AI_BASE_URL"] ?? options.BaseUrl;
+        options.ServiceKey = configuration["RASID_AI_SERVICE_KEY"] ?? options.ServiceKey;
+
+        if (int.TryParse(configuration["RASID_AI_TIMEOUT_TEXT_S"], out var textSeconds))
+        {
+            options.TimeoutTextSeconds = textSeconds;
+        }
+
+        if (int.TryParse(configuration["RASID_AI_TIMEOUT_IMAGE_S"], out var imageSeconds))
+        {
+            options.TimeoutImageSeconds = imageSeconds;
         }
     }
 
