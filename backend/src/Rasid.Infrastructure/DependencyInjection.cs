@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Rasid.Application.Interfaces;
+using Rasid.Application.Options;
+using Rasid.Infrastructure.Ai;
 using Rasid.Infrastructure.Persistence;
 using Rasid.Infrastructure.Services;
 
@@ -31,6 +34,15 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+
+        // المهلة بتتحدد لكل نداء (في AiGateway) حسب الوقت المتبقي للـ deadline، فمهلة الـ HttpClient نفسها مفتوحة.
+        services.AddHttpClient<IAiGateway, AiGateway>((provider, client) =>
+        {
+            var options = provider.GetRequiredService<IOptions<AiOptions>>().Value;
+
+            client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
+            client.Timeout = Timeout.InfiniteTimeSpan;
+        });
 
         services.AddScoped<DbSeeder>();
 
