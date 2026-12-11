@@ -44,6 +44,8 @@ public static class DependencyInjection
             client.Timeout = Timeout.InfiniteTimeSpan;
         });
 
+        services.AddScoped<IScanJobClaimer, ScanJobClaimer>();
+
         services.AddScoped<DbSeeder>();
 
         return services;
