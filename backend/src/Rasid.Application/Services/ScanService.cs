@@ -24,6 +24,7 @@ public sealed class ScanService : IScanService
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
+    private readonly IScanCanceller _canceller;
     private readonly ScanOptions _options;
     private readonly IValidator<CreateScanRequest> _createValidator;
     private readonly IValidator<PageQuery> _pageValidator;
@@ -32,6 +33,7 @@ public sealed class ScanService : IScanService
         IAppDbContext db,
         ICurrentUser currentUser,
         IClock clock,
+        IScanCanceller canceller,
         IOptions<ScanOptions> options,
         IValidator<CreateScanRequest> createValidator,
         IValidator<PageQuery> pageValidator)
@@ -39,6 +41,7 @@ public sealed class ScanService : IScanService
         _db = db;
         _currentUser = currentUser;
         _clock = clock;
+        _canceller = canceller;
         _options = options.Value;
         _createValidator = createValidator;
         _pageValidator = pageValidator;
@@ -141,32 +144,22 @@ public sealed class ScanService : IScanService
     {
         var userId = RequireUserId();
 
-        await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
+        var outcome = await _canceller.TryCancelAsync(id, userId, cancellationToken);
 
-        var scan = await _db.Scans
-            .Include(x => x.Job)
-            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId, cancellationToken);
-
-        if (scan is null)
+        if (outcome == CancelOutcome.NotFound)
         {
             throw new NotFoundException();
         }
 
-        if (scan.Status == ScanStatus.Cancelled)
-        {
-            return ToResultDto(scan);
-        }
-
-        if (scan.Status is ScanStatus.Completed or ScanStatus.Failed)
+        if (outcome == CancelOutcome.AlreadyFinished)
         {
             throw new ConflictException(Messages.Get(MessageKeys.Scans.AlreadyFinished));
         }
 
-        scan.Cancel();
-        scan.Job?.Cancel(_clock.UtcNow);
-
-        await _db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        var scan = await _db.Scans
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId, cancellationToken)
+            ?? throw new NotFoundException();
 
         return ToResultDto(scan);
     }

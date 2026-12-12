@@ -32,6 +32,7 @@ public sealed class ScanServiceTests : IClassFixture<SqlServerFixture>
             db,
             new StubCurrentUser(userId),
             new StubClock(now ?? Now),
+            new ScanCanceller(db, new StubClock(now ?? Now)),
             Microsoft.Extensions.Options.Options.Create(new ScanOptions()),
             new CreateScanRequestValidator(),
             new PageQueryValidator());
