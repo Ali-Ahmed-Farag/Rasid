@@ -32,6 +32,7 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(_environment);
         builder.UseSetting("RASID_SQL_CONNECTION", _connectionString);
         builder.UseSetting("RASID_JWT_SIGNING_KEY", SigningKey);
+        builder.UseSetting("Workers:Enabled", "false");
 
         foreach (var (key, value) in _settings)
         {
