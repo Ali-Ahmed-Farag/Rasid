@@ -45,6 +45,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IScanJobClaimer, ScanJobClaimer>();
+        services.AddScoped<IScanCompletionService, ScanCompletionService>();
 
         services.AddScoped<DbSeeder>();
 
