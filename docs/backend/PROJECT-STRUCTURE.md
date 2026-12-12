@@ -1,6 +1,6 @@
-# Rasid Backend — Project Structure (Post-G2)
+# Rasid Backend — Project Structure (Post-G3)
 
-> **Status:** G0 (Foundation), G1 (Auth & Identity), and G2 (Scan Core + Bilingual AR/EN) completed and merged into `main`.
+> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), and G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub) completed and merged into `main`.
 > **Stack:** ASP.NET Core 8 · EF Core 8 (SQL Server) · FluentValidation · Serilog · Swashbuckle · xUnit · Testcontainers.MsSql
 
 ---
@@ -79,6 +79,14 @@ src/Rasid.Application/
 │       ├── UnauthorizedException.cs
 │       └── ValidationFailedException.cs
 ├── DTOs/
+│   ├── Ai/
+│   │   ├── AiAnalysisResult.cs
+│   │   ├── AiErrorBody.cs
+│   │   ├── AiHealthDto.cs
+│   │   ├── AiJson.cs
+│   │   ├── AiLinkRequest.cs
+│   │   ├── AiTextRequest.cs
+│   │   └── ValidatedAiResult.cs
 │   ├── Auth/
 │   │   ├── AuthResponse.cs
 │   │   ├── LoginRequest.cs
@@ -97,6 +105,11 @@ src/Rasid.Application/
 │       ├── ScanSummaryDto.cs
 │       └── SourceDto.cs
 ├── Interfaces/
+│   ├── IAiGateway.cs
+│   ├── IAiResultValidator.cs
+│   ├── IScanCompletionService.cs
+│   ├── IScanJobClaimer.cs
+│   ├── IScanProcessor.cs
 │   ├── IAppDbContext.cs
 │   ├── IAuditLogger.cs
 │   ├── IAuthService.cs
@@ -109,6 +122,7 @@ src/Rasid.Application/
 │   ├── MessageKeys.cs
 │   └── Messages.cs
 ├── Options/
+│   ├── AiOptions.cs
 │   ├── JwtOptions.cs
 │   ├── ScanOptions.cs
 │   └── SeedOptions.cs
@@ -119,6 +133,8 @@ src/Rasid.Application/
 │   ├── Permissions.cs
 │   └── TokenClaims.cs
 ├── Services/
+│   ├── AiResultValidator.cs
+│   ├── ScanProcessor.cs
 │   ├── AuditLogger.cs
 │   ├── AuthService.cs
 │   ├── PasswordPolicy.cs
@@ -140,7 +156,11 @@ src/Rasid.Application/
 src/Rasid.Infrastructure/
 ├── Rasid.Infrastructure.csproj
 ├── DependencyInjection.cs
+├── Ai/
+│   └── AiGateway.cs
 ├── Persistence/
+│   ├── ScanCompletionService.cs
+│   ├── ScanJobClaimer.cs
 │   ├── AppDbContext.cs
 │   ├── AppDbContextFactory.cs
 │   ├── DbSeeder.cs
@@ -189,6 +209,10 @@ src/Rasid.Api/
 │   └── WebApplicationExtensions.cs
 ├── Health/
 │   └── DatabaseReadyHealthCheck.cs
+├── HostedServices/
+│   ├── AiHealthProbe.cs
+│   ├── ScanSweeper.cs
+│   └── ScanWorker.cs
 ├── Logging/
 │   └── AllowlistLogEventSink.cs
 ├── Middleware/
@@ -206,6 +230,16 @@ src/Rasid.Api/
     ├── AcceptLanguageOperationFilter.cs
     ├── AuthExamplesSchemaFilter.cs
     └── BearerSecurityOperationFilter.cs
+~~~
+
+---
+
+## Tools (`backend/tools/`, outside `Rasid.sln`)
+
+~~~text
+tools/
+├── Rasid.AiStub/    # fake rasid-ai on :8000 (keywords -> verdicts), `dotnet run`
+└── smoke.ps1        # register -> scan -> poll for the five states
 ~~~
 
 ---
@@ -289,4 +323,5 @@ tests/
 | --- | --- | --- |
 | **G0** | Foundation | Clean Architecture solution, unified `ApiError`, `ExceptionHandlingMiddleware`, Serilog allowlist sink, Swagger (`v1` + `internal`), health checks, Architecture tests. |
 | **G1** | Auth & Identity | `Users`, `RefreshTokens`, `AuditLogs`, JWT HS256 + refresh rotation & reuse detection, `Permissions` matrix, DB role/status validation (`BD-73`), `AuthController`. |
+| **G3** | Engine | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
 | **G2** | Scan Core + i18n | `Accept-Language` (`ar`/`en`) + `.resx` resources, `LocalizedText` (CHG-10 tolerant JSON), `Scans`/`ScanResults`/`Evidence`/`ScanJobs` + migration `AddScanCoreTables`, `ScanService`, `ScansController` (5 endpoints). |
