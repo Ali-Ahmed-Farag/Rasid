@@ -16,6 +16,7 @@ public sealed class RasidFactory : WebApplicationFactory<Program>
         builder.UseSetting("RASID_SQL_CONNECTION", "Server=127.0.0.1,1;Database=unused;Trusted_Connection=True;TrustServerCertificate=True");
         builder.UseSetting("RASID_JWT_SIGNING_KEY", new string('k', 32));
         builder.UseSetting("Database:MigrateOnStartup", "false");
+        builder.UseSetting("Workers:Enabled", "false");
 
         builder.ConfigureTestServices(services =>
         {

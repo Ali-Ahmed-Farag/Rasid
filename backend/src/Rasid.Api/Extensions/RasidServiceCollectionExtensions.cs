@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Rasid.Api.HostedServices;
 using Rasid.Api.Health;
 using Rasid.Api.Middleware;
 using Rasid.Api.Services;
@@ -25,6 +26,14 @@ public static class RasidServiceCollectionExtensions
         services.AddOptions<SeedOptions>().Configure<IConfiguration>(ConfigureSeedOptions);
         services.AddOptions<ScanOptions>().Configure<IConfiguration>(ConfigureScanOptions);
         services.AddOptions<AiOptions>().Configure<IConfiguration>(ConfigureAiOptions);
+
+        // D7: الـ Workers بتتقفل في الاختبارات بـ Workers:Enabled=false.
+        if (configuration.GetValue("Workers:Enabled", true))
+        {
+            services.AddHostedService<ScanWorker>();
+            services.AddHostedService<ScanSweeper>();
+            services.AddHostedService<AiHealthProbe>();
+        }
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
