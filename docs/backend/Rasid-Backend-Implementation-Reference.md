@@ -98,7 +98,7 @@ rasid/backend/
 │   │   │   └── 🟩 Messages.en.resx   # الإنجليزي (satellite assembly)
 │   │   ├── Options/
 │   │   │   ├── 🟩 JwtOptions.cs
-│   │   │   ├── ⬜ AiOptions.cs
+│   │   │   ├── 🟩 AiOptions.cs
 │   │   │   ├── 🟩 ScanOptions.cs
 │   │   │   ├── ⬜ ImageOptions.cs
 │   │   │   ├── ⬜ TrendsOptions.cs
@@ -117,12 +117,12 @@ rasid/backend/
 │   │   │   ├── 🟩 IPasswordService.cs
 │   │   │   ├── 🟩 IAuthService.cs
 │   │   │   ├── 🟩 IScanService.cs
-│   │   │   ├── ⬜ IScanProcessor.cs
-│   │   │   ├── ⬜ IScanJobClaimer.cs
-│   │   │   ├── ⬜ IScanCompletionService.cs
+│   │   │   ├── 🟩 IScanProcessor.cs
+│   │   │   ├── 🟩 IScanJobClaimer.cs
+│   │   │   ├── 🟩 IScanCompletionService.cs   # التنفيذ في Infrastructure (ExecuteUpdateAsync)
 │   │   │   ├── ⬜ IScanCache.cs
-│   │   │   ├── ⬜ IAiGateway.cs
-│   │   │   ├── ⬜ IAiResultValidator.cs
+│   │   │   ├── 🟩 IAiGateway.cs
+│   │   │   ├── 🟩 IAiResultValidator.cs
 │   │   │   ├── ⬜ IImageInspector.cs
 │   │   │   ├── ⬜ ITempFileStore.cs
 │   │   │   ├── ⬜ IScrubber.cs
@@ -159,11 +159,13 @@ rasid/backend/
 │   │   │   │   ├── 🟩 AgentsDto.cs
 │   │   │   │   └── 🟩 ScanErrorDto.cs
 │   │   │   ├── Ai/
-│   │   │   │   ├── ⬜ AiTextRequest.cs
-│   │   │   │   ├── ⬜ AiLinkRequest.cs
-│   │   │   │   ├── ⬜ AiAnalysisResult.cs
-│   │   │   │   ├── ⬜ AiErrorBody.cs
-│   │   │   │   └── ⬜ AiHealthDto.cs
+│   │   │   │   ├── 🟩 AiTextRequest.cs
+│   │   │   │   ├── 🟩 AiLinkRequest.cs
+│   │   │   │   ├── 🟩 AiAnalysisResult.cs   # + AiSourceDto/AiExtractedDto/AiAgentsDto
+│   │   │   │   ├── 🟩 AiErrorBody.cs
+│   │   │   │   ├── 🟩 AiHealthDto.cs
+│   │   │   │   ├── 🟩 AiJson.cs   # اتبنت ومش مكتوبة في الأصل (G3-P1)
+│   │   │   │   └── 🟩 ValidatedAiResult.cs   # اتبنت ومش مكتوبة في الأصل (G3-P1)
 │   │   │   ├── Reports/
 │   │   │   │   ├── ⬜ CreateReportRequest.cs
 │   │   │   │   ├── ⬜ ReportCreatedDto.cs
@@ -217,9 +219,9 @@ rasid/backend/
 │   │   │   ├── 🟩 AuthService.cs
 │   │   │   ├── 🟩 PasswordPolicy.cs
 │   │   │   ├── 🟩 ScanService.cs
-│   │   │   ├── ⬜ ScanProcessor.cs
-│   │   │   ├── ⬜ ScanCompletionService.cs
-│   │   │   ├── ⬜ AiResultValidator.cs
+│   │   │   ├── 🟩 ScanProcessor.cs
+│   │   │   ├── (ScanCompletionService اتنقلت لـ Infrastructure/Persistence)
+│   │   │   ├── 🟩 AiResultValidator.cs
 │   │   │   ├── ⬜ ReportService.cs
 │   │   │   ├── ⬜ ReportReviewService.cs
 │   │   │   ├── ⬜ InternalReportsService.cs
@@ -236,7 +238,7 @@ rasid/backend/
 │   │   │   ├── 🟩 AppDbContext.cs
 │   │   │   ├── 🟩 AppDbContextFactory.cs   # اتبنت ومش مكتوبة في الأصل
 │   │   │   ├── 🟩 DbSeeder.cs
-│   │   │   ├── ⬜ ScanJobClaimer.cs   # raw SQL: claim / heartbeat / sweep (قسم 6.2 في الـ Spec)
+│   │   │   ├── 🟩 ScanJobClaimer.cs   # raw SQL: claim / heartbeat / sweep (قسم 6.2 في الـ Spec)
 │   │   │   ├── Configurations/
 │   │   │   │   ├── 🟩 UserConfiguration.cs
 │   │   │   │   ├── 🟩 RefreshTokenConfiguration.cs
@@ -265,7 +267,7 @@ rasid/backend/
 │   │   │   ├── ⬜ DomainExtractor.cs   # Public Suffix List (BD-52)
 │   │   │   └── ⬜ ScanCache.cs   # P2 اختياري (BD-15)
 │   │   ├── Ai/
-│   │   │   └── ⬜ AiGateway.cs   # HttpClient typed + headers + خريطة الأخطاء
+│   │   │   └── 🟩 AiGateway.cs   # HttpClient typed + headers + خريطة الأخطاء
 │   │   ├── Images/
 │   │   │   ├── ⬜ ImageInspector.cs   # magic bytes + header (BD-40/41)
 │   │   │   └── ⬜ TempFileStore.cs   # api-tmp بأسماء GUID
@@ -293,11 +295,11 @@ rasid/backend/
 │       │   ├── ⬜ InternalReportsController.cs   # /internal/reports (خارج Swagger العام)
 │       │   └── 🟩 (بدل HealthController.cs) MapHealthChecks في Program.cs: /health/live و/health/ready
 │       ├── HostedServices/
-│       │   ├── ⬜ ScanWorker.cs
-│       │   ├── ⬜ ScanSweeper.cs   # deadline → Failed ai_timeout
+│       │   ├── 🟩 ScanWorker.cs
+│       │   ├── 🟩 ScanSweeper.cs   # deadline → Failed ai_timeout
 │       │   ├── ⬜ JobScavenger.cs   # ملفات مؤقتة + Jobs قديمة
 │       │   ├── ⬜ AlertPublisher.cs   # Push للتنبيهات المستحقة
-│       │   └── ⬜ AiHealthProbe.cs   # لوج فقط
+│       │   └── 🟩 AiHealthProbe.cs   # لوج فقط
 │       ├── Middleware/
 │       │   ├── 🟩 ExceptionHandlingMiddleware.cs
 │       │   ├── 🟩 ErrorHttpMapping.cs   # اتبنت ومش مكتوبة في الأصل
@@ -331,9 +333,9 @@ rasid/backend/
     ├── ⬜ Rasid.Domain.Tests/
     │   └── 🟩 ScanTransitionsTests.cs
     ├── ⬜ Rasid.Application.Tests/
-    │   ├── ⬜ AiResultValidatorTests.cs
+    │   ├── 🟩 AiResultValidatorTests.cs
     │   ├── ⬜ AiErrorMappingTests.cs
-    │   ├── ⬜ ScanProcessorRetryTests.cs
+    │   ├── 🟩 ScanProcessorRetryTests.cs
     │   ├── ⬜ DedupKeyTests.cs
     │   ├── 🟩 PermissionsMatrixTests.cs
     │   ├── 🟩 MessagesTests.cs   # تطابق مفاتيح ar/en والـ placeholders (اتبنت ومش مكتوبة في الأصل، G2-P0)
@@ -354,11 +356,11 @@ rasid/backend/
         ├── 🟩 AuthorizationMatrixTests.cs   # فعليًا جوه AuthApiTests
         ├── 🟩 AuthLocalizationApiTests.cs   # مسار الـ Auth باللغتين على SQL Server (اتبنت ومش مكتوبة في الأصل، G2-P0)
         ├── 🟩 LocalizationMiddlewareTests.cs   # Accept-Language على pipeline صغير من غير DB (اتبنت ومش مكتوبة في الأصل، G2-P0)
-        ├── ⬜ ScanClaimConcurrencyTests.cs
-        ├── ⬜ ScanRecoveryTests.cs
-        ├── ⬜ CompletionTransactionTests.cs
-        ├── ⬜ CancelDeleteRaceTests.cs
-        ├── ⬜ DeadlineTests.cs
+        ├── 🟩 ScanClaimConcurrencyTests.cs
+        ├── 🟩 ScanRecoveryTests.cs
+        ├── 🟩 CompletionTransactionTests.cs
+        ├── 🟩 CancelDeleteRaceTests.cs
+        ├── 🟩 DeadlineTests.cs   # جوه ScanPipelineTests.cs
         ├── ⬜ ImageUploadTests.cs
         ├── ⬜ ReportsFlowTests.cs
         ├── ⬜ InternalReportsTests.cs
@@ -388,11 +390,11 @@ rasid/backend/
 
 - 🟩 **الاعتماديات:** `Domain` بلا اعتماديات ← `Application` يعتمد على `Domain` فقط (يستخدم `IAppDbContext` بدل الاعتماد على Infrastructure) ← `Infrastructure` و`Api` يعتمدان على `Application`.
 - 🟩 **لا Repositories:** الخدمات تستعلم عن `IAppDbContext` مباشرة (`AsNoTracking` للقراءة، و`Select` إلى DTO). الاستثناء الوحيد: الـ claim والـ sweep في `ScanJobClaimer` لأنهم raw SQL ذري.
-- ⬜ **التنفيذ الخلفي جوه نفس العملية:** `BackgroundService`s داخل `rasid-api` + جدول `ScanJobs` في SQL Server (H-02، BD-10). مفيش Hangfire ولا broker ولا Outbox.
-- ⬜ **الفحص مش بيتنفذ داخل الـ Request:** `POST /api/scans` بيكتب `Scans` + `ScanJobs` في معاملة واحدة ويرجّع `202`، والـ `ScanWorker` بيعالج.
-- ⬜ **فشل الـ AI مش بيرجع `5xx` للعميل:** بيظهر في `ScanResult.status = Failed` مع `error` (قسم 6.5 في الـ Spec).
-- ⬜ **الـ Backend بيتحقق من رد الـ AI** قبل الحفظ، وأي مخالفة = `Failed: internal_error` بدون retry (BD-24).
-- ⬜ **معاملة الإكمال واحدة:** تحديث الحالة + النتيجة + الأدلة + الـ Ledger + الـ fact + الـ Job (BD-50).
+- 🟩 **التنفيذ الخلفي جوه نفس العملية:** `BackgroundService`s داخل `rasid-api` + جدول `ScanJobs` في SQL Server (H-02، BD-10). مفيش Hangfire ولا broker ولا Outbox.
+- 🟩 **الفحص مش بيتنفذ داخل الـ Request:** `POST /api/scans` بيكتب `Scans` + `ScanJobs` في معاملة واحدة ويرجّع `202`، والـ `ScanWorker` بيعالج.
+- 🟩 **فشل الـ AI مش بيرجع `5xx` للعميل:** بيظهر في `ScanResult.status = Failed` مع `error` (قسم 6.5 في الـ Spec).
+- 🟩 **الـ Backend بيتحقق من رد الـ AI** قبل الحفظ، وأي مخالفة = `Failed: internal_error` بدون retry (BD-24).
+- ⬜ **(D4: اتنفذت في G3 بدون الـ Ledger والـ fact، ومؤجلين لـ G7) معاملة الإكمال واحدة:** تحديث الحالة + النتيجة + الأدلة + الـ Ledger + الـ fact + الـ Job (BD-50).
 - 🟩 **الـ Enums تُخزَّن نصوصًا** `nvarchar(20)` (`HasConversion<string>()`) لأن الـ DE بيقرأ `ScanTrendFacts` مباشرة (`'Scam'` و`'Dangerous'`)، وتُرسل في الـ JSON بالاسم. (للموجود)
 - 🟩 **المعرفات:** `Guid` لكل الجداول ما عدا جداول الاتجاهات الثلاثة والـ Ledger (`bigint identity`، DDL في الملحق ب هو المرجع). ردودها opaque strings.
 - 🟩 **الوقت:** `datetime2` بتوقيت UTC عبر `IClock`، والـ JSON ISO 8601 UTC.
@@ -453,7 +455,7 @@ await app.MigrateAndSeedAsync();                                                
 ```
 
 - 🟩 ضبط `Program.cs` (DI للطبقات، JWT، Authorization Policies، Serilog، Swagger بوثيقتين).
-- ⬜ ضبط `Program.cs` (ServiceKey، Rate Limiting، Hosted Services الخمسة).
+- ⬜ ضبط `Program.cs` (ServiceKey، Rate Limiting، Hosted Services الخمسة). **G3:** اتسجّل ScanWorker وScanSweeper وAiHealthProbe بإعداد `Workers:Enabled` (الافتراضي true).
 
 ---
 
@@ -782,34 +784,34 @@ await app.MigrateAndSeedAsync();                                                
 
 #### ⬜ `IScanJobClaimer` — Infrastructure
 
-- ⬜ `ClaimNextAsync(workerId)` (claim ذري `UPDLOCK, READPAST` + يحول الـ Scan لـ `Processing`)
-- ⬜ `HeartbeatAsync(jobId, workerId)` (يمدّد `LeaseUntil`)
-- ⬜ `ScheduleRetryAsync(jobId, delay)` (يرجّع `Queued`)
-- ⬜ `FailExpiredAsync()` (deadline عدّى ← `Failed ai_timeout`)
+- 🟩 `ClaimNextAsync(workerId)` (claim ذري `UPDLOCK, READPAST` + يحول الـ Scan لـ `Processing`)
+- 🟩 `HeartbeatAsync(jobId, workerId)` (يمدّد `LeaseUntil`)
+- 🟩 `ScheduleRetryAsync(jobId, workerId, delay, errorCode)` (يرجّع `Queued`)
+- 🟩 `FailExpiredAsync()` (deadline عدّى ← `Failed ai_timeout`)
 - ⬜ `PurgeFinishedAsync(olderThan)` (حذف Jobs المنتهية بعد 24 ساعة)
 
 #### ⬜ `IScanProcessor` — Application
 
-- ⬜ `ProcessAsync(job, ct)`: يقرأ المحتوى، يحسب مهلة HTTP = `min(25s/80s, المتبقي − 2s)`، ينادي `IAiGateway`، يتحقق بـ `IAiResultValidator`، ثم `Complete` أو `Fail` أو retry.
-- ⬜ قاعدة الـ retry: مرة واحدة، على `503` و`429` وخطأ اتصال فقط، وبشرط المتبقي ≥ 10s (نص/رابط) أو ≥ 30s (صورة).
+- 🟩 `ProcessAsync(job, workerId, ct)`: يقرأ المحتوى، يحسب مهلة HTTP = `min(25s/80s, المتبقي − 2s)`، ينادي `IAiGateway`، يتحقق بـ `IAiResultValidator`، ثم `Complete` أو `Fail` أو retry.
+- 🟩 قاعدة الـ retry: مرة واحدة، على `503` و`429` وخطأ اتصال فقط، وبشرط المتبقي ≥ 10s (نص/رابط) أو ≥ 30s (صورة).
 
 #### ⬜ `IAiGateway` — Infrastructure
 
-- ⬜ `AnalyzeTextAsync(content, requestId, timeout)` ← `POST /v1/analyze/text`
-- ⬜ `AnalyzeLinkAsync(url, requestId, timeout)` ← `POST /v1/analyze/link`
+- 🟩 `AnalyzeTextAsync(content, requestId, timeout)` ← `POST /v1/analyze/text`
+- 🟩 `AnalyzeLinkAsync(url, requestId, timeout)` ← `POST /v1/analyze/link`
 - ⬜ `AnalyzeImageAsync(stream, contentType, requestId, timeout)` ← `POST /v1/analyze/image` (multipart)
-- ⬜ `GetHealthAsync()` ← `GET /v1/health`
-- ⬜ الهيدرات: `X-Service-Key` و`X-Request-Id` (GUID لكل محاولة). **ممنوع** أي `userId` أو `scanId`.
-- ⬜ خريطة الأخطاء ترمي `AiCallException(code, retryable)` (جدول 10.4 في الـ Spec).
+- 🟩 `GetHealthAsync()` ← `GET /v1/health`
+- 🟩 الهيدرات: `X-Service-Key` و`X-Request-Id` (GUID لكل محاولة). **ممنوع** أي `userId` أو `scanId`.
+- 🟩 خريطة الأخطاء ترمي `AiCallException(code, retryable)` (جدول 10.4 في الـ Spec).
 
 #### ⬜ `IAiResultValidator` — Application
 
-- ⬜ `Validate(AiAnalysisResult, inputType)` (قواعد 10.3 في الـ Spec: enums، `confidence` في `[0,1]`، `category=null` مع `Unsure` فقط، أنواع وروابط المصادر، حدود الحقول، `ocrText` للصورة فقط)
+- 🟩 `Validate(AiAnalysisResult, inputType)` (قواعد 10.3 في الـ Spec: enums، `confidence` في `[0,1]`، `category=null` مع `Unsure` فقط، أنواع وروابط المصادر، حدود الحقول، `ocrText` للصورة فقط)
 
 #### ⬜ `IScanCompletionService` — Application
 
-- ⬜ `CompleteAsync(scanId, workerId, result)`: معاملة الإكمال (قسم 6.3). يرجّع `false` (بدون كتابة) لو الفحص اتلغى/اتحذف/الـ lease اتنقل/تكرار في الـ Ledger.
-- ⬜ `FailAsync(scanId, workerId, errorCode)`: `Failed` + تنظيف المحتوى والملف.
+- 🟩 (بدون الـ Ledger، D4) `CompleteAsync(scanId, workerId, result)`: معاملة الإكمال (قسم 6.3). يرجّع `false` (بدون كتابة) لو الفحص اتلغى/اتحذف/الـ lease اتنقل/تكرار في الـ Ledger.
+- 🟩 `FailAsync(scanId, workerId, errorCode)`: `Failed` + تنظيف المحتوى والملف.
 
 #### ⬜ `IScanCache` — Infrastructure (P2 اختياري)
 
@@ -888,21 +890,21 @@ await app.MigrateAndSeedAsync();                                                
 - ⬜ `Scans.DeadlineAt` = `CreatedAt` + 28s (نص/رابط) أو 85s (صورة)، أقل من حدود الـ polling (30s و90s).
 - ⬜ الـ Link بيتفحص مبدئيًا فقط عند الـ Backend، وكل SSRF عند `rasid-ai`.
 - ⬜ الفحص المكرر فحص جديد (مفيش دمج).
-- ⬜ `Pending`: حقول التحليل `null` والقوائم فاضية وكل `agents` = `Pending`. `Processing`: كل `agents` = `Running`. النهائي من الـ AI. **مفيش progress لكل وكيل في v1.**
-- ⬜ `Unsure` فحص ناجح (`Completed`) مش خطأ، وعدّاده في `unclassifiedCount` لما `category=null`.
+- 🟩 `Pending`: حقول التحليل `null` والقوائم فاضية وكل `agents` = `Pending`. `Processing`: كل `agents` = `Running`. النهائي من الـ AI. **مفيش progress لكل وكيل في v1.**
+- 🟩 `Unsure` فحص ناجح (`Completed`) مش خطأ، وعدّاده في `unclassifiedCount` لما `category=null`.
 - ⬜ رد OCR الفاضي (`Unsure`، `confidence=0`، كل الوكلاء `Skipped`) بيتقبل ويتكمل `Completed`.
 - ⬜ `ocrText` داخلي: ما بيترجعش للعميل ولا يتسجل.
-- ⬜ `Failed`/`Cancelled`: المحتوى والملف بيتمسحوا فورًا.
-- ⬜ الإلغاء خادمي بس (ما بيوقفش الـ AI)، والنتيجة المتأخرة بتتجاهل. إلغاء `Cancelled` مرة تانية `200`، وإلغاء `Completed`/`Failed` ← `409`.
+- 🟩 `Failed`/`Cancelled`: المحتوى والملف بيتمسحوا فورًا.
+- 🟩 الإلغاء خادمي بس (ما بيوقفش الـ AI)، والنتيجة المتأخرة بتتجاهل. إلغاء `Cancelled` مرة تانية `200`، وإلغاء `Completed`/`Failed` ← `409`.
 
 ### تنفيذ الـ Jobs
 
-- ⬜ claim ذري، lease 30s، heartbeat 10s، `maxAttempts = 2`، backoff 2s، تزامن 3 (نص/رابط حتى 2 + صورة 1).
-- ⬜ بعد الـ claim: لو `DeadlineAt` عدّى أو `AttemptCount > 2` ← `Failed` بدل التنفيذ.
-- ⬜ الـ sweeper كل 5s: أي فحص `Pending/Processing` عدّى `DeadlineAt` ← `Failed ai_timeout`.
-- ⬜ عند restart: الـ Jobs اللي lease بتاعها انتهى بتتسترد بنفس الـ claim، وتفشل لو الـ deadline عدّى.
+- 🟩 claim ذري، lease 30s، heartbeat 10s، `maxAttempts = 2`، backoff 2s، تزامن 3 (نص/رابط حتى 2 + صورة 1).
+- 🟩 بعد الـ claim: لو `DeadlineAt` عدّى أو `AttemptCount > 2` ← `Failed` بدل التنفيذ.
+- 🟩 الـ sweeper كل 5s: أي فحص `Pending/Processing` عدّى `DeadlineAt` ← `Failed ai_timeout`.
+- 🟩 عند restart: الـ Jobs اللي lease بتاعها انتهى بتتسترد بنفس الـ claim، وتفشل لو الـ deadline عدّى.
 - ⬜ الـ scavenger كل 5 دقايق: يمسح ملفات `api-tmp` اللي مالهاش Job صالح أو عدّى عليها 15 دقيقة، ويحذف Jobs المنتهية بعد 24 ساعة.
-- ⬜ ما فيش `scanId` ولا `userId` في أي طلب للـ AI.
+- 🟩 ما فيش `scanId` ولا `userId` في أي طلب للـ AI.
 
 ### البلاغات والمراجعة
 
@@ -1070,11 +1072,11 @@ await app.MigrateAndSeedAsync();                                                
 
 |     | الخدمة           | الدورة      | الوظيفة                                                                   |
 | --- | ---------------- | ----------- | ------------------------------------------------------------------------- |
-| ⬜  | `ScanWorker`     | ~1s لو فاضي | claim ← heartbeat 10s ← `ScanProcessor` (حتى 3 تزامن: 2 نص/رابط + 1 صورة) |
-| ⬜  | `ScanSweeper`    | 5s          | أي فحص عدّى `DeadlineAt` ← `Failed ai_timeout`                            |
+| 🟩  | `ScanWorker`     | ~1s لو فاضي | claim ← heartbeat 10s ← `ScanProcessor` (حتى 3 تزامن: 2 نص/رابط + 1 صورة) |
+| 🟩  | `ScanSweeper`    | 5s          | أي فحص عدّى `DeadlineAt` ← `Failed ai_timeout`                            |
 | ⬜  | `JobScavenger`   | 5 دقايق     | ملفات `api-tmp` اليتيمة (أو أقدم من 15 دقيقة)، وJobs المنتهية بعد 24 ساعة |
 | ⬜  | `AlertPublisher` | دقيقة       | Push للتنبيهات المستحقة (قسم 11)                                          |
-| ⬜  | `AiHealthProbe`  | 30s         | `GET /v1/health` للوج فقط. `degraded` ما بيمنعش استقبال الفحوصات          |
+| 🟩  | `AiHealthProbe`  | 30s         | `GET /v1/health` للوج فقط. `degraded` ما بيمنعش استقبال الفحوصات          |
 
 ### الـ Polling عند العملاء
 
@@ -1088,9 +1090,9 @@ await app.MigrateAndSeedAsync();                                                
 
 ### أولويات الـ Worker
 
-- ⬜ الـ deadline أولًا: لو الفحص عدّى `DeadlineAt` ما يتنفذش.
-- ⬜ مهلة HTTP للـ AI = `min(25s / 80s، المتبقي حتى الـ deadline − 2s)`.
-- ⬜ النتيجة المتأخرة (بعد الإلغاء/الحذف/تغيّر مالك الـ lease) بتتجاهل ولا تكتب شيء.
+- 🟩 الـ deadline أولًا: لو الفحص عدّى `DeadlineAt` ما يتنفذش.
+- 🟩 مهلة HTTP للـ AI = `min(25s / 80s، المتبقي حتى الـ deadline − 2s)`.
+- 🟩 النتيجة المتأخرة (بعد الإلغاء/الحذف/تغيّر مالك الـ lease) بتتجاهل ولا تكتب شيء.
 
 ---
 
@@ -1356,17 +1358,17 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | الفحص      | رابط فيه userinfo أو مش http/https                                                | `400 validation_error`                                                              |
 | 🟩  | الفحص      | نص أكبر من 4000                                                                   | `400`                                                                               |
 | ⬜  | الصور      | 11 MiB / نوع غلط / أبعاد أكبر من 4096 / animated                                  | `413` / `415` / `422` **قبل** إنشاء Scan                                            |
-| ⬜  | Worker     | Workers متوازيين على نفس الـ Job                                                  | claim واحد بس                                                                       |
-| ⬜  | Worker     | restart بعد claim                                                                 | الـ Job يتسترد أو يفشل بعد المحاولات/المهلة، ولا نتيجة تانية                        |
-| ⬜  | Worker     | deadline عدّى والفحص عالق                                                         | `Failed` بـ `ai_timeout`                                                            |
-| ⬜  | الإلغاء    | نتيجة AI بعد `Cancelled` أو الحذف                                                 | ما تكتبش شيء                                                                        |
+| 🟩  | Worker     | Workers متوازيين على نفس الـ Job                                                  | claim واحد بس                                                                       |
+| 🟩  | Worker     | restart بعد claim                                                                 | الـ Job يتسترد أو يفشل بعد المحاولات/المهلة، ولا نتيجة تانية                        |
+| 🟩  | Worker     | deadline عدّى والفحص عالق                                                         | `Failed` بـ `ai_timeout`                                                            |
+| 🟩  | الإلغاء    | نتيجة AI بعد `Cancelled` أو الحذف                                                 | ما تكتبش شيء                                                                        |
 | 🟩  | الإلغاء    | cancel على `Cancelled` / `Completed`                                              | `200` / `409`                                                                       |
 | ⬜  | الإكمال    | إكمال مكرر لنفس الفحص                                                             | الـ Ledger يمنع fact تاني                                                           |
-| ⬜  | الإكمال    | فشل في نص المعاملة                                                                | لا `Completed` ولا ledger ولا fact                                                  |
-| ⬜  | الـ AI     | وكيل `Failed` لكن الرد صالح                                                       | `Completed`                                                                         |
-| ⬜  | الـ AI     | رد غلط schema (`category=null` مع `Safe`...)                                      | `Failed: internal_error` بدون retry                                                 |
-| ⬜  | الـ AI     | `503` ثم نجاح                                                                     | retry مرة واحدة                                                                     |
-| ⬜  | الـ AI     | `504` / `pii_scrub_failed`                                                        | `Failed` بدون retry                                                                 |
+| 🟩  | الإكمال    | فشل في نص المعاملة                                                                | لا `Completed` ولا ledger ولا fact                                                  |
+| 🟩  | الـ AI     | وكيل `Failed` لكن الرد صالح                                                       | `Completed`                                                                         |
+| 🟩  | الـ AI     | رد غلط schema (`category=null` مع `Safe`...)                                      | `Failed: internal_error` بدون retry                                                 |
+| 🟩  | الـ AI     | `503` ثم نجاح                                                                     | retry مرة واحدة                                                                     |
+| 🟩  | الـ AI     | `504` / `pii_scrub_failed`                                                        | `Failed` بدون retry                                                                 |
 | ⬜  | الـ AI     | رد OCR فاضي (`confidence=0`، `Skipped`)                                           | `Completed`، `Unsure`                                                               |
 | ⬜  | البلاغ     | `scanId` و`text` معًا، أو `consentGiven=false`                                    | `400`                                                                               |
 | ⬜  | البلاغ     | بلاغ على فحص مش `Completed`                                                       | `409`                                                                               |
