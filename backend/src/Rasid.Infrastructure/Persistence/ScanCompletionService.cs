@@ -1,0 +1,129 @@
+using Microsoft.EntityFrameworkCore;
+using Rasid.Application.DTOs.Ai;
+using Rasid.Application.Interfaces;
+using Rasid.Domain.Entities;
+using Rasid.Domain.Enums;
+
+namespace Rasid.Infrastructure.Persistence;
+
+/// <summary>
+/// معاملة الإكمال (BD-50 من غير الـ Ledger في G3، D4). الخطوة الأولى UPDATE شرطي ذري:
+/// الفحص لسه Processing والـ Job لسه Running بنفس الـ WorkerId. لو صفر صفوف: مفيش كتابة.
+/// مفيش logger عمدًا (ما نسجلش أي محتوى).
+/// </summary>
+public sealed class ScanCompletionService : IScanCompletionService
+{
+    private readonly AppDbContext _db;
+    private readonly IClock _clock;
+
+    public ScanCompletionService(AppDbContext db, IClock clock)
+    {
+        _db = db;
+        _clock = clock;
+    }
+
+    public async Task<bool> CompleteAsync(Guid scanId, string workerId, ValidatedAiResult result, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentException.ThrowIfNullOrWhiteSpace(workerId);
+
+        var now = _clock.UtcNow;
+
+        await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
+
+        var updated = await _db.Scans
+            .Where(x => x.Id == scanId
+                && x.Status == ScanStatus.Processing
+                && _db.ScanJobs.Any(j => j.ScanId == x.Id && j.WorkerId == workerId && j.State == JobState.Running))
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(x => x.Status, ScanStatus.Completed)
+                      .SetProperty(x => x.CompletedAt, (DateTime?)now),
+                cancellationToken);
+
+        if (updated == 0)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return false;
+        }
+
+        _db.ScanResults.Add(ScanResult.Create(
+            scanId,
+            result.Verdict,
+            result.Category,
+            result.Confidence,
+            result.Summary,
+            result.Reasons,
+            result.Extracted,
+            result.Agents,
+            result.OcrText));
+
+        var ordinal = 0;
+
+        foreach (var source in result.Sources)
+        {
+            _db.Evidence.Add(Evidence.Create(scanId, source.Type, source.Title, source.Url, ordinal++));
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+
+        await _db.ScanJobs
+            .Where(j => j.ScanId == scanId && j.WorkerId == workerId && j.State == JobState.Running)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(x => x.State, JobState.Completed)
+                      .SetProperty(x => x.LeaseUntil, (DateTime?)null)
+                      .SetProperty(x => x.WorkerId, (string?)null)
+                      .SetProperty(x => x.TempFileRef, (string?)null)
+                      .SetProperty(x => x.UpdatedAt, now),
+                cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+
+        return true;
+    }
+
+    public async Task<bool> FailAsync(Guid scanId, string workerId, string errorCode, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workerId);
+
+        if (string.IsNullOrWhiteSpace(errorCode) || errorCode.Length > Scan.MaxErrorCodeLength)
+        {
+            throw new ArgumentException($"Error code is required and at most {Scan.MaxErrorCodeLength} characters.", nameof(errorCode));
+        }
+
+        var now = _clock.UtcNow;
+
+        await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
+
+        var updated = await _db.Scans
+            .Where(x => x.Id == scanId
+                && x.Status == ScanStatus.Processing
+                && _db.ScanJobs.Any(j => j.ScanId == x.Id && j.WorkerId == workerId && j.State == JobState.Running))
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(x => x.Status, ScanStatus.Failed)
+                      .SetProperty(x => x.ErrorCode, (string?)errorCode)
+                      .SetProperty(x => x.Content, (string?)null)
+                      .SetProperty(x => x.TempFileRef, (string?)null),
+                cancellationToken);
+
+        if (updated == 0)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return false;
+        }
+
+        await _db.ScanJobs
+            .Where(j => j.ScanId == scanId && j.WorkerId == workerId && j.State == JobState.Running)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(x => x.State, JobState.Failed)
+                      .SetProperty(x => x.LastErrorCode, (string?)errorCode)
+                      .SetProperty(x => x.LeaseUntil, (DateTime?)null)
+                      .SetProperty(x => x.WorkerId, (string?)null)
+                      .SetProperty(x => x.TempFileRef, (string?)null)
+                      .SetProperty(x => x.UpdatedAt, now),
+                cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+
+        return true;
+    }
+}
