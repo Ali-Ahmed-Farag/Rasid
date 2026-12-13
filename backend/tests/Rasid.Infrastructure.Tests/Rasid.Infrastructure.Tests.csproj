@@ -18,7 +18,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
     <PackageReference Include="FluentAssertions" />
-    <PackageReference Include="WireMock.Net" />
+    <PackageReference Include="WireMock.Net.Minimal" />
   </ItemGroup>
 
   <ItemGroup>
