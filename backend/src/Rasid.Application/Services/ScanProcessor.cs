@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Rasid.Application.Common;
 using Rasid.Application.Common.Exceptions;
 using Rasid.Application.DTOs.Ai;
+using Rasid.Application.DTOs.Images;
 using Rasid.Application.Interfaces;
 using Rasid.Application.Options;
 using Rasid.Domain.Enums;
@@ -11,13 +12,17 @@ namespace Rasid.Application.Services;
 /// <summary>
 /// منطق معالجة الفحص (Spec 10.2 وBD-12 وBD-13). مفيش logger عمدًا (ما نسجلش أي محتوى).
 /// مهلة النداء = min(مهلة الـ AI، المتبقي حتى الـ deadline − ثانيتين). الـ retry مرة واحدة،
-/// على الأخطاء القابلة للإعادة بس، وبشرط المتبقي ≥ 10 ثواني.
+/// على الأخطاء القابلة للإعادة بس، وبشرط المتبقي ≥ 10 ثواني (30 للصور).
 /// </summary>
 public sealed class ScanProcessor : IScanProcessor
 {
     private static readonly TimeSpan DeadlineReserve = TimeSpan.FromSeconds(2);
 
     private static readonly TimeSpan MinRemainingForRetry = TimeSpan.FromSeconds(10);
+
+    private static readonly TimeSpan MinRemainingForImageRetry = TimeSpan.FromSeconds(30);
+
+    private const int ImageHeaderLength = 12;
 
     private readonly IAiGateway _gateway;
     private readonly IAiResultValidator _validator;
@@ -26,6 +31,7 @@ public sealed class ScanProcessor : IScanProcessor
     private readonly IClock _clock;
     private readonly ScanOptions _scanOptions;
     private readonly AiOptions _aiOptions;
+    private readonly ITempFileStore _tempFiles;
 
     public ScanProcessor(
         IAiGateway gateway,
@@ -34,7 +40,8 @@ public sealed class ScanProcessor : IScanProcessor
         IScanJobClaimer claimer,
         IClock clock,
         IOptions<ScanOptions> scanOptions,
-        IOptions<AiOptions> aiOptions)
+        IOptions<AiOptions> aiOptions,
+        ITempFileStore tempFiles)
     {
         _gateway = gateway;
         _validator = validator;
@@ -43,6 +50,7 @@ public sealed class ScanProcessor : IScanProcessor
         _clock = clock;
         _scanOptions = scanOptions.Value;
         _aiOptions = aiOptions.Value;
+        _tempFiles = tempFiles;
     }
 
     public async Task ProcessAsync(ClaimedJob job, string workerId, CancellationToken cancellationToken = default)
@@ -50,14 +58,16 @@ public sealed class ScanProcessor : IScanProcessor
         ArgumentNullException.ThrowIfNull(job);
         ArgumentException.ThrowIfNullOrWhiteSpace(workerId);
 
-        // الصور في G4.
-        if (job.InputType == InputType.Image || string.IsNullOrWhiteSpace(job.Content))
+        var isImage = job.InputType == InputType.Image;
+        var input = isImage ? job.TempFileRef : job.Content;
+
+        if (string.IsNullOrWhiteSpace(input))
         {
             await FailAsync(job, workerId, ErrorCodes.InternalError, cancellationToken);
             return;
         }
 
-        var timeout = TimeSpan.FromSeconds(_aiOptions.TimeoutTextSeconds);
+        var timeout = TimeSpan.FromSeconds(isImage ? _aiOptions.TimeoutImageSeconds : _aiOptions.TimeoutTextSeconds);
         var budget = job.DeadlineAt - _clock.UtcNow - DeadlineReserve;
 
         if (budget < timeout)
@@ -78,9 +88,12 @@ public sealed class ScanProcessor : IScanProcessor
             // GUID جديد لكل محاولة (BD-21). ممنوع أي scanId أو userId.
             var requestId = Guid.NewGuid();
 
-            raw = job.InputType == InputType.Link
-                ? await _gateway.AnalyzeLinkAsync(job.Content, requestId, timeout, cancellationToken)
-                : await _gateway.AnalyzeTextAsync(job.Content, requestId, timeout, cancellationToken);
+            raw = job.InputType switch
+            {
+                InputType.Image => await AnalyzeImageAsync(input, requestId, timeout, cancellationToken),
+                InputType.Link => await _gateway.AnalyzeLinkAsync(input, requestId, timeout, cancellationToken),
+                _ => await _gateway.AnalyzeTextAsync(input, requestId, timeout, cancellationToken),
+            };
         }
         catch (AiCallException ex)
         {
@@ -114,13 +127,30 @@ public sealed class ScanProcessor : IScanProcessor
         await _completion.CompleteAsync(job.ScanId, workerId, validated, cancellationToken);
     }
 
+    // ملف ناقص أو مش مقروء بيرمي، وبيتحول فوق لـ internal_error من غير retry.
+    private async Task<AiAnalysisResult> AnalyzeImageAsync(
+        string fileRef,
+        Guid requestId,
+        TimeSpan timeout,
+        CancellationToken cancellationToken)
+    {
+        await using var image = _tempFiles.OpenRead(fileRef);
+
+        var header = new byte[ImageHeaderLength];
+        var read = await image.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken);
+        var contentType = ImageFormatExtensions.DetectFromHeader(header.AsSpan(0, read)).ToContentType();
+        image.Position = 0;
+
+        return await _gateway.AnalyzeImageAsync(image, contentType, requestId, timeout, cancellationToken);
+    }
+
     private async Task HandleAiFailureAsync(ClaimedJob job, string workerId, AiCallException ex, CancellationToken cancellationToken)
     {
         var remaining = job.DeadlineAt - _clock.UtcNow;
 
         var canRetry = ex.Retryable
             && job.AttemptCount < _scanOptions.MaxAttempts
-            && remaining >= MinRemainingForRetry;
+            && remaining >= (job.InputType == InputType.Image ? MinRemainingForImageRetry : MinRemainingForRetry);
 
         if (canRetry)
         {

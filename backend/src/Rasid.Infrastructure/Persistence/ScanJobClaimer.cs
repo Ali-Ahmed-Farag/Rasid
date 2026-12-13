@@ -24,8 +24,12 @@ public sealed class ScanJobClaimer : IScanJobClaimer
         WITH candidate AS (
             SELECT TOP (1) *
             FROM dbo.ScanJobs WITH (ROWLOCK, UPDLOCK, READPAST)
-            WHERE (State = N'Queued' AND NextAttemptAt <= @now)
-               OR (State = N'Running' AND LeaseUntil < @now)
+            WHERE ((State = N'Queued' AND NextAttemptAt <= @now)
+                OR (State = N'Running' AND LeaseUntil < @now))
+              -- مهمة الصورة هي اللي ليها TempFileRef طول ما هي Queued أو Running.
+              AND (@filter = 0
+                OR (@filter = 1 AND TempFileRef IS NOT NULL)
+                OR (@filter = 2 AND TempFileRef IS NULL))
             ORDER BY NextAttemptAt
         )
         UPDATE candidate
@@ -86,11 +90,14 @@ public sealed class ScanJobClaimer : IScanJobClaimer
         _tempFiles = tempFiles;
     }
 
-    public async Task<ClaimedJob?> ClaimNextAsync(string workerId, CancellationToken cancellationToken = default)
+    public async Task<ClaimedJob?> ClaimNextAsync(
+        string workerId,
+        ClaimFilter filter = ClaimFilter.Any,
+        CancellationToken cancellationToken = default)
     {
         for (var i = 0; i < MaxClaimIterations; i++)
         {
-            var (job, skipped) = await TryClaimOnceAsync(workerId, cancellationToken);
+            var (job, skipped) = await TryClaimOnceAsync(workerId, filter, cancellationToken);
 
             if (job is not null)
             {
@@ -168,7 +175,10 @@ public sealed class ScanJobClaimer : IScanJobClaimer
         return count;
     }
 
-    private async Task<(ClaimedJob? Job, bool Skipped)> TryClaimOnceAsync(string workerId, CancellationToken cancellationToken)
+    private async Task<(ClaimedJob? Job, bool Skipped)> TryClaimOnceAsync(
+        string workerId,
+        ClaimFilter filter,
+        CancellationToken cancellationToken)
     {
         var now = _clock.UtcNow;
         var lease = now.AddSeconds(_options.LeaseSeconds);
@@ -182,7 +192,8 @@ public sealed class ScanJobClaimer : IScanJobClaimer
             ClaimSql,
             ("@now", now),
             ("@lease", lease),
-            ("@worker", workerId)))
+            ("@worker", workerId),
+            ("@filter", (int)filter)))
         {
             await using var reader = await claim.ExecuteReaderAsync(cancellationToken);
 

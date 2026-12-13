@@ -72,7 +72,7 @@ public sealed class ScanProcessorRetryTests
     {
         public List<(TimeSpan Delay, string Code)> Retries { get; } = new();
 
-        public Task<ClaimedJob?> ClaimNextAsync(string workerId, CancellationToken cancellationToken = default) =>
+        public Task<ClaimedJob?> ClaimNextAsync(string workerId, ClaimFilter filter = ClaimFilter.Any, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<bool> HeartbeatAsync(Guid jobId, string workerId, CancellationToken cancellationToken = default) =>
@@ -88,6 +88,25 @@ public sealed class ScanProcessorRetryTests
             throw new NotSupportedException();
     }
 
+    private sealed class FakeFiles : ITempFileStore
+    {
+        public bool Missing { get; set; }
+
+        public Stream OpenRead(string fileRef) => Missing
+            ? throw new FileNotFoundException()
+            : new MemoryStream(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13 });
+
+        public Task<string> SaveAsync(Stream content, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task DeleteAsync(string fileRef, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>> ListOrphansAsync(DateTime olderThanUtc, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+    }
+
+    private static ClaimedJob ImageJob(int attempt = 1, int remainingSeconds = 85) =>
+        new(Guid.NewGuid(), Guid.NewGuid(), InputType.Image, null, "file-ref", Now.AddSeconds(remainingSeconds), attempt);
+
     private static AiAnalysisResult ValidRaw(string factResearcher = "Succeeded") => new(
         "Safe",
         "Normal",
@@ -102,7 +121,12 @@ public sealed class ScanProcessorRetryTests
     private static ClaimedJob Job(int attempt = 1, int remainingSeconds = 28, InputType type = InputType.Text, string? content = "hello") =>
         new(Guid.NewGuid(), Guid.NewGuid(), type, content, null, Now.AddSeconds(remainingSeconds), attempt);
 
-    private static ScanProcessor Make(FakeGateway gateway, FakeCompletion completion, FakeClaimer claimer, IAiResultValidator? validator = null) =>
+    private static ScanProcessor Make(
+        FakeGateway gateway,
+        FakeCompletion completion,
+        FakeClaimer claimer,
+        IAiResultValidator? validator = null,
+        FakeFiles? files = null) =>
         new(
             gateway,
             validator ?? new AiResultValidator(),
@@ -110,7 +134,8 @@ public sealed class ScanProcessorRetryTests
             claimer,
             new FakeClock(),
             MsOptions.Create(new ScanOptions()),
-            MsOptions.Create(new AiOptions()));
+            MsOptions.Create(new AiOptions()),
+            files ?? new FakeFiles());
 
     private static Task<AiAnalysisResult> Throw(AiCallException ex) => Task.FromException<AiAnalysisResult>(ex);
 
@@ -281,14 +306,52 @@ public sealed class ScanProcessorRetryTests
     }
 
     [Fact]
-    public async Task Image_jobs_are_not_supported_before_g4_and_fail_as_internal_error()
+    public async Task Image_job_sends_the_file_with_the_detected_content_type_and_80s_timeout()
     {
         var gateway = new FakeGateway();
         var completion = new FakeCompletion();
 
-        await Make(gateway, completion, new FakeClaimer()).ProcessAsync(Job(type: InputType.Image, content: null), Worker);
+        await Make(gateway, completion, new FakeClaimer()).ProcessAsync(ImageJob(), Worker);
+
+        gateway.Calls.Should().ContainSingle().Which.Should().Be(("image", TimeSpan.FromSeconds(80), "image/png"));
+        completion.Completed.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Missing_temp_file_fails_as_internal_error_without_retry()
+    {
+        var gateway = new FakeGateway();
+        var completion = new FakeCompletion();
+        var claimer = new FakeClaimer();
+
+        await Make(gateway, completion, claimer, files: new FakeFiles { Missing = true }).ProcessAsync(ImageJob(), Worker);
 
         completion.Failed.Should().Equal(ErrorCodes.InternalError);
+        claimer.Retries.Should().BeEmpty();
         gateway.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Image_job_without_a_file_reference_fails_as_internal_error()
+    {
+        var completion = new FakeCompletion();
+
+        await Make(new FakeGateway(), completion, new FakeClaimer())
+            .ProcessAsync(Job(type: InputType.Image, content: null), Worker);
+
+        completion.Failed.Should().Equal(ErrorCodes.InternalError);
+    }
+
+    [Theory]
+    [InlineData(30, true)]
+    [InlineData(29, false)]
+    public async Task Image_retry_needs_thirty_seconds_left(int remaining, bool retried)
+    {
+        var gateway = new FakeGateway { Respond = () => Throw(new AiCallException(ErrorCodes.AiUnavailable, true, "x")) };
+        var claimer = new FakeClaimer();
+
+        await Make(gateway, new FakeCompletion(), claimer).ProcessAsync(ImageJob(remainingSeconds: remaining), Worker);
+
+        claimer.Retries.Count.Should().Be(retried ? 1 : 0);
     }
 }

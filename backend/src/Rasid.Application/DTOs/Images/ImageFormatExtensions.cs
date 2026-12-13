@@ -28,4 +28,25 @@ public static class ImageFormatExtensions
             _ => false,
         };
     }
+
+    /// <summary>النوع من الـ magic bytes (أول 12 بايت). للملفات اللي عدّت الفحص قبل كده.</summary>
+    public static ImageFormat DetectFromHeader(ReadOnlySpan<byte> header)
+    {
+        if (header.Length >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF)
+        {
+            return ImageFormat.Jpeg;
+        }
+
+        if (header.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }))
+        {
+            return ImageFormat.Png;
+        }
+
+        if (header.Length >= 12 && header[..4].SequenceEqual("RIFF"u8) && header.Slice(8, 4).SequenceEqual("WEBP"u8))
+        {
+            return ImageFormat.WebP;
+        }
+
+        return ImageFormat.Unknown;
+    }
 }

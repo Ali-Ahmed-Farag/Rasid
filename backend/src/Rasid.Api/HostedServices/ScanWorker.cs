@@ -6,7 +6,7 @@ using Rasid.Application.Options;
 namespace Rasid.Api.HostedServices;
 
 /// <summary>
-/// بيشغّل ConcurrencyText حلقات: claim ← heartbeat ← ScanProcessor. مفيش محتوى في اللوج
+/// بيشغّل ConcurrencyText حلقات للنص والرابط وConcurrencyImage (= 1) للصور: claim ← heartbeat ← ScanProcessor. مفيش محتوى في اللوج
 /// (errorCode بس من قائمة السماح)، والاستثناءات نفسها مش بتتسجل.
 /// </summary>
 public sealed class ScanWorker : BackgroundService
@@ -36,22 +36,24 @@ public sealed class ScanWorker : BackgroundService
         }
 
         var prefix = $"{machine}-{Guid.NewGuid().ToString("N")[..8]}";
-        var count = Math.Max(1, _options.ConcurrencyText);
+        // حلقات منفصلة: الصورة المستنية ما تتعملهاش claim، والنص ما يتعطلش وراها.
+        var filters = Enumerable.Repeat(ClaimFilter.TextAndLink, Math.Max(1, _options.ConcurrencyText))
+            .Concat(Enumerable.Repeat(ClaimFilter.Image, Math.Max(1, _options.ConcurrencyImage)));
 
-        var loops = Enumerable.Range(0, count)
-            .Select(i => Task.Run(() => RunLoopAsync($"{prefix}-{i}", stoppingToken), CancellationToken.None))
+        var loops = filters
+            .Select((filter, i) => Task.Run(() => RunLoopAsync($"{prefix}-{i}", filter, stoppingToken), CancellationToken.None))
             .ToArray();
 
         return Task.WhenAll(loops);
     }
 
-    private async Task RunLoopAsync(string workerId, CancellationToken stoppingToken)
+    private async Task RunLoopAsync(string workerId, ClaimFilter filter, CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                if (!await RunOnceAsync(workerId, stoppingToken))
+                if (!await RunOnceAsync(workerId, filter, stoppingToken))
                 {
                     await Task.Delay(IdleDelay, stoppingToken);
                 }
@@ -77,12 +79,12 @@ public sealed class ScanWorker : BackgroundService
     }
 
     /// <summary>true لو اشتغل على مهمة، false لو مفيش حاجة جاهزة.</summary>
-    private async Task<bool> RunOnceAsync(string workerId, CancellationToken stoppingToken)
+    private async Task<bool> RunOnceAsync(string workerId, ClaimFilter filter, CancellationToken stoppingToken)
     {
         using var scope = _scopes.CreateScope();
 
         var claimer = scope.ServiceProvider.GetRequiredService<IScanJobClaimer>();
-        var job = await claimer.ClaimNextAsync(workerId, stoppingToken);
+        var job = await claimer.ClaimNextAsync(workerId, filter, stoppingToken);
 
         if (job is null)
         {
