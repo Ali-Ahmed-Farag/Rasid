@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Rasid.Application.Interfaces;
 using Rasid.Application.Options;
 using Rasid.Infrastructure.Ai;
+using Rasid.Infrastructure.Images;
 using Rasid.Infrastructure.Persistence;
 using Rasid.Infrastructure.Services;
 
@@ -34,6 +35,8 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IImageInspector, ImageInspector>();
+        services.AddSingleton<ITempFileStore, TempFileStore>();
 
         // المهلة بتتحدد لكل نداء (في AiGateway) حسب الوقت المتبقي للـ deadline، فمهلة الـ HttpClient نفسها مفتوحة.
         services.AddHttpClient<IAiGateway, AiGateway>((provider, client) =>
