@@ -26,6 +26,7 @@ public static class RasidServiceCollectionExtensions
         services.AddOptions<SeedOptions>().Configure<IConfiguration>(ConfigureSeedOptions);
         services.AddOptions<ScanOptions>().Configure<IConfiguration>(ConfigureScanOptions);
         services.AddOptions<AiOptions>().Configure<IConfiguration>(ConfigureAiOptions);
+        services.AddOptions<ImageOptions>().Configure<IConfiguration>(ConfigureImageOptions);
 
         // D7: الـ Workers بتتقفل في الاختبارات بـ Workers:Enabled=false.
         if (configuration.GetValue("Workers:Enabled", true))
@@ -101,6 +102,17 @@ public static class RasidServiceCollectionExtensions
         if (int.TryParse(configuration["RASID_AI_TIMEOUT_IMAGE_S"], out var imageSeconds))
         {
             options.TimeoutImageSeconds = imageSeconds;
+        }
+    }
+
+    private static void ConfigureImageOptions(ImageOptions options, IConfiguration configuration)
+    {
+        configuration.GetSection(ImageOptions.SectionName).Bind(options);
+
+        var tempDir = configuration["RASID_TEMP_DIR"];
+        if (!string.IsNullOrWhiteSpace(tempDir))
+        {
+            options.TempDir = tempDir;
         }
     }
 
