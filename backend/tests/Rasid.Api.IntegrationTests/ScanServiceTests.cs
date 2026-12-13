@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Rasid.Api.IntegrationTests.Fixtures;
+using Rasid.Api.IntegrationTests.TestSupport;
 using Rasid.Application.Common;
 using Rasid.Application.Common.Exceptions;
 using Rasid.Application.DTOs.Scans;
@@ -12,6 +13,7 @@ using Rasid.Application.Validators;
 using Rasid.Domain.Entities;
 using Rasid.Domain.Enums;
 using Rasid.Domain.ValueObjects;
+using Rasid.Infrastructure.Images;
 using Rasid.Infrastructure.Persistence;
 
 namespace Rasid.Api.IntegrationTests;
@@ -32,10 +34,12 @@ public sealed class ScanServiceTests : IClassFixture<SqlServerFixture>
             db,
             new StubCurrentUser(userId),
             new StubClock(now ?? Now),
-            new ScanCanceller(db, new StubClock(now ?? Now)),
+            new ScanCanceller(db, new StubClock(now ?? Now), TestFiles.Store),
             Microsoft.Extensions.Options.Options.Create(new ScanOptions()),
             new CreateScanRequestValidator(),
-            new PageQueryValidator());
+            new PageQueryValidator(),
+            new ImageInspector(Microsoft.Extensions.Options.Options.Create(new ImageOptions())),
+            TestFiles.Store);
 
     private static async Task<User> SeedUserAsync(string connectionString, string email)
     {

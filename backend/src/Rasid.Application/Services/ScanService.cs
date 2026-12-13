@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Rasid.Application.Common;
 using Rasid.Application.Common.Exceptions;
+using Rasid.Application.DTOs.Images;
 using Rasid.Application.DTOs.Scans;
 using Rasid.Application.Interfaces;
 using Rasid.Application.Localization;
@@ -16,7 +17,7 @@ using Rasid.Domain.ValueObjects;
 namespace Rasid.Application.Services;
 
 /// <summary>
-/// Scan creation (text/link), retrieval, listing, cancellation, and deletion.
+/// Scan creation (text/link/image), retrieval, listing, cancellation, and deletion.
 /// Intentionally has no logger so scan content is never written to logs (BD-84).
 /// </summary>
 public sealed class ScanService : IScanService
@@ -28,6 +29,8 @@ public sealed class ScanService : IScanService
     private readonly ScanOptions _options;
     private readonly IValidator<CreateScanRequest> _createValidator;
     private readonly IValidator<PageQuery> _pageValidator;
+    private readonly IImageInspector _imageInspector;
+    private readonly ITempFileStore _tempFiles;
 
     public ScanService(
         IAppDbContext db,
@@ -36,7 +39,9 @@ public sealed class ScanService : IScanService
         IScanCanceller canceller,
         IOptions<ScanOptions> options,
         IValidator<CreateScanRequest> createValidator,
-        IValidator<PageQuery> pageValidator)
+        IValidator<PageQuery> pageValidator,
+        IImageInspector imageInspector,
+        ITempFileStore tempFiles)
     {
         _db = db;
         _currentUser = currentUser;
@@ -45,6 +50,8 @@ public sealed class ScanService : IScanService
         _options = options.Value;
         _createValidator = createValidator;
         _pageValidator = pageValidator;
+        _imageInspector = imageInspector;
+        _tempFiles = tempFiles;
     }
 
     public async Task<ScanAcceptedDto> CreateAsync(CreateScanRequest request, CancellationToken cancellationToken = default)
@@ -68,6 +75,54 @@ public sealed class ScanService : IScanService
         await transaction.CommitAsync(cancellationToken);
 
         return new ScanAcceptedDto(scan.Id, scan.Status, scan.InputType, scan.CreatedAt);
+    }
+
+    public async Task<ScanAcceptedDto> CreateImageAsync(ImageUpload upload, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(upload);
+
+        var userId = RequireUserId();
+        var start = upload.Content.Position;
+
+        var inspection = await _imageInspector.InspectAsync(
+            upload.Content,
+            upload.Length,
+            upload.ContentType,
+            upload.FileName,
+            cancellationToken);
+
+        if (!inspection.IsValid)
+        {
+            var code = inspection.ErrorCode ?? ErrorCodes.InternalError;
+            throw new AppException(code, Messages.Get(code));
+        }
+
+        // الفحص قرا الـ header بس، فنرجع لأول الملف قبل الحفظ.
+        upload.Content.Position = start;
+
+        var fileRef = await _tempFiles.SaveAsync(upload.Content, cancellationToken);
+
+        try
+        {
+            var now = _clock.UtcNow;
+            var scan = Scan.Create(userId, InputType.Image, null, fileRef, now, now.AddSeconds(_options.DeadlineImageSeconds));
+            var job = ScanJob.Create(scan.Id, fileRef, now);
+
+            await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
+
+            _db.Scans.Add(scan);
+            _db.ScanJobs.Add(job);
+
+            await _db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return new ScanAcceptedDto(scan.Id, scan.Status, scan.InputType, scan.CreatedAt);
+        }
+        catch
+        {
+            await _tempFiles.DeleteAsync(fileRef, CancellationToken.None);
+            throw;
+        }
     }
 
     public async Task<ScanResultDto> GetAsync(Guid id, CancellationToken cancellationToken = default)
@@ -132,12 +187,19 @@ public sealed class ScanService : IScanService
             throw new NotFoundException();
         }
 
+        var fileRef = scan.TempFileRef;
+
         // Cancel the job first, then remove the scan (cascade deletes Result, Evidence, and Job).
         scan.Job?.Cancel(_clock.UtcNow);
         _db.Scans.Remove(scan);
 
         await _db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+
+        if (fileRef is not null)
+        {
+            await _tempFiles.DeleteAsync(fileRef, CancellationToken.None);
+        }
     }
 
     public async Task<ScanResultDto> CancelAsync(Guid id, CancellationToken cancellationToken = default)

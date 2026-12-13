@@ -18,7 +18,7 @@ public sealed class ScanCancelRaceTests : IClassFixture<SqlServerFixture>
         _fixture = fixture;
     }
 
-    private static ScanCanceller Canceller(AppDbContext db, ClaimerClock clock) => new(db, clock);
+    private static ScanCanceller Canceller(AppDbContext db, ClaimerClock clock) => new(db, clock, TestFiles.Store);
 
     [Fact]
     public async Task Cancel_after_completion_never_overwrites_the_completed_scan()
