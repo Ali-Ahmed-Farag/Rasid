@@ -29,6 +29,9 @@ internal sealed class ScriptedAiGateway : IAiGateway
     public Task<AiAnalysisResult> AnalyzeLinkAsync(string url, Guid requestId, TimeSpan timeout, CancellationToken cancellationToken = default) =>
         _handler(Interlocked.Increment(ref _calls), timeout, cancellationToken);
 
+    public Task<AiAnalysisResult> AnalyzeImageAsync(Stream image, string contentType, Guid requestId, TimeSpan timeout, CancellationToken cancellationToken = default) =>
+        _handler(Interlocked.Increment(ref _calls), timeout, cancellationToken);
+
     public Task<AiHealthDto> GetHealthAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(new AiHealthDto("ok", "stub"));
 }
