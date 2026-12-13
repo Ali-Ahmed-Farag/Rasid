@@ -1,5 +1,6 @@
 using Rasid.Application.DTOs.Ai;
 using Rasid.Application.DTOs.Scans;
+using Rasid.Application.Interfaces;
 using Rasid.Domain.Enums;
 using Rasid.Domain.ValueObjects;
 using Rasid.Infrastructure.Persistence;
@@ -8,7 +9,8 @@ namespace Rasid.Api.IntegrationTests.TestSupport;
 
 internal static class CompletionHarness
 {
-    public static ScanCompletionService CreateCompletion(AppDbContext context, ClaimerClock clock) => new(context, clock);
+    public static ScanCompletionService CreateCompletion(AppDbContext context, ClaimerClock clock, ITempFileStore? files = null) =>
+        new(context, clock, files ?? TestFiles.Store);
 
     public static ValidatedAiResult SampleResult(int sourcesCount = 2)
     {

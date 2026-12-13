@@ -23,8 +23,12 @@ internal static class ClaimerHarness
 {
     public static readonly DateTime Start = new(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc);
 
-    public static ScanJobClaimer Create(AppDbContext context, ClaimerClock clock, ScanOptions? options = null) =>
-        new(context, clock, MsOptions.Create(options ?? new ScanOptions()));
+    public static ScanJobClaimer Create(
+        AppDbContext context,
+        ClaimerClock clock,
+        ScanOptions? options = null,
+        ITempFileStore? files = null) =>
+        new(context, clock, MsOptions.Create(options ?? new ScanOptions()), files ?? TestFiles.Store);
 
     public static async Task<Guid> SeedUserAsync(string connectionString)
     {

@@ -58,11 +58,11 @@ public sealed class ScanJobClaimer : IScanJobClaimer
         """;
 
     private const string FailExpiredSql = """
-        DECLARE @failed TABLE (Id uniqueidentifier);
+        DECLARE @failed TABLE (Id uniqueidentifier, TempFileRef nvarchar(100));
 
         UPDATE dbo.Scans
         SET Status = N'Failed', ErrorCode = @code, Content = NULL, TempFileRef = NULL
-        OUTPUT inserted.Id INTO @failed
+        OUTPUT inserted.Id, deleted.TempFileRef INTO @failed
         WHERE Status IN (N'Pending', N'Processing') AND DeadlineAt < @now;
 
         UPDATE j
@@ -70,18 +70,20 @@ public sealed class ScanJobClaimer : IScanJobClaimer
         FROM dbo.ScanJobs j INNER JOIN @failed f ON f.Id = j.ScanId
         WHERE j.State IN (N'Queued', N'Running');
 
-        SELECT COUNT(*) FROM @failed;
+        SELECT TempFileRef FROM @failed;
         """;
 
     private readonly AppDbContext _db;
     private readonly IClock _clock;
     private readonly ScanOptions _options;
+    private readonly ITempFileStore _tempFiles;
 
-    public ScanJobClaimer(AppDbContext db, IClock clock, IOptions<ScanOptions> options)
+    public ScanJobClaimer(AppDbContext db, IClock clock, IOptions<ScanOptions> options, ITempFileStore tempFiles)
     {
         _db = db;
         _clock = clock;
         _options = options.Value;
+        _tempFiles = tempFiles;
     }
 
     public async Task<ClaimedJob?> ClaimNextAsync(string workerId, CancellationToken cancellationToken = default)
@@ -140,9 +142,28 @@ public sealed class ScanJobClaimer : IScanJobClaimer
             ("@code", ErrorCodes.AiTimeout),
             ("@now", now));
 
-        var count = Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken));
+        var count = 0;
+        var fileRefs = new List<string>();
+
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+        {
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                count++;
+
+                if (!reader.IsDBNull(0))
+                {
+                    fileRefs.Add(reader.GetString(0));
+                }
+            }
+        }
 
         await transaction.CommitAsync(cancellationToken);
+
+        foreach (var fileRef in fileRefs)
+        {
+            await _tempFiles.DeleteAsync(fileRef, CancellationToken.None);
+        }
 
         return count;
     }
@@ -191,6 +212,7 @@ public sealed class ScanJobClaimer : IScanJobClaimer
         {
             await ExecuteAsync(transaction, DiscardClaimedSql, ("@jobId", row.JobId), ("@now", now));
             await transaction.CommitAsync(cancellationToken);
+            await DeleteTempFileAsync(row.TempFileRef);
             return (null, true);
         }
 
@@ -210,6 +232,7 @@ public sealed class ScanJobClaimer : IScanJobClaimer
                 ("@now", now));
 
             await transaction.CommitAsync(cancellationToken);
+            await DeleteTempFileAsync(row.TempFileRef);
             return (null, true);
         }
 
@@ -223,6 +246,9 @@ public sealed class ScanJobClaimer : IScanJobClaimer
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
     }
+
+    private Task DeleteTempFileAsync(string? fileRef) =>
+        fileRef is null ? Task.CompletedTask : _tempFiles.DeleteAsync(fileRef, CancellationToken.None);
 
     private DbCommand CreateCommand(IDbContextTransaction transaction, string sql, params (string Name, object Value)[] parameters)
     {

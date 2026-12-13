@@ -15,11 +15,13 @@ public sealed class ScanCompletionService : IScanCompletionService
 {
     private readonly AppDbContext _db;
     private readonly IClock _clock;
+    private readonly ITempFileStore _tempFiles;
 
-    public ScanCompletionService(AppDbContext db, IClock clock)
+    public ScanCompletionService(AppDbContext db, IClock clock, ITempFileStore tempFiles)
     {
         _db = db;
         _clock = clock;
+        _tempFiles = tempFiles;
     }
 
     public async Task<bool> CompleteAsync(Guid scanId, string workerId, ValidatedAiResult result, CancellationToken cancellationToken = default)
@@ -31,13 +33,16 @@ public sealed class ScanCompletionService : IScanCompletionService
 
         await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
 
+        var fileRef = await ReadTempFileRefAsync(scanId, cancellationToken);
+
         var updated = await _db.Scans
             .Where(x => x.Id == scanId
                 && x.Status == ScanStatus.Processing
                 && _db.ScanJobs.Any(j => j.ScanId == x.Id && j.WorkerId == workerId && j.State == JobState.Running))
             .ExecuteUpdateAsync(
                 s => s.SetProperty(x => x.Status, ScanStatus.Completed)
-                      .SetProperty(x => x.CompletedAt, (DateTime?)now),
+                      .SetProperty(x => x.CompletedAt, (DateTime?)now)
+                      .SetProperty(x => x.TempFileRef, (string?)null),
                 cancellationToken);
 
         if (updated == 0)
@@ -77,6 +82,7 @@ public sealed class ScanCompletionService : IScanCompletionService
                 cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
+        await DeleteTempFileAsync(fileRef);
 
         return true;
     }
@@ -93,6 +99,8 @@ public sealed class ScanCompletionService : IScanCompletionService
         var now = _clock.UtcNow;
 
         await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
+
+        var fileRef = await ReadTempFileRefAsync(scanId, cancellationToken);
 
         var updated = await _db.Scans
             .Where(x => x.Id == scanId
@@ -123,7 +131,19 @@ public sealed class ScanCompletionService : IScanCompletionService
                 cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
+        await DeleteTempFileAsync(fileRef);
 
         return true;
     }
+
+    private Task<string?> ReadTempFileRefAsync(Guid scanId, CancellationToken cancellationToken) =>
+        _db.Scans
+            .AsNoTracking()
+            .Where(x => x.Id == scanId)
+            .Select(x => x.TempFileRef)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    // بعد الـ commit بس، ومن غير token: التنظيف لازم يكمل (فشل المسح شغل الـ scavenger).
+    private Task DeleteTempFileAsync(string? fileRef) =>
+        fileRef is null ? Task.CompletedTask : _tempFiles.DeleteAsync(fileRef, CancellationToken.None);
 }
