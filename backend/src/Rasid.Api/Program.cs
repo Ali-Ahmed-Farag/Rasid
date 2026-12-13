@@ -27,6 +27,9 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
 app.UseAuthentication();
 app.UseAuthorization();
 
+// بعد الـ auth عشان الطلب من غير توكن ياخد 401 الأول.
+app.UseMiddleware<RequestBodyLimitMiddleware>();
+
 app.MapControllers();
 
 // live: العملية شغالة (من غير فحص DB). ready: الـ DB متصلة والـ migrations مطبقة.

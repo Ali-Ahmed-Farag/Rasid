@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rasid.Api.Swagger;
+using Rasid.Api.Uploads;
 using Rasid.Application.Common;
+using Rasid.Application.DTOs.Images;
 using Rasid.Application.DTOs.Scans;
 using Rasid.Application.Interfaces;
 using Rasid.Application.Security;
@@ -29,6 +32,32 @@ public sealed class ScansController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateScanRequest request, CancellationToken cancellationToken)
     {
         var accepted = await _scans.CreateAsync(request, cancellationToken);
+
+        return StatusCode(StatusCodes.Status202Accepted, accepted);
+    }
+
+    /// <summary>Uploads one image (multipart field "file") and enqueues it for background processing.</summary>
+    /// <remarks>The body is read manually (no model binding) so that every rejection uses the API error shape.</remarks>
+    [HttpPost("image")]
+    [ImageUpload]
+    [RequestSizeLimit(RequestBodyLimits.ImageBytes)]
+    [ProducesResponseType(typeof(ScanAcceptedDto), StatusCodes.Status202Accepted)]
+    [ProducesResponseType(typeof(ApiError), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiError), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiError), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiError), StatusCodes.Status413PayloadTooLarge)]
+    [ProducesResponseType(typeof(ApiError), StatusCodes.Status415UnsupportedMediaType)]
+    [ProducesResponseType(typeof(ApiError), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> CreateImage()
+    {
+        var cancellationToken = HttpContext.RequestAborted;
+        var file = await ImageUploadForm.ReadSingleFileAsync(Request, cancellationToken);
+
+        await using var content = file.OpenReadStream();
+
+        var accepted = await _scans.CreateImageAsync(
+            new ImageUpload(content, file.Length, file.ContentType, file.FileName),
+            cancellationToken);
 
         return StatusCode(StatusCodes.Status202Accepted, accepted);
     }

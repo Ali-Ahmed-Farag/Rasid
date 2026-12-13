@@ -87,6 +87,14 @@ public sealed class ExceptionHandlingMiddleware
     {
         var internalMessage = Messages.Get(ErrorCodes.InternalError);
 
+        // الـ server بيرمي ده لما body من غير Content-Length يعدّي الحد.
+        if (ex is BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge })
+        {
+            return (
+                StatusCodes.Status413PayloadTooLarge,
+                new ApiError(ErrorCodes.FileTooLarge, Messages.Get(ErrorCodes.FileTooLarge), null, traceId));
+        }
+
         if (ex is AppException app)
         {
             var status = ErrorHttpMapping.StatusFor(app.Code);
