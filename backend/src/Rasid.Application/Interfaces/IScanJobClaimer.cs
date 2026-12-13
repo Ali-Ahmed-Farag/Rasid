@@ -2,6 +2,14 @@ using Rasid.Domain.Enums;
 
 namespace Rasid.Application.Interfaces;
 
+/// <summary>أنواع الفحوص اللي الـ Worker عايز يعمل لها claim.</summary>
+public enum ClaimFilter
+{
+    Any = 0,
+    Image = 1,
+    TextAndLink = 2,
+}
+
 /// <summary>مهمة اتعمل لها claim: كل اللي الـ ScanProcessor محتاجه من غير ما يقرا الـ DB تاني.</summary>
 public sealed record ClaimedJob(
     Guid JobId,
@@ -22,7 +30,10 @@ public interface IScanJobClaimer
     /// يعمل claim لأقدم مهمة جاهزة (Queued وقتها حان، أو Running ولـ lease انتهى) ويحوّل الفحص لـ Processing.
     /// المهام اللي deadline بتاعها عدّى أو استنفدت المحاولات بتتفشّل وتتخطى. null لو مفيش حاجة جاهزة.
     /// </summary>
-    Task<ClaimedJob?> ClaimNextAsync(string workerId, CancellationToken cancellationToken = default);
+    Task<ClaimedJob?> ClaimNextAsync(
+        string workerId,
+        ClaimFilter filter = ClaimFilter.Any,
+        CancellationToken cancellationToken = default);
 
     /// <summary>يمدّد الـ lease. false لو الـ Worker مش صاحب المهمة (lease اتنقل أو المهمة خلصت).</summary>
     Task<bool> HeartbeatAsync(Guid jobId, string workerId, CancellationToken cancellationToken = default);
