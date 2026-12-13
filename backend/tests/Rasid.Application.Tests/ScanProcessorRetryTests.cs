@@ -39,6 +39,12 @@ public sealed class ScanProcessorRetryTests
             return Respond();
         }
 
+        public Task<AiAnalysisResult> AnalyzeImageAsync(Stream image, string contentType, Guid requestId, TimeSpan timeout, CancellationToken cancellationToken = default)
+        {
+            Calls.Add(("image", timeout, contentType));
+            return Respond();
+        }
+
         public Task<AiHealthDto> GetHealthAsync(CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }

@@ -22,6 +22,8 @@ public sealed class AiResultValidator : IAiResultValidator
 
     public const int MaxUrlLength = 2048;
 
+    public const int MaxOcrTextLength = 20_000;
+
     private enum Shape
     {
         Plain,
@@ -62,6 +64,11 @@ public sealed class AiResultValidator : IAiResultValidator
         if (inputType != InputType.Image && result.OcrText is not null)
         {
             throw Invalid("ocrText");
+        }
+
+        if (result.OcrText is { } ocrText && LocalizedText.CountCodePoints(ocrText) > MaxOcrTextLength)
+        {
+            throw Invalid("ocrText (too long)");
         }
 
         return new ValidatedAiResult(verdict, category, confidence, summary, reasons, sources, extracted, agents, result.OcrText);

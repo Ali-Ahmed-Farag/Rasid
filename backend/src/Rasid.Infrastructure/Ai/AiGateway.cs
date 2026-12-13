@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Rasid.Application.Common;
 using Rasid.Application.Common.Exceptions;
 using Rasid.Application.DTOs.Ai;
+using Rasid.Application.DTOs.Images;
 using Rasid.Application.Interfaces;
 using Rasid.Application.Options;
 
@@ -33,7 +35,7 @@ public sealed class AiGateway : IAiGateway
     public async Task<AiAnalysisResult> AnalyzeTextAsync(string content, Guid requestId, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
         var json = JsonSerializer.Serialize(new AiTextRequest(content), AiJson.Options);
-        var text = await SendAsync(HttpMethod.Post, "v1/analyze/text", json, requestId, timeout, cancellationToken);
+        var text = await SendAsync(HttpMethod.Post, "v1/analyze/text", JsonBody(json), requestId, timeout, cancellationToken);
 
         return ParseAnalysis(text);
     }
@@ -41,7 +43,28 @@ public sealed class AiGateway : IAiGateway
     public async Task<AiAnalysisResult> AnalyzeLinkAsync(string url, Guid requestId, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
         var json = JsonSerializer.Serialize(new AiLinkRequest(url), AiJson.Options);
-        var text = await SendAsync(HttpMethod.Post, "v1/analyze/link", json, requestId, timeout, cancellationToken);
+        var text = await SendAsync(HttpMethod.Post, "v1/analyze/link", JsonBody(json), requestId, timeout, cancellationToken);
+
+        return ParseAnalysis(text);
+    }
+
+    public async Task<AiAnalysisResult> AnalyzeImageAsync(Stream image, string contentType, Guid requestId, TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+
+        // اسم ثابت حسب النوع: لا اسم المستخدم ولا اسم الملف المؤقت بيروحوا للـ AI.
+        var fileName = FileNameFor(contentType);
+
+        var file = new StreamContent(image);
+        file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        file.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data")
+        {
+            Name = "\"file\"",
+            FileName = $"\"{fileName}\"",
+        };
+
+        var form = new MultipartFormDataContent { file };
+        var text = await SendAsync(HttpMethod.Post, "v1/analyze/image", form, requestId, timeout, cancellationToken);
 
         return ParseAnalysis(text);
     }
@@ -74,14 +97,39 @@ public sealed class AiGateway : IAiGateway
         }
     }
 
+    private static StringContent JsonBody(string json) => new(json, Encoding.UTF8, "application/json");
+
+    private static string FileNameFor(string contentType)
+    {
+        if (contentType == ImageFormat.Jpeg.ToContentType())
+        {
+            return "image.jpg";
+        }
+
+        if (contentType == ImageFormat.Png.ToContentType())
+        {
+            return "image.png";
+        }
+
+        if (contentType == ImageFormat.WebP.ToContentType())
+        {
+            return "image.webp";
+        }
+
+        throw Fail(ErrorCodes.InternalError, false, "Unsupported image content type for the AI call.");
+    }
+
     private async Task<string> SendAsync(
         HttpMethod method,
         string path,
-        string? jsonBody,
+        HttpContent? body,
         Guid requestId,
         TimeSpan timeout,
         CancellationToken cancellationToken)
     {
+        // الطلب بيقفل الـ body معاه؛ الـ using ده عشان حالات الرفض المبكر.
+        using var content = body;
+
         if (string.IsNullOrWhiteSpace(_options.ServiceKey))
         {
             throw Fail(ErrorCodes.InternalError, false, "The AI service key is not configured.");
@@ -100,10 +148,7 @@ public sealed class AiGateway : IAiGateway
         request.Headers.TryAddWithoutValidation("X-Request-Id", requestId.ToString());
         request.Headers.TryAddWithoutValidation("Accept", "application/json");
 
-        if (jsonBody is not null)
-        {
-            request.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
-        }
+        request.Content = content;
 
         try
         {

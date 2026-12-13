@@ -385,6 +385,38 @@ public sealed class AiResultValidatorTests
     }
 
     [Fact]
+    public void Ocr_text_at_20000_characters_passes()
+    {
+        var json = ValidJson();
+        json["ocrText"] = new string('ع', 20_000);
+
+        var result = _validator.Validate(Parse(json), InputType.Image);
+
+        result.OcrText.Should().HaveLength(20_000);
+    }
+
+    [Fact]
+    public void Ocr_text_over_20000_characters_fails() =>
+        Fails(json => json["ocrText"] = new string('ع', 20_001), InputType.Image);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Null_or_missing_ocr_text_on_image_passes(bool remove)
+    {
+        var json = ValidJson();
+
+        if (remove)
+        {
+            json.Remove("ocrText");
+        }
+
+        var result = _validator.Validate(Parse(json), InputType.Image);
+
+        result.OcrText.Should().BeNull();
+    }
+
+    [Fact]
     public void Error_message_never_contains_response_content()
     {
         const string secret = "SECRET-CONTENT-123";
