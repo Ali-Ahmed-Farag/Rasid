@@ -43,4 +43,7 @@ public interface IScanJobClaimer
 
     /// <summary>أي فحص Pending/Processing عدّى deadline بتاعه يبقى Failed ai_timeout. بيرجّع عدد الفحوص.</summary>
     Task<int> FailExpiredAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>يحذف المهام المنتهية (Completed/Failed/Cancelled) اللي آخر تحديث ليها قبل الوقت ده. الفحص نفسه بيفضل.</summary>
+    Task<int> PurgeFinishedAsync(DateTime olderThanUtc, CancellationToken cancellationToken = default);
 }

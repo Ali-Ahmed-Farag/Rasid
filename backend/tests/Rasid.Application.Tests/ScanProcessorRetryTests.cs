@@ -86,6 +86,9 @@ public sealed class ScanProcessorRetryTests
 
         public Task<int> FailExpiredAsync(CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
+
+        public Task<int> PurgeFinishedAsync(DateTime olderThanUtc, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FakeFiles : ITempFileStore
