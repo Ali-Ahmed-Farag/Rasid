@@ -100,7 +100,7 @@ rasid/backend/
 │   │   │   ├── 🟩 JwtOptions.cs
 │   │   │   ├── 🟩 AiOptions.cs
 │   │   │   ├── 🟩 ScanOptions.cs
-│   │   │   ├── ⬜ ImageOptions.cs
+│   │   │   ├── 🟩 ImageOptions.cs
 │   │   │   ├── ⬜ TrendsOptions.cs
 │   │   │   ├── ⬜ TrendHmacOptions.cs
 │   │   │   ├── ⬜ RateLimitOptions.cs
@@ -124,8 +124,8 @@ rasid/backend/
 │   │   │   ├── ⬜ IScanCache.cs
 │   │   │   ├── 🟩 IAiGateway.cs
 │   │   │   ├── 🟩 IAiResultValidator.cs
-│   │   │   ├── ⬜ IImageInspector.cs
-│   │   │   ├── ⬜ ITempFileStore.cs
+│   │   │   ├── 🟩 IImageInspector.cs
+│   │   │   ├── 🟩 ITempFileStore.cs
 │   │   │   ├── ⬜ IScrubber.cs
 │   │   │   ├── ⬜ IPiiPatternsProvider.cs
 │   │   │   ├── ⬜ IDomainExtractor.cs
@@ -271,8 +271,8 @@ rasid/backend/
 │   │   ├── Ai/
 │   │   │   └── 🟩 AiGateway.cs   # HttpClient typed + headers + خريطة الأخطاء
 │   │   ├── Images/
-│   │   │   ├── ⬜ ImageInspector.cs   # magic bytes + header (BD-40/41)
-│   │   │   └── ⬜ TempFileStore.cs   # api-tmp بأسماء GUID
+│   │   │   ├── 🟩 ImageInspector.cs   # magic bytes + header (BD-40/41)
+│   │   │   └── 🟩 TempFileStore.cs   # api-tmp بأسماء GUID
 │   │   ├── Pii/
 │   │   │   ├── ⬜ Scrubber.cs   # NonBacktracking + offset map (قسم 12.1)
 │   │   │   ├── ⬜ TextNormalizer.cs   # digits_to_ascii / strip_diacritics / strip_tatweel
@@ -299,7 +299,7 @@ rasid/backend/
 │       ├── HostedServices/
 │       │   ├── 🟩 ScanWorker.cs
 │       │   ├── 🟩 ScanSweeper.cs   # deadline → Failed ai_timeout
-│       │   ├── ⬜ JobScavenger.cs   # ملفات مؤقتة + Jobs قديمة
+│       │   ├── 🟩 JobScavenger.cs   # ملفات مؤقتة + Jobs قديمة
 │       │   ├── ⬜ AlertPublisher.cs   # Push للتنبيهات المستحقة
 │       │   └── 🟩 AiHealthProbe.cs   # لوج فقط
 │       ├── Middleware/
@@ -364,7 +364,7 @@ rasid/backend/
         ├── 🟩 CancelDeleteRaceTests.cs
         ├── 🟩 ScanCancelRaceTests.cs   # اتبنت ومش مكتوبة في الأصل (إصلاح سباق الإلغاء)
         ├── 🟩 DeadlineTests.cs   # جوه ScanPipelineTests.cs
-        ├── ⬜ ImageUploadTests.cs
+        ├── 🟩 ImageUploadTests.cs
         ├── ⬜ ReportsFlowTests.cs
         ├── ⬜ InternalReportsTests.cs
         ├── ⬜ UserDeletionTests.cs
@@ -412,6 +412,10 @@ rasid/backend/
 - 🟩 **مكان النصوص، قرار D2 (2026-12-08):** النصوص الثابتة (رسائل الأخطاء والـ validation وعناوين المصادر المكتوبة عندنا) في `Resources/Messages.resx` (عربي، الافتراضي) و`Messages.en.resx` عبر `Messages.Get(key)` على `CurrentUICulture`. النصوص الديناميكية (ملخص الفحص وأسبابه، تنبيهات الإدارة) بتتخزن في الـ DB باللغتين (G2-P1 وG8). **الـ `code` ثابت دايمًا وبس الـ `message` بيتترجم**، وأي تغيير في `code` أو شكل جسم الخطأ = `CHG`.
 - 🟩 **التنفيذ:** `Messages` كلاس ثابت (BCL فقط، من غير حزم ولا اعتماد على ASP.NET، فمتوافق مع BD-09) عشان الـ validators والـ `AuthService` يفضلوا بـ constructors من غير parameters. الـ Api بيظبط `CurrentUICulture` في `UseRasidLocalization` قبل `ExceptionHandlingMiddleware`، والافتراضي العام للكود برا الـ request هو العربي.
 - 🟩 **D3 (ملخص الفحص وأسبابه باللغتين من `rasid-ai`، CHG-10، تأكيد DS/DE 2026-12-10):** التخزين المتسامح كخريطة JSON (`SummaryJson`/`ReasonsJson`) يقبل لغة واحدة أو لغتين، والـ API يرجّع بلغة `Accept-Language`. التثبيت النهائي للرد باللغتين من `rasid-ai` بعد قياس DS.
+- 🟩 **D8 (header الصورة):** parser خاص بيقرا الـ header بس (PNG `IHDR`، JPEG `SOFn`، WebP `VP8/VP8L/VP8X`) من غير مكتبة خارجية.
+- 🟩 **D9:** أي تعارض بين الامتداد أو `Content-Type` والـ magic bytes، أو `Content-Type` ناقص ← `415`.
+- 🟩 **D10:** تحقق ← ملف مؤقت ← معاملة `Scans` + `ScanJobs` ← `202`، ولو المعاملة فشلت الملف بيتمسح.
+- 🟩 **D11:** `Rasid.AiStub` بيختار رد الصورة من علامة `stub:<keyword>` جوه الـ bytes.
 
 ---
 
@@ -425,7 +429,7 @@ rasid/backend/
 | 🟩  | `Serilog.AspNetCore`                                                  | السجلات (Logging) بـ allowlist للحقول                          |
 | 🟩  | `Swashbuckle.AspNetCore`                                              | وثيقتين: `v1` للعملاء و`internal`                              |
 | ⬜  | `FirebaseAdmin`                                                       | Push لأندرويد (FCM)                                            |
-| ⬜  | `SixLabors.ImageSharp` (أو بديل)                                      | قراءة header الصورة فقط `Identify` (**X-11: تحقق من الترخيص**) |
+| 🟩  | بدون مكتبة: parser خاص (D8)                                           | قراءة header الصورة فقط، من غير decode (X-11 للصور اتقفل)      |
 | ⬜  | مكتبة Public Suffix List مثل `Nager.PublicSuffix`                     | استخراج النطاق المسجّل (**X-11: تحقق من الترخيص**)             |
 | ⬜  | `Microsoft.AspNetCore.RateLimiting` (مدمجة)                           | Rate limiting                                                  |
 | 🟩  | `xunit` + `Testcontainers.MsSql` + `Microsoft.AspNetCore.Mvc.Testing` | الاختبارات                                                     |
@@ -776,42 +780,42 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `LogoutAsync(refreshToken, deviceId?)` (إبطال الجلسة وحذف الجهاز)
 - 🟩 `GetMeAsync()`
 
-#### ⬜ `IScanService` — Application
+#### 🟩 `IScanService` — Application
 
 - 🟩 `CreateAsync(CreateScanRequest)` (نص/رابط: يكتب `Scans` + `ScanJobs` في معاملة ← `202`)
-- ⬜ `CreateImageAsync(file)` (يتحقق من الصورة قبل إنشاء أي شيء، ثم temp + Scan + Job)
+- 🟩 `CreateImageAsync(file)` (يتحقق من الصورة قبل إنشاء أي شيء، ثم temp + Scan + Job)
 - 🟩 `GetAsync(id)` (مالك فقط، `404` لغيره)
 - 🟩 `ListAsync(page, pageSize)` (بدون `Cancelled`)
 - 🟩 `DeleteAsync(id)` (يلغي الـ Job ثم يحذف الصف والملف)
 - 🟩 `CancelAsync(id)` (قسم 6.4 في الـ Spec)
 
-#### ⬜ `IScanJobClaimer` — Infrastructure
+#### 🟩 `IScanJobClaimer` — Infrastructure
 
 - 🟩 `ClaimNextAsync(workerId)` (claim ذري `UPDLOCK, READPAST` + يحول الـ Scan لـ `Processing`)
 - 🟩 `HeartbeatAsync(jobId, workerId)` (يمدّد `LeaseUntil`)
 - 🟩 `ScheduleRetryAsync(jobId, workerId, delay, errorCode)` (يرجّع `Queued`)
 - 🟩 `FailExpiredAsync()` (deadline عدّى ← `Failed ai_timeout`)
-- ⬜ `PurgeFinishedAsync(olderThan)` (حذف Jobs المنتهية بعد 24 ساعة)
+- 🟩 `PurgeFinishedAsync(olderThan)` (حذف Jobs المنتهية بعد 24 ساعة)
 
-#### ⬜ `IScanProcessor` — Application
+#### 🟩 `IScanProcessor` — Application
 
 - 🟩 `ProcessAsync(job, workerId, ct)`: يقرأ المحتوى، يحسب مهلة HTTP = `min(25s/80s, المتبقي − 2s)`، ينادي `IAiGateway`، يتحقق بـ `IAiResultValidator`، ثم `Complete` أو `Fail` أو retry.
 - 🟩 قاعدة الـ retry: مرة واحدة، على `503` و`429` وخطأ اتصال فقط، وبشرط المتبقي ≥ 10s (نص/رابط) أو ≥ 30s (صورة).
 
-#### ⬜ `IAiGateway` — Infrastructure
+#### 🟩 `IAiGateway` — Infrastructure
 
 - 🟩 `AnalyzeTextAsync(content, requestId, timeout)` ← `POST /v1/analyze/text`
 - 🟩 `AnalyzeLinkAsync(url, requestId, timeout)` ← `POST /v1/analyze/link`
-- ⬜ `AnalyzeImageAsync(stream, contentType, requestId, timeout)` ← `POST /v1/analyze/image` (multipart)
+- 🟩 `AnalyzeImageAsync(stream, contentType, requestId, timeout)` ← `POST /v1/analyze/image` (multipart)
 - 🟩 `GetHealthAsync()` ← `GET /v1/health`
 - 🟩 الهيدرات: `X-Service-Key` و`X-Request-Id` (GUID لكل محاولة). **ممنوع** أي `userId` أو `scanId`.
 - 🟩 خريطة الأخطاء ترمي `AiCallException(code, retryable)` (جدول 10.4 في الـ Spec).
 
-#### ⬜ `IAiResultValidator` — Application
+#### 🟩 `IAiResultValidator` — Application
 
 - 🟩 `Validate(AiAnalysisResult, inputType)` (قواعد 10.3 في الـ Spec: enums، `confidence` في `[0,1]`، `category=null` مع `Unsure` فقط، أنواع وروابط المصادر، حدود الحقول، `ocrText` للصورة فقط)
 
-#### ⬜ `IScanCompletionService` — Application
+#### 🟩 `IScanCompletionService` — Application
 
 - 🟩 (بدون الـ Ledger، D4) `CompleteAsync(scanId, workerId, result)`: معاملة الإكمال (قسم 6.3). يرجّع `false` (بدون كتابة) لو الفحص اتلغى/اتحذف/الـ lease اتنقل/تكرار في الـ Ledger.
 - 🟩 `FailAsync(scanId, workerId, errorCode)`: `Failed` + تنظيف المحتوى والملف.
@@ -820,11 +824,11 @@ await app.MigrateAndSeedAsync();                                                
 
 - ⬜ `TryGet` / `Set` (per-user، مفتاح HMAC مش النص، TTL 10 دقايق، نص/رابط فقط)
 
-#### ⬜ `IImageInspector` / `ITempFileStore` — Infrastructure
+#### 🟩 `IImageInspector` / `ITempFileStore` — Infrastructure
 
-- ⬜ `InspectAsync(stream)`: magic bytes (JPEG/PNG/WebP) + قراءة الـ header فقط + أقصى ضلع 4096 + أقصى 16 مليون بكسل + رفض animated ← يرمي `413` / `415` / `422 image_unsupported`
-- ⬜ `SaveAsync(stream)` ← مرجع GUID في `RASID_TEMP_DIR`
-- ⬜ `OpenRead(ref)` / `DeleteAsync(ref)` / `ListOrphansAsync()`
+- 🟩 `InspectAsync(stream)`: magic bytes (JPEG/PNG/WebP) + قراءة الـ header فقط + أقصى ضلع 4096 + أقصى 16 مليون بكسل + رفض animated ← يرمي `413` / `415` / `422 image_unsupported`
+- 🟩 `SaveAsync(stream)` ← مرجع GUID في `RASID_TEMP_DIR`
+- 🟩 `OpenRead(ref)` / `DeleteAsync(ref)` / `ListOrphansAsync()`
 
 #### ⬜ `IScrubber` / `IPiiPatternsProvider` — Infrastructure
 
@@ -889,14 +893,14 @@ await app.MigrateAndSeedAsync();                                                
 ### الفحوص
 
 - ⬜ `Text` ≤ 4000 حرف، `Link` ≤ 2048، `http/https` فقط، بدون userinfo ولا مسافات داخلية.
-- ⬜ الصورة: 10 MiB، JPEG/PNG/WebP، أقصى ضلع 4096، أقصى 16 مليون بكسل، مفيش animated. الرفض **قبل** إنشاء Scan: `413` / `415` / `422`.
+- 🟩 الصورة: 10 MiB، JPEG/PNG/WebP، أقصى ضلع 4096، أقصى 16 مليون بكسل، مفيش animated. الرفض **قبل** إنشاء Scan: `413` / `415` / `422`.
 - ⬜ `Scans.DeadlineAt` = `CreatedAt` + 28s (نص/رابط) أو 85s (صورة)، أقل من حدود الـ polling (30s و90s).
 - ⬜ الـ Link بيتفحص مبدئيًا فقط عند الـ Backend، وكل SSRF عند `rasid-ai`.
 - ⬜ الفحص المكرر فحص جديد (مفيش دمج).
 - 🟩 `Pending`: حقول التحليل `null` والقوائم فاضية وكل `agents` = `Pending`. `Processing`: كل `agents` = `Running`. النهائي من الـ AI. **مفيش progress لكل وكيل في v1.**
 - 🟩 `Unsure` فحص ناجح (`Completed`) مش خطأ، وعدّاده في `unclassifiedCount` لما `category=null`.
-- ⬜ رد OCR الفاضي (`Unsure`، `confidence=0`، كل الوكلاء `Skipped`) بيتقبل ويتكمل `Completed`.
-- ⬜ `ocrText` داخلي: ما بيترجعش للعميل ولا يتسجل.
+- 🟩 رد OCR الفاضي (`Unsure`، `confidence=0`، كل الوكلاء `Skipped`) بيتقبل ويتكمل `Completed`.
+- 🟩 `ocrText` داخلي: ما بيترجعش للعميل ولا يتسجل.
 - 🟩 `Failed`/`Cancelled`: المحتوى والملف بيتمسحوا فورًا.
 - 🟩 الإلغاء خادمي بس (ما بيوقفش الـ AI)، والنتيجة المتأخرة بتتجاهل. إلغاء `Cancelled` مرة تانية `200`، وإلغاء `Completed`/`Failed` ← `409`.
 
@@ -987,7 +991,7 @@ await app.MigrateAndSeedAsync();                                                
 |     | Method   | Route                    | الصلاحية | الوصف / الحقول                                                                                                                        |
 | --- | -------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | 🟩  | `POST`   | `/api/scans`             | User     | body: `inputType (Text\|Link), content` ← `202 { id, status: Pending, inputType, createdAt }`                                         |
-| ⬜  | `POST`   | `/api/scans/image`       | User     | multipart: حقل `file` واحد ← `202`. `413 file_too_large` / `415 unsupported_media_type` / `422 image_unsupported` **قبل** إنشاء الفحص |
+| 🟩  | `POST`   | `/api/scans/image`       | User     | multipart: حقل `file` واحد ← `202`. `413 file_too_large` / `415 unsupported_media_type` / `422 image_unsupported` **قبل** إنشاء الفحص |
 | 🟩  | `GET`    | `/api/scans/{id}`        | المالك   | `200 ScanResult` (بدون `ocrText`). `Failed` و`Cancelled` بيرجعوا `200` برضه                                                           |
 | 🟩  | `GET`    | `/api/scans`             | User     | query: `page, pageSize` ← `{ items: ScanSummary[] }` (`id, status, inputType, verdict, category, createdAt`) بدون `Cancelled`         |
 | 🟩  | `DELETE` | `/api/scans/{id}`        | المالك   | `204` ويحذف الفحص ومحتواه فورًا. البلاغ `PendingReview` بنسخته المستقلة يفضل                                                          |
@@ -1077,7 +1081,7 @@ await app.MigrateAndSeedAsync();                                                
 | --- | ---------------- | ----------- | ------------------------------------------------------------------------- |
 | 🟩  | `ScanWorker`     | ~1s لو فاضي | claim ← heartbeat 10s ← `ScanProcessor` (حتى 3 تزامن: 2 نص/رابط + 1 صورة) |
 | 🟩  | `ScanSweeper`    | 5s          | أي فحص عدّى `DeadlineAt` ← `Failed ai_timeout`                            |
-| ⬜  | `JobScavenger`   | 5 دقايق     | ملفات `api-tmp` اليتيمة (أو أقدم من 15 دقيقة)، وJobs المنتهية بعد 24 ساعة |
+| 🟩  | `JobScavenger`   | 5 دقايق     | ملفات `api-tmp` اليتيمة (أو أقدم من 15 دقيقة)، وJobs المنتهية بعد 24 ساعة |
 | ⬜  | `AlertPublisher` | دقيقة       | Push للتنبيهات المستحقة (قسم 11)                                          |
 | 🟩  | `AiHealthProbe`  | 30s         | `GET /v1/health` للوج فقط. `degraded` ما بيمنعش استقبال الفحوصات          |
 
@@ -1129,7 +1133,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | ⬜  | `ai_timeout`        | الفحص أخد وقت أطول من المعتاد. جرّب تاني.              |
 | ⬜  | `ai_unavailable`    | الخدمة مش متاحة دلوقتي. جرّب كمان شوية.                |
 | ⬜  | `pii_scrub_failed`  | مقدرناش نحمي البيانات الحساسة في الرسالة، فما اتفحصتش. |
-| ⬜  | `image_unsupported` | الصورة مش واضحة أو مش مدعومة.                          |
+| 🟩  | `image_unsupported` | الصورة مش واضحة أو مش مدعومة.                          |
 | ⬜  | `internal_error`    | حصلت مشكلة عندنا. جرّب تاني.                           |
 
 ---
@@ -1173,7 +1177,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 
 |     | الاستخدام  | الأنواع         | الحد الأقصى                                              | مكان الحفظ                                 |
 | --- | ---------- | --------------- | -------------------------------------------------------- | ------------------------------------------ |
-| ⬜  | صورة الفحص | JPEG, PNG, WebP | 10 MiB، أقصى ضلع 4096، أقصى 16 مليون بكسل، مفيش animated | `RASID_TEMP_DIR` (مؤقت 15 دقيقة، اسم GUID) |
+| 🟩  | صورة الفحص | JPEG, PNG, WebP | 10 MiB، أقصى ضلع 4096، أقصى 16 مليون بكسل، مفيش animated | `RASID_TEMP_DIR` (مؤقت 15 دقيقة، اسم GUID) |
 
 يُتحقق من **الامتداد والـ ContentType والـ Magic Bytes** (قراءة الـ header فقط)، وتُحذف الصورة بعد النجاح أو الفشل أو الإلغاء. `rasid-ai` بيعيد التحقق بنفس الأرقام.
 
@@ -1190,7 +1194,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | الترقيم       | `page` من 1، `pageSize` الافتراضي 20 والأقصى 50. الرد `{ items, page, pageSize, total }`            |
 | ⬜  | النجاح        | `200` للجلب والتعديل، `201` للإنشاء، `202` لقبول الفحص، `204` للحذف بدون محتوى                      |
 | 🟩  | الأخطاء       | جسم `{ code, message, details?, traceId? }` بدون `ProblemDetails`. `5xx` ما يكشفش التفاصيل الداخلية |
-| ⬜  | رفع الملفات   | `multipart/form-data`، حقل `file` واحد، حد الجسم 11 MiB للـ image و64 KiB لباقي المسارات            |
+| 🟩  | رفع الملفات   | `multipart/form-data`، حقل `file` واحد، حد الجسم 11 MiB للـ image و64 KiB لباقي المسارات            |
 | ⬜  | `Retry-After` | مع `429` لو متوفر                                                                                   |
 | ⬜  | المعرفات      | GUID كنص opaque. ما بيتعرضش `scanId` غير كمرجع اختياري في البلاغ                                    |
 | 🟩  | CORS          | origins من `RASID_CORS_ORIGINS` فقط                                                                 |
@@ -1228,7 +1232,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | فصل الأدوار       | Reviewer وAdmin بدون وراثة (BD-70).                                                                                                                               |
 | ⬜  | المسارات الداخلية | `X-Service-Key` بمقارنة constant-time + شبكة Compose، ومفتاح مختلف عن مفتاح الـ AI. محاولة بمفتاح غلط تتسجل `service.key_failed` بدون المفتاح.                    |
 | ⬜  | الـ PII (H-01)    | scrub إلزامي وfail-closed قبل أي حفظ بلاغ، `NonBacktracking` ضد ReDoS، patterns من ملف الـ DE بـ parity في CI. التخفيف مش ضمان، والـ UX يكتب الحد المتبقي.        |
-| ⬜  | الصور             | تحقق من magic bytes وقراءة header فقط في .NET (الـ decode في `rasid-ai`)، اسم GUID، ملف مؤقت يتمسح بعد المعالجة، ولا تُحفظ صورة أبدًا في قاعدة البيانات.          |
+| 🟩  | الصور             | تحقق من magic bytes وقراءة header فقط في .NET (الـ decode في `rasid-ai`)، اسم GUID، ملف مؤقت يتمسح بعد المعالجة، ولا تُحفظ صورة أبدًا في قاعدة البيانات.          |
 | ⬜  | SSRF              | كله عند `rasid-ai` (H-05). الـ Backend بيرفض فقط الـ URL غير المطلق أو بـ userinfo.                                                                               |
 | ⬜  | الاتجاهات         | بدون `userId` ولا `scanId`، `k ≥ 3` (الافتراضي 5)، الـ HMAC بإصدارات مفاتيح، ما فيش purge للـ Ledger في v1.                                                       |
 | ⬜  | صلاحيات SQL       | login `rasid_pipelines`: `SELECT` على `ScanTrendFacts` و`SELECT/INSERT/UPDATE/DELETE` على جدولي التجميع فقط. اختبار قبول بيفشل خارج الحدود دي.                    |
@@ -1360,7 +1364,7 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | الفحص      | `POST /api/scans` نص صحيح                                                         | `202` + `Scans` و`ScanJobs` في معاملة واحدة                                         |
 | 🟩  | الفحص      | رابط فيه userinfo أو مش http/https                                                | `400 validation_error`                                                              |
 | 🟩  | الفحص      | نص أكبر من 4000                                                                   | `400`                                                                               |
-| ⬜  | الصور      | 11 MiB / نوع غلط / أبعاد أكبر من 4096 / animated                                  | `413` / `415` / `422` **قبل** إنشاء Scan                                            |
+| 🟩  | الصور      | 11 MiB / نوع غلط / أبعاد أكبر من 4096 / animated                                  | `413` / `415` / `422` **قبل** إنشاء Scan                                            |
 | 🟩  | Worker     | Workers متوازيين على نفس الـ Job                                                  | claim واحد بس                                                                       |
 | 🟩  | Worker     | restart بعد claim                                                                 | الـ Job يتسترد أو يفشل بعد المحاولات/المهلة، ولا نتيجة تانية                        |
 | 🟩  | Worker     | deadline عدّى والفحص عالق                                                         | `Failed` بـ `ai_timeout`                                                            |
@@ -1509,7 +1513,7 @@ docker compose --profile ai --profile pipelines up
 | ⬜  | **X-07 / X-08** بروتوكول `test_egy` وتراخيص المصادر    | التقييم النهائي وبناء المعرفة     |
 | ⬜  | **X-09** موعد التسليم                                  | كل التقديرات                      |
 | ⬜  | **X-10** فصل Reviewer عن Admin                         | واجهة React 2 واختبارات الصلاحية  |
-| ⬜  | **X-11** تراخيص مكتبة الصور ومكتبة PSL                 | BD-41 وBD-52                      |
+| ⬜  | **X-11** ترخيص مكتبة PSL (الصور اتقفلت بـ D8)          | BD-52                             |
 | ⬜  | **X-12** اعتماد H-04 وH-07 (وH-02/H-03) رسميًا         | تفعيل البلاغات والاتجاهات         |
 
 ---

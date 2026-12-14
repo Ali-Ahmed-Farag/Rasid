@@ -1,6 +1,6 @@
-# Rasid Backend — Project Structure (Post-G3)
+# Rasid Backend — Project Structure (Post-G4)
 
-> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), and G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub) completed and merged into `main`.
+> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), and G4 (Vision: image scans, temp files, scavenger) completed and merged into `main`.
 > **Stack:** ASP.NET Core 8 · EF Core 8 (SQL Server) · FluentValidation · Serilog · Swashbuckle · xUnit · Testcontainers.MsSql
 
 ---
@@ -95,6 +95,11 @@ src/Rasid.Application/
 │   │   ├── RegisterRequest.cs
 │   │   ├── TokenResponse.cs
 │   │   └── UserDto.cs
+│   ├── Images/
+│   │   ├── ImageFormat.cs
+│   │   ├── ImageFormatExtensions.cs
+│   │   ├── ImageInspectionResult.cs
+│   │   └── ImageUpload.cs
 │   └── Scans/
 │       ├── AgentsDto.cs
 │       ├── CreateScanRequest.cs
@@ -118,12 +123,15 @@ src/Rasid.Application/
 │   ├── ICurrentUser.cs
 │   ├── IPasswordService.cs
 │   ├── IScanService.cs
+│   ├── IImageInspector.cs
+│   ├── ITempFileStore.cs
 │   └── ITokenService.cs
 ├── Localization/
 │   ├── MessageKeys.cs
 │   └── Messages.cs
 ├── Options/
 │   ├── AiOptions.cs
+│   ├── ImageOptions.cs
 │   ├── JwtOptions.cs
 │   ├── ScanOptions.cs
 │   └── SeedOptions.cs
@@ -159,6 +167,9 @@ src/Rasid.Infrastructure/
 ├── DependencyInjection.cs
 ├── Ai/
 │   └── AiGateway.cs
+├── Images/
+│   ├── ImageInspector.cs
+│   └── TempFileStore.cs
 ├── Persistence/
 │   ├── ScanCanceller.cs
 │   ├── ScanCompletionService.cs
@@ -213,6 +224,7 @@ src/Rasid.Api/
 │   └── DatabaseReadyHealthCheck.cs
 ├── HostedServices/
 │   ├── AiHealthProbe.cs
+│   ├── JobScavenger.cs
 │   ├── ScanSweeper.cs
 │   └── ScanWorker.cs
 ├── Logging/
@@ -222,16 +234,21 @@ src/Rasid.Api/
 │   ├── ContentLanguageMiddleware.cs
 │   ├── ErrorHttpMapping.cs
 │   ├── ExceptionHandlingMiddleware.cs
+│   ├── RequestBodyLimitMiddleware.cs
 │   ├── RequestLoggingMiddleware.cs
 │   └── SecurityHeadersMiddleware.cs
 ├── Security/
 │   └── DbUserTokenValidation.cs
 ├── Services/
 │   └── CurrentUser.cs
+├── Uploads/
+│   ├── ImageUploadForm.cs
+│   └── RequestBodyLimits.cs
 └── Swagger/
     ├── AcceptLanguageOperationFilter.cs
     ├── AuthExamplesSchemaFilter.cs
-    └── BearerSecurityOperationFilter.cs
+    ├── BearerSecurityOperationFilter.cs
+    └── ImageUploadOperationFilter.cs
 ```
 
 ---
@@ -240,7 +257,7 @@ src/Rasid.Api/
 
 ```text
 tools/
-├── Rasid.AiStub/    # fake rasid-ai on :8000 (keywords -> verdicts), `dotnet run`
+├── Rasid.AiStub/    # fake rasid-ai on :8000 (text/link/image keywords -> verdicts), `dotnet run`
 └── smoke.ps1        # register -> scan -> poll for the five states
 ```
 
@@ -250,72 +267,91 @@ tools/
 
 ```text
 tests/
-├── Rasid.Domain.Tests/
-│   ├── Rasid.Domain.Tests.csproj
-│   ├── AgentStatusesTests.cs
-│   ├── BaseEntityTests.cs
-│   ├── EvidenceTests.cs
-│   ├── ExtractedDataTests.cs
-│   ├── IdentityEntitiesTests.cs
-│   ├── LocalizedTextTests.cs
-│   ├── ScanEntityTests.cs
-│   ├── ScanJobEntityTests.cs
-│   ├── ScanResultTests.cs
-│   └── ScanTransitionsTests.cs
-├── Rasid.Application.Tests/
-│   ├── Rasid.Application.Tests.csproj
-│   ├── AuditActionsTests.cs
-│   ├── CreateScanRequestValidatorTests.cs
-│   ├── LocalizedMessagesTests.cs
-│   ├── LoginRefreshLogoutValidatorsTests.cs
-│   ├── MessagesTests.cs
-│   ├── PageQueryValidatorTests.cs
-│   ├── PasswordPolicyTests.cs
-│   ├── PermissionsMatrixTests.cs
-│   ├── RegisterRequestValidatorTests.cs
-│   ├── SmokeTests.cs
-│   └── ValidationExtensionsTests.cs
-├── Rasid.Infrastructure.Tests/
-│   ├── Rasid.Infrastructure.Tests.csproj
-│   ├── JwtTokenServiceTests.cs
-│   ├── PasswordServiceTests.cs
-│   └── TestSupport/
-│       └── FakeClock.cs
-├── Rasid.Architecture.Tests/
-│   ├── Rasid.Architecture.Tests.csproj
-│   ├── Assemblies.cs
-│   ├── DependencyRulesTests.cs
-│   └── SecretHandlingRulesTests.cs
-├── Rasid.Contract.Tests/
-│   ├── Rasid.Contract.Tests.csproj
-│   └── SmokeTests.cs
-└── Rasid.Api.IntegrationTests/
-    ├── Rasid.Api.IntegrationTests.csproj
-    ├── ApiSurfaceTests.cs
-    ├── AuthApiTests.cs
-    ├── AuthLocalizationApiTests.cs
-    ├── AuthServiceTests.cs
-    ├── ExceptionHandlingMiddlewareTests.cs
-    ├── HostTests.cs
-    ├── LocalizationMiddlewareTests.cs
-    ├── PersistenceTests.cs
-    ├── RequestLoggingTests.cs
-    ├── ScanCancelRaceTests.cs
-    ├── ScanPersistenceTests.cs
-    ├── ScanServiceTests.cs
-    ├── ScansApiTests.cs
-    ├── SeedTests.cs
-    ├── Fixtures/
-    │   ├── SqlServerCollection.cs
-    │   └── SqlServerFixture.cs
-    └── TestSupport/
-        ├── AuthApiFactory.cs
-        ├── AuthHarness.cs
-        ├── FakeClock.cs
-        ├── InMemoryLogSink.cs
-        ├── RasidFactory.cs
-        ├── TestControllers.cs
-        └── TestCurrentUser.cs
+|-- Rasid.Api.IntegrationTests/
+|   |-- ApiSurfaceTests.cs
+|   |-- AuthApiTests.cs
+|   |-- AuthLocalizationApiTests.cs
+|   |-- AuthServiceTests.cs
+|   |-- CancelDeleteRaceTests.cs
+|   |-- CompletionTransactionTests.cs
+|   |-- ExceptionHandlingMiddlewareTests.cs
+|   |-- Fixtures/SqlServerCollection.cs
+|   |-- Fixtures/SqlServerFixture.cs
+|   |-- HostTests.cs
+|   |-- ImagePipelineTests.cs
+|   |-- ImageScanServiceTests.cs
+|   |-- ImageUploadTests.cs
+|   |-- JobScavengerTests.cs
+|   |-- LocalizationMiddlewareTests.cs
+|   |-- PersistenceTests.cs
+|   |-- Rasid.Api.IntegrationTests.csproj
+|   |-- RequestLoggingTests.cs
+|   |-- ScanCancelRaceTests.cs
+|   |-- ScanClaimConcurrencyTests.cs
+|   |-- ScanPersistenceTests.cs
+|   |-- ScanPipelineTests.cs
+|   |-- ScanRecoveryTests.cs
+|   |-- ScansApiTests.cs
+|   |-- ScanServiceTests.cs
+|   |-- SeedTests.cs
+|   |-- TestSupport/AuthApiFactory.cs
+|   |-- TestSupport/AuthHarness.cs
+|   |-- TestSupport/ClaimerHarness.cs
+|   |-- TestSupport/CompletionHarness.cs
+|   |-- TestSupport/FakeClock.cs
+|   |-- TestSupport/InMemoryLogSink.cs
+|   |-- TestSupport/PipelineHarness.cs
+|   |-- TestSupport/RasidFactory.cs
+|   |-- TestSupport/TestControllers.cs
+|   |-- TestSupport/TestCurrentUser.cs
+|   |-- TestSupport/TestFiles.cs
+|   |-- xunit.runner.json
+|-- Rasid.Application.Tests/
+|   |-- AiResultValidatorTests.cs
+|   |-- AuditActionsTests.cs
+|   |-- CreateScanRequestValidatorTests.cs
+|   |-- LocalizedMessagesTests.cs
+|   |-- LoginRefreshLogoutValidatorsTests.cs
+|   |-- MessagesTests.cs
+|   |-- PageQueryValidatorTests.cs
+|   |-- PasswordPolicyTests.cs
+|   |-- PermissionsMatrixTests.cs
+|   |-- Rasid.Application.Tests.csproj
+|   |-- RegisterRequestValidatorTests.cs
+|   |-- ScanProcessorRetryTests.cs
+|   |-- SmokeTests.cs
+|   |-- ValidationExtensionsTests.cs
+|-- Rasid.Architecture.Tests/
+|   |-- Assemblies.cs
+|   |-- DependencyRulesTests.cs
+|   |-- Rasid.Architecture.Tests.csproj
+|   |-- SecretHandlingRulesTests.cs
+|-- Rasid.Contract.Tests/
+|   |-- Rasid.Contract.Tests.csproj
+|   |-- SmokeTests.cs
+|-- Rasid.Domain.Tests/
+|   |-- AgentStatusesTests.cs
+|   |-- BaseEntityTests.cs
+|   |-- EvidenceTests.cs
+|   |-- ExtractedDataTests.cs
+|   |-- IdentityEntitiesTests.cs
+|   |-- LocalizedTextTests.cs
+|   |-- Rasid.Domain.Tests.csproj
+|   |-- ScanEntityTests.cs
+|   |-- ScanJobEntityTests.cs
+|   |-- ScanResultTests.cs
+|   |-- ScanTransitionsTests.cs
+|-- Rasid.Infrastructure.Tests/
+|   |-- AiGatewayImageTests.cs
+|   |-- AiGatewayTests.cs
+|   |-- Images/CountingStream.cs
+|   |-- Images/ImageBytes.cs
+|   |-- Images/ImageInspectorTests.cs
+|   |-- Images/TempFileStoreTests.cs
+|   |-- JwtTokenServiceTests.cs
+|   |-- PasswordServiceTests.cs
+|   |-- Rasid.Infrastructure.Tests.csproj
+|   |-- TestSupport/FakeClock.cs
 ```
 
 ---
@@ -326,5 +362,6 @@ tests/
 | ------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **G0** | Foundation       | Clean Architecture solution, unified `ApiError`, `ExceptionHandlingMiddleware`, Serilog allowlist sink, Swagger (`v1` + `internal`), health checks, Architecture tests.                                                                                                |
 | **G1** | Auth & Identity  | `Users`, `RefreshTokens`, `AuditLogs`, JWT HS256 + refresh rotation & reuse detection, `Permissions` matrix, DB role/status validation (`BD-73`), `AuthController`.                                                                                                    |
-| **G3** | Engine           | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
 | **G2** | Scan Core + i18n | `Accept-Language` (`ar`/`en`) + `.resx` resources, `LocalizedText` (CHG-10 tolerant JSON), `Scans`/`ScanResults`/`Evidence`/`ScanJobs` + migration `AddScanCoreTables`, `ScanService`, `ScansController` (5 endpoints).                                                |
+| **G3** | Engine           | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
+| **G4** | Vision           | Header-only `ImageInspector` (D8), `TempFileStore`, `AnalyzeImageAsync`, image scans (`POST /api/scans/image`), 64 KiB / 11 MiB body limits, `JobScavenger`, image support in AiStub + `smoke.ps1`.                                                                    |
