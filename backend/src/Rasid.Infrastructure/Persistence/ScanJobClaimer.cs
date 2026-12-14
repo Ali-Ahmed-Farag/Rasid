@@ -175,6 +175,11 @@ public sealed class ScanJobClaimer : IScanJobClaimer
         return count;
     }
 
+    public Task<int> PurgeFinishedAsync(DateTime olderThanUtc, CancellationToken cancellationToken = default) =>
+        _db.Database.ExecuteSqlInterpolatedAsync(
+            $"DELETE FROM dbo.ScanJobs WHERE State IN (N'Completed', N'Failed', N'Cancelled') AND UpdatedAt < {olderThanUtc}",
+            cancellationToken);
+
     private async Task<(ClaimedJob? Job, bool Skipped)> TryClaimOnceAsync(
         string workerId,
         ClaimFilter filter,

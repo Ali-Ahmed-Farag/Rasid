@@ -33,6 +33,7 @@ public static class RasidServiceCollectionExtensions
         {
             services.AddHostedService<ScanWorker>();
             services.AddHostedService<ScanSweeper>();
+            services.AddHostedService<JobScavenger>();
             services.AddHostedService<AiHealthProbe>();
         }
 

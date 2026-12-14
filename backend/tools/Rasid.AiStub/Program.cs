@@ -1,8 +1,11 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
 // rasid-ai وهمي للتطوير المحلي (G3-P6). مش جزء من الـ solution ومش للإنتاج.
 // الرد بشكل CHG-10 ({ar,en}). الكلمات المفتاحية في النص أو الرابط بتحدد الرد.
+// الصورة (D11): اسم الملف ما بيوصلش، فبندوّر جوه الـ bytes على stub:scam | stub:maybe | stub:unsure |
+// stub:fail | stub:timeout. أي صورة تانية ترجع Safe.
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -23,6 +26,9 @@ app.MapPost("/v1/analyze/text", async (HttpRequest request, CancellationToken ct
 app.MapPost("/v1/analyze/link", async (HttpRequest request, CancellationToken ct) =>
     Authorized(request) ? await AnalyzeAsync(request, "url", ct) : Unauthorized());
 
+app.MapPost("/v1/analyze/image", async (HttpRequest request, CancellationToken ct) =>
+    Authorized(request) ? await AnalyzeImageAsync(request, ct) : Unauthorized());
+
 app.Run("http://localhost:8000");
 
 static async Task<IResult> AnalyzeAsync(HttpRequest request, string field, CancellationToken ct)
@@ -39,8 +45,30 @@ static async Task<IResult> AnalyzeAsync(HttpRequest request, string field, Cance
         return Results.Json(new { code = "validation_error", message = "Invalid body." }, statusCode: 400);
     }
 
-    var text = input.ToLowerInvariant();
+    return await DecideAsync(input.ToLowerInvariant(), ocrText: null, ct);
+}
 
+static async Task<IResult> AnalyzeImageAsync(HttpRequest request, CancellationToken ct)
+{
+    var file = request.HasFormContentType ? (await request.ReadFormAsync(ct)).Files.GetFile("file") : null;
+
+    if (file is null)
+    {
+        return Results.Json(new { code = "validation_error", message = "Invalid body." }, statusCode: 400);
+    }
+
+    using var buffer = new MemoryStream();
+    await file.CopyToAsync(buffer, ct);
+
+    var bytes = Encoding.Latin1.GetString(buffer.ToArray());
+    var keyword = new[] { "scam", "maybe", "unsure", "fail", "timeout" }
+        .FirstOrDefault(word => bytes.Contains("stub:" + word, StringComparison.OrdinalIgnoreCase));
+
+    return await DecideAsync(keyword ?? string.Empty, ocrText: "stub ocr text", ct);
+}
+
+static async Task<IResult> DecideAsync(string text, string? ocrText, CancellationToken ct)
+{
     if (Has(text, "fail", "فشل"))
     {
         return Results.Json(new { code = "ai_unavailable", message = "Stub failure." }, statusCode: 503);
@@ -61,7 +89,7 @@ static async Task<IResult> AnalyzeAsync(HttpRequest request, string field, Cance
                 ("اللينك بيقلّد اسم محفظة إلكترونية.", "The link imitates an e-wallet."),
                 ("الرسالة بتستعجلك تدخل بياناتك.", "The message pushes you to enter your data."),
             },
-            threat: true));
+            threat: true, ocrText));
     }
 
     if (Has(text, "maybe", "ممكن"))
@@ -70,7 +98,7 @@ static async Task<IResult> AnalyzeAsync(HttpRequest request, string field, Cance
             "Suspicious", "Misinformation", 0.62,
             ("الرسالة فيها حاجات مشبوهة. اتأكد من المصدر.", "This message looks suspicious. Check the source."),
             new[] { ("مفيش مصدر واضح للمعلومة.", "There is no clear source for the claim.") },
-            threat: false));
+            threat: false, ocrText));
     }
 
     if (Has(text, "unsure", "مش متأكد"))
@@ -79,14 +107,14 @@ static async Task<IResult> AnalyzeAsync(HttpRequest request, string field, Cance
             "Unsure", null, 0.31,
             ("مفيش أدلة كفاية نحكم بيها. اتأكد من المصدر.", "Not enough evidence to decide. Verify the source."),
             Array.Empty<(string, string)>(),
-            threat: false));
+            threat: false, ocrText));
     }
 
     return Results.Ok(Result(
         "Safe", "Normal", 0.9,
         ("الرسالة دي تبدو آمنة.", "This message looks safe."),
         Array.Empty<(string, string)>(),
-        threat: false));
+        threat: false, ocrText));
 }
 
 static bool Has(string text, params string[] words) => words.Any(text.Contains);
@@ -97,7 +125,8 @@ static object Result(
     double confidence,
     (string Ar, string En) summary,
     (string Ar, string En)[] reasons,
-    bool threat)
+    bool threat,
+    string? ocrText)
 {
     var sources = new List<object>();
 
@@ -124,6 +153,6 @@ static object Result(
             factResearcher = "Succeeded",
             verdictWriter = "Succeeded",
         },
-        ocrText = (string?)null,
+        ocrText,
     };
 }
