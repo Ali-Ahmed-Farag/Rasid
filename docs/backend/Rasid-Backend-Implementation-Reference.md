@@ -120,6 +120,7 @@ rasid/backend/
 │   │   │   ├── 🟩 IScanProcessor.cs
 │   │   │   ├── 🟩 IScanJobClaimer.cs
 │   │   │   ├── 🟩 IScanCompletionService.cs   # التنفيذ في Infrastructure (ExecuteUpdateAsync)
+│   │   │   ├── 🟩 IScanCanceller.cs   # اتبنت ومش مكتوبة في الأصل (إصلاح سباق الإلغاء)
 │   │   │   ├── ⬜ IScanCache.cs
 │   │   │   ├── 🟩 IAiGateway.cs
 │   │   │   ├── 🟩 IAiResultValidator.cs
@@ -239,6 +240,7 @@ rasid/backend/
 │   │   │   ├── 🟩 AppDbContextFactory.cs   # اتبنت ومش مكتوبة في الأصل
 │   │   │   ├── 🟩 DbSeeder.cs
 │   │   │   ├── 🟩 ScanJobClaimer.cs   # raw SQL: claim / heartbeat / sweep (قسم 6.2 في الـ Spec)
+│   │   │   ├── 🟩 ScanCanceller.cs   # تنفيذ IScanCanceller في Infrastructure (اتبنت ومش مكتوبة في الأصل، إصلاح سباق الإلغاء)
 │   │   │   ├── Configurations/
 │   │   │   │   ├── 🟩 UserConfiguration.cs
 │   │   │   │   ├── 🟩 RefreshTokenConfiguration.cs
@@ -360,6 +362,7 @@ rasid/backend/
         ├── 🟩 ScanRecoveryTests.cs
         ├── 🟩 CompletionTransactionTests.cs
         ├── 🟩 CancelDeleteRaceTests.cs
+        ├── 🟩 ScanCancelRaceTests.cs   # اتبنت ومش مكتوبة في الأصل (إصلاح سباق الإلغاء)
         ├── 🟩 DeadlineTests.cs   # جوه ScanPipelineTests.cs
         ├── ⬜ ImageUploadTests.cs
         ├── ⬜ ReportsFlowTests.cs

@@ -7,7 +7,7 @@
 
 ## Root (`backend/`)
 
-~~~text
+```text
 backend/
 ├── .editorconfig
 ├── .gitignore
@@ -16,7 +16,7 @@ backend/
 ├── Directory.Packages.props       # Central Package Management + Transitive Pinning
 ├── global.json
 └── Rasid.sln
-~~~
+```
 
 ---
 
@@ -24,7 +24,7 @@ backend/
 
 ### 1. `Rasid.Domain` (Zero dependencies)
 
-~~~text
+```text
 src/Rasid.Domain/
 ├── Rasid.Domain.csproj
 ├── Common/
@@ -54,11 +54,11 @@ src/Rasid.Domain/
     ├── AgentStatuses.cs
     ├── ExtractedData.cs
     └── LocalizedText.cs
-~~~
+```
 
 ### 2. `Rasid.Application` (Depends on `Rasid.Domain` only)
 
-~~~text
+```text
 src/Rasid.Application/
 ├── Rasid.Application.csproj
 ├── DependencyInjection.cs
@@ -107,6 +107,7 @@ src/Rasid.Application/
 ├── Interfaces/
 │   ├── IAiGateway.cs
 │   ├── IAiResultValidator.cs
+│   ├── IScanCanceller.cs
 │   ├── IScanCompletionService.cs
 │   ├── IScanJobClaimer.cs
 │   ├── IScanProcessor.cs
@@ -148,17 +149,18 @@ src/Rasid.Application/
     ├── RegisterRequestValidator.cs
     ├── RuleBuilderExtensions.cs
     └── ValidationExtensions.cs
-~~~
+```
 
 ### 3. `Rasid.Infrastructure`
 
-~~~text
+```text
 src/Rasid.Infrastructure/
 ├── Rasid.Infrastructure.csproj
 ├── DependencyInjection.cs
 ├── Ai/
 │   └── AiGateway.cs
 ├── Persistence/
+│   ├── ScanCanceller.cs
 │   ├── ScanCompletionService.cs
 │   ├── ScanJobClaimer.cs
 │   ├── AppDbContext.cs
@@ -186,11 +188,11 @@ src/Rasid.Infrastructure/
     ├── JwtTokenService.cs
     ├── PasswordService.cs
     └── SystemClock.cs
-~~~
+```
 
 ### 4. `Rasid.Api`
 
-~~~text
+```text
 src/Rasid.Api/
 ├── Rasid.Api.csproj
 ├── Program.cs
@@ -230,23 +232,23 @@ src/Rasid.Api/
     ├── AcceptLanguageOperationFilter.cs
     ├── AuthExamplesSchemaFilter.cs
     └── BearerSecurityOperationFilter.cs
-~~~
+```
 
 ---
 
 ## Tools (`backend/tools/`, outside `Rasid.sln`)
 
-~~~text
+```text
 tools/
 ├── Rasid.AiStub/    # fake rasid-ai on :8000 (keywords -> verdicts), `dotnet run`
 └── smoke.ps1        # register -> scan -> poll for the five states
-~~~
+```
 
 ---
 
 ## Test Projects (`backend/tests/`)
 
-~~~text
+```text
 tests/
 ├── Rasid.Domain.Tests/
 │   ├── Rasid.Domain.Tests.csproj
@@ -298,6 +300,7 @@ tests/
     ├── LocalizationMiddlewareTests.cs
     ├── PersistenceTests.cs
     ├── RequestLoggingTests.cs
+    ├── ScanCancelRaceTests.cs
     ├── ScanPersistenceTests.cs
     ├── ScanServiceTests.cs
     ├── ScansApiTests.cs
@@ -313,15 +316,15 @@ tests/
         ├── RasidFactory.cs
         ├── TestControllers.cs
         └── TestCurrentUser.cs
-~~~
+```
 
 ---
 
 ## Completed Milestones Summary
 
-| Group | Scope | Key Deliverables |
-| --- | --- | --- |
-| **G0** | Foundation | Clean Architecture solution, unified `ApiError`, `ExceptionHandlingMiddleware`, Serilog allowlist sink, Swagger (`v1` + `internal`), health checks, Architecture tests. |
-| **G1** | Auth & Identity | `Users`, `RefreshTokens`, `AuditLogs`, JWT HS256 + refresh rotation & reuse detection, `Permissions` matrix, DB role/status validation (`BD-73`), `AuthController`. |
-| **G3** | Engine | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
-| **G2** | Scan Core + i18n | `Accept-Language` (`ar`/`en`) + `.resx` resources, `LocalizedText` (CHG-10 tolerant JSON), `Scans`/`ScanResults`/`Evidence`/`ScanJobs` + migration `AddScanCoreTables`, `ScanService`, `ScansController` (5 endpoints). |
+| Group  | Scope            | Key Deliverables                                                                                                                                                                                                                                                       |
+| ------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **G0** | Foundation       | Clean Architecture solution, unified `ApiError`, `ExceptionHandlingMiddleware`, Serilog allowlist sink, Swagger (`v1` + `internal`), health checks, Architecture tests.                                                                                                |
+| **G1** | Auth & Identity  | `Users`, `RefreshTokens`, `AuditLogs`, JWT HS256 + refresh rotation & reuse detection, `Permissions` matrix, DB role/status validation (`BD-73`), `AuthController`.                                                                                                    |
+| **G3** | Engine           | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
+| **G2** | Scan Core + i18n | `Accept-Language` (`ar`/`en`) + `.resx` resources, `LocalizedText` (CHG-10 tolerant JSON), `Scans`/`ScanResults`/`Evidence`/`ScanJobs` + migration `AddScanCoreTables`, `ScanService`, `ScansController` (5 endpoints).                                                |
