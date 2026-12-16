@@ -352,3 +352,19 @@ No pending B1, bilingual, model or layout decision is promoted by this merge.
 The combined suite passed 41 unittest methods on Windows/Python 3.11.8.
 pip check passed. This run includes the five PR #57 compatibility tests.
 The Docker container was not rerun during this Windows verification.
+
+## PR #58 review after synchronization
+
+PR #58 now targets main.
+Merge commit d5a2dee5770b1c491dbe5efe195407f1d115a842 preserves the
+DS-T-002 implementation and reviewed DS-T-001 contract corrections.
+
+The combined Windows suite passed 41 test methods and pip check passed.
+The working tree was clean after pushing the synchronization commit.
+GitHub reported no merge conflicts.
+
+The submitted implementation is suitable for review as a partial scaffold.
+DS-T-002 remains in progress. Real model assets, production bootstrap,
+runtime Dockerfile and offline model verification remain outstanding.
+
+GitHub CI results for the retargeted PR remain pending verification.
