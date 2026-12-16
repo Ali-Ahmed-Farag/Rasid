@@ -52,7 +52,7 @@ These entries record existing uncertainty. They introduce no new policy.
 
 ## Verification evidence
 
-User terminal output confirms thirteen passing unittest methods.
+User terminal output confirms twenty passing unittest methods.
 The test suite validates schemas and fictional examples only.
 The initial error-fixture test helper had a reference-resolution defect;
 it was corrected before the successful combined run.

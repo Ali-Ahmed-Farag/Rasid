@@ -85,7 +85,10 @@ User terminal evidence confirms:
 - Current OpenAPI structural validation passed.
 - Created 16 current fictional JSON examples.
 - Created 16 separate bilingual draft fictional JSON examples.
-- Latest run passed 13 unittest test methods.
+- Latest run passed 20 unittest test methods.
+- Boundary coverage includes text and URL length limits, whitespace-only
+  text, URL scheme/userinfo rejection, Unicode code points, result lists,
+  extracted lists, duplicate extracted links and image OCR schema limits.
 - Command: python -B -m unittest discover -s ai/tests -p "test_*.py" -v
 - Coverage includes current and draft OpenAPI validity, route set,
   current response requirements, agent final states, source URL policies,
@@ -171,3 +174,15 @@ acceptance criteria, tests, evidence, blockers and Git commits.
 
 Completed tasks: 0 of 24.
 No runtime, integration, model evaluation or performance results verified.
+
+## Boundary validation update
+
+User terminal output confirms 20 passing test methods.
+The earlier 13-method combined run is historical evidence.
+No runtime, integration, latency or model measurements are claimed.
+
+Boundary implementation is recorded under the Git commit subject
+`test(ds): cover contract input and Unicode boundaries`.
+Use Git history for its resulting hash.
+
+Backend review remains pending. DS-T-001 remains in progress.
