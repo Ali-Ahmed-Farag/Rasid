@@ -186,3 +186,30 @@ Boundary implementation is recorded under the Git commit subject
 Use Git history for its resulting hash.
 
 Backend review remains pending. DS-T-001 remains in progress.
+
+## PR #57 compatibility corrections
+
+The current 1.0.0 contract and inactive 1.1.0-draft now reject
+whitespace-only summaries, reasons, source titles and extracted string items.
+
+Both contracts limit returned source titles to 300 Unicode code points,
+matching the observed Backend MaxTitleLength implementation.
+This records implementation compatibility, without promoting B1 decisions
+or resolving X-12. Source assembly must normalize titles appropriately.
+
+Five regression methods cover both contract versions, nonblank strings
+and source-title boundaries including non-BMP Unicode characters.
+
+The complete contract suite passed 25 test methods before this update.
+The existing 20-method results above remain historical evidence.
+These are schema and fixture tests, without running-service integration.
+
+Contract versions remain unchanged because the documented Phase 0 freeze
+is still pending. The bilingual draft remains inactive.
+
+The correction is recorded under the Git commit subject
+`fix(ds): align contract string constraints with Backend validation`.
+Resolve the resulting hash using Git history.
+
+DS-T-001 remains in progress. No task completion or contract approval
+is inferred from this correction.
