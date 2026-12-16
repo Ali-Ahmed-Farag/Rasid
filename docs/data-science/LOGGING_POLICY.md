@@ -36,8 +36,10 @@ Uvicorn access logs are discarded.
 The request middleware provides content-free request metadata instead.
 Configured server, root and HTTP client logs use metadata formatting.
 
-Runtime startup has not yet been implemented. Subprocess tests validate
-the configuration; they do not establish behavior of a live Uvicorn process.
+Production runtime startup has not yet been implemented.
+A live Uvicorn integration test using fictional runtime assets verifies
+health, request tracing, controlled error output and exclusion of sensitive
+sentinels from captured stdout/stderr. This is not real-model integration.
 New libraries that install their own handlers require review and tests.
 Direct print calls, stderr writes and Python warnings are separate paths
 and are not sanitized by this logging configuration.
@@ -52,7 +54,18 @@ Current tests use an explicit valid/absent-header resolver.
 ## Remaining work
 
 - Configure the production runtime entrypoint.
-- Test live server output and unexpected failures.
-- Add aggregate operational counters within the proposed metrics scope.
+- Retest logging with the eventual production bootstrap and real dependencies.
+- Extend proposed aggregate counters when agent/provider components exist.
 - Record patternsVersion at startup after the PII contract is available.
 - Preserve pending alert decisions under OQ-33.
+
+## Proposed aggregate counters
+
+Request counters are process-local and thread-safe.
+Only established endpoint labels are retained.
+The snapshot contains request_count and latency_ms_total per endpoint.
+No request IDs, content, individual results or latency samples are retained.
+Unknown paths are excluded. Snapshots are independent copies.
+Counters reset on restart and do not provide p50/p95 or persistent metrics.
+These remain an implementation baseline within the proposed [PD] scope.
+No metrics endpoint or monitoring service has been added.

@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from rasid_ai.app import RuntimeState, create_app
 from rasid_ai.logging_policy import RequestMetadataFormatter
+from rasid_ai.operational_counters import RequestCounters
 
 
 class ServiceObservabilityTests(unittest.TestCase):
@@ -34,11 +35,13 @@ class ServiceObservabilityTests(unittest.TestCase):
         self.addCleanup(handler.close)
 
         self.runtime = RuntimeState(3, True, True, True, True)
+        self.counters = RequestCounters()
         self.app = create_app(
             self.config_path,
             lambda config: self.runtime,
             version="test-version",
             request_logger=self.logger,
+            request_counters=self.counters,
             # Test-only valid/absent header policy.
             trace_id_resolver=lambda value: UUID(value) if value else uuid4(),
         )
@@ -92,6 +95,10 @@ class ServiceObservabilityTests(unittest.TestCase):
         self.assertEqual(responses, [(200, value) for value in trace_ids])
         records = self.records()
         self.assertEqual(len(records), len(trace_ids))
+        self.assertEqual(
+            self.counters.snapshot()["/v1/health"]["request_count"],
+            len(trace_ids),
+        )
         self.assertEqual(
             {record["traceId"] for record in records},
             set(trace_ids),

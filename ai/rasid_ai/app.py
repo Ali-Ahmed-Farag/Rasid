@@ -13,6 +13,7 @@ from typing import Literal
 
 from rasid_ai.request_observability import RequestObservabilityMiddleware
 from rasid_ai.errors import install_error_handlers
+from rasid_ai.operational_counters import RequestCounters
 
 from rasid_ai.embeddings_config import (
     EmbeddingsConfig,
@@ -56,6 +57,7 @@ def create_app(
     version: str,
     request_logger: logging.Logger | None = None,
     trace_id_resolver: Callable[[str | None], UUID] | None = None,
+    request_counters: RequestCounters | None = None,
 ) -> FastAPI:
     """Build the service using an explicit model/runtime loader.
 
@@ -91,6 +93,7 @@ def create_app(
             RequestObservabilityMiddleware,
             logger=request_logger,
             trace_id_resolver=trace_id_resolver,
+            counters=request_counters,
         )
 
     @app.get("/v1/health", response_model=HealthResponse)

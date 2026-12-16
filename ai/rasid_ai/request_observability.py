@@ -9,6 +9,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from rasid_ai.logging_policy import ENDPOINTS
+from rasid_ai.operational_counters import RequestCounters
 
 
 class RequestObservabilityMiddleware:
@@ -23,10 +24,12 @@ class RequestObservabilityMiddleware:
         app: ASGIApp,
         logger: logging.Logger,
         trace_id_resolver: Callable[[str | None], UUID],
+        counters: RequestCounters | None = None,
     ):
         self.app = app
         self.logger = logger
         self.trace_id_resolver = trace_id_resolver
+        self.counters = counters
 
     async def __call__(
         self, scope: Scope, receive: Receive, send: Send
@@ -61,3 +64,5 @@ class RequestObservabilityMiddleware:
             if endpoint in ENDPOINTS:
                 metadata["endpoint"] = endpoint
             self.logger.info("request", extra=metadata)
+            if self.counters is not None:
+                self.counters.record(endpoint, metadata["latency_ms"])

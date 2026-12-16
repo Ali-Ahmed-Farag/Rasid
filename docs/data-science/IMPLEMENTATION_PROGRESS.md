@@ -401,3 +401,37 @@ All three were verified Ready for review. No approval or merge is claimed.
 This checkpoint is recorded under the Git commit subject
 `feat(ds): integrate tracing, error envelopes and server logging policy`.
 Resolve the resulting hash through Git history.
+
+## DS-T-003 live server and aggregate counter evidence
+
+Latest user terminal output confirms 58 passing test methods.
+
+The live Uvicorn test uses fictional runtime assets and verifies:
+- Health response over loopback HTTP.
+- Supplied request IDs in response headers.
+- Unexpected error response with the same traceId.
+- Request IDs present in captured operational logs.
+- Body, query, key and exception sentinels absent from captured stdout/stderr.
+
+The proposed process-local counters verify:
+- Request count and accumulated latency by established endpoint.
+- Independent snapshot copies.
+- Unknown labels and invalid latency excluded.
+- One thousand concurrent counter updates without lost increments.
+- HTTP middleware integration under concurrent requests.
+
+These counters do not produce percentile or model performance measurements.
+No metrics endpoint or monitoring stack was introduced.
+
+Remaining DS-T-003 work includes invalid-header policy resolution,
+production bootstrap wiring, agent/provider counters and patternsVersion.
+The latter integrations depend on their owning components and shared contracts.
+DS-T-003 remains in progress.
+
+This checkpoint is recorded under the Git commit subject
+`test(ds): verify live server logging and aggregate request counters`.
+Resolve the resulting hash through Git history.
+
+Detailed original records for all 24 tasks still require transcription from
+the attached implementation plan. No task is complete merely because it has
+a register row or a Pull Request.
