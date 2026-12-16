@@ -24,7 +24,7 @@ implementation evidence and does not replace that plan.
 | Task | Title | Status |
 |---|---|---|
 | DS-T-001 | Contract Baseline & OpenAPI | In progress |
-| DS-T-002 | Service Skeleton + Config + Health | Not started |
+| DS-T-002 | Service Skeleton + Config + Health | In progress |
 | DS-T-003 | No-Content Logging & Observability | Not started |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | Not started |
 | DS-T-005 | Safe URL Fetcher H-05 | Not started |
@@ -147,7 +147,7 @@ Do not modify Backend-owned implementations to resolve these findings.
 
 ## Remaining task records
 
-DS-T-002 through DS-T-024 have no implementation, test or completion
+DS-T-003 through DS-T-024 have no implementation, test or completion
 evidence recorded.
 
 Their detailed dependencies, deliverables and acceptance criteria still
@@ -186,3 +186,109 @@ Boundary implementation is recorded under the Git commit subject
 Use Git history for its resulting hash.
 
 Backend review remains pending. DS-T-001 remains in progress.
+
+## DS-T-002
+
+### Dependencies and status
+
+In progress on feat/ds-t-002-service-skeleton, based on the unmerged
+DS-T-001 branch. Contract review remains pending.
+
+### Deliverables
+
+- FastAPI service scaffold, configuration and health.
+- Read-only shared embedding configuration.
+- Refuse startup when actual vector dimensions mismatch vectorSize.
+- Dockerfile and runnable service.
+- ai/scripts/fetch_models and asset license documentation.
+- Pinned offline embedding assets mounted read-only.
+- OCR asset work waits for OQ-09 and license verification.
+
+### Acceptance criteria
+
+- Health returns status, version and activeModel.
+- activeModel comes from the configured embedding modelSlug.
+- Runtime documentation routes are disabled.
+- Actual dimension mismatch prevents startup.
+- Non-root container exposes port 8000 with a health check.
+- Read-only runtime filesystem with writable temporary/cache mounts.
+- Pinned assets load offline from a read-only model mount.
+- No secrets in code.
+- Preserve provisional decisions and cross-track ownership.
+
+### Implemented
+
+- Shared configuration reader validates modelSlug and vectorSize.
+- Dimension comparison helper rejects incompatible dimensions.
+- Application factory accepts an explicit runtime loader.
+- Startup validates configuration and runtime-reported dimensions.
+- Health exposes the configured modelSlug and last-known dependency state.
+- Health does not make live provider calls.
+- Documentation routes are disabled.
+- Dependency availability state is supplied by the runtime loader.
+- No real dependency monitors or model loader have been implemented.
+
+OCR availability in health follows proposal PD-13 and is not represented
+as an approved cross-track contract decision.
+
+### Tests and evidence
+
+User terminal output confirms 31 passing methods on Linux/Python 3.11.18,
+including 20 contract methods, five configuration methods and six app methods.
+
+The runtime loader and dependency states in app tests are fictional.
+No actual model, Qdrant or OCR initialization has been verified.
+
+Observed versions include FastAPI 0.168.1, Uvicorn 0.58.0,
+Starlette 1.10.0, Pydantic 2.14.4 and HTTPX 0.29.0.
+Starlette warns that its HTTPX TestClient integration is deprecated.
+
+Direct and selected compatibility dependencies are pinned.
+Resolved test-environment package versions were captured in
+ai/requirements-test.lock.txt. The test Dockerfile now installs this file.
+The lock captures versions without package hashes.
+
+### Blockers and remaining work
+
+- Obtain the agreed shared embedding configuration.
+- Confirm embedding model selection, pinned revision and license status.
+- Actual vector dimensions must come from initialized assets,
+  not from copying the configured vectorSize.
+- Implement runtime bootstrap and model loading.
+- Implement Dockerfile, health check and read-only container tests.
+- Implement env configuration for the established service variables.
+- Implement fetch_models and offline asset verification.
+- Keep layout/Compose decisions pending and preserve Backend 2 ownership.
+
+### Git commits
+
+Implementation checkpoint is recorded under the Git commit subject
+`feat(ds): add tested service factory and embedding config scaffold`.
+Resolve its hash using Git history.
+
+DS-T-002 remains in progress. The production entrypoint, real model loading,
+environment configuration, runtime Dockerfile and X-Request-Id propagation
+remain unimplemented.
+
+## DS-T-002 container test evidence
+
+User terminal output confirms:
+
+- ai/Dockerfile.test built successfully.
+- All 31 methods passed inside the test image.
+- Tests ran with networking disabled.
+- Tests ran with a read-only root filesystem and a writable /tmp tmpfs.
+- Container UID was verified as 10001.
+- All capabilities were dropped during the test run.
+- A test-environment dependency version lock was generated.
+
+These results validate the test container. They do not establish a runnable
+production AI service, offline model loading or a runtime health check.
+The Starlette HTTPX deprecation warning remains recorded.
+A pip cache warning during package inventory did not fail that command.
+
+## Locked container verification
+
+User terminal evidence confirms rebuilding ai/Dockerfile.test from
+ai/requirements-test.lock.txt succeeded and all 31 methods passed
+with networking disabled and a read-only root filesystem.
