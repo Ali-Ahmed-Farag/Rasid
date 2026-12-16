@@ -1,5 +1,7 @@
 """Create the Rasid AI application with explicit runtime dependencies."""
 
+import logging
+from uuid import UUID
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -8,6 +10,9 @@ from pathlib import Path
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Literal
+
+from rasid_ai.request_observability import RequestObservabilityMiddleware
+from rasid_ai.errors import install_error_handlers
 
 from rasid_ai.embeddings_config import (
     EmbeddingsConfig,
@@ -49,6 +54,8 @@ def create_app(
     runtime_loader: Callable[[EmbeddingsConfig], RuntimeState],
     *,
     version: str,
+    request_logger: logging.Logger | None = None,
+    trace_id_resolver: Callable[[str | None], UUID] | None = None,
 ) -> FastAPI:
     """Build the service using an explicit model/runtime loader.
 
@@ -73,6 +80,18 @@ def create_app(
         openapi_url=None,
         lifespan=lifespan,
     )
+
+    install_error_handlers(app)
+
+    if (request_logger is None) != (trace_id_resolver is None):
+        raise ValueError("Request logger and ID resolver must be supplied together.")
+
+    if request_logger is not None and trace_id_resolver is not None:
+        app.add_middleware(
+            RequestObservabilityMiddleware,
+            logger=request_logger,
+            trace_id_resolver=trace_id_resolver,
+        )
 
     @app.get("/v1/health", response_model=HealthResponse)
     def health() -> HealthResponse:

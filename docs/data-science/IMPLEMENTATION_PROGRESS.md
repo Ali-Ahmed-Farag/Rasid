@@ -355,10 +355,10 @@ The middleware has not yet been attached to the service application factory.
 ### Blockers and remaining work
 
 - Resolve invalid X-Request-Id handling through contract review.
-- Wire observability into the service application.
-- Configure and test Uvicorn and third-party logger behavior.
-- Propagate traceId into controlled error envelopes.
-- Test unexpected exceptions and concurrent request isolation.
+- Complete production startup wiring; application-factory integration is tested.
+- Test live Uvicorn output; logging configuration has isolated subprocess tests.
+- Verify error handling in the eventual production runtime.
+- Retain unexpected-exception and concurrent request isolation regression tests.
 - Add aggregate counters within the documented proposed metrics scope.
 - Record patternsVersion at startup once the shared PII contract is available.
 - Preserve OQ-33 alert decisions as pending.
@@ -368,3 +368,36 @@ The middleware has not yet been attached to the service application factory.
 Implementation checkpoint is recorded under the Git commit subject
 `feat(ds): add content-free logging and request tracing middleware`.
 Resolve its hash using Git history.
+
+## DS-T-003 integration and logging configuration evidence
+
+Latest user terminal output confirms 54 passing test methods.
+
+Additional verified implementation:
+- Optional observability integration in the service application factory.
+- Health response contract preserved with request-ID propagation.
+- Twelve concurrent test requests retain distinct supplied IDs.
+- All ten established service error codes map to their HTTP statuses.
+- Controlled error bodies, response headers and request logs share traceId.
+- Unexpected exception content is excluded from response and captured request log.
+- Logging configuration discards Uvicorn access messages.
+- Server, root and configured HTTP client logging uses metadata formatting.
+- Three isolated subprocess logging configuration tests passed.
+- Logging policy documented in docs/data-science/LOGGING_POLICY.md.
+
+Earlier test counts in this file are historical evidence.
+No live Uvicorn process or production bootstrap has been verified.
+Direct stdout/stderr writes and Python warnings are outside this formatter.
+Invalid-header handling, aggregate counters and patternsVersion remain pending.
+
+### Pull requests
+
+- DS-T-001: https://github.com/Ali-Ahmed-Farag/Rasid/pull/57
+- DS-T-002: https://github.com/Ali-Ahmed-Farag/Rasid/pull/58
+- DS-T-003: https://github.com/Ali-Ahmed-Farag/Rasid/pull/59
+
+All three were verified Ready for review. No approval or merge is claimed.
+
+This checkpoint is recorded under the Git commit subject
+`feat(ds): integrate tracing, error envelopes and server logging policy`.
+Resolve the resulting hash through Git history.
