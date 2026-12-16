@@ -312,3 +312,43 @@ No real credentials were used in the tests.
 This change is recorded under the Git commit subject
 `feat(ds): add environment settings and redaction tests`.
 Resolve its resulting hash using Git history.
+
+## PR #57 compatibility corrections
+
+The current 1.0.0 contract and inactive 1.1.0-draft now reject
+whitespace-only summaries, reasons, source titles and extracted string items.
+
+Both contracts limit returned source titles to 300 Unicode code points,
+matching the observed Backend MaxTitleLength implementation.
+This records implementation compatibility, without promoting B1 decisions
+or resolving X-12. Source assembly must normalize titles appropriately.
+
+Five regression methods cover both contract versions, nonblank strings
+and source-title boundaries including non-BMP Unicode characters.
+
+The complete contract suite passed 25 test methods before this update.
+The existing 20-method results above remain historical evidence.
+These are schema and fixture tests, without running-service integration.
+
+Contract versions remain unchanged because the documented Phase 0 freeze
+is still pending. The bilingual draft remains inactive.
+
+The correction is recorded under the Git commit subject
+`fix(ds): align contract string constraints with Backend validation`.
+Resolve the resulting hash using Git history.
+
+DS-T-001 remains in progress. No task completion or contract approval
+is inferred from this correction.
+
+## PR #58 base synchronization
+
+PR #57 was merged into main.
+This branch is being synchronized with main to retain its contract corrections.
+The progress conflict was resolved by retaining both sets of evidence.
+
+Earlier descriptions of an unmerged DS-T-001 branch are historical.
+DS-T-002 remains a partial implementation.
+No pending B1, bilingual, model or layout decision is promoted by this merge.
+The combined suite passed 41 unittest methods on Windows/Python 3.11.8.
+pip check passed. This run includes the five PR #57 compatibility tests.
+The Docker container was not rerun during this Windows verification.
