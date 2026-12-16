@@ -1,0 +1,24 @@
+{
+  "verdict": "Unsure",
+  "category": null,
+  "confidence": 0.5,
+  "summary": {
+    "ar": "??? ?? ??????? ????? ?? ?????? ??? ????? ???? ????? ?????.",
+    "en": "Part of the analysis was unavailable in this example. There is not enough evidence to decide."
+  },
+  "reasons": [],
+  "sources": [],
+  "extracted": {
+    "claims": [],
+    "links": [],
+    "phones": [],
+    "entities": []
+  },
+  "agents": {
+    "messageAnalyzer": "Succeeded",
+    "linkChecker": "Skipped",
+    "factResearcher": "Failed",
+    "verdictWriter": "Succeeded"
+  },
+  "ocrText": null
+}

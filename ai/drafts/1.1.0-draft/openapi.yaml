@@ -1,0 +1,674 @@
+openapi: 3.1.0
+info:
+  title: Rasid AI Service
+  version: 1.1.0-draft
+  description: B1_CHG_PROPOSED_PENDING_MEASUREMENT. Measurement and Backend testing
+    only. Not active. Current single-language 1.0.0 remains authoritative. B1 decisions
+    remain provisional pending X-12. Derived from C-DS-55 through C-DS-63. No language
+    header, flag or request marker is added. Measure all three routes on the same
+    VPS against the current contract. All other current contract privacy and execution
+    constraints still apply.
+security:
+- ServiceKey: []
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      summary: Report service health and the active embedding model
+      description: 'Authentication-exempt. A supplied service key is not required.
+
+        Degraded health is informational and does not block Backend scans.
+
+        version identifies the service version.
+
+        activeModel identifies the actual active embedding modelSlug.
+
+        No provider or model is selected by this contract.
+
+        '
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Health report
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /v1/analyze/text:
+    post:
+      operationId: analyzeText
+      summary: Analyze text
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - content
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 4000
+                  pattern: \S
+      responses: &id001
+        '200':
+          description: 'Successful analysis, including Unsure and isolated agent failure.
+
+            All returned agent states must be final.
+
+            '
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TextLinkResult'
+        '400': &id002
+          $ref: '#/components/responses/ValidationError'
+        '401': &id003
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/PiiScrubFailed'
+        '429': &id004
+          $ref: '#/components/responses/RateLimited'
+        '500': &id005
+          $ref: '#/components/responses/InternalError'
+        '503': &id006
+          $ref: '#/components/responses/AiUnavailable'
+        '504': &id007
+          $ref: '#/components/responses/AiTimeout'
+  /v1/analyze/link:
+    post:
+      operationId: analyzeLink
+      summary: Analyze a link
+      description: 'Revalidate the input URL and apply H-05 before any fetch.
+
+        Only http/https are permitted. Userinfo is forbidden.
+
+        Inspect at most three links, starting with the input URL and
+
+        then extracted links in appearance order.
+
+        '
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - url
+              properties:
+                url:
+                  $ref: '#/components/schemas/HttpUrl'
+      responses: *id001
+  /v1/analyze/image:
+    post:
+      operationId: analyzeImage
+      summary: Analyze an image using local OCR
+      description: 'H-06 remains PROPOSED_PENDING_APPROVAL.
+
+        Revalidate the multipart field, media type and magic bytes.
+
+        Permit JPEG, PNG and WebP only.
+
+        Reject uploads above 10 MiB with file_too_large.
+
+        Reject unsupported type or magic bytes with unsupported_media_type.
+
+        Reject a longest side above 4096, more than 16000000 pixels,
+
+        corruption or decompression bombs with image_unsupported.
+
+        Backend rejects animated images.
+
+        Clean up temporary files on completion.
+
+
+        Fewer than five non-whitespace OCR characters return HTTP 200,
+
+        Unsure, category null, confidence 0, ocrText empty and all four
+
+        agents Skipped. Bypass all agents and the LLM in that case.
+
+        Return a plain-text explanation that no clear text was found.
+
+        '
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+            encoding:
+              file:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        '200':
+          description: Successful image analysis, including empty OCR
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageResult'
+        '400': *id002
+        '401': *id003
+        '422':
+          description: image_unsupported or pii_scrub_failed
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - image_unsupported
+                      - pii_scrub_failed
+        '429': *id004
+        '500': *id005
+        '503': *id006
+        '504': *id007
+        '413':
+          $ref: '#/components/responses/FileTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+components:
+  securitySchemes:
+    ServiceKey:
+      type: apiKey
+      in: header
+      name: X-Service-Key
+      description: 'B1 BD-20, provisional pending X-12.
+
+        Compare against RASID_AI_SERVICE_KEY in constant time.
+
+        Missing or incorrect keys return 401 unauthorized.
+
+        RASID_INTERNAL_SERVICE_KEY belongs to pipelines-to-api traffic.
+
+        '
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: 'Backend attempt GUID. Generate one if absent.
+
+        Echo it in the response header and use it as error traceId.
+
+        Never interpret it as scanId.
+
+        Invalid-header behavior remains TBD.
+
+        '
+      schema:
+        type: string
+        format: uuid
+  headers:
+    RequestId:
+      description: Request correlation GUID
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    HttpUrl:
+      type: string
+      format: uri
+      minLength: 1
+      maxLength: 2048
+      pattern: ^[hH][tT][tT][pP][sS]?://[^/@\s?#]+(?:[/?#][^\s]*)?$
+      description: Absolute http/https URL without userinfo or whitespace
+    Health:
+      type: object
+      required:
+      - status
+      - version
+      - activeModel
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        version:
+          type: string
+        activeModel:
+          type: string
+          description: 'Actual embedding modelSlug. Startup or unavailable-model
+
+            representation remains TBD and requires review.
+
+            '
+    AgentStatus:
+      type: string
+      enum:
+      - Pending
+      - Running
+      - Succeeded
+      - Failed
+      - Skipped
+      description: 'Established vocabulary. Successful final responses permit only
+
+        Succeeded, Failed or Skipped, as enforced by FinalAgents.
+
+        '
+    FinalAgents:
+      type: object
+      required:
+      - messageAnalyzer
+      - linkChecker
+      - factResearcher
+      - verdictWriter
+      properties:
+        messageAnalyzer:
+          $ref: '#/components/schemas/FinalAgentStatus'
+        linkChecker:
+          $ref: '#/components/schemas/FinalAgentStatus'
+        factResearcher:
+          $ref: '#/components/schemas/FinalAgentStatus'
+        verdictWriter:
+          $ref: '#/components/schemas/FinalAgentStatus'
+    FinalAgentStatus:
+      allOf:
+      - $ref: '#/components/schemas/AgentStatus'
+      - enum:
+        - Succeeded
+        - Failed
+        - Skipped
+    Source:
+      type: object
+      required:
+      - type
+      - title
+      - url
+      description: 'Use retrieved evidence only.
+
+        ThreatFeed URLs identify public source pages, never malicious links.
+
+        UserReports uses a fixed generic title without quoting reports.
+
+        Exact generic title remains TBD.
+
+        '
+      properties:
+        type:
+          enum:
+          - ThreatFeed
+          - FactCheck
+          - KnowledgeBase
+          - UserReports
+          - ModelAnalysis
+        title:
+          type: string
+          pattern: '\S'
+          maxLength: 300
+          minLength: 1
+        url:
+          type:
+          - string
+          - 'null'
+      allOf:
+      - if:
+          properties:
+            type:
+              const: ThreatFeed
+        then:
+          properties:
+            url:
+              $ref: '#/components/schemas/HttpUrl'
+      - if:
+          properties:
+            type:
+              enum:
+              - FactCheck
+              - KnowledgeBase
+        then:
+          properties:
+            url:
+              anyOf:
+              - $ref: '#/components/schemas/HttpUrl'
+              - type: 'null'
+      - if:
+          properties:
+            type:
+              enum:
+              - ModelAnalysis
+              - UserReports
+        then:
+          properties:
+            url:
+              type: 'null'
+    Extracted:
+      type: object
+      required:
+      - claims
+      - links
+      - phones
+      - entities
+      properties:
+        claims:
+          type: array
+          maxItems: 5
+          description: Scrubbed claims
+          items:
+            type: string
+            minLength: 1
+            pattern: '\S'
+        links:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          description: 'Preserve appearance order. Lowercase scheme and host.
+
+            Remove userinfo and fragment. Preserve path and query.
+
+            '
+          items:
+            $ref: '#/components/schemas/HttpUrl'
+        phones:
+          type: array
+          maxItems: 5
+          description: 'Extract locally before scrubbing.
+
+            Never send to the LLM or logs.
+
+            Backend retains these internally for the scan owner.
+
+            '
+          items:
+            type: string
+            minLength: 1
+            pattern: '\S'
+        entities:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            pattern: '\S'
+    AnalysisResult:
+      type: object
+      required:
+      - verdict
+      - category
+      - confidence
+      - summary
+      - reasons
+      - sources
+      - extracted
+      - agents
+      - ocrText
+      properties:
+        verdict:
+          enum:
+          - Safe
+          - Suspicious
+          - Dangerous
+          - Unsure
+        category:
+          enum:
+          - Scam
+          - Misinformation
+          - Normal
+          - null
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Confidence score, not a guaranteed probability
+        summary:
+          type: object
+          required:
+          - ar
+          - en
+          additionalProperties: false
+          properties:
+            ar:
+              type: string
+              pattern: '\S'
+              minLength: 1
+              maxLength: 280
+            en:
+              type: string
+              pattern: '\S'
+              minLength: 1
+              maxLength: 280
+          description: Both languages are required. Simple Egyptian Arabic and clear
+            English, plain text without Markdown, HTML, URLs or phones. Count Unicode
+            code points independently for each language.
+        reasons:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required:
+            - ar
+            - en
+            additionalProperties: false
+            properties:
+              ar:
+                type: string
+                pattern: '\S'
+                minLength: 1
+                maxLength: 160
+              en:
+                type: string
+                pattern: '\S'
+                minLength: 1
+                maxLength: 160
+            description: Both languages are required. Simple Egyptian Arabic and clear
+              English, plain text without Markdown, HTML, URLs or phones. Count Unicode
+              code points independently for each language.
+          description: Each reason contains both languages, preserving equal counts.
+        sources:
+          type: array
+          maxItems: 8
+          description: 'Retrieved evidence only. Deduplicate by (type, url or title).
+
+            Titles are plain text without Markdown, HTML, URLs or phones.
+
+            '
+          items:
+            $ref: '#/components/schemas/Source'
+        extracted:
+          $ref: '#/components/schemas/Extracted'
+        agents:
+          $ref: '#/components/schemas/FinalAgents'
+        ocrText:
+          type:
+          - string
+          - 'null'
+          maxLength: 20000
+          description: 'Raw pre-scrub OCR for images, capped at 20000 code points.
+
+            Internal only. Never log or expose through client responses.
+
+            '
+      allOf:
+      - if:
+          properties:
+            category:
+              type: 'null'
+        then:
+          properties:
+            verdict:
+              const: Unsure
+    TextLinkResult:
+      allOf:
+      - $ref: '#/components/schemas/AnalysisResult'
+      - properties:
+          ocrText:
+            type: 'null'
+    ImageResult:
+      allOf:
+      - $ref: '#/components/schemas/AnalysisResult'
+      - properties:
+          ocrText:
+            type: string
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      description: 'Never include request content, secrets or PII.
+
+        Populate traceId with the request GUID in service responses.
+
+        details and traceId remain optional in the established envelope.
+
+        The details payload schema remains TBD.
+
+        '
+      properties:
+        code:
+          enum:
+          - validation_error
+          - unauthorized
+          - file_too_large
+          - unsupported_media_type
+          - image_unsupported
+          - pii_scrub_failed
+          - rate_limited
+          - internal_error
+          - ai_unavailable
+          - ai_timeout
+        message:
+          type: string
+        details: {}
+        traceId:
+          type: string
+          format: uuid
+  responses:
+    ValidationError:
+      description: validation_error
+      headers: &id008
+        X-Request-Id: &id009
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: validation_error
+    Unauthorized:
+      description: unauthorized
+      headers: *id008
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: unauthorized
+    FileTooLarge:
+      description: file_too_large
+      headers: *id008
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: file_too_large
+    UnsupportedMediaType:
+      description: unsupported_media_type
+      headers: *id008
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: unsupported_media_type
+    PiiScrubFailed:
+      description: pii_scrub_failed
+      headers: *id008
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: pii_scrub_failed
+    RateLimited:
+      description: rate_limited
+      headers:
+        X-Request-Id: *id009
+        Retry-After:
+          description: Optional provider retry guidance
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: rate_limited
+    InternalError:
+      description: internal_error, including invalid LLM output
+      headers: *id008
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: internal_error
+    AiUnavailable:
+      description: ai_unavailable
+      headers: *id008
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: ai_unavailable
+    AiTimeout:
+      description: ai_timeout
+      headers: *id008
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  const: ai_timeout
