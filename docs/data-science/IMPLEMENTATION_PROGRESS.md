@@ -267,8 +267,8 @@ Implementation checkpoint is recorded under the Git commit subject
 Resolve its hash using Git history.
 
 DS-T-002 remains in progress. The production entrypoint, real model loading,
-environment configuration, runtime Dockerfile and X-Request-Id propagation
-remain unimplemented.
+runtime environment wiring, runtime Dockerfile and X-Request-Id propagation
+remain unimplemented. Environment parsing is implemented separately.
 
 ## DS-T-002 container test evidence
 
@@ -292,3 +292,23 @@ A pip cache warning during package inventory did not fail that command.
 User terminal evidence confirms rebuilding ai/Dockerfile.test from
 ai/requirements-test.lock.txt succeeded and all 31 methods passed
 with networking disabled and a read-only root filesystem.
+
+## DS-T-002 environment settings evidence
+
+User terminal output confirms 36 passing test methods in the test container.
+
+Implemented:
+- Environment parser for established service variables.
+- Provisional defaults of 6000 tokens and at most one provider retry.
+- No automatic provider or model selection.
+- Redacted settings representation and value-free validation errors.
+- Empty ai/.env.example containing variable names only.
+- Five settings test methods using fictional values.
+
+The parser is not yet wired into a production entrypoint.
+External provider configuration remains subject to existing decisions.
+No real credentials were used in the tests.
+
+This change is recorded under the Git commit subject
+`feat(ds): add environment settings and redaction tests`.
+Resolve its resulting hash using Git history.
