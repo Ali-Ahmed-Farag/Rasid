@@ -30,6 +30,10 @@ paths:
       parameters:
       - $ref: '#/components/parameters/RequestId'
       responses:
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Health report
           headers:
@@ -224,7 +228,7 @@ components:
 
         Never interpret it as scanId.
 
-        Invalid-header behavior remains TBD.
+        Invalid or repeated headers return 400 validation_error.
 
         '
       schema:

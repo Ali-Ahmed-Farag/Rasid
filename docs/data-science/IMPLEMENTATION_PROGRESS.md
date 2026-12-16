@@ -25,7 +25,7 @@ implementation evidence and does not replace that plan.
 |---|---|---|
 | DS-T-001 | Contract Baseline & OpenAPI | In progress |
 | DS-T-002 | Service Skeleton + Config + Health | In progress |
-| DS-T-003 | No-Content Logging & Observability | Not started |
+| DS-T-003 | No-Content Logging & Observability | In progress |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | Not started |
 | DS-T-005 | Safe URL Fetcher H-05 | Not started |
 | DS-T-006 | Response Schema + Sources Assembler | Not started |
@@ -147,13 +147,13 @@ Do not modify Backend-owned implementations to resolve these findings.
 
 ## Remaining task records
 
-DS-T-003 through DS-T-024 have no implementation, test or completion
+DS-T-004 through DS-T-024 have no implementation, test or completion
 evidence recorded.
 
-Their detailed dependencies, deliverables and acceptance criteria still
-need transcription from the existing implementation plan. Until then,
-consult the original task entries. Do not infer dependencies from task
-numbering or interpret missing entries as having no dependencies.
+Their original dependency, deliverable and acceptance fields are recorded
+in the Original task acceptance records section below.
+Consult the original plan for supplemental requirements and execution order.
+Do not infer dependencies from task numbering.
 
 Each task record must include dependencies, status, deliverables,
 acceptance criteria, tests, evidence, blockers and Git commits.
@@ -313,6 +313,435 @@ This change is recorded under the Git commit subject
 `feat(ds): add environment settings and redaction tests`.
 Resolve its resulting hash using Git history.
 
+## DS-T-003
+
+### Dependencies and status
+
+In progress, based on the unmerged DS-T-002 branch.
+The application factory exists. Production runtime wiring remains incomplete.
+
+### Deliverables
+
+Content-free logging policy, tests and health/metrics baseline.
+No new monitoring stack.
+
+### Acceptance criteria
+
+- Tests demonstrate exclusion of content, PII and keys from logs.
+- Every request log carries traceId.
+- Accept the Backend attempt GUID or generate one when absent.
+- Echo X-Request-Id and use the same identifier in error traceId.
+- Preserve pending alert and monitoring decisions.
+
+### Implemented
+
+- Allowlisted request metadata formatter.
+- Raw log messages, arguments, exceptions and arbitrary extra fields excluded.
+- Raw paths and query strings excluded from formatted metadata.
+- ASGI request observability middleware with an explicit ID resolver dependency.
+- Request state and response header propagation.
+- Request latency logging without reading request bodies.
+- Four HTTP middleware tests and five formatter tests.
+
+### Tests and evidence
+
+User terminal output confirms 45 passing test methods in the test container.
+This includes the previous 36 methods plus nine observability methods.
+
+HTTP tests use a fictional application and a test-only resolver for valid
+and absent request IDs. Invalid-header behavior remains TBD.
+The middleware has not yet been attached to the service application factory.
+
+### Blockers and remaining work
+
+- Resolve invalid X-Request-Id handling through contract review.
+- Complete production startup wiring; application-factory integration is tested.
+- Test live Uvicorn output; logging configuration has isolated subprocess tests.
+- Verify error handling in the eventual production runtime.
+- Retain unexpected-exception and concurrent request isolation regression tests.
+- Add aggregate counters within the documented proposed metrics scope.
+- Record patternsVersion at startup once the shared PII contract is available.
+- Preserve OQ-33 alert decisions as pending.
+
+### Git commits
+
+Implementation checkpoint is recorded under the Git commit subject
+`feat(ds): add content-free logging and request tracing middleware`.
+Resolve its hash using Git history.
+
+## DS-T-003 integration and logging configuration evidence
+
+Latest user terminal output confirms 54 passing test methods.
+
+Additional verified implementation:
+- Optional observability integration in the service application factory.
+- Health response contract preserved with request-ID propagation.
+- Twelve concurrent test requests retain distinct supplied IDs.
+- All ten established service error codes map to their HTTP statuses.
+- Controlled error bodies, response headers and request logs share traceId.
+- Unexpected exception content is excluded from response and captured request log.
+- Logging configuration discards Uvicorn access messages.
+- Server, root and configured HTTP client logging uses metadata formatting.
+- Three isolated subprocess logging configuration tests passed.
+- Logging policy documented in docs/data-science/LOGGING_POLICY.md.
+
+Earlier test counts in this file are historical evidence.
+No live Uvicorn process or production bootstrap has been verified.
+Direct stdout/stderr writes and Python warnings are outside this formatter.
+Invalid-header handling, aggregate counters and patternsVersion remain pending.
+
+### Pull requests
+
+- DS-T-001: https://github.com/Ali-Ahmed-Farag/Rasid/pull/57
+- DS-T-002: https://github.com/Ali-Ahmed-Farag/Rasid/pull/58
+- DS-T-003: https://github.com/Ali-Ahmed-Farag/Rasid/pull/59
+
+All three were verified Ready for review. No approval or merge is claimed.
+
+This checkpoint is recorded under the Git commit subject
+`feat(ds): integrate tracing, error envelopes and server logging policy`.
+Resolve the resulting hash through Git history.
+
+## DS-T-003 live server and aggregate counter evidence
+
+Latest user terminal output confirms 58 passing test methods.
+
+The live Uvicorn test uses fictional runtime assets and verifies:
+- Health response over loopback HTTP.
+- Supplied request IDs in response headers.
+- Unexpected error response with the same traceId.
+- Request IDs present in captured operational logs.
+- Body, query, key and exception sentinels absent from captured stdout/stderr.
+
+The proposed process-local counters verify:
+- Request count and accumulated latency by established endpoint.
+- Independent snapshot copies.
+- Unknown labels and invalid latency excluded.
+- One thousand concurrent counter updates without lost increments.
+- HTTP middleware integration under concurrent requests.
+
+These counters do not produce percentile or model performance measurements.
+No metrics endpoint or monitoring stack was introduced.
+
+Remaining DS-T-003 work includes production bootstrap wiring,
+agent/provider counters and patternsVersion.
+The latter integrations depend on their owning components and shared contracts.
+DS-T-003 remains in progress.
+
+This checkpoint is recorded under the Git commit subject
+`test(ds): verify live server logging and aggregate request counters`.
+Resolve the resulting hash through Git history.
+
+Detailed original records for all 24 tasks still require transcription from
+the attached implementation plan. No task is complete merely because it has
+a register row or a Pull Request.
+
+## Original task acceptance records
+
+These records transcribe the dependencies, deliverables, acceptance criteria
+and blocking-decision fields from the original implementation-plan tables.
+They supplement the evidence above and do not replace the original plan.
+Supplemental B1 requirements, integration contracts and team decision statuses
+remain applicable. No dependency is waived by this transcription.
+Numbering below is for lookup; execution follows the original suggested order.
+A listed decision is a source-plan dependency, not proof of a new active blocker.
+
+### DS-T-001 acceptance record
+
+- Status: In progress
+- Original dependencies: none to start. Review Backend 2
+- Original deliverable: [B1: REQ-DS-21] Final current `openapi.yaml`, stubs, residual TBD table and Backend 2 review. [B1: BD-02] Separate 1.1.0-draft OpenAPI and stub for measurement only.
+- Original acceptance criteria: each endpoint/field/enum/established error documented. `ocrText` correct. No field invented. `TBD` declared. Backend 2 can build stub.
+- Original blocking decisions: OQ-07, OQ-08 closed by a B1 decision (initial, awaiting X-12) [B1: BD-20] X-Service-Key, [B1: BD-12] 20s/70s.
+- Tests: Relevant tests are included in the latest combined 58-method run. See earlier scoped evidence; no task completion is inferred.
+- Evidence: Current and draft contracts, fictional fixtures and contract tests. See the DS-T-001 evidence and contract review document. Backend review remains pending.
+- Current blockers: See current scoped evidence above; preserve the original decision statuses.
+- Git commits: `c2a80615477a810547fdf2d3c60c8837f589f43b`, `0581d2266fc37df31a5717354aaffa973c7a0d20`, `aab5cc8c5097cda083ade51a5407ddc24afda53a`
+
+### DS-T-002 acceptance record
+
+- Status: In progress
+- Original dependencies: DS-T-001 (contract)
+- Original deliverable: locally runnable service + Dockerfile + health contract [B1: BD-88] ai/scripts/fetch_models and license documentation.
+- Original acceptance criteria: Health returns `{status,version,activeModel}`. vectorSize mismatch refuses startup. No secrets in code. Dockerfile runs locally. [B1: REQ-DS-32] Confirm pinned assets load offline from a read-only mount.
+- Original blocking decisions: AGR-4/9 (layout/Compose). OQ-21/32/33 — local work can start. OQ-32 resolved initially, OQ-33 alerts pending (§6).
+- Tests: Relevant tests are included in the latest combined 58-method run. See earlier scoped evidence; no task completion is inferred.
+- Evidence: Configuration reader, app factory, health, settings and test container. See DS-T-002 evidence above. Real model assets and production startup remain unverified.
+- Current blockers: See current scoped evidence above; preserve the original decision statuses.
+- Git commits: `07b02bdbb032e58299031e7ff5ec00b9aa9d84f7`, `0d9dbf3e1d678192bfe0f4f15478d84618ea28d9`
+
+### DS-T-003 acceptance record
+
+- Status: In progress
+- Original dependencies: DS-T-002
+- Original deliverable: logging policy + tests + health/metrics baseline
+- Original acceptance criteria: test proves absence of text/PII/key. every request log carries `traceId`. No new monitoring stack.
+- Original blocking decisions: OQ-33 (health degraded semantics) — logging baseline can start Provider/Qdrant definition settled initially, alerts pending (§6).
+- Tests: Relevant tests are included in the latest combined 58-method run. See earlier scoped evidence; no task completion is inferred.
+- Evidence: Logging, tracing, error envelopes, live test server and proposed counters. See DS-T-003 evidence above. Production wiring, agent/provider integration and patternsVersion remain pending.
+- Current blockers: See current scoped evidence above; preserve the original decision statuses.
+- Git commits: `1b71b2d26b3f114085852785327ff26f32d25222`, `ff6e2a64b4bae09ae2ebf4c209d9c0f490f04e4e`, `3b404007e3cb50e2d6c2d24623ec1110302e48d2`
+
+### DS-T-004 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-002. patterns from DE
+- Original deliverable: scrub module + tests + `pii_scrub_failed` path
+- Original acceptance criteria: No call to LLM/embeddings externally before scrub. failure → `pii_scrub_failed`. No mapping/logs. DE test cases pass. parity with .NET documented.
+- Original blocking decisions: OQ-06. H-01 activate
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-005 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-002
+- Original deliverable: safe fetcher + fixtures + security tests
+- Original acceptance criteria: All H-05 fixtures pass. No internal connection/metadata. No public proxy. No complete URL in logs. Test evidence ready.
+- Original blocking decisions: H-05 acceptance evidence (TD-SP-02) — implementation can begin
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-006 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-001
+- Original deliverable: schema validator + sources builder + tests
+- Original acceptance criteria: every source complies. No unretrieved source. Each enum valid. `agents` complete. schema tests pass.
+- Original blocking decisions: OQ-10/11/34 — closed by a B1 decision (initial, awaiting X-12) (see §6)
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-007 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-002. DE config/alias/payload
+- Original deliverable: retriever + payload validator + mock Qdrant tests
+- Original acceptance criteria: read only. alias only. vectorSize mismatch refuses startup. payload required fields validated. No writes.
+- Original blocking decisions: OQ-13/15/18. AGR-1/8
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-008 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-002/004
+- Original deliverable: adapter + stub provider + error mapping tests
+- Original acceptance criteria: No call before scrub. No identity or account data. Map timeouts and unavailability to `ai_timeout`/`ai_unavailable` and follow IC-03 for throttling and invalid output. No key in logs. retries within limit.
+- Original blocking decisions: OQ-01/25/30/TD-SP-03. H-01
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-009 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-004/006/008
+- Original deliverable: agent + prompt v1 + schema tests
+- Original acceptance criteria: schema-valid. Each claim/link from text. No PII to LLM. isolated failure. No logs.
+- Original blocking decisions: OQ-10/11 — closed by a B1 decision (initial, awaiting X-12) (see §6)
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-010 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-005/008
+- Original deliverable: agent + H-05 integration tests + feed stub
+- Original acceptance criteria: H-05 tests pass. No internal connection. No content/identity to provider. isolated failure. agent status correct.
+- Original blocking decisions: OQ-14/31 — OQ-14 open, OQ-31 closed by a B1 decision (initial, awaiting X-12) [B1: BD-29] 3 links
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-011 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-007/008
+- Original deliverable: agent + retrieval tests + provider stub
+- Original acceptance criteria: each citation from retrieved evidence. Send only scrubbed claims. isolated failure. Never invent evidence.
+- Original blocking decisions: OQ-14
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-012 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-009/010/011
+- Original deliverable: agent + policy module + schema/citation tests
+- Original acceptance criteria: `category=null` only with Unsure. confidence 0..1. Each reason/supported source. Never invent evidence. Unsure Completed.
+- Original blocking decisions: OQ-12/13/19
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-013 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-009..012
+- Original deliverable: orchestrator + failure-path tests
+- Original acceptance criteria: agent failure does not halt path. No persistent state. `agents` reflects statuses. Each path has a test.
+- Original blocking decisions: PD-02/03
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-014 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-002/003. H-06 values
+- Original deliverable: OCR module + benchmark + H-06 tests
+- Original acceptance criteria: no stored image. limits enforced. `ocrText` passes for scrub. No text logging. benchmark documented.
+- Original blocking decisions: OQ-03/09/41. H-06 OQ-41 resolved initially, engine and limits pending (§6).
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-015 acceptance record
+
+- Status: Not started
+- Original dependencies: DE datasets/manifests/labels
+- Original deliverable: baseline files + version + metrics
+- Original acceptance criteria: reproducible. versioned. No test leakage. class weights. No use in verdict production before TD-DS-02.
+- Original blocking decisions: AGR-8. TD-DS-02/OQ-43
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-016 acceptance record
+
+- Status: Not started
+- Original dependencies: DE config/pairs. AGR-1
+- Original deliverable: retrieval measurements + recommendation to DE
+- Original acceptance criteria: same config/index. sample 100 expand 200 at difference of <10 points. results tied to version. No change alias from DS.
+- Original blocking decisions: AGR-1/8. OQ-13
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-017 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-014/015/016. Test sets
+- Original deliverable: harness + report JSON + version checks [B1: REQ-DS-26] Draft schema and one JSON report per test set.
+- Original acceptance criteria: Each figure linked using testSetVersion. No leakage. Report schema-valid. Do not claim unapproved thresholds. [B1: REQ-DS-30] Verify offline pattern hit rates and local retrieval impact.
+- Original blocking decisions: OQ-02/H-07. OQ-05/16/17/27/29
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-018 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-017. Test sets
+- Original deliverable: protocol + results + rubric
+- Original acceptance criteria: documented sample. rubric approved. versioned results. No generated data.
+- Original blocking decisions: OQ-28
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-019 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-013. Backend 2. Compose
+- Original deliverable: integration test suite + evidence
+- Original acceptance criteria: each contract scenario passes. No hanging. correct errors. No content in logs.
+- Original blocking decisions: OQ-04/H-02. OQ-07/08. OQ-40 Only OQ-04/H-02 remains open here (§6).
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-020 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-003..006
+- Original deliverable: test files + CI instructions
+- Original acceptance criteria: tests works in CI. fails on violation of H-01/H-05/schema. No secrets.
+- Original blocking decisions: Backend 2 CI
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-021 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-004/005/014
+- Original deliverable: review package + evidence + open risks
+- Original acceptance criteria: each security requirement has evidence/gap. No claim of removing PII complete. disclosure ready.
+- Original blocking decisions: OQ-01/26. H-06
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-022 acceptance record
+
+- Status: Not started
+- Original dependencies: all
+- Original deliverable: runbook + release manifest + handoff note
+- Original acceptance criteria: another team can operate independently. Each artifact is versioned. rollback documented. No secrets.
+- Original blocking decisions: —
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-023 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-001
+- Original deliverable: registry + release manifest + tests
+- Original acceptance criteria: No prompt unversioned. Each report includes components. hash fixed.
+- Original blocking decisions: No
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+### DS-T-024 acceptance record
+
+- Status: Not started
+- Original dependencies: DS-T-015/016
+- Original deliverable: issue template + cadence + examples
+- Original acceptance criteria: each issue has owner/status. No direct changes by DS. Document response.
+- Original blocking decisions: DE process. OQ-39 (escalation SLA)
+- Tests: Not run for this task. No acceptance evidence recorded.
+- Evidence: No implementation evidence recorded.
+- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
+- Git commits: None recorded for this task.
+
+## Task record transcription verification
+
+All 24 original task IDs now have dependency, status, deliverable,
+acceptance, decision, test, evidence, blocker and Git-commit fields.
+No task status changed during transcription.
+Completed tasks remain zero of 24.
+Historical notes describing missing transcription are superseded by this section.
+
 ## PR #57 compatibility corrections
 
 The current 1.0.0 contract and inactive 1.1.0-draft now reject
@@ -368,3 +797,33 @@ DS-T-002 remains in progress. Real model assets, production bootstrap,
 runtime Dockerfile and offline model verification remain outstanding.
 
 GitHub CI results for the retargeted PR remain pending verification.
+
+## PR #59 synchronization and review work
+
+Both parent PRs were merged into main.
+This synchronization retains all 24 task records and both parent corrections.
+Earlier descriptions of unmerged parent branches are historical.
+
+The live socket-inheritance test is POSIX-specific and is skipped on Windows.
+It remains enabled in the Linux test container.
+This platform annotation does not claim a new successful Linux run.
+
+Framework error handling, tracing and independent error-status expectations
+were corrected in the following checkpoint. DS-T-003 remains in progress.
+
+## PR #59 pre-merge regression corrections
+
+Implemented framework validation/HTTP error sanitization, independent
+error-status expectations, default request tracing, context isolation,
+invalid/duplicate-header handling and safe exception correlation metadata.
+
+User terminal evidence confirms 82 methods on Windows/Python 3.11.8,
+with 81 passing and one POSIX-only live-server test skipped.
+The live-server test now checks server ERROR record correlation and errorCode.
+Independent Linux/Python 3.12.16 verification of the staged archive passed
+all 82 tests without skips, including the strengthened live-server test.
+The locked environment also passed pip check.
+
+Contract documents now describe invalid/repeated request-ID errors and
+health error responses. Bilingual output remains inactive.
+DS-T-003 remains in progress. No production readiness is claimed.
