@@ -1,0 +1,5 @@
+-r requirements.txt
+-r requirements-contract.txt
+# Existing TestClient integration is verified with this version.
+# Starlette reports a future compatibility deprecation warning.
+httpx==0.29.0
