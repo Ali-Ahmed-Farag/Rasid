@@ -1,0 +1,21 @@
+{
+  "verdict": "Unsure",
+  "category": null,
+  "confidence": 0,
+  "summary": "??????? ?? ???? ?? ??????. ???? ???? ????.",
+  "reasons": [],
+  "sources": [],
+  "extracted": {
+    "claims": [],
+    "links": [],
+    "phones": [],
+    "entities": []
+  },
+  "agents": {
+    "messageAnalyzer": "Skipped",
+    "linkChecker": "Skipped",
+    "factResearcher": "Skipped",
+    "verdictWriter": "Skipped"
+  },
+  "ocrText": ""
+}

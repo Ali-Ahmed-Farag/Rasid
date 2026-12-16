@@ -1,0 +1,24 @@
+{
+  "verdict": "Safe",
+  "category": "Normal",
+  "confidence": 0.5,
+  "summary": {
+    "ar": "???? ?????? ??? ????? ?? ?????? ??? ?? ????? ?? ????.",
+    "en": "No clear risk indicators in this example. This is not a guarantee."
+  },
+  "reasons": [],
+  "sources": [],
+  "extracted": {
+    "claims": [],
+    "links": [],
+    "phones": [],
+    "entities": []
+  },
+  "agents": {
+    "messageAnalyzer": "Succeeded",
+    "linkChecker": "Skipped",
+    "factResearcher": "Skipped",
+    "verdictWriter": "Succeeded"
+  },
+  "ocrText": null
+}

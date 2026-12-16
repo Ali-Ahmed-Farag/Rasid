@@ -1,0 +1,24 @@
+{
+  "verdict": "Unsure",
+  "category": null,
+  "confidence": 0,
+  "summary": {
+    "ar": "??????? ?? ???? ?? ??????. ???? ???? ????.",
+    "en": "No clear text was found in the image. Try a clearer image."
+  },
+  "reasons": [],
+  "sources": [],
+  "extracted": {
+    "claims": [],
+    "links": [],
+    "phones": [],
+    "entities": []
+  },
+  "agents": {
+    "messageAnalyzer": "Skipped",
+    "linkChecker": "Skipped",
+    "factResearcher": "Skipped",
+    "verdictWriter": "Skipped"
+  },
+  "ocrText": ""
+}
