@@ -139,7 +139,8 @@ Do not modify Backend-owned implementations to resolve these findings.
 
 ### Git commits
 
-None for this task yet.
+- c2a80615477a810547fdf2d3c60c8837f589f43b: current and draft contracts, fictional fixtures, validation tests and review documentation.
+- Task remains in progress. Backend review is pending.
 
 ## Remaining task records
 
