@@ -25,7 +25,7 @@ implementation evidence and does not replace that plan.
 |---|---|---|
 | DS-T-001 | Contract Baseline & OpenAPI | In progress |
 | DS-T-002 | Service Skeleton + Config + Health | In progress |
-| DS-T-003 | No-Content Logging & Observability | Not started |
+| DS-T-003 | No-Content Logging & Observability | In progress |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | Not started |
 | DS-T-005 | Safe URL Fetcher H-05 | Not started |
 | DS-T-006 | Response Schema + Sources Assembler | Not started |
@@ -147,7 +147,7 @@ Do not modify Backend-owned implementations to resolve these findings.
 
 ## Remaining task records
 
-DS-T-003 through DS-T-024 have no implementation, test or completion
+DS-T-004 through DS-T-024 have no implementation, test or completion
 evidence recorded.
 
 Their detailed dependencies, deliverables and acceptance criteria still
@@ -312,3 +312,59 @@ No real credentials were used in the tests.
 This change is recorded under the Git commit subject
 `feat(ds): add environment settings and redaction tests`.
 Resolve its resulting hash using Git history.
+
+## DS-T-003
+
+### Dependencies and status
+
+In progress, based on the unmerged DS-T-002 branch.
+The application factory exists. Production runtime wiring remains incomplete.
+
+### Deliverables
+
+Content-free logging policy, tests and health/metrics baseline.
+No new monitoring stack.
+
+### Acceptance criteria
+
+- Tests demonstrate exclusion of content, PII and keys from logs.
+- Every request log carries traceId.
+- Accept the Backend attempt GUID or generate one when absent.
+- Echo X-Request-Id and use the same identifier in error traceId.
+- Preserve pending alert and monitoring decisions.
+
+### Implemented
+
+- Allowlisted request metadata formatter.
+- Raw log messages, arguments, exceptions and arbitrary extra fields excluded.
+- Raw paths and query strings excluded from formatted metadata.
+- ASGI request observability middleware with an explicit ID resolver dependency.
+- Request state and response header propagation.
+- Request latency logging without reading request bodies.
+- Four HTTP middleware tests and five formatter tests.
+
+### Tests and evidence
+
+User terminal output confirms 45 passing test methods in the test container.
+This includes the previous 36 methods plus nine observability methods.
+
+HTTP tests use a fictional application and a test-only resolver for valid
+and absent request IDs. Invalid-header behavior remains TBD.
+The middleware has not yet been attached to the service application factory.
+
+### Blockers and remaining work
+
+- Resolve invalid X-Request-Id handling through contract review.
+- Wire observability into the service application.
+- Configure and test Uvicorn and third-party logger behavior.
+- Propagate traceId into controlled error envelopes.
+- Test unexpected exceptions and concurrent request isolation.
+- Add aggregate counters within the documented proposed metrics scope.
+- Record patternsVersion at startup once the shared PII contract is available.
+- Preserve OQ-33 alert decisions as pending.
+
+### Git commits
+
+Implementation checkpoint is recorded under the Git commit subject
+`feat(ds): add content-free logging and request tracing middleware`.
+Resolve its hash using Git history.
