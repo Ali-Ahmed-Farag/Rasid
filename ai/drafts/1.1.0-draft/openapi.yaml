@@ -30,6 +30,10 @@ paths:
       parameters:
       - $ref: '#/components/parameters/RequestId'
       responses:
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Health report
           headers:
@@ -224,7 +228,7 @@ components:
 
         Never interpret it as scanId.
 
-        Invalid-header behavior remains TBD.
+        Invalid or repeated headers return 400 validation_error.
 
         '
       schema:
@@ -327,6 +331,8 @@ components:
           - ModelAnalysis
         title:
           type: string
+          pattern: '\S'
+          maxLength: 300
           minLength: 1
         url:
           type:
@@ -377,6 +383,8 @@ components:
           description: Scrubbed claims
           items:
             type: string
+            minLength: 1
+            pattern: '\S'
         links:
           type: array
           maxItems: 5
@@ -400,11 +408,15 @@ components:
             '
           items:
             type: string
+            minLength: 1
+            pattern: '\S'
         entities:
           type: array
           maxItems: 10
           items:
             type: string
+            minLength: 1
+            pattern: '\S'
     AnalysisResult:
       type: object
       required:
@@ -444,10 +456,12 @@ components:
           properties:
             ar:
               type: string
+              pattern: '\S'
               minLength: 1
               maxLength: 280
             en:
               type: string
+              pattern: '\S'
               minLength: 1
               maxLength: 280
           description: Both languages are required. Simple Egyptian Arabic and clear
@@ -465,10 +479,12 @@ components:
             properties:
               ar:
                 type: string
+                pattern: '\S'
                 minLength: 1
                 maxLength: 160
               en:
                 type: string
+                pattern: '\S'
                 minLength: 1
                 maxLength: 160
             description: Both languages are required. Simple Egyptian Arabic and clear

@@ -16,6 +16,21 @@ from rasid_ai.logging_policy import RequestMetadataFormatter
 from test_contract import CONTRACT, component_validator
 
 
+
+# Established HTTP mappings, independent of the implementation dictionary.
+EXPECTED_STATUSES = {
+    "validation_error": 400,
+    "unauthorized": 401,
+    "file_too_large": 413,
+    "unsupported_media_type": 415,
+    "image_unsupported": 422,
+    "pii_scrub_failed": 422,
+    "rate_limited": 429,
+    "internal_error": 500,
+    "ai_unavailable": 503,
+    "ai_timeout": 504,
+}
+
 class ServiceErrorTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -58,7 +73,7 @@ class ServiceErrorTests(unittest.TestCase):
             set(CONTRACT["components"]["schemas"]["Error"]["properties"]["code"]["enum"]),
         )
         with TestClient(self.app) as client:
-            for code, (expected_status, _) in ERRORS.items():
+            for code, expected_status in EXPECTED_STATUSES.items():
                 with self.subTest(code=code):
                     self.error = ServiceError(code)
                     trace_id = str(uuid4())

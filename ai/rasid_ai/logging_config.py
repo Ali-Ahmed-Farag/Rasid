@@ -67,3 +67,17 @@ def build_logging_config(version: str) -> dict[str, Any]:
 def configure_logging(version: str) -> None:
     """Install the service logging configuration before runtime startup."""
     logging.config.dictConfig(build_logging_config(version))
+
+
+def create_request_logger(version: str) -> logging.Logger:
+    """Create an application-owned logger with content-free formatting."""
+    import sys
+
+    from rasid_ai.logging_policy import RequestMetadataFormatter
+
+    logger = logging.Logger("rasid-ai.requests", level=logging.INFO)
+    logger.propagate = False
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(RequestMetadataFormatter(version))
+    logger.addHandler(handler)
+    return logger

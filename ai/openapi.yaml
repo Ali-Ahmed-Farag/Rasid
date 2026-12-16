@@ -36,6 +36,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/RequestId'
       responses:
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Health report
           headers:
@@ -200,7 +204,7 @@ components:
         Backend attempt GUID. Generate one if absent.
         Echo it in the response header and use it as error traceId.
         Never interpret it as scanId.
-        Invalid-header behavior remains TBD.
+        Invalid or repeated headers return 400 validation_error.
       schema:
         type: string
         format: uuid
@@ -275,6 +279,8 @@ components:
           enum: [ThreatFeed, FactCheck, KnowledgeBase, UserReports, ModelAnalysis]
         title:
           type: string
+          pattern: '\S'
+          maxLength: 300
           minLength: 1
         url:
           type: [string, 'null']
@@ -316,6 +322,8 @@ components:
           description: Scrubbed claims
           items:
             type: string
+            minLength: 1
+            pattern: '\S'
         links:
           type: array
           maxItems: 5
@@ -334,11 +342,15 @@ components:
             Backend retains these internally for the scan owner.
           items:
             type: string
+            minLength: 1
+            pattern: '\S'
         entities:
           type: array
           maxItems: 10
           items:
             type: string
+            minLength: 1
+            pattern: '\S'
 
     AnalysisResult:
       type: object
@@ -364,6 +376,7 @@ components:
           description: Confidence score, not a guaranteed probability
         summary:
           type: string
+          pattern: '\S'
           minLength: 1
           maxLength: 280
           description: |
@@ -374,6 +387,7 @@ components:
           maxItems: 5
           items:
             type: string
+            pattern: '\S'
             minLength: 1
             maxLength: 160
             description: |

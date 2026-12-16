@@ -14,6 +14,8 @@ from typing import Literal
 from rasid_ai.request_observability import RequestObservabilityMiddleware
 from rasid_ai.errors import install_error_handlers
 from rasid_ai.operational_counters import RequestCounters
+from rasid_ai.logging_config import create_request_logger
+from rasid_ai.request_context import resolve_request_id
 
 from rasid_ai.embeddings_config import (
     EmbeddingsConfig,
@@ -85,16 +87,17 @@ def create_app(
 
     install_error_handlers(app)
 
-    if (request_logger is None) != (trace_id_resolver is None):
-        raise ValueError("Request logger and ID resolver must be supplied together.")
+    if request_logger is None:
+        request_logger = create_request_logger(version)
+    if trace_id_resolver is None:
+        trace_id_resolver = resolve_request_id
 
-    if request_logger is not None and trace_id_resolver is not None:
-        app.add_middleware(
-            RequestObservabilityMiddleware,
-            logger=request_logger,
-            trace_id_resolver=trace_id_resolver,
-            counters=request_counters,
-        )
+    app.add_middleware(
+        RequestObservabilityMiddleware,
+        logger=request_logger,
+        trace_id_resolver=trace_id_resolver,
+        counters=request_counters,
+    )
 
     @app.get("/v1/health", response_model=HealthResponse)
     def health() -> HealthResponse:

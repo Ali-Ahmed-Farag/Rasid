@@ -423,8 +423,8 @@ The proposed process-local counters verify:
 These counters do not produce percentile or model performance measurements.
 No metrics endpoint or monitoring stack was introduced.
 
-Remaining DS-T-003 work includes invalid-header policy resolution,
-production bootstrap wiring, agent/provider counters and patternsVersion.
+Remaining DS-T-003 work includes production bootstrap wiring,
+agent/provider counters and patternsVersion.
 The latter integrations depend on their owning components and shared contracts.
 DS-T-003 remains in progress.
 
@@ -478,7 +478,7 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original acceptance criteria: test proves absence of text/PII/key. every request log carries `traceId`. No new monitoring stack.
 - Original blocking decisions: OQ-33 (health degraded semantics) — logging baseline can start Provider/Qdrant definition settled initially, alerts pending (§6).
 - Tests: Relevant tests are included in the latest combined 58-method run. See earlier scoped evidence; no task completion is inferred.
-- Evidence: Logging, tracing, error envelopes, live test server and proposed counters. See DS-T-003 evidence above. Invalid-header policy, production wiring, agent/provider integration and patternsVersion remain pending.
+- Evidence: Logging, tracing, error envelopes, live test server and proposed counters. See DS-T-003 evidence above. Production wiring, agent/provider integration and patternsVersion remain pending.
 - Current blockers: See current scoped evidence above; preserve the original decision statuses.
 - Git commits: `1b71b2d26b3f114085852785327ff26f32d25222`, `ff6e2a64b4bae09ae2ebf4c209d9c0f490f04e4e`, `3b404007e3cb50e2d6c2d24623ec1110302e48d2`
 
@@ -741,3 +741,89 @@ acceptance, decision, test, evidence, blocker and Git-commit fields.
 No task status changed during transcription.
 Completed tasks remain zero of 24.
 Historical notes describing missing transcription are superseded by this section.
+
+## PR #57 compatibility corrections
+
+The current 1.0.0 contract and inactive 1.1.0-draft now reject
+whitespace-only summaries, reasons, source titles and extracted string items.
+
+Both contracts limit returned source titles to 300 Unicode code points,
+matching the observed Backend MaxTitleLength implementation.
+This records implementation compatibility, without promoting B1 decisions
+or resolving X-12. Source assembly must normalize titles appropriately.
+
+Five regression methods cover both contract versions, nonblank strings
+and source-title boundaries including non-BMP Unicode characters.
+
+The complete contract suite passed 25 test methods before this update.
+The existing 20-method results above remain historical evidence.
+These are schema and fixture tests, without running-service integration.
+
+Contract versions remain unchanged because the documented Phase 0 freeze
+is still pending. The bilingual draft remains inactive.
+
+The correction is recorded under the Git commit subject
+`fix(ds): align contract string constraints with Backend validation`.
+Resolve the resulting hash using Git history.
+
+DS-T-001 remains in progress. No task completion or contract approval
+is inferred from this correction.
+
+## PR #58 base synchronization
+
+PR #57 was merged into main.
+This branch is being synchronized with main to retain its contract corrections.
+The progress conflict was resolved by retaining both sets of evidence.
+
+Earlier descriptions of an unmerged DS-T-001 branch are historical.
+DS-T-002 remains a partial implementation.
+No pending B1, bilingual, model or layout decision is promoted by this merge.
+The combined suite passed 41 unittest methods on Windows/Python 3.11.8.
+pip check passed. This run includes the five PR #57 compatibility tests.
+The Docker container was not rerun during this Windows verification.
+
+## PR #58 review after synchronization
+
+PR #58 now targets main.
+Merge commit d5a2dee5770b1c491dbe5efe195407f1d115a842 preserves the
+DS-T-002 implementation and reviewed DS-T-001 contract corrections.
+
+The combined Windows suite passed 41 test methods and pip check passed.
+The working tree was clean after pushing the synchronization commit.
+GitHub reported no merge conflicts.
+
+The submitted implementation is suitable for review as a partial scaffold.
+DS-T-002 remains in progress. Real model assets, production bootstrap,
+runtime Dockerfile and offline model verification remain outstanding.
+
+GitHub CI results for the retargeted PR remain pending verification.
+
+## PR #59 synchronization and review work
+
+Both parent PRs were merged into main.
+This synchronization retains all 24 task records and both parent corrections.
+Earlier descriptions of unmerged parent branches are historical.
+
+The live socket-inheritance test is POSIX-specific and is skipped on Windows.
+It remains enabled in the Linux test container.
+This platform annotation does not claim a new successful Linux run.
+
+Framework error handling, tracing and independent error-status expectations
+were corrected in the following checkpoint. DS-T-003 remains in progress.
+
+## PR #59 pre-merge regression corrections
+
+Implemented framework validation/HTTP error sanitization, independent
+error-status expectations, default request tracing, context isolation,
+invalid/duplicate-header handling and safe exception correlation metadata.
+
+User terminal evidence confirms 82 methods on Windows/Python 3.11.8,
+with 81 passing and one POSIX-only live-server test skipped.
+The live-server test now checks server ERROR record correlation and errorCode.
+Independent Linux/Python 3.12.16 verification of the staged archive passed
+all 82 tests without skips, including the strengthened live-server test.
+The locked environment also passed pip check.
+
+Contract documents now describe invalid/repeated request-ID errors and
+health error responses. Bilingual output remains inactive.
+DS-T-003 remains in progress. No production readiness is claimed.

@@ -1,6 +1,7 @@
 """Verify live Uvicorn tracing and logging with fictional runtime assets."""
 
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -48,6 +49,10 @@ uvicorn.run(
 """
 
 
+@unittest.skipUnless(
+    os.name == "posix",
+    "Live socket inheritance requires POSIX; run in the Linux test container.",
+)
 class LiveServerLoggingTests(unittest.TestCase):
     def test_live_server_preserves_trace_and_excludes_sensitive_content(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -173,6 +178,16 @@ class LiveServerLoggingTests(unittest.TestCase):
                     self.assertIn(health_id, ids)
                     self.assertIn(error_id, ids)
                     self.assertTrue(records)
+                    error_records = [
+                        record for record in records
+                        if record["level"] == "ERROR"
+                    ]
+                    self.assertTrue(error_records)
+                    for record in error_records:
+                        self.assertEqual(record.get("traceId"), error_id)
+                        self.assertEqual(
+                            record.get("errorCode"), "internal_error"
+                        )
 
 
 if __name__ == "__main__":

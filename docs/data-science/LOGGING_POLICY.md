@@ -69,3 +69,29 @@ Unknown paths are excluded. Snapshots are independent copies.
 Counters reset on restart and do not provide p50/p95 or persistent metrics.
 These remain an implementation baseline within the proposed [PD] scope.
 No metrics endpoint or monitoring service has been added.
+
+## PR #59 review corrections
+
+The application factory now installs request tracing by default.
+A supplied valid GUID is normalized to its UUID string representation.
+An absent header generates a new GUID.
+Invalid or repeated X-Request-Id headers return the established
+400 validation_error envelope with a generated correlation ID.
+Unexpected resolver failures return a safe internal_error response.
+
+Request context supplies typed correlation metadata to inner log records.
+Unexpected exceptions carry typed correlation and an established error code
+so the configured server formatter can correlate its later error record.
+Raw exception text is still excluded.
+
+Framework request validation returns 400 validation_error without raw input.
+Known framework HTTP errors map to existing codes with fixed messages.
+Unclassified framework 422 errors become internal_error rather than guessing
+whether the failure concerns an image or PII. The two established 422
+responses continue to use explicit ServiceError codes.
+Other framework statuses retain generic HTTP phrases without custom details.
+
+The current and bilingual draft contracts describe the header behavior
+and health error responses. No new error code or route is introduced.
+Earlier invalid-header TBD and optional-tracing descriptions are superseded.
+Pending B1, bilingual activation, model and infrastructure decisions remain pending.

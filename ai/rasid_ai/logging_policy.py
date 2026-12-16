@@ -1,10 +1,13 @@
-"""Format allowlisted operational metadata without logging message content."""
+"""Format allowlisted operational metadata without request content."""
 
 import json
 import logging
 import math
 from datetime import datetime, timezone
 from uuid import UUID
+
+from rasid_ai.errors import ERRORS
+from rasid_ai.request_context import REQUEST_TRACE_ID
 
 ENDPOINTS = frozenset({
     "/v1/health",
@@ -15,10 +18,10 @@ ENDPOINTS = frozenset({
 
 
 class RequestMetadataFormatter(logging.Formatter):
-    """Ignore raw messages, arguments, exceptions and arbitrary extra fields.
+    """Exclude messages, arguments, exception text and arbitrary extra fields.
 
-    Version must come from trusted service release metadata.
-    Other handlers and third-party loggers require separate configuration.
+    Version must come from trusted release metadata.
+    Only typed correlation IDs and established error codes are retained.
     """
 
     def __init__(self, version: str):
@@ -35,9 +38,30 @@ class RequestMetadataFormatter(logging.Formatter):
             "version": self.version,
         }
 
-        trace_id = getattr(record, "trace_id", None)
-        if isinstance(trace_id, UUID):
-            metadata["traceId"] = str(trace_id)
+        exception = (
+            record.exc_info[1]
+            if record.exc_info and len(record.exc_info) > 1
+            else None
+        )
+
+        trace_candidates = (
+            getattr(record, "trace_id", None),
+            REQUEST_TRACE_ID.get(),
+            getattr(exception, "_rasid_trace_id", None),
+        )
+        for trace_id in trace_candidates:
+            if isinstance(trace_id, UUID):
+                metadata["traceId"] = str(trace_id)
+                break
+
+        error_candidates = (
+            getattr(record, "error_code", None),
+            getattr(exception, "_rasid_error_code", None),
+        )
+        for code in error_candidates:
+            if isinstance(code, str) and code in ERRORS:
+                metadata["errorCode"] = code
+                break
 
         endpoint = getattr(record, "endpoint", None)
         if isinstance(endpoint, str) and endpoint in ENDPOINTS:
