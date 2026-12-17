@@ -1,3 +1,4 @@
 # Runtime dependencies; resolve and pin before delivery.
 fastapi
 uvicorn
+h11==0.16.0
