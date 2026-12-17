@@ -29,7 +29,7 @@ implementation evidence and does not replace that plan.
 | DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
 | DS-T-005 | Safe URL Fetcher H-05 | In progress |
 | DS-T-006 | Response Schema + Sources Assembler | In progress |
-| DS-T-007 | RAG Retriever + Alias/VectorSize | Not started |
+| DS-T-007 | RAG Retriever + Alias/VectorSize | In progress |
 | DS-T-008 | LLM Provider Adapter | Not started |
 | DS-T-009 | messageAnalyzer | Not started |
 | DS-T-010 | linkChecker | Not started |
@@ -522,15 +522,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-007 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-002. DE config/alias/payload
 - Original deliverable: retriever + payload validator + mock Qdrant tests
 - Original acceptance criteria: read only. alias only. vectorSize mismatch refuses startup. payload required fields validated. No writes.
 - Original blocking decisions: OQ-13/15/18. AGR-1/8
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: 27 focused retrieval tests passed. Full Windows/Python 3.11.8 suite: 214 discovered, 213 passed, one POSIX-only skip. Independent archive on Linux/Python 3.12.16: all 214 passed using locked dependencies. pip check passed on both environments.
+- Evidence: Dimension/vector validation, external payload-schema loader and read-only alias-bound retrieval interface. See RETRIEVAL.md for scope and limitations.
+- Current blockers: DE embeddings config/schema/fixtures/alias, real model assets, protocol/search decisions and actual adapter/startup integration. Preserve OQ-13/15/18 and AGR-1/8 statuses.
+- Git commits: Implementation checkpoint is recorded under `feat(ds): add alias-bound read-only retrieval components`. Resolve its hash from Git history.
 
 ### DS-T-008 acceptance record
 
