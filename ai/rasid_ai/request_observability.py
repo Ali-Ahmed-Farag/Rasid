@@ -70,7 +70,10 @@ class RequestObservabilityMiddleware:
             await self.app(scope, receive, send_with_trace)
 
         except ServiceError as exception:
-            response = error_response(Request(scope), exception.code)
+            response = error_response(
+                Request(scope), exception.code,
+                retry_after=getattr(exception, "retry_after", None),
+            )
             await response(scope, receive, send_with_trace)
 
         except Exception as exception:
