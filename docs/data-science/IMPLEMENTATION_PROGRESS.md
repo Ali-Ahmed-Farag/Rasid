@@ -30,7 +30,7 @@ implementation evidence and does not replace that plan.
 | DS-T-005 | Safe URL Fetcher H-05 | In progress |
 | DS-T-006 | Response Schema + Sources Assembler | In progress |
 | DS-T-007 | RAG Retriever + Alias/VectorSize | In progress |
-| DS-T-008 | LLM Provider Adapter | Not started |
+| DS-T-008 | LLM Provider Adapter | In progress |
 | DS-T-009 | messageAnalyzer | Not started |
 | DS-T-010 | linkChecker | Not started |
 | DS-T-011 | factResearcher | Not started |
@@ -534,15 +534,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-008 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-002/004
 - Original deliverable: adapter + stub provider + error mapping tests
 - Original acceptance criteria: No call before scrub. No identity or account data. Map timeouts and unavailability to `ai_timeout`/`ai_unavailable` and follow IC-03 for throttling and invalid output. No key in logs. retries within limit.
 - Original blocking decisions: OQ-01/25/30/TD-SP-03. H-01
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Final Windows/Python 3.11.8: 254 discovered, 253 passed, one POSIX-only skip; pip check passed. Earlier review archive on Linux/Python 3.12.16: 252 passed with locked dependencies. The subsequent preprocessing-deadline fix passed on Windows.
+- Evidence: Scrub-gated client calls, shared token accounting, bounded explicit retries, safe Retry-After propagation and offline scripted provider. See LLM_ADAPTER.md.
+- Current blockers: Provider/model/privacy approval, real DE scrub rules, tokenizer/usage verification, provider construction and orchestrator integration. Preserve OQ-01/25/30 and TD-SP-03 statuses.
+- Git commits: Implementation checkpoint is recorded under `feat(ds): add gated LLM calls, token accounting and bounded retries`. Resolve its hash from Git history.
 
 ### DS-T-009 acceptance record
 

@@ -3,6 +3,8 @@
 from http import HTTPStatus
 from uuid import UUID, uuid4
 
+from rasid_ai.retry_after import clean_retry_after
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -52,11 +54,17 @@ def request_trace_id(request: Request) -> UUID:
     return trace_id
 
 
-def error_response(request: Request, code: str) -> JSONResponse:
+def error_response(
+    request: Request, code: str, *, retry_after: str | None = None
+) -> JSONResponse:
     """Return fixed messages without exception details or request input."""
     trace_id = request_trace_id(request)
     request.state.error_code = code
     status, message = ERRORS[code]
+    response_headers = {"X-Request-Id": str(trace_id)}
+    safe_retry_after = clean_retry_after(retry_after) if code == "rate_limited" else None
+    if safe_retry_after is not None:
+        response_headers["Retry-After"] = safe_retry_after
     return JSONResponse(
         status_code=status,
         content={
@@ -64,7 +72,7 @@ def error_response(request: Request, code: str) -> JSONResponse:
             "message": message,
             "traceId": str(trace_id),
         },
-        headers={"X-Request-Id": str(trace_id)},
+        headers=response_headers,
     )
 
 
@@ -81,7 +89,10 @@ def install_error_handlers(app: FastAPI) -> None:
     async def controlled_error(
         request: Request, exception: ServiceError
     ) -> JSONResponse:
-        return error_response(request, exception.code)
+        return error_response(
+            request, exception.code,
+            retry_after=getattr(exception, "retry_after", None),
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def framework_http_error(
