@@ -26,7 +26,7 @@ implementation evidence and does not replace that plan.
 | DS-T-001 | Contract Baseline & OpenAPI | In progress |
 | DS-T-002 | Service Skeleton + Config + Health | In progress |
 | DS-T-003 | No-Content Logging & Observability | In progress |
-| DS-T-004 | PII Scrub Integration + Fail-Closed | Not started |
+| DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
 | DS-T-005 | Safe URL Fetcher H-05 | Not started |
 | DS-T-006 | Response Schema + Sources Assembler | Not started |
 | DS-T-007 | RAG Retriever + Alias/VectorSize | Not started |
@@ -484,15 +484,17 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-004 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-002. patterns from DE
 - Original deliverable: scrub module + tests + `pii_scrub_failed` path
 - Original acceptance criteria: No call to LLM/embeddings externally before scrub. failure → `pii_scrub_failed`. No mapping/logs. DE test cases pass. parity with .NET documented.
 - Original blocking decisions: OQ-06. H-01 activate
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Windows/Python 3.11.8 passed six gate tests, then all nine gate and HTTP integration tests. The full suite before adding the three HTTP tests ran 88 methods: 87 passed and one POSIX-only test was skipped. pip check passed. No new Linux run is claimed.
+- Evidence: Added pii_gate.py and nine focused tests. Missing scrubbers, exceptions and non-string outputs stop processing. HTTP fixtures verify 422 pii_scrub_failed, matching response/log trace IDs and exclusion of fictional private sentinels. Production analysis routes are not yet wired to this gate. The gate does not implement detection, normalization or DE rules.
+- Current blockers: DE patterns.json and cases.json are missing. The exact normalization ranges, file schema and overlap semantics must be confirmed from the shared contract. Shared-rule execution and .NET parity cannot yet be verified.
+- Git commits: `d8aa394760027c4b2c122b80ac44d0826d775525`: fail-closed PII gate and nine focused tests.
+- Pull request: https://github.com/Ali-Ahmed-Farag/Rasid/pull/61
+- Review scope: Gate behavior and HTTP error integration only. Shared DE rules, production wiring and .NET parity remain outstanding.
 
 ### DS-T-005 acceptance record
 
