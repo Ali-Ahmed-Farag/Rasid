@@ -11,6 +11,14 @@ class FetchPolicyError(ValueError):
         super().__init__("Fetch destination rejected.")
 
 
+class FetchTransportError(FetchPolicyError):
+    """Represent a transport failure without labelling the target unsafe."""
+
+
+class FetchTimeoutError(FetchTransportError):
+    """Represent a bounded DNS, connection or HTTP wait timing out."""
+
+
 def public_address(value: str) -> IPv4Address | IPv6Address:
     """Require a global unicast address without IPv6 scope identifiers."""
     if not isinstance(value, str) or "%" in value:

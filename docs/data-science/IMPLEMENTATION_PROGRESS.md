@@ -32,7 +32,7 @@ implementation evidence and does not replace that plan.
 | DS-T-007 | RAG Retriever + Alias/VectorSize | In progress |
 | DS-T-008 | LLM Provider Adapter | In progress |
 | DS-T-009 | messageAnalyzer | In progress |
-| DS-T-010 | linkChecker | Not started |
+| DS-T-010 | linkChecker | In progress |
 | DS-T-011 | factResearcher | Not started |
 | DS-T-012 | verdictWriter + Unsure Policy | Not started |
 | DS-T-013 | Orchestrator + Agent Isolation | Not started |
@@ -558,15 +558,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-010 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-005/008
 - Original deliverable: agent + H-05 integration tests + feed stub
 - Original acceptance criteria: H-05 tests pass. No internal connection. No content/identity to provider. isolated failure. agent status correct.
 - Original blocking decisions: OQ-14/31 — OQ-14 open, OQ-31 closed by a B1 decision (initial, awaiting X-12) [B1: BD-29] 3 links
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Windows/Python 3.11.8: 24 link tests, seven feed tests and fetcher regression groups passed. Independent archive on Linux/Python 3.12.16: all 314 passed without skips using locked dependencies; pip check passed.
+- Evidence: Three-link selection, minimized feed boundary/stub, H-05 agent integration, typed fetch failures and redirect metadata. See LINK_CHECKER.md.
+- Current blockers: X-02/provider/feed/privacy decisions, real retrieval provenance, registered-domain policy, unsafe-label decision and production integration. Preserve provisional B1 status.
+- Git commits: Implementation checkpoint is recorded under `feat(ds): add H-05 link checking and minimized feed integration`. Resolve its hash from Git history.
 
 ### DS-T-011 acceptance record
 
