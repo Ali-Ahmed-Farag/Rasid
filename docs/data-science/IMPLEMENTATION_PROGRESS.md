@@ -27,7 +27,7 @@ implementation evidence and does not replace that plan.
 | DS-T-002 | Service Skeleton + Config + Health | In progress |
 | DS-T-003 | No-Content Logging & Observability | In progress |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
-| DS-T-005 | Safe URL Fetcher H-05 | Not started |
+| DS-T-005 | Safe URL Fetcher H-05 | In progress |
 | DS-T-006 | Response Schema + Sources Assembler | Not started |
 | DS-T-007 | RAG Retriever + Alias/VectorSize | Not started |
 | DS-T-008 | LLM Provider Adapter | Not started |
@@ -498,15 +498,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-005 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-002
 - Original deliverable: safe fetcher + fixtures + security tests
 - Original acceptance criteria: All H-05 fixtures pass. No internal connection/metadata. No public proxy. No complete URL in logs. Test evidence ready.
 - Original blocking decisions: H-05 acceptance evidence (TD-SP-02) — implementation can begin
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Windows/Python 3.11.8: 146 discovered, 145 passed, one POSIX-only skip. Independent final archive on Linux/Python 3.12.16: 146 passed without skips using the test lock. pip check passed on both environments.
+- Evidence: URL/IP policy, DNS validation, pinned connections, bounded HTTP and manual redirects implemented. See SAFE_URL_FETCHER.md for evidence and limitations.
+- Current blockers: Operational policy values, target-environment measurements, remaining acceptance evidence and Backend 2/Infrastructure outbound restrictions. Preserve TD-SP-02 status.
+- Git commits: Implementation checkpoint is recorded under `feat(ds): implement bounded URL fetching with H-05 controls`. Resolve its hash from Git history.
 
 ### DS-T-006 acceptance record
 
