@@ -28,7 +28,7 @@ implementation evidence and does not replace that plan.
 | DS-T-003 | No-Content Logging & Observability | In progress |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
 | DS-T-005 | Safe URL Fetcher H-05 | In progress |
-| DS-T-006 | Response Schema + Sources Assembler | Not started |
+| DS-T-006 | Response Schema + Sources Assembler | In progress |
 | DS-T-007 | RAG Retriever + Alias/VectorSize | Not started |
 | DS-T-008 | LLM Provider Adapter | Not started |
 | DS-T-009 | messageAnalyzer | Not started |
@@ -510,15 +510,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-006 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-001
 - Original deliverable: schema validator + sources builder + tests
 - Original acceptance criteria: every source complies. No unretrieved source. Each enum valid. `agents` complete. schema tests pass.
 - Original blocking decisions: OQ-10/11/34 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Final Windows/Python 3.11.8: 187 discovered, 186 passed, one POSIX-only skip; pip check passed. Earlier review archive: 183 passed on Linux/Python 3.12.16 with locked dependencies. Four subsequent contract-loading regression tests passed on Windows.
+- Evidence: Runtime contract validation, evidence-bound source assembly, extracted-link normalization, bounded response assembly and display-format checks. See RESPONSE_ASSEMBLY.md.
+- Current blockers: Trusted adapter/agent integration, DE phone detection and claim scrubbing, final generic UserReports title and upstream explanation rephrasing. Preserve provisional B1 status pending X-12.
+- Git commits: Implementation checkpoint is recorded under `feat(ds): validate and assemble contract-bound analysis responses`. Resolve its hash from Git history.
 
 ### DS-T-007 acceptance record
 
