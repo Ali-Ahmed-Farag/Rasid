@@ -6,7 +6,10 @@ import socket
 import ssl
 from ipaddress import IPv6Address
 
-from rasid_ai.fetch_addresses import FetchPolicyError, public_address
+from rasid_ai.fetch_addresses import (
+    FetchPolicyError, FetchTransportError, FetchTimeoutError,
+    public_address,
+)
 from rasid_ai.fetch_url import FetchTarget
 
 
@@ -80,10 +83,18 @@ async def open_pinned_connection(
         if writer is not None:
             writer.close()
         raise
+    except FetchPolicyError:
+        if writer is not None:
+            writer.close()
+        raise
+    except TimeoutError:
+        if writer is not None:
+            writer.close()
+        raise FetchTimeoutError() from None
     except Exception:
         if writer is not None:
             writer.close()
-        raise FetchPolicyError() from None
+        raise FetchTransportError() from None
     finally:
         if raw_socket is not None:
             raw_socket.close()

@@ -7,7 +7,9 @@ from urllib.parse import quote
 
 import h11
 
-from rasid_ai.fetch_addresses import FetchPolicyError
+from rasid_ai.fetch_addresses import (
+    FetchPolicyError, FetchTransportError, FetchTimeoutError,
+)
 from rasid_ai.fetch_url import FetchTarget
 
 
@@ -21,6 +23,7 @@ class FetchResponse:
     status: int
     headers: tuple[tuple[bytes, bytes], ...]
     body: bytes
+    redirect_count: int = 0
 
     def __repr__(self) -> str:
         return "<FetchResponse content redacted>"
@@ -141,7 +144,11 @@ async def exchange_http(
 
     except asyncio.CancelledError:
         raise
+    except FetchPolicyError:
+        raise
+    except TimeoutError:
+        raise FetchTimeoutError() from None
     except Exception:
-        raise FetchPolicyError() from None
+        raise FetchTransportError() from None
     finally:
         writer.close()

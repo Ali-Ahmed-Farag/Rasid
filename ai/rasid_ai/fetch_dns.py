@@ -4,7 +4,10 @@ import asyncio
 import math
 import socket
 
-from rasid_ai.fetch_addresses import FetchPolicyError, validate_addresses
+from rasid_ai.fetch_addresses import (
+    FetchPolicyError, FetchTransportError, FetchTimeoutError,
+    validate_addresses,
+)
 from rasid_ai.fetch_url import FetchTarget
 
 
@@ -50,5 +53,9 @@ async def resolve_target(
         return validate_addresses(addresses)
     except asyncio.CancelledError:
         raise
+    except FetchPolicyError:
+        raise
+    except TimeoutError:
+        raise FetchTimeoutError() from None
     except Exception:
-        raise FetchPolicyError() from None
+        raise FetchTransportError() from None

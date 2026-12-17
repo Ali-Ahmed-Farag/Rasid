@@ -80,6 +80,7 @@ class SafeFetcherTests(unittest.IsolatedAsyncioTestCase):
         ]
         result = await fetch_url("https://example.com/", policy=self.policy)
         self.assertEqual(result.status, 200)
+        self.assertEqual(result.redirect_count, 3)
         self.assertEqual(self.connect.await_count, 4)
 
     async def test_fourth_redirect_is_not_followed(self):

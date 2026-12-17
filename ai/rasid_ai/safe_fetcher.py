@@ -2,10 +2,13 @@
 
 import asyncio
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from urllib.parse import urljoin
 
-from rasid_ai.fetch_addresses import FetchPolicyError, validate_addresses
+from rasid_ai.fetch_addresses import (
+    FetchPolicyError, FetchTransportError, FetchTimeoutError,
+    validate_addresses,
+)
 from rasid_ai.fetch_connection import open_pinned_connection
 from rasid_ai.fetch_dns import resolve_target
 from rasid_ai.fetch_http import (
@@ -102,7 +105,9 @@ async def fetch_url(value: str, *, policy: FetchPolicy) -> FetchResponse:
                 )
 
                 if response.status not in REDIRECT_STATUSES:
-                    return response
+                    return replace(
+                        response, redirect_count=redirects_followed
+                    )
 
                 if redirects_followed == 3:
                     raise FetchPolicyError()
@@ -126,7 +131,11 @@ async def fetch_url(value: str, *, policy: FetchPolicy) -> FetchResponse:
 
     except asyncio.CancelledError:
         raise
+    except FetchPolicyError:
+        raise
+    except TimeoutError:
+        raise FetchTimeoutError() from None
     except Exception:
-        raise FetchPolicyError() from None
+        raise FetchTransportError() from None
 
     raise FetchPolicyError()
