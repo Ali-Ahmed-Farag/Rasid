@@ -31,7 +31,7 @@ implementation evidence and does not replace that plan.
 | DS-T-006 | Response Schema + Sources Assembler | In progress |
 | DS-T-007 | RAG Retriever + Alias/VectorSize | In progress |
 | DS-T-008 | LLM Provider Adapter | In progress |
-| DS-T-009 | messageAnalyzer | Not started |
+| DS-T-009 | messageAnalyzer | In progress |
 | DS-T-010 | linkChecker | Not started |
 | DS-T-011 | factResearcher | Not started |
 | DS-T-012 | verdictWriter + Unsure Policy | Not started |
@@ -546,15 +546,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-009 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-004/006/008
 - Original deliverable: agent + prompt v1 + schema tests
 - Original acceptance criteria: schema-valid. Each claim/link from text. No PII to LLM. isolated failure. No logs.
 - Original blocking decisions: OQ-10/11 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Final Windows/Python 3.11.8: 281 discovered, 280 passed, one POSIX-only skip; pip check passed. Earlier archive on Linux/Python 3.12.16: 278 passed with locked dependencies. Subsequent URL-token regression tests passed on Windows. Updated container build remains unverified.
+- Evidence: Message extraction parser, draft prompt v1, prompt adapter and isolated agent integration. See MESSAGE_ANALYZER.md.
+- Current blockers: Real DE extraction/scrub rules, provider integration, prompt/quality evaluation and production orchestration. Preserve provisional B1 and PD-05 statuses.
+- Git commits: Implementation checkpoint is recorded under `feat(ds): add scrub-gated message analyzer and draft prompt`. Resolve its hash from Git history.
 
 ### DS-T-010 acceptance record
 
