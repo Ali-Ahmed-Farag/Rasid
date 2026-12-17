@@ -492,7 +492,9 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Tests: Windows/Python 3.11.8 passed six gate tests, then all nine gate and HTTP integration tests. The full suite before adding the three HTTP tests ran 88 methods: 87 passed and one POSIX-only test was skipped. pip check passed. No new Linux run is claimed.
 - Evidence: Added pii_gate.py and nine focused tests. Missing scrubbers, exceptions and non-string outputs stop processing. HTTP fixtures verify 422 pii_scrub_failed, matching response/log trace IDs and exclusion of fictional private sentinels. Production analysis routes are not yet wired to this gate. The gate does not implement detection, normalization or DE rules.
 - Current blockers: DE patterns.json and cases.json are missing. The exact normalization ranges, file schema and overlap semantics must be confirmed from the shared contract. Shared-rule execution and .NET parity cannot yet be verified.
-- Git commits: None recorded for this task.
+- Git commits: `d8aa394760027c4b2c122b80ac44d0826d775525`: fail-closed PII gate and nine focused tests.
+- Pull request: https://github.com/Ali-Ahmed-Farag/Rasid/pull/61
+- Review scope: Gate behavior and HTTP error integration only. Shared DE rules, production wiring and .NET parity remain outstanding.
 
 ### DS-T-005 acceptance record
 
