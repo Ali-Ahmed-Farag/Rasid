@@ -1,7 +1,7 @@
 # مرجع الباك إند — منصة راصد (Rasid)
 
 > **ASP.NET Core 8 Web API + EF Core + SQL Server + BackgroundServices + JWT** — Clean Architecture
-> هذا الملف مرجع التنفيذ للباك إند، ومطابق لـ `Rasid-Backend-Master-Spec.md` (v1.2.1) ولعقود `rasid-ai` و`rasid-pipelines`. لو فيه تعارض، الـ Master Spec هو المرجع.
+> هذا الملف مرجع التنفيذ للباك إند، ومطابق لـ `Rasid-Backend-Master-Spec.md` (v1.2.2) ولعقود `rasid-ai` و`rasid-pipelines`. لو فيه تعارض، الـ Master Spec هو المرجع.
 
 ## طريقة الاستخدام
 
@@ -274,8 +274,8 @@ rasid/backend/
 │   │   │   ├── 🟩 ImageInspector.cs   # magic bytes + header (BD-40/41)
 │   │   │   └── 🟩 TempFileStore.cs   # api-tmp بأسماء GUID
 │   │   ├── Pii/
-│   │   │   ├── ⬜ Scrubber.cs   # NonBacktracking + offset map (قسم 12.1)
-│   │   │   ├── ⬜ TextNormalizer.cs   # digits_to_ascii / strip_diacritics / strip_tatweel
+│   │   │   ├── ⬜ Scrubber.cs   # NonBacktracking + offset map + دمج المطابقات (BD-90، قسم 12.1)
+│   │   │   ├── ⬜ TextNormalizer.cs   # digits_to_ascii ثم strip_diacritics ثم strip_tatweel بالترتيب ده (BD-92)
 │   │   │   └── ⬜ PiiPatternsProvider.cs   # تحميل patterns.json وفحص الإصدار
 │   │   ├── Push/
 │   │   │   └── ⬜ FcmPushSender.cs   # FirebaseAdmin (BD-81)
@@ -833,7 +833,12 @@ await app.MigrateAndSeedAsync();                                                
 #### ⬜ `IScrubber` / `IPiiPatternsProvider` — Infrastructure
 
 - ⬜ `Scrub(text)` ← `{ Text, PatternsVersion }`: تطبيع للكشف فقط ثم استبدال على النص الأصلي بـ offset map. أي خطأ ← `ScrubFailedException` (fail-closed).
+  - ⬜ التطبيع بالترتيب `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. الأرقام المدعومة: ASCII وعربية-هندية وفارسية فقط (BD-92).
+  - ⬜ دمج المطابقات (BD-90): تجميع، ترتيب (البداية ثم الأطول ثم ترتيب الملف)، دمج متعدّي لأي مطابقتين بيشتركوا في حرف، المتجاورين منفصلين، placeholder أول مطابقة، حدود الـ span على الأصل.
+  - ⬜ مطابقة بطول صفر وقت التشغيل ← `ScrubFailedException` (BD-93).
 - ⬜ `PiiPatternsProvider`: تحميل `patterns.json` عند البدء، تسجيل `patternsVersion`، ورفض التشغيل في Production لو ناقص.
+  - ⬜ التحقق من الـ schema (`version` و`normalization` و`patterns[{id, regex, replacement}]`): `normalization` = الخطوات التلاتة بنفس الترتيب، بلا `flags`، والـ placeholders من القايمة المسموحة.
+  - ⬜ رفض أي pattern بيطابق نص فاضي عند التحميل برسالة فيها الـ `id` بس (BD-93).
 
 #### ⬜ `IDomainExtractor` / `IDedupKeyService` — Infrastructure
 
@@ -963,6 +968,18 @@ await app.MigrateAndSeedAsync();                                                
 - ⬜ تغيير الدور: Admin فقط، ممنوع دور نفسك وشيل آخر Admin (`409`)، ويتسجل `role.change`.
 - ⬜ نشر تقرير الجودة: JSON Schema ثم تخزين كما هو. `409` لو (`modelVersion`, `testSetVersion`) موجود. التقرير ما فيهوش نص من Test Set.
 - ⬜ `GET model-quality`: أحدث `Egy`، وإلا أحدث `Open`، وإلا `404 model_quality_unavailable`.
+
+### الـ PII scrub (BD-90..93)
+
+> متفق عليه مع DE. `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW`.
+
+- ⬜ **placeholders** ثابتة: `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]`. كل أرقام التليفون بتتخفي في v1.
+- ⬜ **التطبيع للكشف فقط** بالترتيب: `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. توحيد الألف جوه الـ regex بـ `[اأإآ]`.
+- ⬜ **نطاق الأرقام (BD-92):** ASCII وعربية-هندية (`٠-٩`) وفارسية (`۰-۹`). الديفاناجارية خارج v1 (known gap بحالة false-negative).
+- ⬜ **التداخل (BD-90):** دمج متعدّي لأي مطابقتين بيشتركوا في حرف، والمتجاورين منفصلين، وplaceholder أول مطابقة (البداية ثم الأطول ثم ترتيب الملف).
+- ⬜ **بدون zero-length (BD-93):** فشل تحميل لأي pattern بيطابق نص فاضي، و`ScrubFailedException` لو ظهرت وقت التشغيل.
+- ⬜ **مرجع Python (BD-91):** `pii-cases --json [--patterns PATH] [--cases PATH]`، Python 3.11+ بدون حزم، وأكواد خروج `0/1/2`.
+- ⬜ ممنوع تسجيل النص الداخل أو الخارج أو أي match في اللوج. المسموح `patternsVersion` و`errorCode`.
 
 ### الخصوصية والتسجيل
 
@@ -1231,7 +1248,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | الصلاحيات         | Policies من `Permissions` + فحص ملكية المورد داخل الخدمات. مسارات Reviewer/Admin بتتحقق من الدور والحالة من DB مش من التوكن بس. غير المالك يشوف `404`.            |
 | 🟩  | فصل الأدوار       | Reviewer وAdmin بدون وراثة (BD-70).                                                                                                                               |
 | ⬜  | المسارات الداخلية | `X-Service-Key` بمقارنة constant-time + شبكة Compose، ومفتاح مختلف عن مفتاح الـ AI. محاولة بمفتاح غلط تتسجل `service.key_failed` بدون المفتاح.                    |
-| ⬜  | الـ PII (H-01)    | scrub إلزامي وfail-closed قبل أي حفظ بلاغ، `NonBacktracking` ضد ReDoS، patterns من ملف الـ DE بـ parity في CI. التخفيف مش ضمان، والـ UX يكتب الحد المتبقي.        |
+| ⬜  | الـ PII (H-01)    | scrub إلزامي وfail-closed قبل أي حفظ بلاغ، `NonBacktracking` ضد ReDoS، patterns من ملف الـ DE بـ parity في CI (`pii-cases --json`)، ودمج المطابقات المتداخلة (BD-90)، ومنع المطابقات بطول صفر (BD-93). التخفيف مش ضمان، والـ UX يكتب الحد المتبقي.        |
 | 🟩  | الصور             | تحقق من magic bytes وقراءة header فقط في .NET (الـ decode في `rasid-ai`)، اسم GUID، ملف مؤقت يتمسح بعد المعالجة، ولا تُحفظ صورة أبدًا في قاعدة البيانات.          |
 | ⬜  | SSRF              | كله عند `rasid-ai` (H-05). الـ Backend بيرفض فقط الـ URL غير المطلق أو بـ userinfo.                                                                               |
 | ⬜  | الاتجاهات         | بدون `userId` ولا `scanId`، `k ≥ 3` (الافتراضي 5)، الـ HMAC بإصدارات مفاتيح، ما فيش purge للـ Ledger في v1.                                                       |
@@ -1403,6 +1420,13 @@ docker compose --profile ai --profile pipelines up
 | ⬜  | Rate limit | 11 فحص في الدقيقة لنفس المستخدم                                                   | `429` + `Retry-After`                                                               |
 | ⬜  | العقد      | OpenAPI snapshot                                                                  | أي تغيير من غير رفع `info.version` يفشل الـ CI                                      |
 | ⬜  | العقد      | PII parity                                                                        | نفس `cases.json` على .NET وPython بنتايج متطابقة                                    |
+| ⬜  | الـ scrub  | تداخل جزئي، كلي، سلسلة (A↔B↔C)، تعادل كامل | span واحد وplaceholder أول مطابقة (BD-90) |
+| ⬜  | الـ scrub  | مطابقتين متجاورتين من غير تشارك | placeholders منفصلة |
+| ⬜  | الـ scrub  | تشكيل وتطويل جوه الـ span وبعد آخر حرف مطابق | الأول بيتشال والتاني بيفضل |
+| ⬜  | الـ scrub  | pattern بيطابق نص فاضي في `patterns.json` | فشل التحميل برسالة فيها الـ `id` بس (BD-93) |
+| ⬜  | الـ scrub  | مطابقة بطول صفر وقت التشغيل | `ScrubFailedException` |
+| ⬜  | الـ scrub  | `normalization` بترتيب غلط أو `flags` في الملف | فشل التحميل |
+| ⬜  | الـ scrub  | رقم ديفاناجاري داخل نمط تليفون | ما بيتخفيش (known gap، BD-92) |
 
 ### الاختبارات الآلية المقترحة
 
@@ -1416,7 +1440,7 @@ docker compose --profile ai --profile pipelines up
 - 🟩 `dotnet build` + كل الاختبارات.
 - 🟩 تطبيق الـ migrations على SQL Server فاضي. (بتتغطى باختبار)
 - ⬜ OpenAPI snapshot diff.
-- ⬜ PII parity (.NET vs Python على `cases.json`).
+- ⬜ PII parity (.NET vs Python على `cases.json`) عبر `pii-cases --json` (BD-91).
 - ⬜ `verify-manifests --manifests-only` (من DE) + وجود digest `verify-data` في Git.
 - 🟩 `dotnet list package --vulnerable`.
 - 🟩 فحص أسرار (لا مفاتيح في Git).
