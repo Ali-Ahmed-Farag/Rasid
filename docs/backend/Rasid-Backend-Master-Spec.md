@@ -1,10 +1,10 @@
-# Rasid | راصد — مواصفة الـ Backend الشاملة (Backend Master Spec) v1.2.1
+# Rasid | راصد — مواصفة الـ Backend الشاملة (Backend Master Spec) v1.2.2
 
 | الحقل | القيمة |
 |---|---|
 | المسار | Backend كامل: Backend 1 (النواة) + Backend 2 (البوابة والمهام والتشغيل) |
 | صاحب القرار | **Backend 1 (Backend Lead)** — يحسم كل القرارات الخاصة بالـ Backend والعقود المشتركة معه |
-| التاريخ | 2026-11-04 (v1.0) · 2026-11-05 (v1.1 وv1.1.1: ردود DS/DE) · **2026-11-06 (v1.2: مراجعة نهائية وتنظيف)** |
+| التاريخ | 2026-11-04 (v1.0) · 2026-11-05 (v1.1 وv1.1.1: ردود DS/DE) · **2026-11-06 (v1.2: مراجعة نهائية وتنظيف)** · 2026-12-18 (v1.2.2: قرارات PII المتفق عليها مع DE) |
 | المصادر | `Rasid-Architecture-v1.0-Final.md` + `Rasid-Team-Decisions-Register.md` + ملفات الـ Data Science الثلاثة + ملفات الـ Data Engineer (project/design) + ردود DS/DE على الـ Backend (2026-11-05 و2026-11-06) |
 | الملف المكمّل | `Rasid-Backend-Requests-to-DE-and-DS.md` (اللي لازم الـ DE والـ DS يعدّلوه عندهم عشان يتوافق مع الـ Backend) |
 
@@ -45,6 +45,7 @@
 - **لسه ما اتقاسش:** latency الفحص (حد 30 ثانية)، وذاكرة الـ VPS، وتطابق `NonBacktracking` مع Python في `cases.json`.
 - **v1.2 تصحيحات داخلية:** مراجع `db/init`، وأعمدة الشبكات في جدول Compose (+`rasid-models-init`)، وإزالة `IsCurrent` من `ModelQualityReports`، وتوصيف "تبنّي" بدل "اعتماد" لـ H-02/H-03/H-04/H-07، وقسم 7.6 للـ Admin، وBD-89.
 - **v1.2.1 (مطابقة العقد الرسمي):** اتضاف `Users.DisplayName` (طلب `register` بياخده والعقد ما فيهوش عمود)، وكود الخطأ `model_quality_unavailable` (404) بدل `not_found` لتقرير الجودة، وشكل `user` في ردود Auth.
+- **v1.2.2 (قرارات الـ PII المتفق عليها مع DE، 2026-12-18):** BD-90 (سياسة تداخل المطابقات)، BD-91 (عقد مرجع Python `pii-cases --json`)، BD-92 (نطاق `digits_to_ascii`)، BD-93 (منع المطابقات بطول صفر)، وتفصيلهم في 3.9 و12.1. **القيم `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW`** لحد المراجعة والاعتماد الرسمي من الفريق، فده تسجيل للاتفاق مش اعتماد نهائي. مرجع Python و`cases.json` لسه بيتحدّثوا عند DE، والمراجعة قبل كتابة أي كود.
 
 ## 1. ملخص تنفيذي
 
@@ -222,6 +223,17 @@ Backend 1 هو **Backend Lead**. بيحسم:
 | BD-86 | الشبكات | شبكات منفصلة لكل علاقة، كلها `internal: true` ما عدا الـ egress: `net-data` (db, api, pipelines) · `net-ai` (api, ai) · `net-kb` (ai, qdrant, pipelines, kb-init) · `net-pipe-db` (pipelines, pipelines-db) · `net-egress` (ai، وapi للـ FCM، والمنفذ المنشور). فـ`rasid-ai` مالوش مسار شبكي لـ `rasid-db` ولا `rasid-pipelines-db`، و`rasid-pipelines` مالوش egress. العناوين الخاصة والـ metadata: `DOCKER-USER` على الـ VPS، وعلى جهاز المطور الحماية منها هي H-05 في الكود فقط (موثّق) | REQ-DS-23/DE-25 |
 | BD-87 | init الـ Qdrant | `rasid-kb-init` (one-shot، profile `ai`) ينشئ الـ collections والـ alias `claims_current` **لو مش موجودين بس**، وعمره ما بيحرّك alias موجود (تحريكه للإنتاج قرار DE بعد التقييم، DE-T-064). بيشتغل في أي بيئة بتشغّل profile `ai` (ومنها الـ VPS)، عشان Qdrant الفاضي ما يخلّيش `rasid-ai` `degraded`. `rasid-ai` يستناه بـ `service_completed_successfully` | Q-16 |
 | BD-88 | نماذج الـ embeddings والـ OCR | volume `rasid-models` (`HF_HOME=/models`) **read-only** على `rasid-ai` و`rasid-pipelines`، والخدمتين offline (`HF_HUB_OFFLINE=1` و`TRANSFORMERS_OFFLINE=1`). الـ volume بيتملا بـ **`rasid-models-init`** (profile `ai`، إنترنت و`rw` مرة واحدة)، وسكربته **`ai/scripts/fetch_models`** مسؤولية DS بحسب `config/embeddings.json` وإعداد الـ OCR، وبيغطي **كل** الأصول (embeddings + أصول محرك الـ OCR) ويثبّت revision لكل نموذج. محرك الـ OCR ليه cache خاص، فالـ root filesystem لـ `rasid-ai` `read_only: true` مع `tmpfs` لمسارات الكتابة (`/tmp` وغيرها). Backend 2 بيوصّله في Compose | Q-9، رد DS/DE |
+
+### 3.9 الـ PII scrub (اتفاق مع DE)
+
+> الحالة: متفق عليه مع DE في 2026-12-18. `C-DE-01..07` تفضل `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد الرسمي.
+
+| ID | القرار | التفصيل | يقفل |
+|---|---|---|---|
+| BD-90 | سياسة تداخل المطابقات (D15) | (1) تجميع كل المطابقات من كل الـ patterns على النص **المطبّع**. (2) ترتيبها: البداية تصاعدي، ثم الطول تنازلي، ثم ترتيب الـ pattern في الملف. (3) **دمج** أي مطابقتين بيشتركوا في حرف واحد على الأقل في span واحد، **والدمج متعدّي** (A↔B وB↔C = span واحد). المتجاورين من غير تشارك (النهاية = بداية اللي بعدها) بيفضلوا منفصلين. (4) placeholder الـ span المدموج = placeholder **أول مطابقة في المجموعة** حسب الترتيب في (2)، من غير أولوية حسب نوع الـ placeholder. (5) حدود الـ span على الأصل: من فهرس أول حرف مطابق لحد فهرس آخر حرف مطابق + 1، فالتشكيل والتطويل **جوه** الـ span بيتشالوا معاه، واللي **بعد** آخر حرف مطابق بيفضل | رد DE 2026-12، REQ-DE-02 |
+| BD-91 | مرجع Python (CLI) | `pii-cases --json [--patterns PATH] [--cases PATH]`. Python 3.11+ بالمكتبة القياسية فقط، بدون شبكة ولا مفاتيح، وحتمي. stdout: JSON بس `{ patternsVersion, total, passed, failed, results: [ { id, actual, pass } ] }` بترتيب `cases.json`. stderr: تشخيص بدون نص input أو output. كود الخروج: `0` كل الحالات عدّت، `1` فيه حالة فاشلة (والـ JSON بيتطبع كامل)، `2` خطأ استخدام أو ملف أو JSON أو schema (stdout فاضي). بوابة الـ parity (Backend 2) بتقارن `actual` حرفيًا بين Python و.NET وبالـ `expected` | رد DE 2026-12، قسم 15.3 |
+| BD-92 | نطاق `digits_to_ascii` | v1: ASCII (`0-9`) وعربية-هندية (`٠-٩`) وفارسية (`۰-۹`) **فقط**. الديفاناجارية (`०-९`) خارج v1 كـ **known gap** بحالة false-negative في `cases.json` | رد DE 2026-12 |
+| BD-93 | منع المطابقات بطول صفر | أي pattern بيطابق نص فاضي = فشل تحميل برسالة فيها الـ `id` بس (والـ API يرفض يبدأ في Production). ولو ظهرت مطابقة بطول صفر وقت التشغيل = `ScrubFailedException` (fail-closed)، مش تجاهل صامت | رد DE 2026-12 |
 
 ## 4. بنية المشروع والبيئة
 
@@ -667,8 +679,8 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 |---|---|
 | البلاغات المقبولة | قسم 8.3 |
 | الاتجاهات | قسم 9، وlogin `rasid_pipelines` من قسم 5.3 |
-| **PII patterns** | الـ DE يسلّم `contracts/pii/patterns.json` و`cases.json`. **بلا حقل `flags`** (`(?i)` المضمّن فقط) وبلا `unify_alef_forms` (توحيد الألف داخل الـ regex نفسها). الـ Backend يحمّلهم عند البدء ويسجّل `patternsVersion`. لو الملف ناقص → الـ API يرفض يبدأ في الإنتاج |
-| **parity** | CI يشغّل نفس `cases.json` على .NET وPython ويقارن النتايج حرفيًا (الكشف على النص المطبّع، والاستبدال على الأصلي) |
+| **PII patterns** | الـ DE يسلّم `contracts/pii/patterns.json` و`cases.json`. **بلا حقل `flags`** (`(?i)` المضمّن فقط) وبلا `unify_alef_forms` (توحيد الألف داخل الـ regex نفسها). الـ Backend يحمّلهم عند البدء ويسجّل `patternsVersion`. لو الملف ناقص → الـ API يرفض يبدأ في الإنتاج التفاصيل (الـ schema والـ placeholders والتطبيع والدمج) في 12.1 وBD-90..93. |
+| **parity** | CI يشغّل نفس `cases.json` على .NET وPython ويقارن النتايج حرفيًا (الكشف على النص المطبّع، والاستبدال على الأصلي) المرجع الأمر `pii-cases --json` (BD-91). |
 | `embeddings.json` | mounted read-only من `config/embeddings.json` |
 | Dockerfiles | الـ DE يسلّم Dockerfile وhealthcheck للـ pipelines وPostgreSQL، وإعداد Qdrant بإصدار مثبّت، و`rasid-kb-init`. Backend 2 يضيفهم في Compose |
 | فحص manifests | CI يشغّل `verify-manifests --manifests-only` (بنية الـ manifests، ثبات النسخ، عدم تكرار hash، وجود digest تقرير التسرب). فحص المحتوى `verify-data` عند الـ DE على جهاز فيه البيانات، والـ digest بيتثبّت في Git |
@@ -679,10 +691,14 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 ## 12. الأمن والخصوصية والتشغيل
 
 ### 12.1 الـ scrub على .NET (`IScrubber`)
-- يقرأ الأنماط من `patterns.json`. **التطبيع للكشف فقط** (أرقام عربية-هندية → ASCII، حذف التشكيل، حذف التطويل): الـ regex بتشتغل على النص المطبّع، والاستبدال بيتم على **النص الأصلي** عبر offset map (فهرس مطبّع → فهرس أصلي). الـ offset map **إلزامي في v1**، لأن الرجوع للنص المطبّع بيغيّر النص الرايح للـ LLM والـ embeddings، وده ما ينفعش غير بـ `CHG` وموافقة الفريق.
-- placeholders ثابتة (`[PHONE]` `[EMAIL]` ...) حسب ملف الـ DE. مفيش mapping بيتحفظ.
+- يقرأ الأنماط من `patterns.json`. **التطبيع للكشف فقط** (بالترتيب ده بالظبط: `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. الأرقام: عربية-هندية وفارسية → ASCII، BD-92. توحيد الألف مش خطوة تطبيع، بيتعمل جوه الـ regex بـ `[اأإآ]`): الـ regex بتشتغل على النص المطبّع، والاستبدال بيتم على **النص الأصلي** عبر offset map (فهرس مطبّع → فهرس أصلي). الـ offset map **إلزامي في v1**، لأن الرجوع للنص المطبّع بيغيّر النص الرايح للـ LLM والـ embeddings، وده ما ينفعش غير بـ `CHG` وموافقة الفريق.
+- placeholders ثابتة، واحد لكل pattern، من غير ترقيم ولا mapping بيتحفظ: `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]`. **كل أرقام التليفون بتتخفي في v1** (نصّاب أو ضحية).
 - fail-closed: أي استثناء أو عدم تحميل = `pii_scrub_failed`.
 - `Regex` بـ `RegexOptions.NonBacktracking` (يمنع ReDoS). ومعناه إن `patterns.json` لازم تفضل في **المجموعة المدعومة**: بدون lookahead/lookbehind، backreferences، atomic groups، conditionals، balancing groups، possessive quantifiers (REQ-DE-02). parity في CI هو الحكم، وأي pattern يحتاج ميزة ممنوعة = `CHG`.
+- `patterns.json` = `{ version, normalization[], patterns[{ id, regex, replacement }] }`. بلا `flags` (إلا `(?i)` المضمّن). الـ Backend بيتحقق عند التحميل إن `normalization` هي الخطوات التلاتة بنفس الترتيب، وإن كل pattern فيه `id` و`regex` و`replacement` من القايمة المسموحة، ويفشل لو لأ. و`cases.json`: كل حالة `{ id, input, expected, patternIds }` والمقارنة حرفية.
+- تداخل المطابقات: دمج متعدّي وplaceholder أول مطابقة (BD-90). المطابقات بطول صفر ممنوعة تحميلًا وتشغيلًا (BD-93).
+- الـ regex في **المجموعة المشتركة** بين Python `re` و.NET `NonBacktracking`: ممنوع `\d` و`\s` و`\w` (نطاقات صريحة زي `[0-9٠-٩۰-۹]`)، و`\p{...}` و`\Z`، و`$` و`\b` على نص متعدد الأسطر، والـ named groups بصيغة Python، وأي flags غير `(?i)`. اختبارات ReDoS إلزامية.
+- ممنوع تسجيل النص الداخل أو الخارج أو أي match في اللوج. المسموح `patternsVersion` و`errorCode` بس.
 - ده تخفيف مش ضمان: الـ UX يكتب الحد المتبقي.
 
 ### 12.2 الحماية
@@ -783,7 +799,7 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 1. `dotnet build` + كل الاختبارات.
 2. تطبيق migrations على SQL Server فاضي.
 3. **OpenAPI snapshot diff:** تغيير من غير رفع `info.version` يفشل البناء.
-4. **PII parity** (.NET vs Python على `cases.json`).
+4. **PII parity** (.NET vs Python على `cases.json`)، ومرجع Python بالأمر `pii-cases --json` (BD-91).
 5. **فحص manifests:** `verify-manifests --manifests-only` (من DE): بنية + ثبات النسخ + عدم تكرار hash + وجود digest التسرب. فحص المحتوى (`verify-data`) عند الـ DE، وdigest تقريره في Git (بند إلزامي في تعريف الإنجاز).
 6. فحص ثغرات الحزم (`dotnet list package --vulnerable`).
 7. فحص أسرار (لا مفاتيح في Git).
