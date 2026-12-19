@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from rasid_ai.errors import ServiceError
+from rasid_ai.errors import InvalidModelOutput, ServiceError
 from rasid_ai.llm_adapter import LlmClient
 from rasid_ai.llm_retries import generate_with_retries
 from rasid_ai.message_output import parse_message_output
@@ -125,7 +125,9 @@ async def analyze_message(
         # Do not select public exhaustion behavior while OQ-30 is pending.
         raise
     except ServiceError as error:
-        if error.code == "pii_scrub_failed":
+        if isinstance(error, InvalidModelOutput) or error.code in (
+            "pii_scrub_failed", "rate_limited"
+        ):
             raise
         error_code = error.code
     except Exception:

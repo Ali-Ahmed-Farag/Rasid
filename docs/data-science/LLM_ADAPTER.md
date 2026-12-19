@@ -54,3 +54,11 @@ The final Windows run includes this correction; no Linux rerun is claimed.
 - Structured agent-output validation belongs to the owning agent/schema layers.
 - Production analysis/orchestrator routes are not wired yet.
 - B1 decisions remain provisional pending X-12.
+
+## 2026-12-19 shared service-error update
+
+See AGENT_ERROR_HANDLING.md and the dated progress record for the
+357-test locked Linux run and current error classification.
+This update supersedes earlier isolation of malformed model output.
+Ordinary optional failures retain their existing isolation behavior.
+The task remains In progress.

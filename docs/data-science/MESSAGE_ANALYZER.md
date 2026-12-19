@@ -20,7 +20,9 @@ Task: DS-T-009. Status: In progress.
 - Remove every recognized URL token after scrubbing and before token counting or provider access, including tokens beyond the five-link output limit.
 - Populate result links from local extraction and retain them on ordinary agent failure.
 - Return an internal Succeeded/Failed result, not a new public API envelope.
-- Isolate ordinary provider/output failures as agent Failed.
+- Isolate ordinary provider failures as agent Failed.
+- Propagate InvalidModelOutput as the established internal_error.
+- Preserve rate_limited and its validated Retry-After guidance.
 - Propagate pii_scrub_failed, cancellation and pending budget exhaustion.
 - Retain no request state beyond the call and emit no content logs.
 - Include prompt assets in Dockerfile.test.
@@ -124,3 +126,11 @@ The existing prompt remains a draft.
 Complete requires the original DS-T-009 acceptance criteria and evidence,
 including its applicable cleaning, failure and integration requirements.
 DS-T-011 remains Not started.
+
+## 2026-12-19 shared service-error update
+
+See AGENT_ERROR_HANDLING.md and the dated progress record for the
+357-test locked Linux run and current error classification.
+This update supersedes earlier isolation of malformed model output.
+Ordinary optional failures retain their existing isolation behavior.
+The task remains In progress.

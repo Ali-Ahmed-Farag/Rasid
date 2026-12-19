@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import AsyncMock, Mock
 
-from rasid_ai.errors import ServiceError
+from rasid_ai.errors import InvalidModelOutput, ServiceError
 from rasid_ai.llm_adapter import LlmClient, ProviderReply, ProviderUnavailable
 from rasid_ai.message_analyzer import analyze_message
 from rasid_ai.token_budget import ScanTokenBudget, TokenBudgetExceeded
@@ -86,7 +86,7 @@ class MessageAnalyzerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.error_code, "ai_unavailable")
         self.assertEqual(result.extracted["claims"], [])
 
-    async def test_fabricated_extraction_is_isolated(self):
+    async def test_fabricated_extraction_is_a_service_error(self):
         self.client.complete.return_value = ProviderReply(
             json.dumps({
                 "claims": ["Fictional invented claim"],
@@ -95,9 +95,10 @@ class MessageAnalyzerTests(unittest.IsolatedAsyncioTestCase):
             }),
             3, 2,
         )
-        result = await self.analyze()
-        self.assertEqual(result.status, "Failed")
-        self.assertEqual(result.error_code, "internal_error")
+        with self.assertRaises(InvalidModelOutput) as caught:
+            await self.analyze()
+        self.assertEqual(caught.exception.code, "internal_error")
+        self.client.complete.assert_awaited_once()
 
     async def test_cancellation_is_preserved(self):
         self.client.complete.side_effect = asyncio.CancelledError()

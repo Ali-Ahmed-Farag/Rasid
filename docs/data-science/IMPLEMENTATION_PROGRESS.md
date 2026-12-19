@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: fix/ds-t-006-final-agent-fields.
+Working branch: fix/ds-agent-service-errors.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -554,8 +554,8 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: adapter + stub provider + error mapping tests
 - Original acceptance criteria: No call before scrub. No identity or account data. Map timeouts and unavailability to `ai_timeout`/`ai_unavailable` and follow IC-03 for throttling and invalid output. No key in logs. retries within limit.
 - Original blocking decisions: OQ-01/25/30/TD-SP-03. H-01
-- Tests: Final Windows/Python 3.11.8: 254 discovered, 253 passed, one POSIX-only skip; pip check passed. Earlier review archive on Linux/Python 3.12.16: 252 passed with locked dependencies. The subsequent preprocessing-deadline fix passed on Windows.
-- Evidence: Scrub-gated client calls, shared token accounting, bounded explicit retries, safe Retry-After propagation and offline scripted provider. See LLM_ADAPTER.md.
+- Tests: Latest locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
+- Evidence: AGENT_ERROR_HANDLING.md and the dated shared service-error record below supplement this task's earlier component evidence.
 - Current blockers: Provider/model/privacy approval, real DE scrub rules, tokenizer/usage verification, provider construction and orchestrator integration. Preserve OQ-01/25/30 and TD-SP-03 statuses.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): add gated LLM calls, token accounting and bounded retries`. Resolve its hash from Git history.
 
@@ -566,9 +566,9 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + prompt v1 + schema tests
 - Original acceptance criteria: schema-valid. Each claim/link from text. No PII to LLM. isolated failure. No logs.
 - Original blocking decisions: OQ-10/11 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Latest Codespaces Linux locked runner passed 344 tests with no failures, errors or skips, including 15 new local-link/privacy methods. Three failure-detection checks and pip check passed.
-- Evidence: MESSAGE_ANALYZER.md and the dated local-link correction record below document provider/counter input checks and local link retention.
-- Current blockers: Real DE phone/scrub rules and parity, provider/error-policy integration, production wiring and prompt/provider evaluation remain outstanding.
+- Tests: Latest locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
+- Evidence: AGENT_ERROR_HANDLING.md and the dated shared service-error record below supplement this task's earlier component evidence.
+- Current blockers: Real DE phone/scrub rules and parity, production wiring, provider/prompt evaluation and orchestrator-level dependency and failure decisions remain outstanding.
 - Git commits: The local-link correction is recorded under `fix(ds): keep message URLs out of provider input`. Resolve its resulting hash from Git history.
 
 ### DS-T-010 acceptance record
@@ -578,8 +578,8 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + H-05 integration tests + feed stub
 - Original acceptance criteria: H-05 tests pass. No internal connection. No content/identity to provider. isolated failure. agent status correct.
 - Original blocking decisions: OQ-14/31 — OQ-14 open, OQ-31 closed by a B1 decision (initial, awaiting X-12) [B1: BD-29] 3 links
-- Tests: Windows/Python 3.11.8: 24 link tests, seven feed tests and fetcher regression groups passed. Independent archive on Linux/Python 3.12.16: all 314 passed without skips using locked dependencies; pip check passed.
-- Evidence: Three-link selection, minimized feed boundary/stub, H-05 agent integration, typed fetch failures and redirect metadata. See LINK_CHECKER.md.
+- Tests: Latest locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
+- Evidence: AGENT_ERROR_HANDLING.md and the dated shared service-error record below supplement this task's earlier component evidence.
 - Current blockers: X-02/provider/feed/privacy decisions, real retrieval provenance, registered-domain policy, unsafe-label decision and production integration. Preserve provisional B1 status.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): add H-05 link checking and minimized feed integration`. Resolve its hash from Git history.
 
@@ -1181,4 +1181,56 @@ The assembler does not establish source provenance or PII safety.
 
 Complete requires the original DS-T-006 acceptance criteria and evidence
 for its remaining source and integration obligations.
+DS-T-011 remains Not started.
+
+## 2026-12-19 shared agent service-error correction
+
+The tested implementation working tree is based on
+872f5d20dca8ac34b3cb6e255fd3e1f2f1593cf8.
+
+Message analysis now propagates rate_limited with validated Retry-After.
+It no longer reduces that exception to a Failed result without guidance.
+
+InvalidModelOutput identifies unusable model replies and structured
+extractions internally. Its public code remains internal_error.
+The message agent propagates this type instead of silently isolating it.
+The existing ten public error codes and OpenAPI documents are unchanged.
+
+Ordinary optional-feed failure remains isolated.
+The existing conservative propagation of optional-feed 429 is preserved.
+No exception to that policy or concurrent error precedence is approved here.
+
+Command bash ai/scripts/run_ci_tests.sh passed in Codespaces.
+Container Python was 3.11.18.
+All 357 tests passed in 8.556 seconds, without failures, errors or skips.
+Six new methods exercise real agent calls through fixture HTTP routes
+and direct optional-feed integration.
+
+Coverage includes valid, missing and invalid Retry-After values,
+trace correlation in response/header/log, sanitized messages,
+no 429 or malformed-output retry, token charges and scrub-failure cutoff.
+A malformed optional-feed result remains an isolated agent failure.
+
+The three existing failure-detection checks passed.
+pip check and git diff --check passed.
+Test containers used external networking disabled with loopback available.
+
+The image identifier printed by the runner was
+sha256:69fda3fade940a6d63a8a54c5226e06ba3d6b459e2e71dc1e45fcf72de9942af.
+
+Documentation was updated after the successful implementation run.
+Earlier totals and behavior checkpoints remain historical evidence.
+
+DS-T-008, DS-T-009 and DS-T-010 remain In progress.
+Their provider/rule integration, evaluation and remaining original
+acceptance obligations are not discharged by this correction.
+
+DS-T-013 owns final service-response decisions when required dependencies
+fail, shared deadlines, writer capacity and concurrent error handling.
+TokenBudgetExceeded remains internal pending OQ-30.
+Actual production analysis routes are not introduced by fixture tests.
+
+The correction commit is recorded under
+`fix(ds): preserve agent service errors and retry guidance`.
+Resolve its resulting hash from Git history.
 DS-T-011 remains Not started.
