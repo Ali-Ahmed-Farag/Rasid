@@ -54,3 +54,12 @@ download external references. Format annotations are not enforced; timestamp
 format/TZ remains pending DE approval. Compatibility with the actual DE
 schema is unverified. A schema loading successfully does not establish its
 approval, provenance, license correctness or PII safety.
+
+## 2026-12-19 retrieval/source integration helper
+
+See RETRIEVAL_SOURCES.md and the dated progress record for request-local
+selection and source projection.
+The locked Linux run passed 372 tests without failures, errors or skips.
+Actual governance approval, DE contracts, model/adapter integration and
+semantic support of explanations remain outstanding.
+The task remains In progress.

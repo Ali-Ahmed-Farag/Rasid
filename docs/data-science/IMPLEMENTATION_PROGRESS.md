@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: fix/ds-agent-service-errors.
+Working branch: feat/ds-retrieval-source-linkage.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -530,9 +530,9 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: schema validator + sources builder + tests
 - Original acceptance criteria: every source complies. No unretrieved source. Each enum valid. `agents` complete. schema tests pass.
 - Original blocking decisions: OQ-10/11/34 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Latest locked Linux runner passed 351 methods without failures, errors or skips, including seven new final-agent boundary methods. Three failure-detection checks and pip check passed.
-- Evidence: RESPONSE_ASSEMBLY.md and the dated final-agent correction below record exact-field checks at assembly and response validation.
-- Current blockers: Trusted retrieval-to-source integration, real DE cleaning rules, generic UserReports title and upstream explanation handling remain. Published-schema alignment requires contract-owner review.
+- Tests: Latest locked Linux runner passed 372 methods with zero failures, errors or skips, including 15 retrieval/source linkage methods. Three failure-detection checks and pip check passed.
+- Evidence: RETRIEVAL_SOURCES.md and the dated linkage record below supplement earlier retrieval and assembly evidence.
+- Current blockers: Actual provenance/license/display approval, real DE cleaning, generic UserReports title, explanation grounding and production integration remain. Schema alignment requires contract-owner review.
 - Git commits: The final-agent correction is recorded under `fix(ds): enforce exact final agent fields`. Resolve its resulting hash from Git history.
 
 ### DS-T-007 acceptance record
@@ -542,8 +542,8 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: retriever + payload validator + mock Qdrant tests
 - Original acceptance criteria: read only. alias only. vectorSize mismatch refuses startup. payload required fields validated. No writes.
 - Original blocking decisions: OQ-13/15/18. AGR-1/8
-- Tests: 27 focused retrieval tests passed. Full Windows/Python 3.11.8 suite: 214 discovered, 213 passed, one POSIX-only skip. Independent archive on Linux/Python 3.12.16: all 214 passed using locked dependencies. pip check passed on both environments.
-- Evidence: Dimension/vector validation, external payload-schema loader and read-only alias-bound retrieval interface. See RETRIEVAL.md for scope and limitations.
+- Tests: Latest locked Linux runner passed 372 methods with zero failures, errors or skips, including 15 retrieval/source linkage methods. Three failure-detection checks and pip check passed.
+- Evidence: RETRIEVAL_SOURCES.md and the dated linkage record below supplement earlier retrieval and assembly evidence.
 - Current blockers: DE embeddings config/schema/fixtures/alias, real model assets, protocol/search decisions and actual adapter/startup integration. Preserve OQ-13/15/18 and AGR-1/8 statuses.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): add alias-bound read-only retrieval components`. Resolve its hash from Git history.
 
@@ -1232,5 +1232,53 @@ Actual production analysis routes are not introduced by fixture tests.
 
 The correction commit is recorded under
 `fix(ds): preserve agent service errors and retry guidance`.
+Resolve its resulting hash from Git history.
+DS-T-011 remains Not started.
+
+## 2026-12-19 retrieval-to-source linkage evidence
+
+The tested implementation working tree is based on
+9b5fc0e6f65d386ecbe381b229a8202baf25503f.
+
+The helper scrubs the claim before local embedding and invokes the existing
+prepared, alias-bound Retriever. Detached payload snapshots bind selections
+to one retrieval operation.
+
+Selected payloads require an explicit source approval check.
+Only type/title/url reach the existing source builder and response assembler.
+Model-proposed sources cannot replace the selected retrieved descriptors.
+Missing or rejected approval fails the selected source operation.
+
+Command bash ai/scripts/run_ci_tests.sh passed in Codespaces.
+Container Python was 3.11.18.
+All 372 tests passed in 9.479 seconds with no failures, errors or skips.
+Fifteen new methods cover linkage, approval, cross-retrieval rejection,
+snapshots, public fields, source rules, list limits and deadline behavior.
+Scrub failure prevents embedding and adapter queries.
+Cancellation and invalid-vector checks passed.
+
+The three existing failure-detection checks passed.
+pip check and git diff --check passed.
+Test containers used external networking disabled with loopback available.
+
+The image identifier printed by the runner was
+sha256:9f23b87823cd67973faf0dbda9580598020213d40b7132222c6ea177df05ee02.
+
+Documentation was updated after the successful implementation run.
+The tests use fictional schemas, licenses, approval policies and adapters.
+They establish no actual rights, DE approval, model identity or Qdrant
+integration.
+
+DS-T-006 and DS-T-007 remain In progress.
+Actual DE contracts, governed-source approval, real model/adapter integration
+and production wiring remain outstanding.
+Explanation support after source trimming belongs to the owning
+writer/orchestrator/evaluation tasks.
+
+No public evidenceId, DE payload field, point-ID format, search default or
+OpenAPI change is introduced. Pending C-2 decisions retain their owners.
+
+Implementation is recorded under
+`feat(ds): link retrieved evidence to approved response sources`.
 Resolve its resulting hash from Git history.
 DS-T-011 remains Not started.

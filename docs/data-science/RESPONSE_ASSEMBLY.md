@@ -122,3 +122,12 @@ The assembler does not establish source provenance or PII safety.
 Complete requires the original DS-T-006 acceptance criteria and evidence
 for its remaining source and integration obligations.
 DS-T-011 remains Not started.
+
+## 2026-12-19 retrieval/source integration helper
+
+See RETRIEVAL_SOURCES.md and the dated progress record for request-local
+selection and source projection.
+The locked Linux run passed 372 tests without failures, errors or skips.
+Actual governance approval, DE contracts, model/adapter integration and
+semantic support of explanations remain outstanding.
+The task remains In progress.
