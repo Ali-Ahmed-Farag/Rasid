@@ -13,6 +13,8 @@ Task: DS-T-009. Status: In progress.
 - Render the draft prompt and untrusted text in separate JSON keys.
 - Count the same rendered prompt that the wrapped client sends.
 - Require JSON output containing only claims, links and entities.
+- Draft v2 instructs the model to return an empty links list.
+  The analyzer fills result links from local extraction.
 - Reject duplicate JSON keys, nonstandard constants, unsupported output fields,
   invalid list types and list-limit violations.
 - Require model-extracted claims and entities to occur literally in the provider-visible scrubbed text.
@@ -54,7 +56,8 @@ correction below, supersede that limitation.
   Attached punctuation/quotation ambiguity still requires evaluation.
   Bare domains, obfuscated links and general PII detection are outside
   this lexical correction. H-05 remains mandatory before fetching.
-- Prompt message-analyzer-v1 is a draft for testing under PD-05.
+- The loader selects draft message-analyzer-v2 under PD-05.
+- Historical v1 is retained for earlier checkpoint reproducibility.
 - JSON key separation is not a proven prompt-injection defense.
 - Real provider role separation, Arabic/Egyptian extraction quality and
   adversarial/prompt evaluations remain pending.
@@ -134,3 +137,48 @@ See AGENT_ERROR_HANDLING.md and the dated progress record for the
 This update supersedes earlier isolation of malformed model output.
 Ordinary optional failures retain their existing isolation behavior.
 The task remains In progress.
+
+## 2026-12-19 message prompt v2 local-link alignment
+
+The loader selects draft message-analyzer-v2 for offline testing.
+The existing claims/links/entities output shape is preserved.
+The model must return an empty links list while local code owns link extraction.
+Historical v1.txt is unchanged and remains in the registry.
+The current loader rejects loading v1.txt as its selected prompt.
+
+Canonical text hashes use strict UTF-8 and the existing LF normalization.
+
+| Version | Canonical SHA-256 |
+|---|---|
+| message-analyzer-v1 | 32193997b3506ca818b6e6cc3453d3cf5da755fcbe0e3ef2eabfc4e976fa9bfd |
+| message-analyzer-v2 | 04a0a1a5d68d58b50613af9f4e1018885be0a27c16be003203eac5e917df6f90 |
+
+The tested implementation working tree is based on
+e8776fd63444a31957262478af16ca8cc680ef02.
+
+Command bash ai/scripts/run_ci_tests.sh passed in Codespaces.
+All 388 locked Linux tests passed in 9.040 seconds without failures,
+errors or skips. Three new methods verify both version hashes,
+historical-file rejection and actual loaded-v2 client/counter inputs.
+
+The same rendered prompt reached the client and counter.
+The result retained the locally extracted fictional link.
+URL path/query sentinels were absent from provider input.
+
+The three existing failure-detection checks passed.
+pip check, git diff --check and the unchanged-v1 diff check passed.
+Test containers used external networking disabled with loopback available.
+Documentation was updated after the successful implementation run.
+
+DS-T-009 and DS-T-023 remain In progress.
+Draft loader selection is not production approval or measured model quality.
+Real DE rules and parity, provider integration, Arabic/Egyptian quality,
+adversarial evaluation and production wiring remain outstanding.
+DS-T-023 also requires release-component linkage and report integration.
+PD-05 and existing pending decision statuses are preserved.
+
+No public extraction shape or OpenAPI change is introduced.
+DS-T-011 remains Not started.
+Implementation is recorded under
+`fix(ds): align draft message prompt with local link extraction`.
+Resolve its resulting hash from Git history.

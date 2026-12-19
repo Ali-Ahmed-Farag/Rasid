@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: fix/ds-t-010-link-failure-isolation.
+Working branch: fix/ds-message-prompt-v2-local-links.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -566,8 +566,8 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + prompt v1 + schema tests
 - Original acceptance criteria: schema-valid. Each claim/link from text. No PII to LLM. isolated failure. No logs.
 - Original blocking decisions: OQ-10/11 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Latest locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
-- Evidence: AGENT_ERROR_HANDLING.md and the dated shared service-error record below supplement this task's earlier component evidence.
+- Tests: Latest locked Linux runner passed 388 methods without failures, errors or skips. Three new prompt-version methods verify both hashes, historical-file rejection and actual client/counter input. Three failure-detection checks and pip check passed.
+- Evidence: PROMPT_REGISTRY.md, MESSAGE_ANALYZER.md and the dated v2 alignment record below supplement earlier component evidence.
 - Current blockers: Real DE phone/scrub rules and parity, production wiring, provider/prompt evaluation and orchestrator-level dependency and failure decisions remain outstanding.
 - Git commits: The local-link correction is recorded under `fix(ds): keep message URLs out of provider input`. Resolve its resulting hash from Git history.
 
@@ -734,8 +734,8 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: registry + release manifest + tests
 - Original acceptance criteria: No prompt unversioned. Each report includes components. hash fixed.
 - Original blocking decisions: No
-- Tests: Codespaces Linux locked container passed all 329 methods without failures, errors or skips. Twelve new methods cover registry integrity and registered message-prompt loading. pip check passed.
-- Evidence: See PROMPT_REGISTRY.md and the dated DS-T-023 evidence below.
+- Tests: Latest locked Linux runner passed 388 methods without failures, errors or skips. Three new prompt-version methods verify both hashes, historical-file rejection and actual client/counter input. Three failure-detection checks and pip check passed.
+- Evidence: PROMPT_REGISTRY.md, MESSAGE_ANALYZER.md and the dated v2 alignment record below supplement earlier component evidence.
 - Current blockers: Remaining DS work includes release-component linkage, report integration and release validation. Actual component identities depend on their owning tasks and approved artifacts.
 - Git commits: Implementation is recorded under `feat(ds): verify versioned prompts against registry`. Resolve its resulting hash from Git history.
 
@@ -1357,3 +1357,48 @@ The correction commit is recorded under
 `fix(ds): isolate optional link failures within agent deadline`.
 No OpenAPI change is introduced.
 DS-T-011 remains Not started.
+
+## 2026-12-19 message prompt v2 local-link alignment
+
+The loader selects draft message-analyzer-v2 for offline testing.
+The existing claims/links/entities output shape is preserved.
+The model must return an empty links list while local code owns link extraction.
+Historical v1.txt is unchanged and remains in the registry.
+The current loader rejects loading v1.txt as its selected prompt.
+
+Canonical text hashes use strict UTF-8 and the existing LF normalization.
+
+| Version | Canonical SHA-256 |
+|---|---|
+| message-analyzer-v1 | 32193997b3506ca818b6e6cc3453d3cf5da755fcbe0e3ef2eabfc4e976fa9bfd |
+| message-analyzer-v2 | 04a0a1a5d68d58b50613af9f4e1018885be0a27c16be003203eac5e917df6f90 |
+
+The tested implementation working tree is based on
+e8776fd63444a31957262478af16ca8cc680ef02.
+
+Command bash ai/scripts/run_ci_tests.sh passed in Codespaces.
+All 388 locked Linux tests passed in 9.040 seconds without failures,
+errors or skips. Three new methods verify both version hashes,
+historical-file rejection and actual loaded-v2 client/counter inputs.
+
+The same rendered prompt reached the client and counter.
+The result retained the locally extracted fictional link.
+URL path/query sentinels were absent from provider input.
+
+The three existing failure-detection checks passed.
+pip check, git diff --check and the unchanged-v1 diff check passed.
+Test containers used external networking disabled with loopback available.
+Documentation was updated after the successful implementation run.
+
+DS-T-009 and DS-T-023 remain In progress.
+Draft loader selection is not production approval or measured model quality.
+Real DE rules and parity, provider integration, Arabic/Egyptian quality,
+adversarial evaluation and production wiring remain outstanding.
+DS-T-023 also requires release-component linkage and report integration.
+PD-05 and existing pending decision statuses are preserved.
+
+No public extraction shape or OpenAPI change is introduced.
+DS-T-011 remains Not started.
+Implementation is recorded under
+`fix(ds): align draft message prompt with local link extraction`.
+Resolve its resulting hash from Git history.

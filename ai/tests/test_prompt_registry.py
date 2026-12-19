@@ -51,7 +51,7 @@ class PromptRegistryTests(unittest.TestCase):
         self.assertIn(version, prompts)
         self.assertEqual(
             prompts[version],
-            (ROOT / "prompts/message-analyzer/v1.txt").read_text(
+            (ROOT / "prompts/message-analyzer/v2.txt").read_text(
                 encoding="utf-8"
             ),
         )

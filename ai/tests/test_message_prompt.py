@@ -19,7 +19,7 @@ from test_contract import AI_ROOT
 class MessagePromptTests(unittest.IsolatedAsyncioTestCase):
     async def test_repository_prompt_loads(self):
         prompt = load_message_prompt(
-            AI_ROOT / "prompts/message-analyzer/v1.txt"
+            AI_ROOT / "prompts/message-analyzer/v2.txt"
         )
         self.assertTrue(prompt.strip())
 
