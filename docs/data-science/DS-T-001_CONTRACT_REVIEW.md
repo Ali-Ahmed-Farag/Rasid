@@ -173,3 +173,65 @@ the project review, existing merges or passing tests.
 The earlier transcription TODO is superseded by the existing
 "Original task acceptance records" and "Task-record transcription
 checkpoint" sections in IMPLEMENTATION_PROGRESS.md.
+
+## 2026-12-19 PR #68 merged Linux verification
+
+### Tested revision and environment
+
+- Correction PR https://github.com/Ali-Ahmed-Farag/Rasid/pull/68
+- Implementation commit 15194152a1f93f11447e368dc7b8ff85b06fe8e7
+- Verified merge and tested revision
+  433398529ab79120df6cf66ea23e6b659d15e999
+- GitHub Codespaces Linux with Docker 29.9.2-2
+- Container Python 3.11.18
+- Dockerfile ai/Dockerfile.test
+- Dependency lock ai/requirements-test.lock.txt
+- Lock SHA-256 4a00212a6ea6559fb77db2b662b6232d8fad43e062357a04fd69ebb115737485
+- Image tag rasid-ai-test:pr68-4333985
+- Docker image inspect .Id
+  sha256:44c1c3ba26881bf896ce1451263709b88df82dfa46962584e17a46defdaaf632
+
+### Reproduction
+
+```bash
+docker build --file ai/Dockerfile.test --tag rasid-ai-test:pr68-4333985 ai
+docker run --rm --network none rasid-ai-test:pr68-4333985 python --version
+docker run --rm --network none rasid-ai-test:pr68-4333985 python -m pip check
+docker run --rm --network none rasid-ai-test:pr68-4333985
+```
+
+### Verified results
+
+User terminal evidence records 317 tests in 7.279 seconds.
+All 317 passed with zero failures, errors or skips.
+The live-server socket inheritance test and both OpenAPI document
+validation tests passed. pip check reported no broken requirements.
+The checkout was clean after verification.
+
+Docker reused the dependency installation layer from its build cache.
+Application and test layers were rebuilt from the tested revision.
+This does not establish a fresh download of every dependency.
+
+External networking was disabled during the test run.
+Local loopback remained available for the live-server test.
+The Starlette httpx deprecation warning remained visible without
+failing the suite. Dependencies were not changed.
+
+### Acceptance and remaining work
+
+The Arabic correction is merged and verified on Windows and Linux.
+This supersedes the earlier absence of Linux evidence for this revision.
+The preceding dated correction section retains the Windows evidence.
+
+DS-T-001 remains In progress. Remaining DS work includes reviewing
+contract differences and residual TBD entries and recording acceptance.
+Backend 2 review for BE-T-004, Backend 1 contract-reference review and
+UX review of the newly written Arabic copy remain to be evidenced.
+
+Complete requires the original contract acceptance criteria and required
+reviews with evidence. Merge and test success do not imply approval.
+
+This manual run contributes reproducible evidence for DS-T-020.
+Automated Python CI wiring and other DS-T-020 deliverables remain.
+No task-register status changes are made by this documentation update.
+DS-T-023 and DS-T-011 have not started.
