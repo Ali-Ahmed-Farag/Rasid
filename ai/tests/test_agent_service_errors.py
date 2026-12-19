@@ -44,7 +44,7 @@ class AgentServiceErrorHttpTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         config = Path(temp.name) / "embeddings.json"
         config.write_text(json.dumps({
-            "modelSlug": "fictional-model", "vectorSize": 3,
+            "modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional-model", "vectorSize": 3,
         }), encoding="utf-8")
 
         self.logs = io.StringIO()

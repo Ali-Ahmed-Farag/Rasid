@@ -31,7 +31,7 @@ class TraceRegressionTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / "embeddings.json"
         self.path.write_text(
-            json.dumps({"modelSlug": "fictional", "vectorSize": 3}),
+            json.dumps({"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": 3}),
             encoding="utf-8",
         )
         self.output = io.StringIO()

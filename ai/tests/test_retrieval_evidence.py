@@ -58,7 +58,7 @@ class RetrievalEvidenceTests(unittest.IsolatedAsyncioTestCase):
         self.adapter.get_vector_size.return_value = 3
         self.adapter.query_payloads.return_value = [self.payload]
         self.retriever = Retriever(
-            EmbeddingsConfig("fictional-model", 3),
+            EmbeddingsConfig("fictional-model", 3, model_id="fictional/model", version="fictional-revision"),
             RetrievalPayloadContract(path),
             self.adapter,
         )

@@ -22,7 +22,7 @@ class ServiceObservabilityTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.config_path = Path(self.directory.name) / "embeddings.json"
         self.config_path.write_text(
-            json.dumps({"modelSlug": "fictional-test-model", "vectorSize": 3}),
+            json.dumps({"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional-test-model", "vectorSize": 3}),
             encoding="utf-8",
         )
 

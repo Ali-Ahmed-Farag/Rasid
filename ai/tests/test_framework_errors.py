@@ -26,7 +26,7 @@ class FrameworkErrorTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         path = Path(self.directory.name) / "embeddings.json"
         path.write_text(
-            json.dumps({"modelSlug": "fictional", "vectorSize": 3}),
+            json.dumps({"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": 3}),
             encoding="utf-8",
         )
         self.output = io.StringIO()

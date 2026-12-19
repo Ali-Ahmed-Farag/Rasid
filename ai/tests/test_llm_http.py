@@ -26,7 +26,7 @@ class LlmHttpTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         config = Path(directory.name) / "embeddings.json"
         config.write_text(json.dumps({
-            "modelSlug": "fictional-test-model", "vectorSize": 3
+            "modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional-test-model", "vectorSize": 3
         }), encoding="utf-8")
 
         self.output = io.StringIO()

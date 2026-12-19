@@ -23,7 +23,7 @@ class EmbeddingsConfigTests(unittest.TestCase):
 
     def test_reads_established_fields_without_changing_file(self):
         self.write_document({
-            "modelSlug": "fictional-test-model",
+            "modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional-test-model",
             "vectorSize": 3,
             "additionalSharedField": "preserved",
         })
@@ -44,13 +44,13 @@ class EmbeddingsConfigTests(unittest.TestCase):
         documents = [
             [],
             {},
-            {"modelSlug": "", "vectorSize": 3},
-            {"modelSlug": " ", "vectorSize": 3},
-            {"modelSlug": 123, "vectorSize": 3},
-            {"modelSlug": "fictional", "vectorSize": True},
-            {"modelSlug": "fictional", "vectorSize": 0},
-            {"modelSlug": "fictional", "vectorSize": -1},
-            {"modelSlug": "fictional", "vectorSize": "3"},
+            {"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "", "vectorSize": 3},
+            {"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": " ", "vectorSize": 3},
+            {"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": 123, "vectorSize": 3},
+            {"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": True},
+            {"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": 0},
+            {"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": -1},
+            {"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": "3"},
         ]
         for document in documents:
             with self.subTest(document=document):
@@ -59,11 +59,11 @@ class EmbeddingsConfigTests(unittest.TestCase):
                     load_embeddings_config(self.path)
 
     def test_matching_dimensions_pass(self):
-        self.write_document({"modelSlug": "fictional", "vectorSize": 3})
+        self.write_document({"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": 3})
         verify_vector_size(load_embeddings_config(self.path), 3)
 
     def test_mismatched_and_invalid_dimensions_fail(self):
-        self.write_document({"modelSlug": "fictional", "vectorSize": 3})
+        self.write_document({"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional", "vectorSize": 3})
         config = load_embeddings_config(self.path)
         for actual_size in (4, 0, -1, True, "3"):
             with self.subTest(actual_size=actual_size):

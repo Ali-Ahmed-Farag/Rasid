@@ -17,7 +17,7 @@ class AppTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / "embeddings.json"
         self.path.write_text(
-            json.dumps({"modelSlug": "fictional-test-model", "vectorSize": 3}),
+            json.dumps({"modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional-test-model", "vectorSize": 3}),
             encoding="utf-8",
         )
 
