@@ -5,6 +5,11 @@
       "version": "message-analyzer-v1",
       "path": "message-analyzer/v1.txt",
       "sha256": "32193997b3506ca818b6e6cc3453d3cf5da755fcbe0e3ef2eabfc4e976fa9bfd"
+    },
+    {
+      "version": "message-analyzer-v2",
+      "path": "message-analyzer/v2.txt",
+      "sha256": "04a0a1a5d68d58b50613af9f4e1018885be0a27c16be003203eac5e917df6f90"
     }
   ]
 }

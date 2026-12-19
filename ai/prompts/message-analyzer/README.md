@@ -1,14 +1,20 @@
-# Message Analyzer Prompt
+# Message Analyzer Prompts
 
-Version: message-analyzer-v1.
-Status: draft for offline testing; not measured or approved for production.
+The loader currently selects message-analyzer-v2.
+Both versions remain drafts for offline testing.
+No production approval or measured extraction quality is claimed.
 
-This prompt requests the internal claims/links/entities output only.
-Phones are extracted locally using the shared DE rules before scrubbing.
-The agent must pass only scrubbed input to this prompt.
+v2 keeps the existing claims/links/entities JSON shape and requires
+an empty model links list. HTTP(S) links are collected locally by
+the analyzer and removed from provider-visible text.
 
-JSON separation is an implementation safeguard, not a demonstrated
-prompt-injection defense. Actual provider role separation, extraction quality,
-PII behavior and Arabic/Egyptian performance require evaluation.
+v1.txt is retained unchanged for earlier checkpoint reproducibility.
+Both canonical text hashes are recorded in the prompt registry.
+The current loader rejects loading the historical file as the current prompt.
 
-Preserve PD-05 and all pending decision statuses.
+Phone extraction and PII rules retain their shared DE dependency.
+JSON key separation is not a demonstrated prompt-injection defense.
+Provider role separation, privacy, Arabic/Egyptian quality and prompt
+evaluation remain outstanding.
+
+Preserve PD-05 and existing decision statuses.

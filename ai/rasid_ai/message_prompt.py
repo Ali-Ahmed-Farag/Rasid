@@ -8,7 +8,7 @@ from rasid_ai.llm_adapter import LlmClient, ProviderReply
 from rasid_ai.prompt_registry import verify_prompt_registry
 
 
-PROMPT_VERSION = "message-analyzer-v1"
+PROMPT_VERSION = "message-analyzer-v2"
 
 
 def load_message_prompt(path: Path) -> str:
@@ -16,7 +16,7 @@ def load_message_prompt(path: Path) -> str:
     prompt = None
     try:
         root = path.parent.parent
-        expected = root / "message-analyzer" / "v1.txt"
+        expected = root / "message-analyzer" / "v2.txt"
         if path.resolve(strict=True) != expected.resolve(strict=True):
             raise ValueError("Unexpected message prompt path.")
         prompt = verify_prompt_registry(root)[PROMPT_VERSION]

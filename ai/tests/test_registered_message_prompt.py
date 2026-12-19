@@ -15,15 +15,15 @@ class RegisteredMessagePromptTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.path = self.root / "message-analyzer" / "v1.txt"
+        self.path = self.root / "message-analyzer" / "v2.txt"
         self.path.parent.mkdir()
         self.text = "Fictional registered instructions.\n"
         self.path.write_bytes(self.text.encode("utf-8"))
         self.registry = {
             "format_version": 1,
             "prompts": [{
-                "version": "message-analyzer-v1",
-                "path": "message-analyzer/v1.txt",
+                "version": "message-analyzer-v2",
+                "path": "message-analyzer/v2.txt",
                 "sha256": hashlib.sha256(
                     self.text.encode("utf-8")
                 ).hexdigest(),
@@ -60,7 +60,7 @@ class RegisteredMessagePromptTests(unittest.TestCase):
         self.assert_rejected()
 
     def test_wrong_registered_version_prevents_loading(self):
-        self.registry["prompts"][0]["version"] = "message-analyzer-v2"
+        self.registry["prompts"][0]["version"] = "message-analyzer-v3"
         self.save_registry()
         self.assert_rejected()
 
@@ -71,12 +71,12 @@ class RegisteredMessagePromptTests(unittest.TestCase):
         self.assert_rejected()
 
     def test_different_registered_file_is_not_the_message_prompt(self):
-        other = self.path.parent / "v2.txt"
+        other = self.path.parent / "other.txt"
         other.write_bytes(self.path.read_bytes())
         self.registry["prompts"].append({
             **self.registry["prompts"][0],
             "version": "other-v2",
-            "path": "message-analyzer/v2.txt",
+            "path": "message-analyzer/other.txt",
         })
         self.save_registry()
         self.assert_rejected(other)
