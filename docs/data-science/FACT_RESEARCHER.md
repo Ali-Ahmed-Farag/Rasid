@@ -1,0 +1,127 @@
+# Fact Researcher
+
+Task: DS-T-011.
+Stage: partial offline implementation; full task acceptance pending.
+
+## Scope
+
+Research individual claims rather than forwarding a complete message.
+Use fictional claims, explicit test doubles and offline tests initially.
+Do not activate an external provider.
+
+Reuse the existing scrub gate, prepared alias-bound Retriever,
+request-local evidence batches and approved-source projection.
+No LLM query rewriting or summarization is introduced in the initial scope.
+
+## Proposed internal flow
+
+1. Validate caller-supplied policy and establish one monotonic agent deadline.
+2. Scrub claims before embedding or provider lookup.
+3. Retrieve through the prepared read-only claims_current interface.
+4. Keep evidence selections tied to the batch that produced them.
+5. Require explicit provenance, license and display approval before citations.
+6. Return internal agent state and traceable candidate evidence.
+7. Leave final verdict, confidence and evidence sufficiency to their owners.
+
+Search limits, score thresholds and time budgets must be explicit inputs.
+No production ranking threshold or model choice is established here.
+A query match or an approved citation does not prove that a claim is true.
+
+## Error requirements
+
+- Scrub failure propagates pii_scrub_failed before downstream access.
+- Cancellation propagates and must stop subsequent work.
+- Invalid model output and throttling retain established service behavior.
+- Ordinary dependency failures are isolated within the agent.
+- Agent deadline exhaustion stops subsequent work.
+- Preserve previously collected valid evidence where the final policy allows it.
+- Empty retrieval means no evidence, never a Safe verdict.
+- Partial failure and final agent status require explicit regression coverage.
+- Do not log claims, evidence text, private identifiers or exception content.
+
+## Fact Check boundary
+
+OQ-14 and X-02 remain unresolved.
+Provider selection, wire schema, credentials, privacy terms and allocation
+between agents are not decided by this component.
+
+An offline provider stub will be introduced behind an internal interface.
+Its fictional records will not define or impersonate a DE or provider schema.
+External evidence must have a validated, traceable path before citation.
+No raw provider dictionary may bypass source validation.
+
+## Planned acceptance tests
+
+- Only scrubbed claims reach embedding and provider substitutes.
+- Missing or failing scrubbers prevent downstream calls.
+- Citations originate from evidence returned for the same request.
+- Unknown, cross-request and unapproved selections cannot become citations.
+- Empty, rejected, duplicate and delayed evidence is handled explicitly.
+- A failed dependency does not fabricate evidence or a safety verdict.
+- Timeout and cancellation stop later operations.
+- Results and representations expose no private test sentinels.
+- Shared service errors preserve their established type and retry guidance.
+
+## Outstanding integration
+
+DE configuration, payload schema, approved data and model assets remain needed.
+Real source approval and Python/.NET PII parity remain unverified.
+Actual Fact Check integration awaits OQ-14 and provider privacy approval.
+Orchestrator wiring and complete-scan behavior remain DS-T-013 work.
+
+Verified checkpoint evidence and limitations are recorded below.
+DS-T-011 remains In progress. No external provider is activated.
+
+## 2026-12-20 DS-T-011 offline RAG checkpoint
+
+### Implemented
+
+- FactCheckClient internal interface and scripted offline stub.
+- Raw replies have redacted representations and are not accepted as citations.
+- Single-attempt lookup scrubs claims before client access.
+- Lookup checks elapsed scrub time, timeout and caller-supplied response length.
+- RAG claim processing reuses the existing scrubbed retrieval/source helpers.
+- Multi-claim RAG processing isolates ordinary failures under one deadline.
+- Cancellation, privacy failure, throttling and invalid model output propagate.
+- Internal citations retain input positions and retained-source indices.
+- Source deduplication preserves attribution; trimming is explicitly signalled.
+- Empty evidence does not create a verdict or imply safety.
+
+### Verified evidence
+
+The locked Codespaces Docker runner passed all 438 tests in 11.354 seconds,
+with no failures, errors or skips. Three offline failure-detection checks
+passed. The checkpoint adds 34 test methods to the previous 404-test suite.
+Tests use fictional records and explicit substitutes.
+Documentation was updated after the successful implementation run.
+
+### Explicit limitations
+
+This is a partial RAG implementation, not the complete factResearcher.
+The Fact Check lookup helper is not called by research_facts.
+Provider reply decoding and trusted evidence conversion remain unimplemented.
+No raw Fact Check reply can become a citation through this checkpoint.
+
+The RAG selection callback receives an opaque retrieval batch.
+Tests select known fictional positions. Actual content-based selection,
+ranking and match verification need an explicit validated inspection
+interface and evaluated policy; they are not implemented by fixed indices.
+
+RagClaimResult and FactResearchResult expose approved source descriptors,
+not a full evidence-text handoff for verdictWriter.
+That handoff and semantic support evaluation remain outstanding.
+Succeeded means this RAG execution finished, not that a claim is true,
+evidence is sufficient or the full Fact Check branch completed.
+
+Caller-supplied limits are not production defaults.
+Response character limits are checked after client return; concrete transport
+must bound reading before buffering. Cooperative async deadlines do not
+preempt blocking synchronous callbacks.
+One lookup attempt is implemented; no retry behavior is claimed.
+
+Source approval callbacks and fake scrubbers do not prove real provenance,
+licensing, PII removal or Python/.NET parity.
+Provider choice, response schema and privacy terms remain OQ-14/X-02 work.
+DE model/config/payload delivery and runtime integration remain outstanding.
+No public response fields or shared DE schema were changed.
+DS-T-011 remains In progress.
