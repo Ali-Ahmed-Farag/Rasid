@@ -4,7 +4,9 @@ from dataclasses import dataclass
 from ipaddress import ip_address
 from urllib.parse import urlsplit
 
-from rasid_ai.fetch_addresses import FetchPolicyError, public_address
+from rasid_ai.fetch_addresses import (
+    FetchPolicyError, FetchURLRejected, FetchDestinationBlocked, public_address,
+)
 
 
 @dataclass(frozen=True, repr=False)
@@ -40,14 +42,14 @@ def parse_fetch_url(
                for char in value)
         or "\\" in value
     ):
-        raise FetchPolicyError()
+        raise FetchURLRejected()
 
     try:
         parsed = urlsplit(value)
         host = parsed.hostname
         port = parsed.port
     except (ValueError, UnicodeError):
-        raise FetchPolicyError() from None
+        raise FetchURLRejected() from None
 
     if (
         parsed.scheme not in ("http", "https")
@@ -57,7 +59,7 @@ def parse_fetch_url(
         or "%" in host
         or parsed.netloc.endswith(":")
     ):
-        raise FetchPolicyError()
+        raise FetchURLRejected()
 
     host = host.lower()
     # Canonicalize a DNS root dot without accepting empty DNS labels.
@@ -76,7 +78,7 @@ def parse_fetch_url(
         try:
             host = host.encode("idna").decode("ascii").lower()
         except UnicodeError:
-            raise FetchPolicyError() from None
+            raise FetchURLRejected() from None
 
         labels = host.split(".")
         if (
@@ -88,16 +90,18 @@ def parse_fetch_url(
                        for char in label)
                 for label in labels
             )
-            or host == "localhost"
-            or host.endswith(".localhost")
+        ):
+            raise FetchURLRejected()
+        if (
+            host == "localhost" or host.endswith(".localhost")
             or host == "metadata.google.internal"
         ):
-            raise FetchPolicyError()
+            raise FetchDestinationBlocked()
 
     default_port = 443 if parsed.scheme == "https" else 80
     port = default_port if port is None else port
     if port not in allowed_ports:
-        raise FetchPolicyError()
+        raise FetchDestinationBlocked()
 
     authority = f"[{host}]" if ":" in host else host
     if port != default_port:

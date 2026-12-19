@@ -8,7 +8,7 @@ from urllib.parse import quote
 import h11
 
 from rasid_ai.fetch_addresses import (
-    FetchPolicyError, FetchTransportError, FetchTimeoutError,
+    FetchPolicyError, FetchResponseRejected, FetchTransportError, FetchTimeoutError,
 )
 from rasid_ai.fetch_url import FetchTarget
 
@@ -93,14 +93,14 @@ async def exchange_http(
                     if response is None:
                         header_total += len(data)
                         if header_total > max_header_bytes:
-                            raise FetchPolicyError()
+                            raise FetchResponseRejected()
                     connection.receive_data(data)
                     continue
 
                 if isinstance(event, (h11.InformationalResponse, h11.Response)):
                     if isinstance(event, h11.InformationalResponse):
                         if event.status_code == 101:
-                            raise FetchPolicyError()
+                            raise FetchResponseRejected()
                         continue
 
                     response = event
@@ -113,39 +113,41 @@ async def exchange_http(
                         if name == b"content-type"
                     ]
                     if len(media_values) != 1:
-                        raise FetchPolicyError()
+                        raise FetchResponseRejected()
                     media = media_values[0].split(b";", 1)[0].strip()
                     if media.decode("ascii").lower() not in allowed_media_types:
-                        raise FetchPolicyError()
+                        raise FetchResponseRejected()
 
                     for name, value in headers:
                         if name == b"content-encoding" and value.lower() != b"identity":
-                            raise FetchPolicyError()
+                            raise FetchResponseRejected()
                         if name == b"content-length" and int(value) > max_body_bytes:
-                            raise FetchPolicyError()
+                            raise FetchResponseRejected()
 
                 elif isinstance(event, h11.Data):
                     if response is None or len(body) + len(event.data) > max_body_bytes:
-                        raise FetchPolicyError()
+                        raise FetchResponseRejected()
                     body.extend(event.data)
 
                 elif isinstance(event, h11.EndOfMessage):
                     if response is None:
-                        raise FetchPolicyError()
+                        raise FetchResponseRejected()
                     if event.headers:
                         # Trailers are not consumed by this baseline.
-                        raise FetchPolicyError()
+                        raise FetchResponseRejected()
                     return FetchResponse(
                         response.status_code, tuple(response.headers), bytes(body)
                     )
 
                 else:
-                    raise FetchPolicyError()
+                    raise FetchResponseRejected()
 
     except asyncio.CancelledError:
         raise
     except FetchPolicyError:
         raise
+    except (h11.RemoteProtocolError, UnicodeDecodeError):
+        raise FetchResponseRejected() from None
     except TimeoutError:
         raise FetchTimeoutError() from None
     except Exception:

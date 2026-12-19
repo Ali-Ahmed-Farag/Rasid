@@ -7,7 +7,7 @@ import ssl
 from ipaddress import IPv6Address
 
 from rasid_ai.fetch_addresses import (
-    FetchPolicyError, FetchTransportError, FetchTimeoutError,
+    FetchPolicyError, FetchDestinationBlocked, FetchTransportError, FetchTimeoutError,
     public_address,
 )
 from rasid_ai.fetch_url import FetchTarget
@@ -24,9 +24,9 @@ def verify_peer(peer, approved_ip: str) -> None:
         approved = public_address(approved_ip)
         actual = public_address(peer[0])
         if actual != approved:
-            raise FetchPolicyError()
+            raise FetchDestinationBlocked()
     except Exception:
-        raise FetchPolicyError() from None
+        raise FetchDestinationBlocked() from None
 
 
 async def open_pinned_connection(

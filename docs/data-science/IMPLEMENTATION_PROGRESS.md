@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: fix/ds-message-prompt-v2-local-links.
+Working branch: fix/ds-fetch-rejection-classification.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -518,8 +518,8 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: safe fetcher + fixtures + security tests
 - Original acceptance criteria: All H-05 fixtures pass. No internal connection/metadata. No public proxy. No complete URL in logs. Test evidence ready.
 - Original blocking decisions: H-05 acceptance evidence (TD-SP-02) — implementation can begin
-- Tests: Windows/Python 3.11.8: 146 discovered, 145 passed, one POSIX-only skip. Independent final archive on Linux/Python 3.12.16: 146 passed without skips using the test lock. pip check passed on both environments.
-- Evidence: URL/IP policy, DNS validation, pinned connections, bounded HTTP and manual redirects implemented. See SAFE_URL_FETCHER.md for evidence and limitations.
+- Tests: Latest locked Linux runner passed 398 methods without failures, errors or skips, including ten new rejection-classification methods. Three failure-detection checks and pip check passed.
+- Evidence: FETCH_REJECTIONS.md and the dated classification record below supplement the existing fetcher and link-agent evidence.
 - Current blockers: Operational policy values, target-environment measurements, remaining acceptance evidence and Backend 2/Infrastructure outbound restrictions. Preserve TD-SP-02 status.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): implement bounded URL fetching with H-05 controls`. Resolve its hash from Git history.
 
@@ -578,9 +578,9 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + H-05 integration tests + feed stub
 - Original acceptance criteria: H-05 tests pass. No internal connection. No content/identity to provider. isolated failure. agent status correct.
 - Original blocking decisions: OQ-14/31 — OQ-14 open, OQ-31 closed by a B1 decision (initial, awaiting X-12) [B1: BD-29] 3 links
-- Tests: Latest locked Linux runner passed 385 methods with zero failures, errors or skips, including 13 new link-isolation methods. Three failure-detection checks and pip check passed.
-- Evidence: LINK_CHECKER.md and the dated per-link isolation record below document continued processing, retained sources and service cutoffs.
-- Current blockers: Real feed integration and source provenance, minimum-indicator privacy policy, detailed fetch-rejection classification, approved unsafe-label semantics and deployment network evidence remain.
+- Tests: Latest locked Linux runner passed 398 methods without failures, errors or skips, including ten new rejection-classification methods. Three failure-detection checks and pip check passed.
+- Evidence: FETCH_REJECTIONS.md and the dated classification record below supplement the existing fetcher and link-agent evidence.
+- Current blockers: Real feed integration and source provenance, minimum-indicator privacy policy, approved destination-block label semantics, production wiring, deployment network evidence and operational measurements remain.
 - Git commits: The isolation correction is recorded under `fix(ds): isolate optional link failures within agent deadline`. Resolve its resulting hash from Git history.
 
 ### DS-T-011 acceptance record
@@ -1402,3 +1402,55 @@ DS-T-011 remains Not started.
 Implementation is recorded under
 `fix(ds): align draft message prompt with local link extraction`.
 Resolve its resulting hash from Git history.
+
+## 2026-12-20 fetch rejection classification
+
+The tested implementation working tree is based on
+986c96e7142ff05e06c6ffa28a68a40cd25f156d.
+
+Internal FetchPolicyError subclasses now distinguish destination blocks,
+unsupported URL forms and response-format/content/limit rejection.
+Transport failures and timeouts retain their existing distinct types.
+
+LinkFailure now records rejection_kind as internal metadata.
+unsafe_blocked is set only for destination blocks.
+The caller-supplied unsafe_link_status applies only when all failures
+are destination blocks. Response, URL and generic policy rejection produce
+Failed even when that caller label is Skipped.
+
+The existing generic exception messages remain fixed and content-free.
+Consumers must use exception types and metadata rather than infer meaning
+from the legacy message string.
+
+Fetch limits, address restrictions, peer checks, redirect revalidation,
+connection cleanup and per-link failure isolation are preserved.
+No new public error code or OpenAPI field is introduced.
+
+Command bash ai/scripts/run_ci_tests.sh passed in Codespaces.
+Container Python was 3.11.18.
+All 398 tests passed in 9.590 seconds without failures, errors or skips.
+Ten new methods cover destination/URL/response distinctions, peer checks,
+headers/body/media/encoding rejection, redirect classification, transport
+and timeout handling, and propagation through the actual HTTP parser,
+fetcher and link agent using offline transports.
+
+The three existing failure-detection checks passed.
+pip check and git diff --check passed.
+Test containers used external networking disabled with loopback available.
+The image identifier printed by the runner was
+sha256:d03b6d054df1091c04d08ad5c75adbd7d330b0bb324aafdd46b64a90dbcd9a47.
+
+Documentation was updated after the successful implementation run.
+This supersedes earlier pending classification notes and the older
+policy-only application of unsafe_link_status.
+
+DS-T-005 and DS-T-010 remain In progress.
+Destination blocking is not a maliciousness verdict.
+Real provider/source integration, minimal indicator privacy policy,
+approved destination labels, deployment egress evidence and operational
+measurements remain outstanding.
+
+Implementation is recorded under
+`fix(ds): distinguish blocked destinations from rejected responses`.
+Resolve its resulting hash from Git history.
+DS-T-011 remains Not started.

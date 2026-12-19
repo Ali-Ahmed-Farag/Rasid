@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from rasid_ai.errors import ServiceError
 from rasid_ai.fetch_addresses import (
-    FetchPolicyError, FetchTimeoutError, FetchTransportError,
+    FetchDestinationBlocked, FetchPolicyError, FetchTimeoutError, FetchTransportError,
 )
 from rasid_ai.fetch_http import FetchResponse
 from rasid_ai.link_checker import check_links
@@ -134,7 +134,7 @@ class LinkIsolationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             result.sources, [self.sources[0], self.sources[2]]
         )
-        self.assertTrue(result.unsafe_blocked)
+        self.assertFalse(result.unsafe_blocked)
         self.assertTrue(result.failures[0].policy_rejected)
         self.assertEqual(self.fetch.await_count, 3)
         self.assertEqual(self.feed.lookup.await_count, 2)
@@ -241,15 +241,15 @@ class LinkIsolationTests(unittest.IsolatedAsyncioTestCase):
         failure = result.failures[0]
         self.assertEqual(
             set(vars(failure)),
-            {"position", "stage", "error_code", "policy_rejected"},
+            {"position", "stage", "error_code", "policy_rejected", "rejection_kind"},
         )
         visible = repr(result) + repr(failure) + repr(vars(failure))
         self.assertNotIn("https://", visible)
         self.assertNotIn("FICTIONAL_PRIVATE_BODY", visible)
 
-    async def test_policy_only_summary_preserves_explicit_caller_label(self):
+    async def test_destination_only_summary_preserves_explicit_caller_label(self):
         self.fetch.side_effect = [
-            self.response, FetchPolicyError(), self.response,
+            self.response, FetchDestinationBlocked(), self.response,
         ]
         result = await self.check(unsafe_link_status="Skipped")
         self.assertEqual(result.status, "Skipped")
@@ -260,7 +260,7 @@ class LinkIsolationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_mixed_local_failures_retain_each_cause_in_selection_order(self):
         self.fetch.side_effect = [
-            FetchPolicyError(), self.response, FetchTransportError(),
+            FetchDestinationBlocked(), self.response, FetchTransportError(),
         ]
         self.feed.lookup.side_effect = TimeoutError()
         result = await self.check()

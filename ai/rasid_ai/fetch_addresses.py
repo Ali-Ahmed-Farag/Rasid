@@ -11,6 +11,18 @@ class FetchPolicyError(ValueError):
         super().__init__("Fetch destination rejected.")
 
 
+class FetchDestinationBlocked(FetchPolicyError):
+    """Reject a forbidden destination or an unverified connected peer."""
+
+
+class FetchURLRejected(FetchPolicyError):
+    """Reject unsupported URL forms independently of destination safety."""
+
+
+class FetchResponseRejected(FetchPolicyError):
+    """Reject response format, content or limits without a safety verdict."""
+
+
 class FetchTransportError(FetchPolicyError):
     """Represent a transport failure without labelling the target unsafe."""
 
@@ -21,8 +33,10 @@ class FetchTimeoutError(FetchTransportError):
 
 def public_address(value: str) -> IPv4Address | IPv6Address:
     """Require a global unicast address without IPv6 scope identifiers."""
-    if not isinstance(value, str) or "%" in value:
+    if not isinstance(value, str):
         raise FetchPolicyError()
+    if "%" in value:
+        raise FetchDestinationBlocked()
 
     try:
         address = ip_address(value)
@@ -37,14 +51,14 @@ def public_address(value: str) -> IPv4Address | IPv6Address:
         or address.is_link_local
         or address.is_reserved
     ):
-        raise FetchPolicyError()
+        raise FetchDestinationBlocked()
 
     if isinstance(address, IPv6Address):
         if address.ipv4_mapped is not None:
             public_address(str(address.ipv4_mapped))
         # Conservatively exclude transition mechanisms from direct fetching.
         if address.sixtofour is not None or address.teredo is not None:
-            raise FetchPolicyError()
+            raise FetchDestinationBlocked()
 
     return address
 

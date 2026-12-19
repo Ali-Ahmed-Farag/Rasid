@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from rasid_ai.errors import ServiceError
 from rasid_ai.fetch_addresses import (
     FetchPolicyError, FetchTransportError, FetchTimeoutError,
+    FetchDestinationBlocked, FetchURLRejected, FetchResponseRejected,
 )
 from rasid_ai.link_selection import select_links
 from rasid_ai.response_contract import ResponseContract
@@ -25,6 +26,7 @@ class LinkFailure:
     stage: Literal["fetch", "feed", "agent"]
     error_code: str | None = None
     policy_rejected: bool = False
+    rejection_kind: Literal["destination", "url", "response", "policy"] | None = None
 
     def __repr__(self):
         return "<LinkFailure content redacted>"
@@ -66,12 +68,12 @@ async def check_links(
     failures = []
     error_code = None
     position = None
-    policy_rejected = False
+    unsafe_blocked = False
 
-    def record(stage, code=None, *, policy=False):
-        nonlocal error_code, policy_rejected
-        failures.append(LinkFailure(position, stage, code, policy))
-        policy_rejected = policy_rejected or policy
+    def record(stage, code=None, *, policy=False, rejection=None):
+        nonlocal error_code, unsafe_blocked
+        failures.append(LinkFailure(position, stage, code, policy, rejection))
+        unsafe_blocked = unsafe_blocked or rejection == "destination"
         if error_code is None and code is not None:
             error_code = code
 
@@ -118,8 +120,17 @@ async def check_links(
                 except FetchTransportError:
                     record("fetch", "ai_unavailable")
                     continue
+                except FetchDestinationBlocked:
+                    record("fetch", policy=True, rejection="destination")
+                    continue
+                except FetchResponseRejected:
+                    record("fetch", policy=True, rejection="response")
+                    continue
+                except FetchURLRejected:
+                    record("fetch", policy=True, rejection="url")
+                    continue
                 except FetchPolicyError:
-                    record("fetch", policy=True)
+                    record("fetch", policy=True, rejection="policy")
                     continue
 
                 parsed = urlsplit(url)
@@ -159,14 +170,14 @@ async def check_links(
 
         if not failures:
             status = "Succeeded"
-        elif all(item.policy_rejected for item in failures):
+        elif all(item.rejection_kind == "destination" for item in failures):
             status = unsafe_link_status
         else:
             status = "Failed"
 
         return LinkAnalysis(
             status, sources, structural,
-            error_code, policy_rejected, failures,
+            error_code, unsafe_blocked, failures,
         )
 
     except asyncio.CancelledError:
@@ -185,5 +196,5 @@ async def check_links(
 
     return LinkAnalysis(
         "Failed", sources, structural,
-        error_code, policy_rejected, failures,
+        error_code, unsafe_blocked, failures,
     )

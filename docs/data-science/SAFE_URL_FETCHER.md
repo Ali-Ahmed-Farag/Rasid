@@ -64,3 +64,55 @@ target-environment performance.
   deployment evidence.
 - Preserve TD-SP-02 acceptance and network-policy decision status.
 - Preserve provisional B1 decisions pending X-12.
+
+## 2026-12-20 fetch rejection classification
+
+The tested implementation working tree is based on
+986c96e7142ff05e06c6ffa28a68a40cd25f156d.
+
+Internal FetchPolicyError subclasses now distinguish destination blocks,
+unsupported URL forms and response-format/content/limit rejection.
+Transport failures and timeouts retain their existing distinct types.
+
+LinkFailure now records rejection_kind as internal metadata.
+unsafe_blocked is set only for destination blocks.
+The caller-supplied unsafe_link_status applies only when all failures
+are destination blocks. Response, URL and generic policy rejection produce
+Failed even when that caller label is Skipped.
+
+The existing generic exception messages remain fixed and content-free.
+Consumers must use exception types and metadata rather than infer meaning
+from the legacy message string.
+
+Fetch limits, address restrictions, peer checks, redirect revalidation,
+connection cleanup and per-link failure isolation are preserved.
+No new public error code or OpenAPI field is introduced.
+
+Command bash ai/scripts/run_ci_tests.sh passed in Codespaces.
+Container Python was 3.11.18.
+All 398 tests passed in 9.590 seconds without failures, errors or skips.
+Ten new methods cover destination/URL/response distinctions, peer checks,
+headers/body/media/encoding rejection, redirect classification, transport
+and timeout handling, and propagation through the actual HTTP parser,
+fetcher and link agent using offline transports.
+
+The three existing failure-detection checks passed.
+pip check and git diff --check passed.
+Test containers used external networking disabled with loopback available.
+The image identifier printed by the runner was
+sha256:d03b6d054df1091c04d08ad5c75adbd7d330b0bb324aafdd46b64a90dbcd9a47.
+
+Documentation was updated after the successful implementation run.
+This supersedes earlier pending classification notes and the older
+policy-only application of unsafe_link_status.
+
+DS-T-005 and DS-T-010 remain In progress.
+Destination blocking is not a maliciousness verdict.
+Real provider/source integration, minimal indicator privacy policy,
+approved destination labels, deployment egress evidence and operational
+measurements remain outstanding.
+
+Implementation is recorded under
+`fix(ds): distinguish blocked destinations from rejected responses`.
+Resolve its resulting hash from Git history.
+DS-T-011 remains Not started.
