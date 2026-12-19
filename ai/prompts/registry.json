@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "prompts": [
+    {
+      "version": "message-analyzer-v1",
+      "path": "message-analyzer/v1.txt",
+      "sha256": "32193997b3506ca818b6e6cc3453d3cf5da755fcbe0e3ef2eabfc4e976fa9bfd"
+    }
+  ]
+}
