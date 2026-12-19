@@ -6,7 +6,8 @@ from dataclasses import dataclass, replace
 from urllib.parse import urljoin
 
 from rasid_ai.fetch_addresses import (
-    FetchPolicyError, FetchTransportError, FetchTimeoutError,
+    FetchPolicyError, FetchURLRejected, FetchResponseRejected,
+    FetchTransportError, FetchTimeoutError,
     validate_addresses,
 )
 from rasid_ai.fetch_connection import open_pinned_connection
@@ -84,9 +85,14 @@ async def fetch_url(value: str, *, policy: FetchPolicy) -> FetchResponse:
         async with asyncio.timeout(policy.total_timeout_seconds):
             current = value
             for redirects_followed in range(4):
-                target = parse_fetch_url(
-                    current, allowed_ports=policy.allowed_ports
-                )
+                try:
+                    target = parse_fetch_url(
+                        current, allowed_ports=policy.allowed_ports
+                    )
+                except FetchURLRejected:
+                    if redirects_followed:
+                        raise FetchResponseRejected() from None
+                    raise
                 addresses = validate_addresses(
                     await resolve_target(
                         target, timeout_seconds=policy.dns_timeout_seconds
@@ -110,22 +116,25 @@ async def fetch_url(value: str, *, policy: FetchPolicy) -> FetchResponse:
                     )
 
                 if redirects_followed == 3:
-                    raise FetchPolicyError()
+                    raise FetchResponseRejected()
 
                 locations = [
                     location for name, location in response.headers
                     if name == b"location"
                 ]
                 if len(locations) != 1 or not locations[0]:
-                    raise FetchPolicyError()
+                    raise FetchResponseRejected()
 
-                location = locations[0].decode("ascii")
+                try:
+                    location = locations[0].decode("ascii")
+                except UnicodeDecodeError:
+                    raise FetchResponseRejected() from None
                 # Validate the raw Location before urljoin can strip whitespace.
                 if any(
                     char.isspace() or ord(char) < 32 or ord(char) == 127
                     for char in location
                 ) or "\\" in location:
-                    raise FetchPolicyError()
+                    raise FetchResponseRejected()
 
                 current = urljoin(current, location)
 
@@ -138,4 +147,4 @@ async def fetch_url(value: str, *, policy: FetchPolicy) -> FetchResponse:
     except Exception:
         raise FetchTransportError() from None
 
-    raise FetchPolicyError()
+    raise FetchResponseRejected()
