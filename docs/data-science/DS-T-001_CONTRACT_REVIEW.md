@@ -104,3 +104,72 @@ Resolve the resulting hash using Git history.
 
 DS-T-001 remains in progress. No task completion or contract approval
 is inferred from this correction.
+
+## 2026-12-19 DS-T-001 Arabic fixture correction
+
+### Scope and changes
+
+- Replace the corrupted Arabic summaries in six current examples and
+  their six inactive bilingual draft counterparts.
+- Write new fictional Egyptian Arabic copy based on the existing
+  English meaning. Original lost characters are not recoverable.
+- Preserve the draft English text and all other existing fixture data.
+- Restore Arabic text in the contract compatibility and display tests.
+- Add two regression methods that pin scenario-specific Arabic text
+  and preserve the draft English text.
+- Add a separate fictional UX preview with two reasons and a clearly
+  fictional KnowledgeBase source without a URL.
+- Keep the standard fixture sets at 16 examples each.
+- Preserve the OpenAPI documents, contract versions and draft status.
+
+### Verified Windows evidence
+
+- Environment reported by the user is Windows and Python 3.11.8.
+- Tested base is 1e4fb55d5b7b383d588c4dbb90c0e9c1f7bf7dca
+  with the uncommitted Arabic correction applied.
+- No implementation commit or correction PR exists at this checkpoint.
+- Focused command passed both test methods:
+  python -B -X utf8 -m unittest discover -s ai/tests -p "test_contract_fixture_text.py" -v
+- Full command discovered 317 methods, with 316 passed, zero failed
+  and one skipped:
+  python -B -X utf8 -m unittest discover -s ai/tests -p "test_*.py" -q
+- The full suite includes current and draft OpenAPI validation.
+- Skipped method:
+  test_live_server_logging.LiveServerLoggingTests.test_live_server_preserves_trace_and_excludes_sensitive_content
+- Declared reason:
+  Live socket inheritance requires POSIX; run in the Linux test container.
+- python -m pip check passed.
+- git diff --check passed.
+- Starlette emitted an httpx deprecation warning. No dependency change
+  was made in this correction.
+- The corrected revision has not yet been verified in the locked Linux
+  test container. Historical Linux results apply to their own revisions.
+
+### Acceptance and remaining work
+
+| Field | Current evidence or next action |
+|---|---|
+| Task and scope | DS-T-001 fictional contract examples and their regression coverage |
+| Arabic example integrity | Both new regression methods passed on Windows |
+| Contract validity | Both document validation tests passed in the full Windows suite |
+| Remaining DS work | Review current contract differences and residual TBD entries, record the correction commit and PR, and update acceptance evidence |
+| Backend 2 dependency | Review routes, fields, errors and examples for BE-T-004 and record the outcome |
+| Backend 1 dependency | Review contract differences and establish the reviewed contract reference |
+| UX review | Review the newly written Egyptian Arabic example copy |
+| Task status | In progress because contract acceptance work remains |
+| Complete condition | Original contract acceptance criteria and required reviews are evidenced, with residual decisions explicitly recorded |
+| Later verification | Verify the corrected revision on Linux during DS-T-020 evidence preparation |
+| Later integration | Real Backend integration belongs to DS-T-019. Bilingual activation retains its existing measurement and approval requirements |
+
+The fictional UX preview is
+ai/tests/fixtures/ux/suspicious-with-source.json.
+Its source and confidence value are invented for rendering only.
+Do not use it as retrieved evidence, training data or evaluation evidence.
+
+This correction does not establish provider readiness, PII integration,
+model quality or task completion. No team approval is inferred from
+the project review, existing merges or passing tests.
+
+The earlier transcription TODO is superseded by the existing
+"Original task acceptance records" and "Task-record transcription
+checkpoint" sections in IMPLEMENTATION_PROGRESS.md.
