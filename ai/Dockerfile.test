@@ -17,6 +17,7 @@ RUN python -m pip install --no-cache-dir -r requirements-test.lock.txt \
 
 COPY rasid_ai/ ./rasid_ai/
 COPY tests/ ./tests/
+COPY scripts/ ./scripts/
 COPY prompts/ ./prompts/
 COPY stub-responses/ ./stub-responses/
 COPY drafts/ ./drafts/
