@@ -1,5 +1,6 @@
 """Check display formatting and runtime response integration."""
 
+import json
 import unittest
 
 from rasid_ai.errors import ServiceError
@@ -10,8 +11,23 @@ from test_contract import AI_ROOT, fixture
 
 class OutputTextTests(unittest.TestCase):
     def test_plain_text_and_unicode_are_preserved(self):
-        for value in ("Fictional plain explanation.", "?? ?? ?????? ????."):
+        for value in ("Fictional plain explanation.", "ده نص عربي بسيط."):
             validate_display_text(value)
+
+    def test_fictional_ux_example_displays_reasons_and_source(self):
+        path = AI_ROOT / "tests" / "fixtures" / "ux" / "suspicious-with-source.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        contract = ResponseContract(AI_ROOT / "openapi.yaml")
+        result = contract.validate(payload, input_type="text")
+        self.assertEqual(result["verdict"], "Suspicious")
+        self.assertEqual(len(result["reasons"]), 2)
+        for text in [result["summary"], *result["reasons"]]:
+            self.assertRegex(text, r"[\u0621-\u064a]")
+        self.assertEqual(result["sources"], [{
+            "type": "KnowledgeBase",
+            "title": "دليل توعية وهمي لعرض الشاشة",
+            "url": None,
+        }])
 
     def test_common_markup_and_explicit_urls_are_rejected(self):
         for value in (

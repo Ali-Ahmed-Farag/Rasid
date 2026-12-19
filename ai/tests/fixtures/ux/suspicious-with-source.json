@@ -1,0 +1,30 @@
+{
+  "verdict": "Suspicious",
+  "category": "Scam",
+  "confidence": 0.5,
+  "summary": "الرسالة بتستعجلك تبعت بياناتك عشان تستلم جايزة. اتأكد من الجهة الأول.",
+  "reasons": [
+    "الرسالة بتطلب بيانات شخصية عشان تستلم الجايزة.",
+    "الرسالة بتقول إن الجايزة هتضيع لو ما رديتش فورًا."
+  ],
+  "sources": [
+    {
+      "type": "KnowledgeBase",
+      "title": "دليل توعية وهمي لعرض الشاشة",
+      "url": null
+    }
+  ],
+  "extracted": {
+    "claims": ["الجايزة هتضيع لو ما بعتش بياناتك فورًا."],
+    "links": [],
+    "phones": [],
+    "entities": []
+  },
+  "agents": {
+    "messageAnalyzer": "Succeeded",
+    "linkChecker": "Skipped",
+    "factResearcher": "Succeeded",
+    "verdictWriter": "Succeeded"
+  },
+  "ocrText": null
+}

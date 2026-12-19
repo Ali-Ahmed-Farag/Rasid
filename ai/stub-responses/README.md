@@ -18,3 +18,10 @@ Error response HTTP status mapping follows ai/openapi.yaml.
 
 sources is empty because these examples claim no retrieved evidence.
 Backend 2 owns the executable Backend development stub.
+
+## UX preview
+
+Use [the fictional Suspicious response](../tests/fixtures/ux/suspicious-with-source.json)
+to preview two Arabic reasons and a source without a link. The source is
+invented for layout testing only. Keep this example out of the standard
+stub sets, retrieval data, training data and evaluation evidence.

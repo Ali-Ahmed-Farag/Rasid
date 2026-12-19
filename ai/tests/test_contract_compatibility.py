@@ -18,7 +18,7 @@ class ContractCompatibilityTests(unittest.TestCase):
         payload = copy.deepcopy(fixture("safe"))
         if variant == "draft":
             payload["summary"] = {
-                "ar": "???? ??????",
+                "ar": "ملخص توضيحي",
                 "en": "Example summary",
             }
         return payload
@@ -46,7 +46,7 @@ class ContractCompatibilityTests(unittest.TestCase):
                         if language is None:
                             payload["reasons"] = [blank]
                         else:
-                            reason = {"ar": "??? ??????", "en": "Example reason"}
+                            reason = {"ar": "سبب توضيحي", "en": "Example reason"}
                             reason[language] = blank
                             payload["reasons"] = [reason]
                         self.assertFalse(check.is_valid(payload))
@@ -62,7 +62,7 @@ class ContractCompatibilityTests(unittest.TestCase):
 
     def test_source_title_limit_counts_unicode_code_points(self):
         for variant, check in self.contexts():
-            for character in ("x", "?", "\U0001f600"):
+            for character in ("x", "ع", "\U0001f600"):
                 with self.subTest(variant=variant, character=character):
                     payload = self.payload(variant)
                     source = {
