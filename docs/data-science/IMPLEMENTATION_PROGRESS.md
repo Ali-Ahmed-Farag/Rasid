@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: fix/ds-embeddings-config-identity.
+Working branch: feat/ds-t-011-fact-researcher.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -48,7 +48,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-008 | LLM Provider Adapter | In progress |
 | DS-T-009 | messageAnalyzer | In progress |
 | DS-T-010 | linkChecker | In progress |
-| DS-T-011 | factResearcher | Not started |
+| DS-T-011 | factResearcher | In progress |
 | DS-T-012 | verdictWriter + Unsure Policy | Not started |
 | DS-T-013 | Orchestrator + Agent Isolation | Not started |
 | DS-T-014 | OCR Module | Not started |
@@ -585,15 +585,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-011 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-007/008
 - Original deliverable: agent + retrieval tests + provider stub
 - Original acceptance criteria: each citation from retrieved evidence. Send only scrubbed claims. isolated failure. Never invent evidence.
 - Original blocking decisions: OQ-14
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Locked Codespaces Docker runner passed 438 tests in 11.354 seconds without failures, errors or skips. All three offline failure-detection checks passed. This includes 34 new methods for the offline checkpoint.
+- Evidence: FACT_RESEARCHER.md records the partial offline scope: scrub-gated Fact Check boundary/stub, single-claim RAG source projection, multi-claim isolation and request-local citation attribution.
+- Current blockers: Actual RAG evidence selection/ranking and evidence sufficiency remain unimplemented. The selection callback receives an opaque retrieval batch; production selection needs an explicit validated evidence inspection interface. Fact Check reply decoding, validated evidence conversion and integration with the agent remain unimplemented. OQ-14/X-02 provider selection and privacy approval, DE artifacts, real source approval, PII parity and runtime/orchestrator integration remain outstanding.
+- Git commits: Implementation is on feat/ds-t-011-fact-researcher; no implementation commit recorded at this checkpoint.
 
 ### DS-T-012 acceptance record
 
@@ -1489,3 +1489,57 @@ actual dimensions from loaded assets and verify the active collection.
 The version field has no newly imposed SemVer or commit-hash syntax.
 DE delivery, model loading and adapter/startup integration remain outstanding.
 DS-T-011 has not started.
+
+## 2026-12-20 DS-T-011 offline RAG checkpoint
+
+### Implemented
+
+- FactCheckClient internal interface and scripted offline stub.
+- Raw replies have redacted representations and are not accepted as citations.
+- Single-attempt lookup scrubs claims before client access.
+- Lookup checks elapsed scrub time, timeout and caller-supplied response length.
+- RAG claim processing reuses the existing scrubbed retrieval/source helpers.
+- Multi-claim RAG processing isolates ordinary failures under one deadline.
+- Cancellation, privacy failure, throttling and invalid model output propagate.
+- Internal citations retain input positions and retained-source indices.
+- Source deduplication preserves attribution; trimming is explicitly signalled.
+- Empty evidence does not create a verdict or imply safety.
+
+### Verified evidence
+
+The locked Codespaces Docker runner passed all 438 tests in 11.354 seconds,
+with no failures, errors or skips. Three offline failure-detection checks
+passed. The checkpoint adds 34 test methods to the previous 404-test suite.
+Tests use fictional records and explicit substitutes.
+Documentation was updated after the successful implementation run.
+
+### Explicit limitations
+
+This is a partial RAG implementation, not the complete factResearcher.
+The Fact Check lookup helper is not called by research_facts.
+Provider reply decoding and trusted evidence conversion remain unimplemented.
+No raw Fact Check reply can become a citation through this checkpoint.
+
+The RAG selection callback receives an opaque retrieval batch.
+Tests select known fictional positions. Actual content-based selection,
+ranking and match verification need an explicit validated inspection
+interface and evaluated policy; they are not implemented by fixed indices.
+
+RagClaimResult and FactResearchResult expose approved source descriptors,
+not a full evidence-text handoff for verdictWriter.
+That handoff and semantic support evaluation remain outstanding.
+Succeeded means this RAG execution finished, not that a claim is true,
+evidence is sufficient or the full Fact Check branch completed.
+
+Caller-supplied limits are not production defaults.
+Response character limits are checked after client return; concrete transport
+must bound reading before buffering. Cooperative async deadlines do not
+preempt blocking synchronous callbacks.
+One lookup attempt is implemented; no retry behavior is claimed.
+
+Source approval callbacks and fake scrubbers do not prove real provenance,
+licensing, PII removal or Python/.NET parity.
+Provider choice, response schema and privacy terms remain OQ-14/X-02 work.
+DE model/config/payload delivery and runtime integration remain outstanding.
+No public response fields or shared DE schema were changed.
+DS-T-011 remains In progress.
