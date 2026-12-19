@@ -60,7 +60,7 @@ class LiveServerLoggingTests(unittest.TestCase):
             config = root / "embeddings.json"
             config.write_text(
                 json.dumps({
-                    "modelSlug": "fictional-live-model",
+                    "modelId": "fictional/model", "version": "fictional-revision", "modelSlug": "fictional-live-model",
                     "vectorSize": 3,
                 }),
                 encoding="utf-8",

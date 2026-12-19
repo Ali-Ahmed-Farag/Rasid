@@ -12,7 +12,7 @@ from rasid_ai.retrieval_vectors import (
 
 class RetrievalVectorTests(unittest.TestCase):
     def setUp(self):
-        self.config = EmbeddingsConfig("fictional-test-model", 3)
+        self.config = EmbeddingsConfig("fictional-test-model", 3, model_id="fictional/model", version="fictional-revision")
 
     def test_matching_model_and_collection_dimensions_pass(self):
         verify_retrieval_dimensions(

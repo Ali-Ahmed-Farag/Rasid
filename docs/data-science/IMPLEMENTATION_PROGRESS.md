@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: fix/ds-fetch-rejection-classification.
+Working branch: fix/ds-embeddings-config-identity.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -1454,3 +1454,38 @@ Implementation is recorded under
 `fix(ds): distinguish blocked destinations from rejected responses`.
 Resolve its resulting hash from Git history.
 DS-T-011 remains Not started.
+
+## 2026-12-20 embedding configuration identity validation
+
+### Implemented scope
+
+- Architecture decision 33 requires modelId, modelSlug, version and vectorSize.
+- The shared-file loader now requires nonblank string modelId and version.
+- modelSlug must match ASCII lowercase letters, digits and hyphens.
+- vectorSize retains its positive-integer validation, excluding booleans.
+- The internal configuration carries model_id and version to runtime loaders.
+- Additional shared fields remain accepted. Reading does not modify the file.
+- Existing fictional service and retrieval fixtures include the required identity.
+- Invalid configuration stops application startup before the runtime loader.
+- The public health response retains its established activeModel slug.
+
+### Verified evidence
+
+On the implementation working tree based on
+66fbf83ae9a757eda8f49ddb150137fd4a6863fb, the locked Codespaces
+Docker runner completed 404 tests in 10.138 seconds with no failures,
+errors or skips. All three offline failure-detection checks passed.
+Six new identity regression methods are included. The runner passed.
+This documentation was added after that run.
+
+### Remaining acceptance
+
+DS-T-002 and DS-T-007 remain In progress.
+No DE-owned configuration or model assets were created.
+This validates configuration structure, not actual model identity,
+revision availability, licensing, loaded-model dimensions or alias readiness.
+The real loader must use the supplied model identity and revision, obtain
+actual dimensions from loaded assets and verify the active collection.
+The version field has no newly imposed SemVer or commit-hash syntax.
+DE delivery, model loading and adapter/startup integration remain outstanding.
+DS-T-011 has not started.
