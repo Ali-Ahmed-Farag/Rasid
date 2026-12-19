@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: feat/ds-t-020-ci-test-runner.
+Working branch: fix/ds-t-009-local-message-links.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -566,10 +566,10 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + prompt v1 + schema tests
 - Original acceptance criteria: schema-valid. Each claim/link from text. No PII to LLM. isolated failure. No logs.
 - Original blocking decisions: OQ-10/11 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Final Windows/Python 3.11.8: 281 discovered, 280 passed, one POSIX-only skip; pip check passed. Earlier archive on Linux/Python 3.12.16: 278 passed with locked dependencies. Subsequent URL-token regression tests passed on Windows. Updated container build remains unverified.
-- Evidence: Message extraction parser, draft prompt v1, prompt adapter and isolated agent integration. See MESSAGE_ANALYZER.md.
-- Current blockers: Real DE extraction/scrub rules, provider integration, prompt/quality evaluation and production orchestration. Preserve provisional B1 and PD-05 statuses.
-- Git commits: Implementation checkpoint is recorded under `feat(ds): add scrub-gated message analyzer and draft prompt`. Resolve its hash from Git history.
+- Tests: Latest Codespaces Linux locked runner passed 344 tests with no failures, errors or skips, including 15 new local-link/privacy methods. Three failure-detection checks and pip check passed.
+- Evidence: MESSAGE_ANALYZER.md and the dated local-link correction record below document provider/counter input checks and local link retention.
+- Current blockers: Real DE phone/scrub rules and parity, provider/error-policy integration, production wiring and prompt/provider evaluation remain outstanding.
+- Git commits: The local-link correction is recorded under `fix(ds): keep message URLs out of provider input`. Resolve its resulting hash from Git history.
 
 ### DS-T-010 acceptance record
 
@@ -1056,4 +1056,69 @@ Backend 2 integration instructions are in CI_TESTS.md.
 DS-T-020 remains In progress. Complete requires hosted CI execution and
 evidence for the original acceptance criteria. Tests for capabilities
 awaiting implementation must be added by their owning tasks.
+DS-T-011 remains Not started.
+
+## 2026-12-19 DS-T-009 local-link privacy correction
+
+### Change and observed behavior
+
+The analyzer collects up to five unique normalized HTTP(S) links from
+the original message without network access.
+Paths and queries remain available in the internal result.
+Credentials and fragments are removed by existing normalization.
+
+After the supplied scrubber succeeds and the local phone-literal checks
+pass, every recognized URL token is removed from the provider-visible
+text. Removal covers links beyond the output limit.
+The counter receives the same rendered prompt sent to the wrapped client.
+Retry attempts repeat this separation.
+
+The model output retains its existing claims/links/entities JSON shape.
+Because the provider-visible text has no recognized URL tokens, nonempty
+model-generated links fail source-membership validation.
+Result links come from local extraction, including on ordinary
+provider/output failure.
+
+### Verified Linux evidence
+
+The tested implementation working tree is based on
+8a30c0093bb61ec8fff39edfe46a1e7722de0d3c.
+
+Command bash ai/scripts/run_ci_tests.sh completed in Codespaces.
+Container Python was 3.11.18.
+The full suite passed 344 tests in 7.363 seconds, with zero failures,
+errors or skips. This includes 15 new local-link/privacy methods.
+
+Tests inspect the actual client and token-counter arguments, retained
+local links, URL removal beyond five links, retries, model link rejection
+and zero counter/provider calls when scrubbing fails.
+
+All three existing failure-detection checks passed.
+pip check and git diff --check passed.
+Tests ran with external networking disabled and loopback available.
+
+The image identifier printed by the runner was
+sha256:4612982030210b637b062f1f1ed3c00079d83a815eac77732105db4fcdb272bd.
+
+Documentation changes were made after the successful implementation run.
+Earlier test totals above remain historical evidence.
+
+### Remaining acceptance
+
+DS-T-009 remains In progress.
+This correction uses the existing conservative HTTP(S) token rule.
+It does not establish complete URL detection, real PII removal,
+normalization parity or semantic claim grounding.
+
+DE-owned phone/scrub rules and shared cases remain required.
+Service-error propagation, production wiring and provider/prompt
+evaluation remain outstanding DS work or dependencies.
+
+Local links must pass H-05 before fetching. Downstream components must
+preserve the separation between local URL data and external model text.
+No prompt version, public API field or OpenAPI document changes here.
+The existing prompt remains a draft.
+
+Complete requires the original DS-T-009 acceptance criteria and evidence,
+including its applicable cleaning, failure and integration requirements.
 DS-T-011 remains Not started.
