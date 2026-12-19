@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: feat/ds-retrieval-source-linkage.
+Working branch: fix/ds-t-010-link-failure-isolation.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -578,10 +578,10 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + H-05 integration tests + feed stub
 - Original acceptance criteria: H-05 tests pass. No internal connection. No content/identity to provider. isolated failure. agent status correct.
 - Original blocking decisions: OQ-14/31 — OQ-14 open, OQ-31 closed by a B1 decision (initial, awaiting X-12) [B1: BD-29] 3 links
-- Tests: Latest locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
-- Evidence: AGENT_ERROR_HANDLING.md and the dated shared service-error record below supplement this task's earlier component evidence.
-- Current blockers: X-02/provider/feed/privacy decisions, real retrieval provenance, registered-domain policy, unsafe-label decision and production integration. Preserve provisional B1 status.
-- Git commits: Implementation checkpoint is recorded under `feat(ds): add H-05 link checking and minimized feed integration`. Resolve its hash from Git history.
+- Tests: Latest locked Linux runner passed 385 methods with zero failures, errors or skips, including 13 new link-isolation methods. Three failure-detection checks and pip check passed.
+- Evidence: LINK_CHECKER.md and the dated per-link isolation record below document continued processing, retained sources and service cutoffs.
+- Current blockers: Real feed integration and source provenance, minimum-indicator privacy policy, detailed fetch-rejection classification, approved unsafe-label semantics and deployment network evidence remain.
+- Git commits: The isolation correction is recorded under `fix(ds): isolate optional link failures within agent deadline`. Resolve its resulting hash from Git history.
 
 ### DS-T-011 acceptance record
 
@@ -1281,4 +1281,79 @@ OpenAPI change is introduced. Pending C-2 decisions retain their owners.
 Implementation is recorded under
 `feat(ds): link retrieved evidence to approved response sources`.
 Resolve its resulting hash from Git history.
+DS-T-011 remains Not started.
+
+## 2026-12-19 per-link failure isolation
+
+### Implemented scope
+
+Local fetch transport failures, typed fetch timeouts and fetch-policy
+rejections are handled inside the selected-link loop.
+Ordinary optional-feed errors are also isolated per selected link.
+The remaining links are processed while the shared agent deadline permits.
+
+A rejected fetch is not retried and does not trigger a feed lookup.
+Valid sources from earlier and later links are retained.
+At most the existing three selected links are considered.
+
+Internal LinkFailure entries record zero-based selected position, stage,
+established error code when applicable and policy_rejected.
+They contain no URL, body or exception text and are not public API fields.
+
+For local failures, error_code retains the first non-null diagnostic code.
+The failures list preserves all recorded causes in selection order.
+This is not a severity rule for concurrent service errors.
+An agent-wide fatal timeout overrides the summary with ai_timeout.
+
+Cancellation, rate_limited with safe retry guidance and pii_scrub_failed
+stop processing. No extra attempt is added.
+The final monotonic check also catches expired synchronous source-assembly
+time before returning success. It does not preempt synchronous work.
+
+### Verified evidence
+
+The tested implementation working tree is based on
+2787accda854aed26d5a35b65019d724a27804b4.
+
+Command bash ai/scripts/run_ci_tests.sh completed in Codespaces.
+The locked Linux suite passed 385 tests in 9.149 seconds.
+There were zero failures, errors or skips.
+Thirteen new methods cover first/middle/last local failures,
+retained evidence, actual fetcher address validation with offline transport
+substitutes, service cutoffs, cancellation and deadline behavior.
+
+The private-address test confirms the actual fetcher does not invoke the
+connection substitute for the blocked answer and proceeds to the third link.
+All network-facing operations in these tests use offline substitutes.
+
+The three existing failure-detection checks passed.
+pip check and git diff --check passed.
+Test containers used external networking disabled with loopback available.
+Documentation was updated after the successful implementation run.
+Earlier evidence totals remain historical checkpoints.
+
+### Remaining acceptance and preserved decisions
+
+DS-T-010 remains In progress.
+
+When all recorded failures are fetch-policy rejections, the existing
+caller-supplied unsafe_link_status still determines the overall label.
+This includes a caller-supplied Skipped label even if other links yielded
+sources. The failure metadata and retained evidence remain available.
+No production default or final safety verdict is selected.
+
+FetchPolicyError still covers multiple rejection reasons, including
+destination and response-policy rejection. The legacy unsafe_blocked flag
+does not establish maliciousness. More detailed rejection classification
+and the shared unsafe-label decision remain outstanding.
+
+Real feed integration, minimal indicator/privacy policy, genuine source
+provenance, deployment egress evidence and operational measurements remain.
+Cancellation of a resolver wait does not prove its worker thread stopped.
+Production orchestration and concurrent error decisions retain their
+existing owning tasks.
+
+The correction commit is recorded under
+`fix(ds): isolate optional link failures within agent deadline`.
+No OpenAPI change is introduced.
 DS-T-011 remains Not started.

@@ -18,14 +18,19 @@ Task: DS-T-010. Status: In progress.
 - Reject evidence URLs that echo the checked target.
 - Deduplicate and bound source lists.
 - Preserve partial evidence when a later operation fails.
-- Skip when no links exist; isolate ordinary failures.
+- Skip when no links exist.
+- Continue remaining selected links after local fetch or optional-feed
+  failure while the agent deadline permits.
+- Retain valid sources and structural metadata from successful operations.
+- Record internal failure position, stage, code and policy-rejection flag
+  without copying URLs, bodies or exception messages.
 - Propagate throttling with safe Retry-After and preserve cancellation.
 - Distinguish transport failures/timeouts from fetch policy rejection.
 - Require an explicit unsafe-link status; no production default is chosen.
 - Provide a scripted offline feed stub without storing request indicators.
 - Produce no safety verdict and emit no content logs.
 
-## Evidence
+## Historical initial-implementation evidence
 
 Windows/Python 3.11.8: 24 link tests and seven feed tests passed.
 Fetcher regression groups also passed after typed failure handling changed.
@@ -64,3 +69,78 @@ See AGENT_ERROR_HANDLING.md and the dated progress record for the
 This update supersedes earlier isolation of malformed model output.
 Ordinary optional failures retain their existing isolation behavior.
 The task remains In progress.
+
+## 2026-12-19 per-link failure isolation
+
+### Implemented scope
+
+Local fetch transport failures, typed fetch timeouts and fetch-policy
+rejections are handled inside the selected-link loop.
+Ordinary optional-feed errors are also isolated per selected link.
+The remaining links are processed while the shared agent deadline permits.
+
+A rejected fetch is not retried and does not trigger a feed lookup.
+Valid sources from earlier and later links are retained.
+At most the existing three selected links are considered.
+
+Internal LinkFailure entries record zero-based selected position, stage,
+established error code when applicable and policy_rejected.
+They contain no URL, body or exception text and are not public API fields.
+
+For local failures, error_code retains the first non-null diagnostic code.
+The failures list preserves all recorded causes in selection order.
+This is not a severity rule for concurrent service errors.
+An agent-wide fatal timeout overrides the summary with ai_timeout.
+
+Cancellation, rate_limited with safe retry guidance and pii_scrub_failed
+stop processing. No extra attempt is added.
+The final monotonic check also catches expired synchronous source-assembly
+time before returning success. It does not preempt synchronous work.
+
+### Verified evidence
+
+The tested implementation working tree is based on
+2787accda854aed26d5a35b65019d724a27804b4.
+
+Command bash ai/scripts/run_ci_tests.sh completed in Codespaces.
+The locked Linux suite passed 385 tests in 9.149 seconds.
+There were zero failures, errors or skips.
+Thirteen new methods cover first/middle/last local failures,
+retained evidence, actual fetcher address validation with offline transport
+substitutes, service cutoffs, cancellation and deadline behavior.
+
+The private-address test confirms the actual fetcher does not invoke the
+connection substitute for the blocked answer and proceeds to the third link.
+All network-facing operations in these tests use offline substitutes.
+
+The three existing failure-detection checks passed.
+pip check and git diff --check passed.
+Test containers used external networking disabled with loopback available.
+Documentation was updated after the successful implementation run.
+Earlier evidence totals remain historical checkpoints.
+
+### Remaining acceptance and preserved decisions
+
+DS-T-010 remains In progress.
+
+When all recorded failures are fetch-policy rejections, the existing
+caller-supplied unsafe_link_status still determines the overall label.
+This includes a caller-supplied Skipped label even if other links yielded
+sources. The failure metadata and retained evidence remain available.
+No production default or final safety verdict is selected.
+
+FetchPolicyError still covers multiple rejection reasons, including
+destination and response-policy rejection. The legacy unsafe_blocked flag
+does not establish maliciousness. More detailed rejection classification
+and the shared unsafe-label decision remain outstanding.
+
+Real feed integration, minimal indicator/privacy policy, genuine source
+provenance, deployment egress evidence and operational measurements remain.
+Cancellation of a resolver wait does not prove its worker thread stopped.
+Production orchestration and concurrent error decisions retain their
+existing owning tasks.
+
+The correction commit is recorded under
+`fix(ds): isolate optional link failures within agent deadline`.
+No OpenAPI change is introduced.
+DS-T-011 remains Not started.
