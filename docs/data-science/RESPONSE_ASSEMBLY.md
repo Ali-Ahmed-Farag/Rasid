@@ -7,6 +7,9 @@ Task: DS-T-006. Status: In progress.
 - Load the current single-language 1.0.0 OpenAPI contract explicitly.
 - Validate result enums, confidence, required fields, final agent states,
   list/string limits and route-specific ocrText.
+- Require exactly messageAnalyzer, linkChecker, factResearcher and
+  verdictWriter at both runtime response boundaries.
+- Accept only Succeeded, Failed or Skipped for their final states.
 - Reject nonfinite JSON numbers.
 - Return detached results without retaining or logging response content.
 - Build sources from selected indices in caller-supplied retrieved evidence.
@@ -26,7 +29,7 @@ Task: DS-T-006. Status: In progress.
 - Exclude extra analysis/extracted fields when assembling the response.
 - Fail with the established internal_error without echoing invalid content.
 
-## Evidence
+## Historical initial-implementation evidence
 
 Final Windows/Python 3.11.8 run: 187 tests discovered, 186 passed and one
 POSIX-only live-server test skipped. pip check passed.
@@ -59,3 +62,63 @@ The implementation checkpoint is recorded under the Git commit subject
 - Empty-OCR orchestration belongs to the OCR/orchestrator tasks.
 - B1 decisions remain provisional pending X-12. Bilingual output remains
   inactive pending measurement and team approval.
+
+## 2026-12-19 DS-T-006 final-agent field correction
+
+### Runtime correction
+
+A shared final-agent validator now requires exactly these four keys:
+
+- messageAnalyzer
+- linkChecker
+- factResearcher
+- verdictWriter
+
+Values must be strings equal to Succeeded, Failed or Skipped.
+Reject extra keys, missing keys, renamed keys and invalid containers.
+Assembly rejects invalid agents before constructing sources.
+ResponseContract applies the same check before serializing the result.
+
+The public failure remains internal_error without echoing payload content.
+The valid output remains detached from the input.
+
+### Verified evidence
+
+The tested implementation working tree is based on
+eb8d5b05743c97a4f8f576d7cca34a1e3c596599.
+
+Command bash ai/scripts/run_ci_tests.sh completed in Codespaces.
+Container Python was 3.11.18.
+All 351 tests passed in 8.232 seconds, without failures, errors or skips.
+Seven new test methods exercise both boundaries, including text, link and
+image responses for extra and missing fields.
+
+Tests cover a renamed field with four total keys, invalid containers,
+invalid/nonfinal states, detached output and rejection before source assembly.
+The three existing failure-detection checks passed.
+pip check and git diff --check passed.
+
+The image identifier printed by the runner was
+sha256:33238bce19fc78d32f1b8e4281b46eb640f58ec98e3d6b269570583f369290bd.
+
+The locked test runner used external networking disabled with loopback
+available. Documentation changes followed the successful implementation run.
+Earlier Windows and archive results remain historical checkpoints.
+
+### Contract alignment and remaining acceptance
+
+This change tightens runtime rejection. The published OpenAPI schemas
+still allow additional agent properties and are not changed here.
+Review any schema tightening with the contract owners under DS-T-001.
+This record does not claim a contract freeze or team approval.
+
+DS-T-006 remains In progress. Trusted retrieval-to-source conversion,
+real cleaning integration, the generic UserReports title and upstream
+explanation handling remain outstanding.
+
+Empty-OCR routing remains with DS-T-013/014.
+The assembler does not establish source provenance or PII safety.
+
+Complete requires the original DS-T-006 acceptance criteria and evidence
+for its remaining source and integration obligations.
+DS-T-011 remains Not started.

@@ -9,6 +9,7 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.final_agents import validate_final_agents
 from rasid_ai.output_text import validate_display_text
 
 
@@ -88,6 +89,7 @@ class ResponseContract:
         try:
             if type(payload) is not dict or input_type not in self._validators:
                 raise ValueError("Invalid response input.")
+            validate_final_agents(payload.get("agents"))
             # Reject NaN/Infinity and non-JSON values before schema validation.
             result = json.loads(json.dumps(payload, allow_nan=False))
             self._validators[input_type].validate(result)

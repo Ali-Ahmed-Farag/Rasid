@@ -3,6 +3,7 @@
 import copy
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.final_agents import validate_final_agents
 from rasid_ai.extracted_links import normalize_links
 from rasid_ai.response_contract import ResponseContract
 from rasid_ai.sources import build_sources
@@ -29,6 +30,7 @@ def assemble_response(
         if type(fields) is not dict:
             raise ValueError("Invalid analysis fields.")
 
+        validate_final_agents(fields.get("agents"))
         result = {
             name: copy.deepcopy(fields[name])
             for name in (
