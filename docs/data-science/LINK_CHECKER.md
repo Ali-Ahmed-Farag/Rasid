@@ -56,3 +56,11 @@ do not establish deployment network isolation or real feed behavior.
 - Production orchestrator/routes and actual feed construction are not wired.
 - Preserve OQ-14, X-02, TD-SP-02 and other recorded decision statuses.
 - B1 decisions remain provisional pending X-12.
+
+## 2026-12-19 shared service-error update
+
+See AGENT_ERROR_HANDLING.md and the dated progress record for the
+357-test locked Linux run and current error classification.
+This update supersedes earlier isolation of malformed model output.
+Ordinary optional failures retain their existing isolation behavior.
+The task remains In progress.

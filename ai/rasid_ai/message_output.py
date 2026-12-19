@@ -3,7 +3,7 @@
 import json
 import re
 
-from rasid_ai.errors import ServiceError
+from rasid_ai.errors import InvalidModelOutput
 from rasid_ai.extracted_links import normalize_links
 
 
@@ -77,5 +77,5 @@ def parse_message_output(raw: str, *, cleaned_text: str) -> dict:
         failed = True
 
     if failed:
-        raise ServiceError("internal_error") from None
+        raise InvalidModelOutput() from None
     return result

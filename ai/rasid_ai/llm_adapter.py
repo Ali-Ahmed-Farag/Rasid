@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from rasid_ai.errors import ServiceError
+from rasid_ai.errors import InvalidModelOutput, ServiceError
 from rasid_ai.pii_gate import scrub_text
 from rasid_ai.retry_after import clean_retry_after
 from rasid_ai.token_budget import ScanTokenBudget, TokenAccountingError
@@ -98,6 +98,7 @@ async def generate_text(
     usage = None
     error_code = None
     retry_after = None
+    invalid_output = False
     reply = None
 
     try:
@@ -108,18 +109,18 @@ async def generate_text(
             timeout=remaining,
         )
         if not isinstance(reply, ProviderReply):
-            raise ValueError("Invalid provider response.")
+            raise InvalidModelOutput()
 
         for count in (reply.input_tokens, reply.output_tokens):
             if type(count) is not int or count < 0:
-                raise ValueError("Invalid provider usage.")
+                raise InvalidModelOutput()
         usage = reply.input_tokens + reply.output_tokens
 
         if (
             not isinstance(reply.text, str) or not reply.text.strip()
             or reply.output_tokens > max_output_tokens
         ):
-            raise ValueError("Invalid provider output.")
+            raise InvalidModelOutput()
     except asyncio.CancelledError:
         raise
     except TimeoutError:
@@ -129,6 +130,9 @@ async def generate_text(
         retry_after = error.retry_after
     except (ProviderUnavailable, OSError):
         error_code = "ai_unavailable"
+    except InvalidModelOutput:
+        error_code = "internal_error"
+        invalid_output = True
     except Exception:
         error_code = "internal_error"
     finally:
@@ -138,6 +142,8 @@ async def generate_text(
             # Accounting errors fail closed without inventing a new error code.
             error_code = "internal_error"
 
+    if invalid_output and error_code == "internal_error":
+        raise InvalidModelOutput() from None
     if error_code == "rate_limited":
         raise RateLimitedServiceError(retry_after) from None
     if error_code is not None:

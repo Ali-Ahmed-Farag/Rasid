@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, Mock
 
-from rasid_ai.errors import ServiceError
+from rasid_ai.errors import InvalidModelOutput, ServiceError
 from rasid_ai.llm_adapter import LlmClient, ProviderReply, ProviderUnavailable
 from rasid_ai.message_analyzer import analyze_message
 from rasid_ai.token_budget import ScanTokenBudget
@@ -86,19 +86,17 @@ class MessageLinkPrivacyTests(unittest.IsolatedAsyncioTestCase):
         scrubber.assert_called_once_with(self.content)
         self.assert_private_inputs()
 
-    async def test_invented_model_link_is_rejected_and_local_links_preserved(self):
+    async def test_invented_model_link_is_a_service_error(self):
         self.client.complete.return_value = ProviderReply(
             json.dumps({
                 "claims": [], "links": [self.url], "entities": [],
             }),
             3, 2,
         )
-        result = await self.analyze()
-        self.assertEqual(result.status, "Failed")
-        self.assertEqual(result.error_code, "internal_error")
-        self.assertEqual(
-            result.extracted["links"], [self.url.split("#")[0]]
-        )
+        with self.assertRaises(InvalidModelOutput) as caught:
+            await self.analyze()
+        self.assertEqual(caught.exception.code, "internal_error")
+        self.client.complete.assert_awaited_once()
         self.assert_private_inputs()
 
     async def test_provider_failure_preserves_local_links(self):

@@ -45,6 +45,13 @@ class ServiceError(Exception):
         super().__init__(code)
 
 
+class InvalidModelOutput(ServiceError):
+    """Identify unusable model output without exposing its content."""
+
+    def __init__(self):
+        super().__init__("internal_error")
+
+
 def request_trace_id(request: Request) -> UUID:
     """Reuse the middleware trace ID or generate a fallback identifier."""
     trace_id = getattr(request.state, "trace_id", None)
