@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: feat/ds-t-023-prompt-registry.
+Working branch: feat/ds-t-020-ci-test-runner.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -57,7 +57,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-017 | Evaluation Harness + ModelQualityReport | Not started |
 | DS-T-018 | Human Explanation Evaluation | Not started |
 | DS-T-019 | Integration Tests with Backend | Not started |
-| DS-T-020 | CI Test Contributions | Not started |
+| DS-T-020 | CI Test Contributions | In progress |
 | DS-T-021 | Security/Privacy Review Package | Not started |
 | DS-T-022 | Runbook + Handoff + Release Evidence | Not started |
 | DS-T-023 | Prompt & Release Registry | In progress |
@@ -693,15 +693,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-020 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-003..006
 - Original deliverable: test files + CI instructions
 - Original acceptance criteria: tests works in CI. fails on violation of H-01/H-05/schema. No secrets.
 - Original blocking decisions: Backend 2 CI
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Codespaces locked Linux runner passed 329 tests with zero failures, errors or skips. Three offline failure-detection checks and pip check passed.
+- Evidence: ai/scripts/run_ci_tests.sh, ai/scripts/verify_ci_failures.py, CI_TESTS.md and the dated evidence below.
+- Current blockers: Backend 2 must connect the supplied command to shared CI. Hosted execution and full acceptance coverage remain to be evidenced.
+- Git commits: Implementation is recorded under `feat(ds): provide locked CI test runner and failure checks`. Resolve its resulting hash from Git history.
 
 ### DS-T-021 acceptance record
 
@@ -1019,3 +1019,41 @@ No host-package installation was required.
 See PROMPT_REGISTRY.md for usage and limitations.
 The dated PR #69 checkpoint remains historical evidence of the state
 before DS-T-023 started. DS-T-011 remains Not started.
+
+## 2026-12-19 DS-T-020 CI contribution evidence
+
+The tested implementation working tree is based on
+871691766c47da2b369e495242730a8ccb9d0e65.
+
+Command bash ai/scripts/run_ci_tests.sh completed successfully in
+GitHub Codespaces. Container Python was 3.11.18.
+The locked dependency check passed.
+
+The full Linux suite passed 329 tests in 6.960 seconds.
+There were zero failures, errors or skips.
+Three additional failure-detection checks passed.
+
+For each selected regression test, the script verifies a passing baseline,
+exactly one expected assertion failure with a deliberately invalid test
+double, and a passing restored test. Import errors, skips and unexpected
+result counts fail the check. Patches are scoped to the check process.
+
+These demonstrate sensitivity of the selected fail-closed, address-policy
+and response-validation assertions. They do not establish DE pattern
+quality, .NET parity or production network restrictions.
+
+The image identifier printed by docker build --quiet was
+sha256:1ef4011363aa74db9b9a379a9be31b887642b7f949511731d0fbf23fe49c26f3.
+
+The test image uses ai/requirements-test.lock.txt.
+Test execution uses --network none, with loopback available.
+The build may use Docker cache and requires dependency/base-image access.
+
+Only AI-owned scripts, its test Dockerfile and DS documentation are changed.
+The shared workflow has not been modified.
+Backend 2 integration instructions are in CI_TESTS.md.
+
+DS-T-020 remains In progress. Complete requires hosted CI execution and
+evidence for the original acceptance criteria. Tests for capabilities
+awaiting implementation must be added by their owning tasks.
+DS-T-011 remains Not started.
