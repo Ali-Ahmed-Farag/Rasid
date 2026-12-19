@@ -10,6 +10,7 @@ from rasid_ai.errors import ServiceError
 from rasid_ai.llm_adapter import LlmClient
 from rasid_ai.llm_retries import generate_with_retries
 from rasid_ai.message_output import parse_message_output
+from rasid_ai.message_links import extract_message_links, redact_message_links
 from rasid_ai.message_prompt import (
     MessagePromptClient, render_message_prompt,
 )
@@ -69,6 +70,7 @@ async def analyze_message(
     PII detector or proof of normalization parity.
     """
     phones = []
+    links = []
     error_code = None
     try:
         if (
@@ -80,6 +82,7 @@ async def analyze_message(
 
         deadline = asyncio.get_running_loop().time() + timeout_seconds
         phones = _extract_local_phones(content, phone_extractor)
+        links = extract_message_links(content)
         cleaned_input = None
 
         def checked_scrub(text):
@@ -87,8 +90,8 @@ async def analyze_message(
             cleaned = scrub_text(text, scrubber)
             if any(phone in cleaned for phone in phones):
                 raise ServiceError("pii_scrub_failed")
-            cleaned_input = cleaned
-            return cleaned
+            cleaned_input = redact_message_links(cleaned)
+            return cleaned_input
 
         def count_prompt_tokens(cleaned):
             return count_input_tokens(render_message_prompt(prompt, cleaned))
@@ -112,6 +115,7 @@ async def analyze_message(
         extracted = parse_message_output(
             raw_output, cleaned_text=cleaned_input
         )
+        extracted["links"] = list(links)
         extracted["phones"] = phones[:5]
         return MessageAnalysis("Succeeded", extracted)
 
@@ -129,6 +133,6 @@ async def analyze_message(
 
     return MessageAnalysis(
         "Failed",
-        {"claims": [], "links": [], "entities": [], "phones": phones[:5]},
+        {"claims": [], "links": list(links), "entities": [], "phones": phones[:5]},
         error_code=error_code,
     )
