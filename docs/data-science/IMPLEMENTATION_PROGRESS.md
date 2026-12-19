@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: docs/ds-pr68-linux-evidence.
+Working branch: feat/ds-t-023-prompt-registry.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -60,7 +60,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-020 | CI Test Contributions | Not started |
 | DS-T-021 | Security/Privacy Review Package | Not started |
 | DS-T-022 | Runbook + Handoff + Release Evidence | Not started |
-| DS-T-023 | Prompt & Release Registry | Not started |
+| DS-T-023 | Prompt & Release Registry | In progress |
 | DS-T-024 | Data Issue Reporting Loop | Not started |
 
 ## DS-T-001
@@ -729,15 +729,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-023 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-001
 - Original deliverable: registry + release manifest + tests
 - Original acceptance criteria: No prompt unversioned. Each report includes components. hash fixed.
 - Original blocking decisions: No
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Codespaces Linux locked container passed all 329 methods without failures, errors or skips. Twelve new methods cover registry integrity and registered message-prompt loading. pip check passed.
+- Evidence: See PROMPT_REGISTRY.md and the dated DS-T-023 evidence below.
+- Current blockers: Remaining DS work includes release-component linkage, report integration and release validation. Actual component identities depend on their owning tasks and approved artifacts.
+- Git commits: Implementation is recorded under `feat(ds): verify versioned prompts against registry`. Resolve its resulting hash from Git history.
 
 ### DS-T-024 acceptance record
 
@@ -975,3 +975,47 @@ This manual run contributes reproducible evidence for DS-T-020.
 Automated Python CI wiring and other DS-T-020 deliverables remain.
 No task-register status changes are made by this documentation update.
 DS-T-023 and DS-T-011 have not started.
+
+## 2026-12-19 DS-T-023 prompt registry evidence
+
+The tested working tree is based on
+6f2c3cea118dc61061250d6d22542cbd07e726ac.
+It contains the registry, verifier, message-loader integration and
+twelve new tests. Documentation was updated after the successful run.
+
+Codespaces Linux container evidence records 329 tests in 7.022 seconds.
+All passed with zero failures, errors or skips.
+The six focused registered-loader tests also passed.
+The full suite includes six registry tests and the POSIX live-server test.
+pip check and git diff --check passed.
+
+The image was built using ai/Dockerfile.test and
+ai/requirements-test.lock.txt, with dependency-layer cache reuse.
+Tests used --network none with local loopback available.
+
+- Image tag rasid-ai-test:ds-t-023-registry
+- Docker image inspect .Id
+  sha256:ffc32355e093574684c31da9cc7c959433963d8f9125693a5e0ba594caa4c2d4
+- Dependency-lock SHA-256 4a00212a6ea6559fb77db2b662b6232d8fad43e062357a04fd69ebb115737485
+
+An earlier host-Python focused loader run could not import FastAPI.
+The same tests subsequently passed inside the locked container.
+No host-package installation was required.
+
+### Acceptance checkpoint
+
+| Field | Evidence or remaining work |
+|---|---|
+| Implemented scope | Local prompt version/hash inventory and verification during message-prompt file loading |
+| Versioned artifact | message-analyzer-v1 remains a draft for offline testing |
+| Drift detection | Tests reject changed text, missing final newline, missing registry, wrong version and unregistered files |
+| Platform handling | Strict UTF-8 text with CRLF/CR normalized to LF before hashing |
+| Remaining DS work | Link release components, validate release completeness and integrate versions into evaluation reports |
+| External dependencies | Actual LLM, baseline, embedding, dataset and test-set identities from approved choices and their owning implementation tasks |
+| Task status | In progress |
+| Complete condition | Original DS-T-023 registry, release manifest and report-component acceptance criteria have evidence |
+| Later runtime integration | DS-T-002/013 must use verified loading when constructing the actual service pipeline |
+
+See PROMPT_REGISTRY.md for usage and limitations.
+The dated PR #69 checkpoint remains historical evidence of the state
+before DS-T-023 started. DS-T-011 remains Not started.
