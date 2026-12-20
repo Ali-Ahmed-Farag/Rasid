@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: feat/ds-t-011-evidence-ranking.
+Working branch: feat/ds-t-012-verdict-output.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -49,7 +49,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-009 | messageAnalyzer | In progress |
 | DS-T-010 | linkChecker | In progress |
 | DS-T-011 | factResearcher | In progress |
-| DS-T-012 | verdictWriter + Unsure Policy | Not started |
+| DS-T-012 | verdictWriter + Unsure Policy | In progress |
 | DS-T-013 | Orchestrator + Agent Isolation | Not started |
 | DS-T-014 | OCR Module | Not started |
 | DS-T-015 | Baselines | Not started |
@@ -597,15 +597,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-012 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-009/010/011
 - Original deliverable: agent + policy module + schema/citation tests
 - Original acceptance criteria: `category=null` only with Unsure. confidence 0..1. Each reason/supported source. Never invent evidence. Unsure Completed.
 - Original blocking decisions: OQ-12/13/19
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Locked Codespaces Docker runner passed 516 tests in 15.386 seconds without failures, errors or skips. Three offline failure-detection checks passed. This checkpoint adds 29 methods.
+- Evidence: VERDICT_WRITER.md documents strict internal output parsing, request-bound evidence snapshots, citation resolution, explicit support/sufficiency policy assessment and existing-contract assembly.
+- Current blockers: Writer provider invocation, registered draft prompt and explicit insufficient-evidence abstention flow remain unimplemented. Real support/sufficiency policy, confidence semantics and writer-failure behavior remain pending OQ-12/13/19. DE rules/parity, provider approval, Egyptian Arabic/PII output evaluation and actual orchestrator/Backend Completed integration remain outstanding.
+- Git commits: Implementation is on feat/ds-t-012-verdict-output; output-validation checkpoint is pending commit.
 
 ### DS-T-013 acceptance record
 
@@ -1668,3 +1668,47 @@ remain outstanding. No scoring provider or model was selected.
 Concrete Fact Check transport/decoder and provenance/privacy approval,
 DE artifacts, real PII rules/parity and runtime integration remain outstanding.
 DS-T-011 remains In progress; this checkpoint does not establish full acceptance.
+
+## 2026-12-20 DS-T-012 output and citation validation
+
+### Implemented
+
+- Strict internal writer JSON rejects duplicate keys, unsupported fields,
+  invalid enums, nonfinite/boolean confidence and unknown evidence positions.
+- category=null is accepted only with verdict=Unsure.
+- Summary/reason code-point limits and display-format checks are enforced.
+- Models cannot submit sources through this internal output format.
+- Writer evidence snapshots detach source descriptors and scrub evidence text.
+- Prompt views contain only evidence positions and scrubbed text.
+- Bound drafts cannot resolve citations against a different snapshot.
+- Per-reason citations resolve only to sources belonging to referenced evidence.
+- Explicit local callbacks assess reason support and evidence sufficiency.
+- No callback can authorize a non-Unsure verdict without evidence and reasons.
+- Rejected non-Unsure proposals raise internal EvidenceInsufficient.
+- No replacement confidence, wording or public error code is invented.
+- Approved writer fields use the existing response assembler and contract.
+
+### Verified evidence
+
+The locked Codespaces Docker runner passed all 516 tests in 15.386 seconds.
+There were no failures, errors or skips.
+All three offline failure-detection checks passed.
+This checkpoint adds 29 methods to the preceding 487-test suite.
+Base revision: 7fa4419adfa67fdf3cf285d061c4261781c5bf2d.
+Documentation was added after the successful implementation run.
+
+### Remaining acceptance
+
+No writer provider call, prompt or automatic abstention flow exists yet.
+Support/sufficiency callbacks are fictional test policies, not semantic proof.
+Summary support, Egyptian Arabic quality, output PII safety and confidence
+calibration are not established by structural validation.
+Numeric references require the caller to use the same ordered prompt snapshot.
+The snapshot is an internal trusted-code boundary, not an adversarial sandbox.
+
+An explicit Unsure result passes the existing AI success schema.
+Actual HTTP and Backend Completed integration are not proven here.
+General writer failure behavior remains OQ-19.
+Do not treat EvidenceInsufficient as a new public service error.
+No shared schema or public response fields were changed.
+DS-T-012 remains In progress.
