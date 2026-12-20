@@ -36,6 +36,9 @@ app.MapControllers();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
+// Production يرفض يبدأ لو patterns.json ناقص أو غير صالح (D13).
+app.ValidatePiiPatterns();
+
 await app.MigrateAndSeedAsync();
 
 app.Run();
