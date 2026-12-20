@@ -23,8 +23,34 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: changes
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "push event: running all Backend checks"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          echo "Changed files:"
+          echo "$changed"
+          if echo "$changed" | grep -Eq '^(backend/|\.github/workflows/backend-ci\.yml$)'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-dotnet@v6
+        if: steps.changes.outputs.backend == 'true'
         with:
           dotnet-version: 8.0.x
 
@@ -39,22 +65,22 @@ jobs:
           fi
 
       - name: Restore
-        if: steps.sln.outputs.exists == 'true'
+        if: steps.sln.outputs.exists == 'true' && steps.changes.outputs.backend == 'true'
         working-directory: backend
         run: dotnet restore Rasid.sln
 
       - name: Build
-        if: steps.sln.outputs.exists == 'true'
+        if: steps.sln.outputs.exists == 'true' && steps.changes.outputs.backend == 'true'
         working-directory: backend
         run: dotnet build Rasid.sln --no-restore --configuration Release -warnaserror
 
       - name: Test
-        if: steps.sln.outputs.exists == 'true'
+        if: steps.sln.outputs.exists == 'true' && steps.changes.outputs.backend == 'true'
         working-directory: backend
         run: dotnet test Rasid.sln --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
 
       - name: Vulnerable packages
-        if: steps.sln.outputs.exists == 'true'
+        if: steps.sln.outputs.exists == 'true' && steps.changes.outputs.backend == 'true'
         working-directory: backend
         run: |
           dotnet list Rasid.sln package --vulnerable --include-transitive 2>&1 | tee vuln.txt
@@ -64,7 +90,7 @@ jobs:
           fi
 
       - name: Upload test results
-        if: always() && steps.sln.outputs.exists == 'true'
+        if: always() && steps.sln.outputs.exists == 'true' && steps.changes.outputs.backend == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: test-results

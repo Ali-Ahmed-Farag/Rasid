@@ -1,0 +1,68 @@
+name: Data Engineering CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# بدون paths filter على مستوى الـ workflow عمدًا: الـ job لازم يظهر على كل PR
+# حتى لا يفضل الـ required check معلّقًا. الفلترة تتم داخل الـ job على مستوى
+# الخطوات (step-level if) بحيث يُبلَّغ الـ check دائمًا بحالة نجاح.
+
+concurrency:
+  group: de-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  de-pii-tests:
+    name: de-pii-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: changes
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "de=true" >> "$GITHUB_OUTPUT"
+            echo "push event: running all DE checks"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          echo "Changed files:"
+          echo "$changed"
+          if echo "$changed" | grep -Eq '^(data-engineering/|\.github/workflows/de-ci\.yml$)'; then
+            echo "de=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "de=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v7
+        if: steps.changes.outputs.de == 'true'
+        with:
+          python-version: '3.11'
+
+      - name: Run DE unit tests
+        if: steps.changes.outputs.de == 'true'
+        run: python -m unittest discover -s data-engineering/tests
+
+      - name: Run PII contract cases
+        if: steps.changes.outputs.de == 'true'
+        run: python data-engineering/pii-cases --json
+
+      - name: Compile check
+        if: steps.changes.outputs.de == 'true'
+        run: python -m compileall -q data-engineering/pii data-engineering/tests
