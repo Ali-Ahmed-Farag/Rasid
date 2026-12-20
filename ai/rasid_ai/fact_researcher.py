@@ -28,6 +28,19 @@ class ClaimCitations:
 
 
 @dataclass(frozen=True, repr=False)
+class ResearchEvidence:
+    """Scrubbed evidence tied to a claim and retained source."""
+
+    position: int
+    retrieval_index: int
+    source_index: int
+    text: str
+
+    def __repr__(self):
+        return "<ResearchEvidence content redacted>"
+
+
+@dataclass(frozen=True, repr=False)
 class FactResearchResult:
     """Internal RAG result; external Fact Check integration remains pending."""
 
@@ -36,6 +49,7 @@ class FactResearchResult:
     failures: list[ResearchFailure]
     error_code: str | None = None
     citations: tuple[ClaimCitations, ...] = ()
+    evidence: tuple[ResearchEvidence, ...] = ()
 
     def __repr__(self):
         return "<FactResearchResult content redacted>"
@@ -54,6 +68,7 @@ async def research_facts(
     score_threshold,
     timeout_seconds,
     user_reports_title=None,
+    evidence_scrubber=None,
 ):
     """Process RAG claims within one caller-supplied deadline.
 
@@ -100,19 +115,27 @@ async def research_facts(
             for index, source in enumerate(sources)
         }
         citations = []
-        for position, selected in claim_sources:
+        evidence = []
+        for position, selected, selected_texts, locally_trimmed in claim_sources:
             keys = tuple(dict.fromkeys(source_key(s) for s in selected))
             citations.append(ClaimCitations(
                 position,
                 tuple(retained[key] for key in keys if key in retained),
-                any(key not in retained for key in keys),
+                locally_trimmed or any(key not in retained for key in keys),
             ))
+            for item in selected_texts:
+                source_key_value = source_key(selected[item.source_index])
+                if source_key_value in retained:
+                    evidence.append(ResearchEvidence(
+                        position, item.retrieval_index,
+                        retained[source_key_value], item.text,
+                    ))
         if loop.time() >= deadline:
             error_code = "ai_timeout"
         code = error_code or (failures[0].error_code if failures else None)
         return FactResearchResult(
             "Failed" if code else "Succeeded",
-            sources, list(failures), code, tuple(citations),
+            sources, list(failures), code, tuple(citations), tuple(evidence),
         )
 
     # Snapshot the input list so caller mutation cannot change iteration.
@@ -132,13 +155,16 @@ async def research_facts(
                     retriever=retriever,
                     select_evidence=select_evidence,
                     source_is_approved=source_is_approved,
+                    evidence_scrubber=evidence_scrubber,
                     limit=limit,
                     score_threshold=score_threshold,
                     timeout_seconds=remaining,
                     user_reports_title=user_reports_title,
                 )
             descriptors.extend(found.sources)
-            claim_sources.append((position, found.sources))
+            claim_sources.append((
+                position, found.sources, found.evidence, found.sources_trimmed
+            ))
         except asyncio.CancelledError:
             raise
         except InvalidModelOutput:

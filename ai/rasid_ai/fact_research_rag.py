@@ -6,7 +6,8 @@ from dataclasses import dataclass
 
 from rasid_ai.errors import InvalidModelOutput, ServiceError
 from rasid_ai.retrieval_evidence import (
-    build_retrieval_sources,
+    build_retrieval_handoff,
+    SelectedEvidence,
     retrieve_claim_evidence,
 )
 
@@ -16,6 +17,8 @@ class RagClaimResult:
     """Internal RAG component result, not a verdict or public API envelope."""
 
     sources: list[dict]
+    evidence: tuple[SelectedEvidence, ...] = ()
+    sources_trimmed: bool = False
 
     def __repr__(self):
         return "<RagClaimResult content redacted>"
@@ -34,6 +37,7 @@ async def research_rag_claim(
     score_threshold,
     timeout_seconds,
     user_reports_title=None,
+    evidence_scrubber=None,
 ):
     """Apply explicit trusted selection policy to this call's retrieval batch.
 
@@ -85,13 +89,16 @@ async def research_rag_claim(
     if loop.time() >= deadline:
         raise ServiceError("ai_timeout")
 
-    sources = build_retrieval_sources(
+    handoff = build_retrieval_handoff(
         contract,
         batch,
         selection,
         source_is_approved=source_is_approved,
+        evidence_scrubber=evidence_scrubber,
         user_reports_title=user_reports_title,
     )
     if loop.time() >= deadline:
         raise ServiceError("ai_timeout")
-    return RagClaimResult(sources)
+    return RagClaimResult(
+        handoff.sources, handoff.evidence, handoff.sources_trimmed
+    )

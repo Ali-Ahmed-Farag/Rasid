@@ -33,6 +33,7 @@ class FactResearchRagTests(unittest.IsolatedAsyncioTestCase):
         options = dict(
             contract=self.contract,
             scrubber=self.scrubber,
+            evidence_scrubber=lambda text: "Fictional scrubbed evidence",
             embed_query=self.embed,
             retriever=self.retriever,
             select_evidence=lambda batch: batch.select([0]),
