@@ -7,6 +7,7 @@ using Rasid.Application.Options;
 using Rasid.Infrastructure.Ai;
 using Rasid.Infrastructure.Images;
 using Rasid.Infrastructure.Persistence;
+using Rasid.Infrastructure.Pii;
 using Rasid.Infrastructure.Services;
 
 namespace Rasid.Infrastructure;
@@ -37,6 +38,10 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IImageInspector, ImageInspector>();
         services.AddSingleton<ITempFileStore, TempFileStore>();
+
+        // الـ patterns بتتحمّل مرة واحدة (singleton). فشل التحميل بيظهر IsLoaded=false (D13).
+        services.AddSingleton<PiiPatternsProvider>();
+        services.AddSingleton<IPiiPatternsProvider>(provider => provider.GetRequiredService<PiiPatternsProvider>());
 
         // المهلة بتتحدد لكل نداء (في AiGateway) حسب الوقت المتبقي للـ deadline، فمهلة الـ HttpClient نفسها مفتوحة.
         services.AddHttpClient<IAiGateway, AiGateway>((provider, client) =>

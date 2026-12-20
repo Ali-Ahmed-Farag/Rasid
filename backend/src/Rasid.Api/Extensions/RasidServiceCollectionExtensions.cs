@@ -27,6 +27,7 @@ public static class RasidServiceCollectionExtensions
         services.AddOptions<ScanOptions>().Configure<IConfiguration>(ConfigureScanOptions);
         services.AddOptions<AiOptions>().Configure<IConfiguration>(ConfigureAiOptions);
         services.AddOptions<ImageOptions>().Configure<IConfiguration>(ConfigureImageOptions);
+        services.AddOptions<PiiOptions>().Configure<IConfiguration>(ConfigurePiiOptions);
 
         // D7: الـ Workers بتتقفل في الاختبارات بـ Workers:Enabled=false.
         if (configuration.GetValue("Workers:Enabled", true))
@@ -115,6 +116,14 @@ public static class RasidServiceCollectionExtensions
         {
             options.TempDir = tempDir;
         }
+    }
+
+    private static void ConfigurePiiOptions(PiiOptions options, IConfiguration configuration)
+    {
+        configuration.GetSection(PiiOptions.SectionName).Bind(options);
+
+        options.PatternsPath = configuration["RASID_PII_PATTERNS_PATH"] ?? options.PatternsPath;
+        options.CasesPath = configuration["RASID_PII_CASES_PATH"] ?? options.CasesPath;
     }
 
     /// <summary>Malformed JSON or empty body: unified error shape without internal details, localized.</summary>
