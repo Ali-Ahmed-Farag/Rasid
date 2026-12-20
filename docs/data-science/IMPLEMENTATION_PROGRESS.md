@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: feat/ds-t-011-evidence-inspection.
+Working branch: feat/ds-t-011-fact-check-evidence.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -590,10 +590,10 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + retrieval tests + provider stub
 - Original acceptance criteria: each citation from retrieved evidence. Send only scrubbed claims. isolated failure. Never invent evidence.
 - Original blocking decisions: OQ-14
-- Tests: Latest locked Codespaces Docker runner passed 457 tests in 12.281 seconds without failures, errors or skips. Three offline failure-detection checks passed. This checkpoint adds 19 methods for candidate inspection, approved evidence handoff and agent integration.
-- Evidence: FACT_RESEARCHER.md and the dated checkpoint document detached local candidate inspection, source approval, evidence scrubbing and claim/source/text attribution through the RAG agent.
-- Current blockers: A production evidence selection/ranking policy and semantic support evaluation remain unimplemented. The validated inspection interface and internal scrubbed evidence handoff now exist. Fact Check reply decoding, trusted evidence conversion and agent integration remain unimplemented. OQ-14/X-02 provider choice/privacy, DE artifacts, real source approval, PII parity and runtime/orchestrator integration remain outstanding.
-- Git commits: Initial scaffold: 26f2776442eb0b6d81ff74a1367835e3c085674c (PR #81). Inspection/handoff checkpoint is pending commit on feat/ds-t-011-evidence-inspection.
+- Tests: Latest locked Codespaces Docker runner passed 479 tests in 13.709 seconds without failures, errors or skips. Three offline failure-detection checks passed. This checkpoint adds 22 methods for internal Fact Check candidates, evidence research and branch integration.
+- Evidence: FACT_RESEARCHER.md documents injected Fact Check reply decoding, candidate validation, explicit selection/approval, evidence scrubbing and optional integration with RAG under one agent deadline.
+- Current blockers: Production selection/ranking and semantic support evaluation remain. The generic Fact Check decoder boundary and branch integration now exist, but an actual provider-specific decoder/client, verified provenance/license policy and provider privacy approval remain pending OQ-14/X-02. DE rules/config/data/assets, PII parity and actual runtime/orchestrator/writer integration remain outstanding.
+- Git commits: Scaffold: 26f2776442eb0b6d81ff74a1367835e3c085674c (PR #81). Inspection/handoff: 81839e428023151b255d1a1a6a4923e230353b57 (PR #82). Fact Check integration checkpoint is pending commit.
 
 ### DS-T-012 acceptance record
 
@@ -1587,3 +1587,54 @@ Provider selection/schema/privacy remain pending OQ-14/X-02.
 DE rules, approved data, model assets, parity and runtime integration remain.
 The public response contract and DE schema are unchanged.
 DS-T-011 remains In progress.
+
+## 2026-12-20 DS-T-011 optional Fact Check evidence integration
+
+### Implemented scope
+
+- An internal immutable candidate type carries evidence text, public source
+  title/URL and adapter-supplied source/license metadata.
+- This internal type defines no external provider or DE wire schema.
+- A trusted injected decoder produces candidates, which are shape-checked.
+- Explicit local selection and approval are required before source projection.
+- Selected evidence is scrubbed before internal handoff.
+- Raw replies never become citations directly.
+- The agent can run an optional trusted Fact Check research callback after RAG.
+- Ordinary branch failures preserve valid evidence and allow later work.
+- Cancellation, pii_scrub_failed, rate_limited and invalid model output
+  retain established propagation.
+- One total agent deadline bounds both branches and all claims.
+- Evidence records retain rag/fact_check origin.
+- Citations merge per claim and remap to retained source positions.
+- No retries, provider choice or network client are added.
+
+### Verified evidence
+
+Based on PR #82 merge 56b7c09db4e957b1b02821f38332ccb72f213a8a,
+the locked Codespaces Docker runner passed all 479 tests in 13.709 seconds,
+without failures, errors or skips.
+All three offline failure-detection checks passed.
+This checkpoint adds 22 methods to the previous 457-test suite.
+Fictional adapters and policies are used. Documentation and agent docstrings
+were updated after the successful implementation run.
+
+### Current limitations and acceptance
+
+This supersedes historical statements that no generic Fact Check decoder
+boundary or agent integration exists. Those internal paths now exist.
+
+A provider-specific transport and decoder still require OQ-14/X-02 decisions.
+The optional callback is trusted local orchestration, not a raw provider
+client; it must retain the scrub-gated lookup and evidence-validation path.
+Callback metadata does not prove provenance, licensing or claim support.
+Text scrubbing does not establish privacy of all source metadata.
+Concrete transport must enforce reading limits before buffering.
+
+No production ranking or semantic sufficiency policy is selected.
+Real DE PII rules, config, model assets and approved data remain missing
+from this implementation evidence; parity is not established by test doubles.
+Writer/runtime integration and evaluated quality remain outstanding.
+The service API and shared DE schemas are unchanged.
+
+DS-T-011 remains In progress. This is an offline component checkpoint,
+not production activation or full task acceptance.
