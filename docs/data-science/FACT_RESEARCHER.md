@@ -169,3 +169,54 @@ Provider selection/schema/privacy remain pending OQ-14/X-02.
 DE rules, approved data, model assets, parity and runtime integration remain.
 The public response contract and DE schema are unchanged.
 DS-T-011 remains In progress.
+
+## 2026-12-20 DS-T-011 optional Fact Check evidence integration
+
+### Implemented scope
+
+- An internal immutable candidate type carries evidence text, public source
+  title/URL and adapter-supplied source/license metadata.
+- This internal type defines no external provider or DE wire schema.
+- A trusted injected decoder produces candidates, which are shape-checked.
+- Explicit local selection and approval are required before source projection.
+- Selected evidence is scrubbed before internal handoff.
+- Raw replies never become citations directly.
+- The agent can run an optional trusted Fact Check research callback after RAG.
+- Ordinary branch failures preserve valid evidence and allow later work.
+- Cancellation, pii_scrub_failed, rate_limited and invalid model output
+  retain established propagation.
+- One total agent deadline bounds both branches and all claims.
+- Evidence records retain rag/fact_check origin.
+- Citations merge per claim and remap to retained source positions.
+- No retries, provider choice or network client are added.
+
+### Verified evidence
+
+Based on PR #82 merge 56b7c09db4e957b1b02821f38332ccb72f213a8a,
+the locked Codespaces Docker runner passed all 479 tests in 13.709 seconds,
+without failures, errors or skips.
+All three offline failure-detection checks passed.
+This checkpoint adds 22 methods to the previous 457-test suite.
+Fictional adapters and policies are used. Documentation and agent docstrings
+were updated after the successful implementation run.
+
+### Current limitations and acceptance
+
+This supersedes historical statements that no generic Fact Check decoder
+boundary or agent integration exists. Those internal paths now exist.
+
+A provider-specific transport and decoder still require OQ-14/X-02 decisions.
+The optional callback is trusted local orchestration, not a raw provider
+client; it must retain the scrub-gated lookup and evidence-validation path.
+Callback metadata does not prove provenance, licensing or claim support.
+Text scrubbing does not establish privacy of all source metadata.
+Concrete transport must enforce reading limits before buffering.
+
+No production ranking or semantic sufficiency policy is selected.
+Real DE PII rules, config, model assets and approved data remain missing
+from this implementation evidence; parity is not established by test doubles.
+Writer/runtime integration and evaluated quality remain outstanding.
+The service API and shared DE schemas are unchanged.
+
+DS-T-011 remains In progress. This is an offline component checkpoint,
+not production activation or full task acceptance.
