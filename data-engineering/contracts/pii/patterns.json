@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "normalization": [
+    "digits_to_ascii",
+    "strip_diacritics",
+    "strip_tatweel"
+  ],
+  "patterns": [
+    {
+      "id": "email",
+      "regex": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,24}",
+      "replacement": "[EMAIL]"
+    },
+    {
+      "id": "phone_intl_plus",
+      "regex": "\\+[0-9](?:[ -]?[0-9]){6,14}",
+      "replacement": "[PHONE]"
+    },
+    {
+      "id": "phone_eg_local",
+      "regex": "01[0-9]{2}(?:[- ]?[0-9]){7}",
+      "replacement": "[PHONE]"
+    },
+    {
+      "id": "phone_intl_00",
+      "regex": "00(?:[- ]?[0-9]){8,15}",
+      "replacement": "[PHONE]"
+    },
+    {
+      "id": "token_jwt",
+      "regex": "eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{4,}\\.[A-Za-z0-9_-]{4,}",
+      "replacement": "[TOKEN]"
+    },
+    {
+      "id": "token_labeled",
+      "regex": "(?i)(?:bearer|access[ \\t\\u00a0_]+token|refresh[ \\t\\u00a0_]+token|tokens?|رمز[ \\t\\u00a0]+الوصول|رمز)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[^ \\t\\n\\r\\f\\u000b\\u00a0][^ \\t\\n\\r\\f\\u000b\\u00a0]{7,127}",
+      "replacement": "[TOKEN]"
+    },
+    {
+      "id": "password_labeled",
+      "regex": "(?i)(?:passwords?|passwd|pwd|كلمة[ \\t\\u00a0]+السر|كلمة[ \\t\\u00a0]+المرور|الرمز[ \\t\\u00a0]+السري|باسورد)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[^ \\t\\n\\r\\f\\u000b\\u00a0][^ \\t\\n\\r\\f\\u000b\\u00a0]{3,63}",
+      "replacement": "[SECRET]"
+    },
+    {
+      "id": "session_labeled",
+      "regex": "(?i)(?:jsessionid|phpsessid|sessid|session[ \\t\\u00a0_]+id|session[ \\t\\u00a0_]+key|session[ \\t\\u00a0_]+token|session[ \\t\\u00a0_]+identifier|sessions?|معرف[ \\t\\u00a0]+الجلسة|جلسة)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[^ \\t\\n\\r\\f\\u000b\\u00a0][^ \\t\\n\\r\\f\\u000b\\u00a0]{5,127}",
+      "replacement": "[TOKEN]"
+    },
+    {
+      "id": "secret_labeled",
+      "regex": "(?i)(?:client[ \\t\\u00a0_]+secret|secret[ \\t\\u00a0_]+key|api[ \\t\\u00a0_]+key|apikey|secrets?|السر|مفتاح[ \\t\\u00a0]+السر)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[^ \\t\\n\\r\\f\\u000b\\u00a0][^ \\t\\n\\r\\f\\u000b\\u00a0]{7,127}",
+      "replacement": "[SECRET]"
+    },
+    {
+      "id": "id_labeled",
+      "regex": "(?i)(?:nid|national[ \\t\\u00a0_]+id|passport|id(?:[ \\t\\u00a0_]*(?:number|no))?|الهوية|هوية)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[0-9]{6,20}",
+      "replacement": "[ID]"
+    },
+    {
+      "id": "account_labeled",
+      "regex": "(?i)(?:iban|accounts?|acct|الحساب|حساب)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[A-Za-z0-9]{6,34}",
+      "replacement": "[ACCOUNT]"
+    },
+    {
+      "id": "card_labeled",
+      "regex": "(?i)(?:credit[ \\t\\u00a0_]+cards?|cards?|البطاقة|بطاقة)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*(?:[0-9][ -]?){12,18}[0-9]",
+      "replacement": "[CARD]"
+    },
+    {
+      "id": "address_labeled",
+      "regex": "(?i)(?:address|addr|location|العنوان|عنوان)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[^\\n]{5,70}",
+      "replacement": "[ADDRESS]"
+    }
+  ]
+}
