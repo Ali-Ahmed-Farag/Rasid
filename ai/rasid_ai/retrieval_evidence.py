@@ -4,6 +4,7 @@ import asyncio
 import copy
 import json
 import math
+from dataclasses import dataclass
 
 from rasid_ai.errors import ServiceError
 from rasid_ai.pii_gate import scrub_text
@@ -41,6 +42,44 @@ class _EvidenceSelection:
 
     def __repr__(self):
         return "<EvidenceSelection content redacted>"
+
+
+@dataclass(frozen=True, repr=False)
+class RetrievalCandidate:
+    """Internal untrusted evidence text for local selection, not a citation."""
+
+    index: int
+    text: str
+
+    def __repr__(self):
+        return "<RetrievalCandidate content redacted>"
+
+
+def inspect_retrieval_candidates(batch):
+    """Expose detached text and batch-local positions to trusted local code.
+
+    These candidates are not approved sources and must not be forwarded
+    directly to providers or public responses. Source approval remains in
+    build_retrieval_sources. Indices are meaningful only for this batch.
+    """
+    failed = False
+    candidates = None
+    try:
+        if type(batch) is not _EvidenceBatch:
+            raise ValueError("Invalid evidence batch.")
+        values = []
+        for index, item in enumerate(batch._items):
+            payload = json.loads(item)
+            if type(payload) is not dict or not isinstance(payload.get("text"), str):
+                raise ValueError("Invalid evidence text.")
+            values.append(RetrievalCandidate(index, payload["text"]))
+        candidates = tuple(values)
+    except Exception:
+        failed = True
+
+    if failed:
+        raise ServiceError("internal_error") from None
+    return candidates
 
 
 async def retrieve_claim_evidence(
@@ -166,3 +205,81 @@ def assemble_retrieval_response(
         selected_indices=list(range(len(sources))),
         user_reports_title=user_reports_title,
     )
+
+
+@dataclass(frozen=True, repr=False)
+class SelectedEvidence:
+    """Scrubbed internal evidence linked to a retained public source."""
+
+    retrieval_index: int
+    source_index: int
+    text: str
+
+    def __repr__(self):
+        return "<SelectedEvidence content redacted>"
+
+
+@dataclass(frozen=True, repr=False)
+class RetrievalHandoff:
+    """Internal evidence bundle; not a provider prompt or public response."""
+
+    sources: list[dict]
+    evidence: tuple[SelectedEvidence, ...]
+    sources_trimmed: bool
+
+    def __repr__(self):
+        return "<RetrievalHandoff content redacted>"
+
+
+def build_retrieval_handoff(
+    contract, batch, selection, *,
+    source_is_approved, evidence_scrubber, user_reports_title=None,
+):
+    """Approve sources, then scrub retained evidence before internal handoff.
+
+    No provider is called. Future provider paths must retain their own gate.
+    Approval and lexical scrubbing do not prove semantic claim support.
+    """
+    sources = build_retrieval_sources(
+        contract, batch, selection,
+        source_is_approved=source_is_approved,
+        user_reports_title=user_reports_title,
+    )
+
+    def key(source):
+        return (source["type"], source["url"] or source["title"])
+
+    retained = {key(source): index for index, source in enumerate(sources)}
+    prepared = []
+    trimmed = False
+    failed = False
+    try:
+        for index in dict.fromkeys(selection._indices):
+            payload = json.loads(batch._items[index])
+            descriptor = contract.validate_source({
+                "type": payload["sourceType"],
+                "title": (
+                    user_reports_title
+                    if payload["sourceType"] == "UserReports"
+                    else payload["title"]
+                ),
+                "url": payload["url"],
+            })
+            source_index = retained.get(key(descriptor))
+            if source_index is None:
+                trimmed = True
+                continue
+            if not isinstance(payload.get("text"), str):
+                raise ValueError("Invalid evidence text.")
+            prepared.append((index, source_index, payload["text"]))
+    except Exception:
+        failed = True
+
+    if failed:
+        raise ServiceError("internal_error") from None
+
+    evidence = tuple(
+        SelectedEvidence(index, source_index, scrub_text(raw, evidence_scrubber))
+        for index, source_index, raw in prepared
+    )
+    return RetrievalHandoff(sources, evidence, trimmed)

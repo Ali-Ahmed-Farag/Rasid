@@ -125,3 +125,47 @@ Provider choice, response schema and privacy terms remain OQ-14/X-02 work.
 DE model/config/payload delivery and runtime integration remain outstanding.
 No public response fields or shared DE schema were changed.
 DS-T-011 remains In progress.
+
+## 2026-12-20 DS-T-011 evidence inspection and handoff
+
+### Implemented
+
+- Trusted local selection code can inspect detached candidate text and
+  batch-local indices, with immutable candidates and redacted representations.
+- Inspection does not grant source approval or permit provider forwarding.
+- Selected sources still require explicit provenance/license/display approval.
+- Selected retained evidence text passes the supplied scrubber before handoff.
+- Missing or failing evidence scrubbing propagates pii_scrub_failed.
+- Internal agent results retain claim position, retrieval position, source
+  position and scrubbed text.
+- Global source deduplication remaps evidence positions.
+- Evidence whose source is removed by the eight-source cap is omitted.
+- Claim citations explicitly signal source trimming.
+- No writer or external provider is called by the handoff.
+
+### Verified evidence
+
+Based on merged PR #81 at c2976c9bcf4412ceb36ee402faf53d8b11c02263,
+the locked Codespaces Docker runner passed all 457 tests in 12.281 seconds.
+There were no failures, errors or skips.
+All three offline failure-detection checks passed.
+This checkpoint adds 19 methods to the preceding 438-test suite.
+Documentation was updated after the successful code run.
+
+### Remaining scope
+
+This checkpoint supersedes the earlier limitations stating that no candidate
+inspection interface or evidence-text handoff exists. Both now exist.
+Content-based selection is demonstrable through injected fictional policies;
+a production ranking policy and semantic support evaluation are not supplied.
+
+The writer must retain its provider privacy gate, prompt-injection handling,
+token limits and timeout controls. Internal evidence is untrusted data.
+A scrubber callback returning text does not prove real PII removal.
+
+Raw Fact Check replies still have no trusted decoder or evidence conversion
+and are not integrated into research_facts.
+Provider selection/schema/privacy remain pending OQ-14/X-02.
+DE rules, approved data, model assets, parity and runtime integration remain.
+The public response contract and DE schema are unchanged.
+DS-T-011 remains In progress.
