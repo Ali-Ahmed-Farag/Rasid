@@ -220,3 +220,33 @@ The service API and shared DE schemas are unchanged.
 
 DS-T-011 remains In progress. This is an offline component checkpoint,
 not production activation or full task acceptance.
+
+## 2026-12-20 DS-T-011 explicit evidence ranking
+
+### Implemented and verified
+
+- rank_evidence_scores returns original candidate positions by descending score.
+- Ties preserve input order and the explicit minimum score is inclusive.
+- The caller must supply limit and minimum_score; no production defaults exist.
+- Nonfinite scores, booleans and invalid policy values fail with fixed errors.
+- Scores are not mutated, normalized or interpreted as confidence.
+- Integration tests bind ranked positions to the same inspected RAG batch.
+- A high score does not bypass source approval or evidence scrubbing.
+
+The locked Codespaces Docker runner passed 487 tests in 13.760 seconds,
+without failures, errors or skips. All three offline failure-detection checks
+passed. Eight new methods supplement the preceding 479-test suite.
+Documentation was updated after the successful implementation run.
+Base revision: a14443a62fa1dc23dc4a2f5bce0e0824707010f3, PR #83 merge.
+
+### Remaining acceptance
+
+This is a reusable ranking mechanism, not a relevance or truth model.
+It is available to injected selectors and is not automatically enabled.
+Callers must compute local scores for the same candidate snapshot.
+Production scoring, threshold calibration and semantic support evaluation
+remain outstanding. No scoring provider or model was selected.
+
+Concrete Fact Check transport/decoder and provenance/privacy approval,
+DE artifacts, real PII rules/parity and runtime integration remain outstanding.
+DS-T-011 remains In progress; this checkpoint does not establish full acceptance.

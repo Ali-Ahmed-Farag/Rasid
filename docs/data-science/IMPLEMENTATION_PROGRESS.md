@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: feat/ds-t-011-fact-check-evidence.
+Working branch: feat/ds-t-011-evidence-ranking.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -590,9 +590,9 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original deliverable: agent + retrieval tests + provider stub
 - Original acceptance criteria: each citation from retrieved evidence. Send only scrubbed claims. isolated failure. Never invent evidence.
 - Original blocking decisions: OQ-14
-- Tests: Latest locked Codespaces Docker runner passed 479 tests in 13.709 seconds without failures, errors or skips. Three offline failure-detection checks passed. This checkpoint adds 22 methods for internal Fact Check candidates, evidence research and branch integration.
-- Evidence: FACT_RESEARCHER.md documents injected Fact Check reply decoding, candidate validation, explicit selection/approval, evidence scrubbing and optional integration with RAG under one agent deadline.
-- Current blockers: Production selection/ranking and semantic support evaluation remain. The generic Fact Check decoder boundary and branch integration now exist, but an actual provider-specific decoder/client, verified provenance/license policy and provider privacy approval remain pending OQ-14/X-02. DE rules/config/data/assets, PII parity and actual runtime/orchestrator/writer integration remain outstanding.
+- Tests: Latest locked Codespaces Docker runner passed 487 tests in 13.760 seconds without failures, errors or skips. Three offline failure-detection checks passed. Eight new methods cover explicit ranking and source-approval integration.
+- Evidence: FACT_RESEARCHER.md records RAG/Fact Check branch integration, scrubbed evidence handoff and explicit caller-score ranking. Integration tests preserve candidate/source positions and demonstrate that ranking cannot bypass source approval.
+- Current blockers: The ranking mechanism exists, but a real scoring model, calibrated selection thresholds and semantic support evaluation remain unprovided. Concrete provider client/decoder, verified provenance/license policy and privacy approval remain pending OQ-14/X-02. DE artifacts, PII parity and runtime/orchestrator/writer integration remain outstanding.
 - Git commits: Scaffold: 26f2776442eb0b6d81ff74a1367835e3c085674c (PR #81). Inspection/handoff: 81839e428023151b255d1a1a6a4923e230353b57 (PR #82). Fact Check integration checkpoint is pending commit.
 
 ### DS-T-012 acceptance record
@@ -1638,3 +1638,33 @@ The service API and shared DE schemas are unchanged.
 
 DS-T-011 remains In progress. This is an offline component checkpoint,
 not production activation or full task acceptance.
+
+## 2026-12-20 DS-T-011 explicit evidence ranking
+
+### Implemented and verified
+
+- rank_evidence_scores returns original candidate positions by descending score.
+- Ties preserve input order and the explicit minimum score is inclusive.
+- The caller must supply limit and minimum_score; no production defaults exist.
+- Nonfinite scores, booleans and invalid policy values fail with fixed errors.
+- Scores are not mutated, normalized or interpreted as confidence.
+- Integration tests bind ranked positions to the same inspected RAG batch.
+- A high score does not bypass source approval or evidence scrubbing.
+
+The locked Codespaces Docker runner passed 487 tests in 13.760 seconds,
+without failures, errors or skips. All three offline failure-detection checks
+passed. Eight new methods supplement the preceding 479-test suite.
+Documentation was updated after the successful implementation run.
+Base revision: a14443a62fa1dc23dc4a2f5bce0e0824707010f3, PR #83 merge.
+
+### Remaining acceptance
+
+This is a reusable ranking mechanism, not a relevance or truth model.
+It is available to injected selectors and is not automatically enabled.
+Callers must compute local scores for the same candidate snapshot.
+Production scoring, threshold calibration and semantic support evaluation
+remain outstanding. No scoring provider or model was selected.
+
+Concrete Fact Check transport/decoder and provenance/privacy approval,
+DE artifacts, real PII rules/parity and runtime integration remain outstanding.
+DS-T-011 remains In progress; this checkpoint does not establish full acceptance.
