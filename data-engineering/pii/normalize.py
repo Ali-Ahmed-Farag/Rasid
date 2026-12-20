@@ -1,0 +1,106 @@
+"""Normalization steps for the shared PII contract (detection only).
+
+Master Spec v1.2.2 §12.1 / BD-92: the three steps run in exactly this order
+`digits_to_ascii` -> `strip_diacritics` -> `strip_tatweel`, on the detection
+path only. Replacement is applied to the ORIGINAL text through a mandatory
+offset map (see engine.py). Alef unification is NOT a normalization step;
+it happens inside each regex with `[اأإآ]`.
+
+Digit scope (BD-92): ASCII, Arabic-Indic (U+0660..U+0669) and Persian
+(U+06F0..U+06F9) only. Devanagari (U+0966..U+096F) is a known gap and is
+deliberately NOT converted (false-negative case in cases.json).
+"""
+
+from __future__ import annotations
+
+NORMALIZATION_ORDER: tuple[str, ...] = (
+    "digits_to_ascii",
+    "strip_diacritics",
+    "strip_tatweel",
+)
+
+# --- step 1: digits_to_ascii (1:1 character translation) --------------------
+
+_DIGIT_TABLE: dict[int, int] = {}
+for _i in range(10):
+    _DIGIT_TABLE[0x0660 + _i] = ord("0") + _i  # Arabic-Indic  U+0660..U+0669
+    _DIGIT_TABLE[0x06F0 + _i] = ord("0") + _i  # Persian       U+06F0..U+06F9
+# Devanagari U+0966..U+096F intentionally absent (BD-92 known gap).
+_DIGIT_TABLE = dict(_DIGIT_TABLE)
+
+# --- step 2: strip_diacritics ----------------------------------------------
+# Harakat/tanween/shadda/sukun (U+064B..U+0652) and superscript alef
+# (U+0670). Letter-forming marks (maddah U+0653, hamza above U+0654,
+# hamza below U+0655 and the subscript/inverted marks U+0656..U+065F) are
+# NOT stripped: removing them would unify alef/hamza forms, which the
+# contract assigns to the regex itself (`[اأإآ]`), not to normalization.
+DIACRITIC_CHARS: frozenset[str] = frozenset(
+    [chr(_c) for _c in range(0x064B, 0x0653)] + [chr(0x0670)]
+)
+
+# --- step 3: strip_tatweel --------------------------------------------------
+TATWEEL: str = "\u0640"
+
+
+def digits_to_ascii(text: str) -> str:
+    """Convert Arabic-Indic and Persian digits to ASCII (BD-92)."""
+    return text.translate(_DIGIT_TABLE)
+
+
+def strip_diacritics(text: str) -> str:
+    """Remove Arabic vowel marks; keep letter-forming marks (see module)."""
+    if not any(ch in DIACRITIC_CHARS for ch in text):
+        return text
+    return "".join(ch for ch in text if ch not in DIACRITIC_CHARS)
+
+
+def strip_tatweel(text: str) -> str:
+    """Remove tatweel (U+0640)."""
+    return text.replace(TATWEEL, "")
+
+
+_STEPS = {
+    "digits_to_ascii": digits_to_ascii,
+    "strip_diacritics": strip_diacritics,
+    "strip_tatweel": strip_tatweel,
+}
+
+
+def normalize(text: str, steps: tuple[str, ...] = NORMALIZATION_ORDER) -> str:
+    """Apply the contract steps in order; return the normalized text."""
+    for step in steps:
+        text = _STEPS[step](text)
+    return text
+
+
+def normalize_with_map(
+    text: str, steps: tuple[str, ...] = NORMALIZATION_ORDER
+) -> tuple[str, list[int]]:
+    """Normalize and build the mandatory offset map.
+
+    Returns ``(normalized, origins)`` where ``origins[i]`` is the index in
+    ``text`` of the original character that produced ``normalized[i]``.
+    Every normalized character maps to exactly one original character
+    (digit conversion is 1:1; the other steps only delete), so ``origins``
+    is strictly increasing. Deletions (diacritics, tatweel) produce no
+    normalized character; deleted characters that fall outside a matched
+    span remain visible in the final output.
+    """
+    current = text
+    origins = list(range(len(text)))
+    for step in steps:
+        fn = _STEPS[step]
+        if step == "digits_to_ascii":
+            current = "".join(fn(ch) for ch in current)
+            # origins unchanged: pure 1:1 substitution
+        else:
+            remove = DIACRITIC_CHARS if step == "strip_diacritics" else frozenset({TATWEEL})
+            kept: list[int] = []
+            chars: list[str] = []
+            for idx, ch in enumerate(current):
+                if ch not in remove:
+                    chars.append(ch)
+                    kept.append(origins[idx])
+            current = "".join(chars)
+            origins = kept
+    return current, origins
