@@ -3,3 +3,7 @@
 /backend/               @mohamedeltramsy71-dev @ahmedtawkl
 /docs/backend/          @mohamedeltramsy71-dev @ahmedtawkl
 /.github/               @Ali-Ahmed-Farag @mohamedeltramsy71-dev
+
+# Data Science paths have no automatic review owners.
+/ai/
+/docs/data-science/
