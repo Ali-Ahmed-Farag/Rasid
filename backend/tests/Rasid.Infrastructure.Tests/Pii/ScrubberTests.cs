@@ -65,7 +65,7 @@ public class ScrubberTests
         var result = RealScrubber().Scrub(item.GetProperty("input").GetString()!);
 
         result.Text.Should().Be(item.GetProperty("expected").GetString(), "case {0}", id);
-        result.PatternsVersion.Should().Be("1.0.0");
+        result.PatternsVersion.Should().Be("1.1.0");
     }
 
     [Fact]
@@ -214,19 +214,14 @@ public class ScrubberTests
         thrown.InnerException.Should().BeNull();
     }
 
-    // ---------- known gap (Q8 a): bounded quantifiers count UTF-16 units in .NET ----------
+    // ---------- address runs to the end of the line (v1.1.0) ----------
 
     [Fact]
-    public void Known_gap_bounded_quantifier_counts_utf16_units_not_code_points()
+    public void Long_astral_address_is_fully_redacted()
     {
-        // Python counts 40 emoji as 40 code points (<= 70) and redacts all of them.
-        // .NET counts 80 UTF-16 units, so the 70-unit bound stops after 35 emoji. Reported to DE.
-        const string emoji = "\uD83D\uDE00";
-        var input = "address: " + string.Concat(Enumerable.Repeat(emoji, 40));
+        var input = "address: " + string.Concat(Enumerable.Repeat("\uD83D\uDE00", 40));
 
-        var result = RealScrubber().Scrub(input);
-
-        result.Text.Should().Be("[ADDRESS]" + string.Concat(Enumerable.Repeat(emoji, 5)));
+        RealScrubber().Scrub(input).Text.Should().Be("[ADDRESS]");
     }
 
     // ---------- ReDoS / size ----------

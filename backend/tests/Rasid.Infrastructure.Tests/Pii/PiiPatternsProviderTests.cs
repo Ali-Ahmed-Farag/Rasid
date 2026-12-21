@@ -63,7 +63,7 @@ public class PiiPatternsProviderTests
 
         provider.LoadError.Should().BeNull();
         provider.IsLoaded.Should().BeTrue();
-        provider.PatternsVersion.Should().Be("1.0.0");
+        provider.PatternsVersion.Should().Be("1.1.0");
         provider.Patterns.Should().HaveCount(13);
         provider.Patterns.Select(p => p.Id).Should().OnlyHaveUniqueItems()
             .And.Contain(new[] { "email", "phone_eg_local", "token_labeled", "address_labeled" });
