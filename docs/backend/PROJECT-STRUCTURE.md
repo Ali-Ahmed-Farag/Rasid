@@ -1,6 +1,6 @@
 # Rasid Backend — Project Structure (Post-G5)
 
-> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate; Partial Redaction Guard pending in P6) completed and merged into `main`.
+> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard) completed and merged into `main`.
 > **Stack:** ASP.NET Core 8 · EF Core 8 (SQL Server) · FluentValidation · Serilog · Swashbuckle · xUnit · Testcontainers.MsSql
 
 ---
@@ -361,6 +361,7 @@ tests/
 |   |-- Images/ImageBytes.cs
 |   |-- Images/ImageInspectorTests.cs
 |   |-- Images/TempFileStoreTests.cs
+|   |-- Pii/PartialRedactionGuardTests.cs
 |   |-- Pii/PiiContractFiles.cs
 |   |-- Pii/PiiPatternsProviderTests.cs
 |   |-- Pii/ScrubberTests.cs
@@ -381,5 +382,5 @@ tests/
 | **G1** | Auth & Identity  | `Users`, `RefreshTokens`, `AuditLogs`, JWT HS256 + refresh rotation & reuse detection, `Permissions` matrix, DB role/status validation (`BD-73`), `AuthController`.                                                                                                    |
 | **G2** | Scan Core + i18n | `Accept-Language` (`ar`/`en`) + `.resx` resources, `LocalizedText` (CHG-10 tolerant JSON), `Scans`/`ScanResults`/`Evidence`/`ScanJobs` + migration `AddScanCoreTables`, `ScanService`, `ScansController` (5 endpoints).                                                |
 | **G3** | Engine           | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
-| **G5** | Privacy          | `PiiOptions`, `IScrubber` (`ScrubResult`), `IPiiPatternsProvider`, `Infrastructure/Pii` (`TextNormalizer` + offset map, `PiiPatternsProvider` strict load, `PiiRegexDialect`, `Scrubber` with BD-90 merge, fail-closed), `PiiStartupExtensions` (Production fail-fast, `patternsVersion` log), `PiiParityTests` + .NET/Python parity step in `backend-ci.yml`, `PiiRulesTests`. Pending: Partial Redaction Guard (P6). |
+| **G5** | Privacy          | `PiiOptions`, `IScrubber` (`ScrubResult`), `IPiiPatternsProvider`, `Infrastructure/Pii` (`TextNormalizer` + offset map, `PiiPatternsProvider` strict load, `PiiRegexDialect`, `Scrubber` with BD-90 merge, fail-closed), `PiiStartupExtensions` (Production fail-fast, `patternsVersion` log), `PiiParityTests` + .NET/Python parity step in `backend-ci.yml`, `PiiRulesTests`. Partial Redaction Guard (P6, patterns 1.1.0). |
 | **G4** | Vision           | Header-only `ImageInspector` (D8), `TempFileStore`, `AnalyzeImageAsync`, image scans (`POST /api/scans/image`), 64 KiB / 11 MiB body limits, `JobScavenger`, image support in AiStub + `smoke.ps1`.                                                                    |
