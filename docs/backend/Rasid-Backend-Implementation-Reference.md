@@ -383,7 +383,7 @@ rasid/backend/
 - ⬜ **0. الأساس** (`BE-T-001..005`) — اجتماع الحسم، هيكل المستودع و`.env.example`، هيكل الحل + Swagger فاضي + الأخطاء الموحدة، **AI stub**، ملف الأمثلة
 - ⬜ **1. الشريحة الأساسية** (`BE-T-010..016`) — Entities وأول Migrations، Auth، Scans للنص والرابط، `ScanWorker` (claim/lease/retry/deadline)، `AiGateway` على الـ stub، معاملة الإكمال، الإلغاء ← **نقطة تسليم M1:** الفرونت وFlutter يسجلوا ويفحصوا ويشوفوا نتيجة (من الـ stub)
 - ⬜ **2. الصور والـ AI الحقيقي** (`BE-T-020..024`) — جداول الاتجاهات والـ Ledger وlogin الـ pipelines وRCSI، `POST /api/scans/image`، worker الصور والـ scavenger، دمج `rasid-ai` الحقيقي، rate limiting والكاش
-- ⬜ **3. البلاغات والـ DE** (`BE-T-030..034`) — **G5 خلص (BE-T-030، ما عدا الضمانة P6):** `IScrubber` وparity، البلاغات، مراجعة الإدارة، المسارات الداخلية، حذف بيانات المستخدم
+- ⬜ **3. البلاغات والـ DE** (`BE-T-030..034`) — **G5 خلص (BE-T-030):** `IScrubber` وparity، البلاغات، مراجعة الإدارة، المسارات الداخلية، حذف بيانات المستخدم
 - ⬜ **4. الاتجاهات والإدارة والتنبيهات** (`BE-T-040..043`) — `trends`، المستخدمين والتدقيق، تقرير الجودة، التنبيهات + FCM
 - ⬜ **5. تحصين وتشغيل** (`BE-T-050..054`) — بوابات CI، سيناريوهات الاختبار الإلزامية، Compose الكامل وrunbook، قياس latency والذاكرة، مراجعة أمان
 
@@ -431,8 +431,8 @@ rasid/backend/
 - 🟩 **Q5 ب / Q6 أ:** الفحص في `PiiStartupExtensions.ValidatePiiPatterns()` قبل الـ migrations، والـ provider بيحمّل في الـ constructor (singleton).
 - 🟩 **Q9 ب / Q10 أ / Q11 أ:** بوابة الـ parity في `backend-ci.yml` (مفيش Backend 2): `PiiParityTests` بيكتب نتايج .NET، وخطوة Python بتقارن `actual` حرفيًا، وأي تعديل في `data-engineering/contracts/pii/` أو `data-engineering/pii/` بيشغّل الـ CI.
 - 🟩 **Q12 أ:** لوج البدء = `patternsVersion` (أو `errorCode` لو فشل)، من غير أي regex أو محتوى.
-- ⬜ **قيد UTF-16 (معلّق مع DE):** الـ quantifiers المحدودة بتعدّ UTF-16 units في .NET وcode points في Python. اتفقنا على توحيد UTF-16، والتنفيذ في P6.
-- ⬜ **Partial Redaction Guard (P6):** على الـ merged span، لو أول حرف بعده في النص المطبّع مش فاصل معتمد (space/tab/NBSP/newline/`، . ; : ! ؟ , ?`/نهاية النص) = `ScrubFailedException`. النطاق 7 patterns: `token_labeled` `password_labeled` `session_labeled` `secret_labeled` `id_labeled` `account_labeled` `card_labeled`. المستثنى: `address_labeled` (بعد توسيعها لـ `[^\n]*`) و`email` و`phone_*` و`token_jwt`. حالات الفشل في Python unit tests وفي .NET، مش في `cases.json`.
+- 🟩 **UTF-16 (P6، patterns 1.1.0):** العدّ بـ UTF-16 units في Python و.NET.
+- 🟩 **Partial Redaction Guard (P6):** على الـ merged span، لو أول حرف بعده في النص المطبّع مش فاصل معتمد (space/tab/NBSP/LF/CR/`، . ; : ! ؟ , ?`/نهاية النص) = `ScrubFailedException`. النطاق 7 patterns: `token_labeled` `password_labeled` `session_labeled` `secret_labeled` `id_labeled` `account_labeled` `card_labeled`. المستثنى: `address_labeled` (بعد توسيعها لـ `[^\n]*`) و`email` و`phone_*` و`token_jwt`. حالات الفشل في Python unit tests وفي .NET، مش في `cases.json`.
 - 🟩 **النقل لـ G7:** `DedupKeyService` و`DomainExtractor` (بيتستخدموا في معاملة الإكمال مع الـ Ledger والـ facts، وPSL مرتبط بـ X-11).
 - **الحالة الرسمية:** `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد.
 
@@ -849,15 +849,15 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `SaveAsync(stream)` ← مرجع GUID في `RASID_TEMP_DIR`
 - 🟩 `OpenRead(ref)` / `DeleteAsync(ref)` / `ListOrphansAsync()`
 
-#### 🟩 `IScrubber` / `IPiiPatternsProvider` — Infrastructure (G5، ما عدا Partial Redaction Guard في P6)
+#### 🟩 `IScrubber` / `IPiiPatternsProvider` — Infrastructure (G5)
 
-- ⬜ `Scrub(text)` ← `{ Text, PatternsVersion }`: تطبيع للكشف فقط ثم استبدال على النص الأصلي بـ offset map. أي خطأ ← `ScrubFailedException` (fail-closed).
-  - ⬜ التطبيع بالترتيب `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. الأرقام المدعومة: ASCII وعربية-هندية وفارسية فقط (BD-92).
-  - ⬜ دمج المطابقات (BD-90): تجميع، ترتيب (البداية ثم الأطول ثم ترتيب الملف)، دمج متعدّي لأي مطابقتين بيشتركوا في حرف، المتجاورين منفصلين، placeholder أول مطابقة، حدود الـ span على الأصل.
-  - ⬜ مطابقة بطول صفر وقت التشغيل ← `ScrubFailedException` (BD-93).
-- ⬜ `PiiPatternsProvider`: تحميل `patterns.json` عند البدء، تسجيل `patternsVersion`، ورفض التشغيل في Production لو ناقص.
-  - ⬜ التحقق من الـ schema (`version` و`normalization` و`patterns[{id, regex, replacement}]`): `normalization` = الخطوات التلاتة بنفس الترتيب، بلا `flags`، والـ placeholders من القايمة المسموحة.
-  - ⬜ رفض أي pattern بيطابق نص فاضي عند التحميل برسالة فيها الـ `id` بس (BD-93).
+- 🟩 `Scrub(text)` ← `{ Text, PatternsVersion }`: تطبيع للكشف فقط ثم استبدال على النص الأصلي بـ offset map. أي خطأ ← `ScrubFailedException` (fail-closed).
+  - 🟩 التطبيع بالترتيب `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. الأرقام المدعومة: ASCII وعربية-هندية وفارسية فقط (BD-92).
+  - 🟩 دمج المطابقات (BD-90): تجميع، ترتيب (البداية ثم الأطول ثم ترتيب الملف)، دمج متعدّي لأي مطابقتين بيشتركوا في حرف، المتجاورين منفصلين، placeholder أول مطابقة، حدود الـ span على الأصل.
+  - 🟩 مطابقة بطول صفر وقت التشغيل ← `ScrubFailedException` (BD-93).
+- 🟩 `PiiPatternsProvider`: تحميل `patterns.json` عند البدء، تسجيل `patternsVersion`، ورفض التشغيل في Production لو ناقص.
+  - 🟩 التحقق من الـ schema (`version` و`normalization` و`patterns[{id, regex, replacement}]`): `normalization` = الخطوات التلاتة بنفس الترتيب، بلا `flags`، والـ placeholders من القايمة المسموحة.
+  - 🟩 رفض أي pattern بيطابق نص فاضي عند التحميل برسالة فيها الـ `id` بس (BD-93).
 
 #### ⬜ `IDomainExtractor` / `IDedupKeyService` — Infrastructure
 
@@ -992,13 +992,13 @@ await app.MigrateAndSeedAsync();                                                
 
 > متفق عليه مع DE. `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW`.
 
-- ⬜ **placeholders** ثابتة: `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]`. كل أرقام التليفون بتتخفي في v1.
-- ⬜ **التطبيع للكشف فقط** بالترتيب: `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. توحيد الألف جوه الـ regex بـ `[اأإآ]`.
-- ⬜ **نطاق الأرقام (BD-92):** ASCII وعربية-هندية (`٠-٩`) وفارسية (`۰-۹`). الديفاناجارية خارج v1 (known gap بحالة false-negative).
-- ⬜ **التداخل (BD-90):** دمج متعدّي لأي مطابقتين بيشتركوا في حرف، والمتجاورين منفصلين، وplaceholder أول مطابقة (البداية ثم الأطول ثم ترتيب الملف).
-- ⬜ **بدون zero-length (BD-93):** فشل تحميل لأي pattern بيطابق نص فاضي، و`ScrubFailedException` لو ظهرت وقت التشغيل.
-- ⬜ **مرجع Python (BD-91):** `pii-cases --json [--patterns PATH] [--cases PATH]`، Python 3.11+ بدون حزم، وأكواد خروج `0/1/2`.
-- ⬜ ممنوع تسجيل النص الداخل أو الخارج أو أي match في اللوج. المسموح `patternsVersion` و`errorCode`.
+- 🟩 **placeholders** ثابتة: `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]`. كل أرقام التليفون بتتخفي في v1.
+- 🟩 **التطبيع للكشف فقط** بالترتيب: `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. توحيد الألف جوه الـ regex بـ `[اأإآ]`.
+- 🟩 **نطاق الأرقام (BD-92):** ASCII وعربية-هندية (`٠-٩`) وفارسية (`۰-۹`). الديفاناجارية خارج v1 (known gap بحالة false-negative).
+- 🟩 **التداخل (BD-90):** دمج متعدّي لأي مطابقتين بيشتركوا في حرف، والمتجاورين منفصلين، وplaceholder أول مطابقة (البداية ثم الأطول ثم ترتيب الملف).
+- 🟩 **بدون zero-length (BD-93):** فشل تحميل لأي pattern بيطابق نص فاضي، و`ScrubFailedException` لو ظهرت وقت التشغيل.
+- 🟩 **مرجع Python (BD-91):** `pii-cases --json [--patterns PATH] [--cases PATH]`، Python 3.11+ بدون حزم، وأكواد خروج `0/1/2`.
+- 🟩 ممنوع تسجيل النص الداخل أو الخارج أو أي match في اللوج. المسموح `patternsVersion` و`errorCode`.
 
 ### الخصوصية والتسجيل
 
@@ -1355,7 +1355,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 ```
 
 - ⬜ `Trends:MinK` أقل من 3 ← الـ API يرفض يبدأ.
-- ⬜ `Pii:PatternsPath` ناقص أو غير صالح في Production ← الـ API يرفض يبدأ (fail-fast).
+- 🟩 `Pii:PatternsPath` ناقص أو غير صالح في Production ← الـ API يرفض يبدأ (fail-fast).
 - ⬜ مفاتيح الـ LLM (`RASID_LLM_*`) **مش** بتتقرا في `rasid-api`، بتتحقن لـ `rasid-ai` بس.
 
 ### 15.2 بيانات البداية (Seed)
@@ -1438,20 +1438,20 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | الـ logs   | أي request فيه نص/OCR/بلاغ                                                        | sink الاختبار ما فيهوش المحتوى                                                      |
 | ⬜  | Rate limit | 11 فحص في الدقيقة لنفس المستخدم                                                   | `429` + `Retry-After`                                                               |
 | ⬜  | العقد      | OpenAPI snapshot                                                                  | أي تغيير من غير رفع `info.version` يفشل الـ CI                                      |
-| ⬜  | العقد      | PII parity                                                                        | نفس `cases.json` على .NET وPython بنتايج متطابقة                                    |
-| ⬜  | الـ scrub  | تداخل جزئي، كلي، سلسلة (A↔B↔C)، تعادل كامل | span واحد وplaceholder أول مطابقة (BD-90) |
-| ⬜  | الـ scrub  | مطابقتين متجاورتين من غير تشارك | placeholders منفصلة |
-| ⬜  | الـ scrub  | تشكيل وتطويل جوه الـ span وبعد آخر حرف مطابق | الأول بيتشال والتاني بيفضل |
-| ⬜  | الـ scrub  | pattern بيطابق نص فاضي في `patterns.json` | فشل التحميل برسالة فيها الـ `id` بس (BD-93) |
-| ⬜  | الـ scrub  | مطابقة بطول صفر وقت التشغيل | `ScrubFailedException` |
-| ⬜  | الـ scrub  | `normalization` بترتيب غلط أو `flags` في الملف | فشل التحميل |
-| ⬜  | الـ scrub  | رقم ديفاناجاري داخل نمط تليفون | ما بيتخفيش (known gap، BD-92) |
+| 🟩  | العقد      | PII parity                                                                        | نفس `cases.json` على .NET وPython بنتايج متطابقة                                    |
+| 🟩  | الـ scrub  | تداخل جزئي، كلي، سلسلة (A↔B↔C)، تعادل كامل | span واحد وplaceholder أول مطابقة (BD-90) |
+| 🟩  | الـ scrub  | مطابقتين متجاورتين من غير تشارك | placeholders منفصلة |
+| 🟩  | الـ scrub  | تشكيل وتطويل جوه الـ span وبعد آخر حرف مطابق | الأول بيتشال والتاني بيفضل |
+| 🟩  | الـ scrub  | pattern بيطابق نص فاضي في `patterns.json` | فشل التحميل برسالة فيها الـ `id` بس (BD-93) |
+| 🟩  | الـ scrub  | مطابقة بطول صفر وقت التشغيل | `ScrubFailedException` |
+| 🟩  | الـ scrub  | `normalization` بترتيب غلط أو `flags` في الملف | فشل التحميل |
+| 🟩  | الـ scrub  | رقم ديفاناجاري داخل نمط تليفون | ما بيتخفيش (known gap، BD-92) |
 
 ### الاختبارات الآلية المقترحة
 
 - ⬜ **Unit Tests** (xUnit): انتقالات الحالة، `AiResultValidator`، خريطة أخطاء الـ AI، حساب HMAC، مصفوفة `Permissions`، المصالحة الحسابية للاتجاهات، منع تسجيل المحتوى. (جزئيًا: بحسب ما اتعمل)
 - ⬜ **Integration Tests** (`Testcontainers.MsSql` + WireMock): الـ claim المتزامن، الاسترداد، معاملة الإكمال، سباق الإلغاء/الحذف، البلاغات والمسارات الداخلية، حذف الحساب، صلاحيات SQL، مصفوفة الصلاحيات. (جزئيًا: بحسب ما اتعمل)
-- ⬜ **Contract Tests**: JSON Schema لرد الـ AI، OpenAPI snapshot، PII parity.
+- 🟩 **Contract Tests**: JSON Schema لرد الـ AI، OpenAPI snapshot، PII parity.
 - ⬜ **E2E** (سكربت): تسجيل ← فحص ← polling ← بلاغ ← مراجعة ← outcome ← اتجاهات.
 
 ### بوابات الـ CI (Backend 2)
@@ -1459,7 +1459,7 @@ docker compose --profile ai --profile pipelines up
 - 🟩 `dotnet build` + كل الاختبارات.
 - 🟩 تطبيق الـ migrations على SQL Server فاضي. (بتتغطى باختبار)
 - ⬜ OpenAPI snapshot diff.
-- ⬜ PII parity (.NET vs Python على `cases.json`) عبر `pii-cases --json` (BD-91).
+- 🟩 PII parity (.NET vs Python على `cases.json`) عبر `pii-cases --json` (BD-91).
 - ⬜ `verify-manifests --manifests-only` (من DE) + وجود digest `verify-data` في Git.
 - 🟩 `dotnet list package --vulnerable`.
 - 🟩 فحص أسرار (لا مفاتيح في Git).
