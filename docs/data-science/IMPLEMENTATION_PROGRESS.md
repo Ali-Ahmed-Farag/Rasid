@@ -1712,3 +1712,36 @@ General writer failure behavior remains OQ-19.
 Do not treat EvidenceInsufficient as a new public service error.
 No shared schema or public response fields were changed.
 DS-T-012 remains In progress.
+
+## 2026-12-21 Dedicated Data Science CI
+
+### Implemented
+
+- Independent Data Science CI workflow and ds-build-test job.
+- Git-native relevant-path detection.
+- Full offline checks on main pushes and manual dispatch.
+- Locked Docker test runner with shared DE PII integration.
+- Existing Backend and DE workflows preserved.
+
+### Verified evidence
+
+- Local DS tests: 516/516 passed.
+- Offline failure-detection checks: 3/3 passed.
+- Shared PII v1.0.0: 40/40 passed.
+- PR #97: all four checks passed.
+- Main CI: passed in 51 seconds.
+
+Implementation commit: a4869a5.
+Merge commit: 8a529ba.
+PR workflow run: 50892747574.
+Main workflow run: 50893315343.
+
+### Acceptance and limitations
+
+Dedicated CI implementation and hosted execution are complete.
+DS-T-020 remains In progress pending full acceptance review.
+Shared PII compatibility does not prove production H-01 enforcement
+or .NET parity.
+
+No branch protection, required-check or CODEOWNERS changes.
+No existing DS task is closed by this checkpoint.
