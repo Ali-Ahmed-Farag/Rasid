@@ -105,7 +105,7 @@ rasid/backend/
 │   │   │   ├── ⬜ TrendHmacOptions.cs
 │   │   │   ├── ⬜ RateLimitOptions.cs
 │   │   │   ├── ⬜ FcmOptions.cs
-│   │   │   ├── ⬜ PiiOptions.cs
+│   │   │   ├── 🟩 PiiOptions.cs
 │   │   │   ├── ⬜ InternalAuthOptions.cs
 │   │   │   ├── ⬜ CorsOptions.cs
 │   │   │   └── 🟩 SeedOptions.cs
@@ -126,8 +126,8 @@ rasid/backend/
 │   │   │   ├── 🟩 IAiResultValidator.cs
 │   │   │   ├── 🟩 IImageInspector.cs
 │   │   │   ├── 🟩 ITempFileStore.cs
-│   │   │   ├── ⬜ IScrubber.cs
-│   │   │   ├── ⬜ IPiiPatternsProvider.cs
+│   │   │   ├── 🟩 IScrubber.cs   # + ScrubResult(Text, PatternsVersion)
+│   │   │   ├── 🟩 IPiiPatternsProvider.cs   # IsLoaded + PatternsVersion بس (من غير Regex في Application)
 │   │   │   ├── ⬜ IDomainExtractor.cs
 │   │   │   ├── ⬜ IDedupKeyService.cs
 │   │   │   ├── ⬜ IReportService.cs
@@ -274,9 +274,11 @@ rasid/backend/
 │   │   │   ├── 🟩 ImageInspector.cs   # magic bytes + header (BD-40/41)
 │   │   │   └── 🟩 TempFileStore.cs   # api-tmp بأسماء GUID
 │   │   ├── Pii/
-│   │   │   ├── ⬜ Scrubber.cs   # NonBacktracking + offset map + دمج المطابقات (BD-90، قسم 12.1)
-│   │   │   ├── ⬜ TextNormalizer.cs   # digits_to_ascii ثم strip_diacritics ثم strip_tatweel بالترتيب ده (BD-92)
-│   │   │   └── ⬜ PiiPatternsProvider.cs   # تحميل patterns.json وفحص الإصدار
+│   │   │   ├── 🟩 Scrubber.cs   # NonBacktracking + offset map + دمج المطابقات (BD-90، قسم 12.1)
+│   │   │   ├── 🟩 TextNormalizer.cs   # digits_to_ascii ثم strip_diacritics ثم strip_tatweel بالترتيب ده (BD-92)
+│   │   │   ├── 🟩 PiiPatternsProvider.cs   # تحميل patterns.json وفحص الإصدار (صارم، Q3)
+│   │   │   ├── 🟩 PiiPatternDefinition.cs   # اتبنت ومش مكتوبة في الأصل (G5-P2)
+│   │   │   └── 🟩 PiiRegexDialect.cs   # رفض الميزات الممنوعة، يرجّع تصنيف بس (D14، اتبنت ومش مكتوبة في الأصل)
 │   │   ├── Push/
 │   │   │   └── ⬜ FcmPushSender.cs   # FirebaseAdmin (BD-81)
 │   │   └── 🟩 DependencyInjection.cs
@@ -345,7 +347,7 @@ rasid/backend/
     │   ├── ⬜ TrendsReconciliationTests.cs
     │   └── ⬜ LogsContainNoContentTests.cs
     ├── ⬜ Rasid.Contract.Tests/
-    │   ├── ⬜ PiiParityTests.cs   # نفس cases.json على .NET وPython
+    │   ├── 🟩 PiiParityTests.cs   # نفس cases.json على .NET وPython (البوابة في backend-ci.yml)
     │   ├── ⬜ AiResponseSchemaTests.cs
     │   └── ⬜ OpenApiSnapshotTests.cs
     ├── 🟩 Rasid.Infrastructure.Tests/   # اتبنت ومش مكتوبة في الأصل
@@ -381,7 +383,7 @@ rasid/backend/
 - ⬜ **0. الأساس** (`BE-T-001..005`) — اجتماع الحسم، هيكل المستودع و`.env.example`، هيكل الحل + Swagger فاضي + الأخطاء الموحدة، **AI stub**، ملف الأمثلة
 - ⬜ **1. الشريحة الأساسية** (`BE-T-010..016`) — Entities وأول Migrations، Auth، Scans للنص والرابط، `ScanWorker` (claim/lease/retry/deadline)، `AiGateway` على الـ stub، معاملة الإكمال، الإلغاء ← **نقطة تسليم M1:** الفرونت وFlutter يسجلوا ويفحصوا ويشوفوا نتيجة (من الـ stub)
 - ⬜ **2. الصور والـ AI الحقيقي** (`BE-T-020..024`) — جداول الاتجاهات والـ Ledger وlogin الـ pipelines وRCSI، `POST /api/scans/image`، worker الصور والـ scavenger، دمج `rasid-ai` الحقيقي، rate limiting والكاش
-- ⬜ **3. البلاغات والـ DE** (`BE-T-030..034`) — `IScrubber` وparity، البلاغات، مراجعة الإدارة، المسارات الداخلية، حذف بيانات المستخدم
+- ⬜ **3. البلاغات والـ DE** (`BE-T-030..034`) — **G5 خلص (BE-T-030، ما عدا الضمانة P6):** `IScrubber` وparity، البلاغات، مراجعة الإدارة، المسارات الداخلية، حذف بيانات المستخدم
 - ⬜ **4. الاتجاهات والإدارة والتنبيهات** (`BE-T-040..043`) — `trends`، المستخدمين والتدقيق، تقرير الجودة، التنبيهات + FCM
 - ⬜ **5. تحصين وتشغيل** (`BE-T-050..054`) — بوابات CI، سيناريوهات الاختبار الإلزامية، Compose الكامل وrunbook، قياس latency والذاكرة، مراجعة أمان
 
@@ -416,6 +418,23 @@ rasid/backend/
 - 🟩 **D9:** أي تعارض بين الامتداد أو `Content-Type` والـ magic bytes، أو `Content-Type` ناقص ← `415`.
 - 🟩 **D10:** تحقق ← ملف مؤقت ← معاملة `Scans` + `ScanJobs` ← `202`، ولو المعاملة فشلت الملف بيتمسح.
 - 🟩 **D11:** `Rasid.AiStub` بيختار رد الصورة من علامة `stub:<keyword>` جوه الـ bytes.
+
+---
+
+## 3.1) قرارات G5 — الخصوصية (PII scrub)
+
+- 🟩 **D12 أ:** اختبارات الـ PII بتقرا `patterns.json` و`cases.json` من مكانهم الأصلي في الريبو (بالصعود من مجلد الاختبار)، بدون نسخ. المسار مؤقت (`data-engineering/contracts/pii/`، بيتحسم مع TD-AI-02).
+- 🟩 **D13 أ:** Production يرفض يبدأ لو الـ patterns ناقصة أو غير صالحة. باقي البيئات تبدأ، وأي `Scrub` يرمي `ScrubFailedException` (fail-closed).
+- 🟩 **D14 أ:** pattern بميزة ممنوعة في `NonBacktracking` = فشل تحميل برسالة فيها الـ `id` وتصنيف بس (من غير نص الـ regex)، ولا نعدّل الـ pattern من عندنا (`CHG` لـ DE).
+- 🟩 **D15:** سياسة تداخل المطابقات = BD-90 (دمج متعدّي، placeholder أول مطابقة، حدود الـ span على الأصل، zero-length ممنوع).
+- 🟩 **Q1:** `offset map` = `int[]` بطول `Text.Length + 1` على مستوى UTF-16. **Q2:** `patternIds` في `cases.json` = metadata بس. **Q3:** تحميل صارم (مفاتيح غريبة، ids مكررة، replacement خارج القايمة، `normalization` بنفس الترتيب = رفض).
+- 🟩 **Q5 ب / Q6 أ:** الفحص في `PiiStartupExtensions.ValidatePiiPatterns()` قبل الـ migrations، والـ provider بيحمّل في الـ constructor (singleton).
+- 🟩 **Q9 ب / Q10 أ / Q11 أ:** بوابة الـ parity في `backend-ci.yml` (مفيش Backend 2): `PiiParityTests` بيكتب نتايج .NET، وخطوة Python بتقارن `actual` حرفيًا، وأي تعديل في `data-engineering/contracts/pii/` أو `data-engineering/pii/` بيشغّل الـ CI.
+- 🟩 **Q12 أ:** لوج البدء = `patternsVersion` (أو `errorCode` لو فشل)، من غير أي regex أو محتوى.
+- ⬜ **قيد UTF-16 (معلّق مع DE):** الـ quantifiers المحدودة بتعدّ UTF-16 units في .NET وcode points في Python. اتفقنا على توحيد UTF-16، والتنفيذ في P6.
+- ⬜ **Partial Redaction Guard (P6):** على الـ merged span، لو أول حرف بعده في النص المطبّع مش فاصل معتمد (space/tab/NBSP/newline/`، . ; : ! ؟ , ?`/نهاية النص) = `ScrubFailedException`. النطاق 7 patterns: `token_labeled` `password_labeled` `session_labeled` `secret_labeled` `id_labeled` `account_labeled` `card_labeled`. المستثنى: `address_labeled` (بعد توسيعها لـ `[^\n]*`) و`email` و`phone_*` و`token_jwt`. حالات الفشل في Python unit tests وفي .NET، مش في `cases.json`.
+- 🟩 **النقل لـ G7:** `DedupKeyService` و`DomainExtractor` (بيتستخدموا في معاملة الإكمال مع الـ Ledger والـ facts، وPSL مرتبط بـ X-11).
+- **الحالة الرسمية:** `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد.
 
 ---
 
@@ -830,7 +849,7 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `SaveAsync(stream)` ← مرجع GUID في `RASID_TEMP_DIR`
 - 🟩 `OpenRead(ref)` / `DeleteAsync(ref)` / `ListOrphansAsync()`
 
-#### ⬜ `IScrubber` / `IPiiPatternsProvider` — Infrastructure
+#### 🟩 `IScrubber` / `IPiiPatternsProvider` — Infrastructure (G5، ما عدا Partial Redaction Guard في P6)
 
 - ⬜ `Scrub(text)` ← `{ Text, PatternsVersion }`: تطبيع للكشف فقط ثم استبدال على النص الأصلي بـ offset map. أي خطأ ← `ScrubFailedException` (fail-closed).
   - ⬜ التطبيع بالترتيب `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. الأرقام المدعومة: ASCII وعربية-هندية وفارسية فقط (BD-92).
