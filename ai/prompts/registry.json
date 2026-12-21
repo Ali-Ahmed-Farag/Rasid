@@ -10,6 +10,11 @@
       "version": "message-analyzer-v2",
       "path": "message-analyzer/v2.txt",
       "sha256": "04a0a1a5d68d58b50613af9f4e1018885be0a27c16be003203eac5e917df6f90"
+    },
+    {
+      "version": "verdict-writer-v1",
+      "path": "verdict-writer/v1.txt",
+      "sha256": "c004e834b05deb62147062e352b71df4bf1def462887f3c3c998eae41c50fb7b"
     }
   ]
 }

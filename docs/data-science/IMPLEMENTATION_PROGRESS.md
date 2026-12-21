@@ -1745,3 +1745,85 @@ or .NET parity.
 
 No branch protection, required-check or CODEOWNERS changes.
 No existing DS task is closed by this checkpoint.
+
+## 2026-12-21 DS-T-012 offline writer integration
+
+### Implemented scope
+
+- Registered verdict-writer-v1 draft prompt with SHA-256 verification.
+- Verified prompt version and file-path binding.
+- Separated trusted instructions from untrusted input and evidence.
+- Integrated verdict generation with the existing LLM adapter.
+- Reused the existing PII gate and local link-redaction mechanism.
+- Scrubbed input and evidence before token counting and provider calls.
+- Excluded source metadata from the model prompt.
+- Rejected generated summaries and reasons requiring PII redaction.
+- Preserved fail-closed behavior when the scrubber fails.
+- Bound generated evidence references to the original ordered snapshot.
+- Integrated explicit reason-support and evidence-sufficiency callbacks.
+- Assembled accepted verdicts through the existing response contract.
+- Accepted explicit Unsure results with a null category.
+- Rejected unsupported non-Unsure verdicts.
+- Preserved provider errors instead of fabricating Unsure responses.
+- Reused shared token accounting and bounded retry behavior.
+- Enforced deadline checks across generation and final assembly.
+
+### Internal modules
+
+| Module | Responsibility |
+|---|---|
+| writer_prompt.py | Verified prompt loading, rendering and client wrapper |
+| writer_privacy.py | Writer input and output privacy checks |
+| verdict_writer.py | Gated generation and policy-controlled response assembly |
+
+### Verified evidence
+
+Base revision: 58f081555906d5b701ae65a138db68afbaa51705.
+
+The locked Codespaces Docker CI runner completed successfully.
+
+| Verification | Result |
+|---|---|
+| Python runtime | 3.11.18 |
+| Dependency consistency | PASS |
+| Previous regression suite | 516/516 |
+| New verdict writer tests | 26/26 |
+| New writer prompt tests | 11/11 |
+| Full regression suite | 553/553 |
+| Offline failure-detection checks | 3/3 |
+| Shared PII v1.0.0 cases | 40/40 |
+
+This checkpoint adds 37 test methods to the preceding 516-test suite.
+
+Test image:
+sha256:f56c7136a05c9ca846e8e53322d4ca6ddd7ec856f6fa67c0ca8b6964af30f6f5
+
+The existing Starlette deprecation warning does not fail the suite.
+No dependency changes were introduced to address that warning.
+
+### Remaining acceptance and limitations
+
+This checkpoint supersedes earlier statements that no writer prompt
+or provider-call integration exists. Both now exist as offline components.
+
+- Provider execution is verified using fictional offline test clients.
+- No production LLM provider or model has been selected.
+- Prompt separation does not establish resistance to all prompt injections.
+- Privacy checks do not establish complete PII detection.
+- Shared PII verification covers v1.0.0, not v1.1.0.
+- Shared PII case parity does not establish production H-01 enforcement.
+- Support and sufficiency callbacks remain trusted injected policies.
+- Production semantic support and summary verification remain outstanding.
+- Egyptian Arabic output quality requires evaluation.
+- Confidence calibration and production thresholds remain unresolved.
+- Explicit Unsure is supported; automatic abstention is not implemented.
+- Synchronous callbacks cannot be interrupted by deadline checks.
+- Late successful results are rejected after deadline expiration.
+- Full orchestrator, HTTP and Backend Completed integration remain pending.
+- General writer failure behavior remains subject to OQ-19.
+
+No public API fields, shared schemas or public error codes were changed.
+EvidenceInsufficient remains an internal exception.
+
+DS-T-012 remains In progress.
+This checkpoint is not production activation or full task acceptance.
