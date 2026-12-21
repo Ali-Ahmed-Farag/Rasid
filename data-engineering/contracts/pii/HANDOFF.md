@@ -28,7 +28,7 @@
 
 ## 2. Patterns version and schema
 
-- `patternsVersion`: **`1.0.0`**
+- `patternsVersion`: **`1.1.0`** (2026-12-21; `1.0.0` is the merged historical version). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
 - `normalization`: exactly `["digits_to_ascii", "strip_diacritics", "strip_tatweel"]` — in that order, no other steps.
 - 13 patterns; each pattern object has **only** `id`, `regex`, `replacement`. **There is no `flags` field.**
 - Loader is strict: unknown/missing keys, empty `patterns`, duplicate `id`, non-string `version`, and a `replacement` outside the allow-list all fail the load (exit 2).
@@ -61,6 +61,10 @@
 
 Alef unification is **not** a normalization step; it is done inside each regex with `[اأإآ]`.
 
+**UTF-16 semantics (approved 2026-12-20).** .NET strings are UTF-16 and its bounded quantifiers count **UTF-16 code units**, while Python `re` counts code points. The Python reference therefore detects on a UTF-16 **view** of the normalized text: `normalize.to_utf16_view()` re-encodes every astral character (U+10000..U+10FFFF, e.g. an emoji) as a surrogate pair (2 units). Both halves map back to the same original index, so the offset map is non-decreasing and a span ending mid-pair still maps to the whole original character; the output is always rebuilt from the original text. Example: a `token_labeled` value of 127 `a` + 😀 is 129 code units but 128 code points, so it exceeds the `{7,127}` bound and fails closed in both Python and .NET.
+
+**`address_labeled` (approved 2026-12-20):** the value class is `[^\n]*`, i.e. the address runs to the end of the line (or the end of the text). The previous bounded form `[^\n]{5,70}` could leave part of the address in clear.
+
 ---
 
 ## 5. Overlap policy (BD-90) — exact behaviour implemented
@@ -73,6 +77,42 @@ Alef unification is **not** a normalization step; it is done inside each regex w
 6. Map each merged span to original offsets and replace safely in the original input.
 
 Test evidence: `data-engineering/tests/test_engine.py` covers same-start, equal-length tie-break by pattern order, partial overlap, transitive overlap, contained matches, adjacency, separated matches, and placeholder selection.
+
+## 5.1 Partial Redaction Guard (approved 2026-12-20)
+
+The guard runs on the **merged spans after BD-90**, never on an individual match. After merging, the first character directly after the merged span (on the normalized UTF-16 view, i.e. after diacritic/tatweel removal) is inspected:
+
+- an approved delimiter, or the end of the input → success;
+- any other character → `ScrubFailedException` (Python reference: `ScrubFailedError`; the CLI exits 2 with empty stdout).
+
+**Approved delimiters:** space, tab, NBSP, newline (`\n` and `\r`), `، . ; : ! ؟ , ?`, end of input. Nothing further away is searched.
+
+**Guarded patterns (fixed scope, 7):** `token_labeled`, `password_labeled`, `session_labeled`, `secret_labeled`, `id_labeled`, `account_labeled`, `card_labeled`.
+
+**Exempt:** `address_labeled`, `email`, every `phone_*`, `token_jwt`.
+
+**Merged-span semantics (exactly implemented, corrected 2026-12-21):** every merged span keeps the **set of guarded pattern ids that contributed to it** (`Span.guard_ids`); a contributor is never dropped when another match extends the span, has the same end, or is contained. If the set is non-empty, the character right after the merged span's end is checked once. The error id is the first guard id alphabetically (deterministic).
+
+> **Why the correction:** the first implementation kept only the id of the guarded match that reached the span end, so an extending exempt match cleared it. Review found a real partial disclosure with the shipped patterns: `"token " + "a"*128 + "@x.com" + "_SECRET9"` returned `[TOKEN]_SECRET9` (the token bound cut the value, the email match extended the span, and the tail stayed visible). With the corrected rule the same input fails closed, while the delimiter variant (`… + " _SECRET9"`) still succeeds with `[TOKEN] _SECRET9`.
+
+**Failure scenarios for the .NET tests (the same scenarios are Python unit tests in `data-engineering/tests/test_partial_redaction.py`, not in `cases.json`):**
+
+| Scenario | Input | Result |
+|---|---|---|
+| value over bound | `token ` + 129 `a` | scrub failure |
+| UTF-16 bound differs | `token ` + 127 `a` + 😀 (129 units) | scrub failure |
+| ID over 20 digits | `id 123456789012345678901` | scrub failure |
+| card over 19 digits | `card ` + 20 `4` | scrub failure |
+| account over 34 chars | `account ` + 35 `A` | scrub failure |
+| non-delimiter after guarded span | `tok123z` (guarded `tok[0-9]{3}`) | scrub failure |
+| guarded match covered by a larger span | `tok123z` with an overlapping exempt match | success, `[TOKEN]` (span ends at end of input) |
+| continuation beyond the merged span | `token ` + 128 `a` + `@x.com` + `_SECRET9` | scrub failure (regression, 2026-12-21) |
+| delimiter after the merged span | same + ` _SECRET9` | success, `[TOKEN] _SECRET9` |
+| every delimiter after a guarded span | `tok123` + delimiter | success |
+| diacritic/tatweel after value | `token abc12345\u064e` | success, `[TOKEN]\u064e` |
+| exempt pattern + non-delimiter | `EM123z` (exempt `email`) | success, `[EMAIL]z` |
+
+`.NET parity requirement:` implement the guard on merged spans with the same scope, exceptions, delimiters and UTF-16 counting, and run the scenarios above in .NET tests.
 
 ---
 
@@ -132,6 +172,10 @@ python -m unittest discover -s data-engineering/tests
 
 **Result of the CLI against the shipped `cases.json` (Python 3.13.14): exit code 0, `total=40 passed=40 failed=0`, `patternsVersion=1.0.0`, stderr empty.**
 
+**Result on 2026-12-21 after the Partial Redaction Guard / UTF-16 / address update (Python 3.11.9): `Ran 222 tests … OK` (0 skipped; 215 before the guard-contributor fix); `pii-cases --json` → exit 0, `total=51 passed=51 failed=0`, `patternsVersion=1.0.0` (unchanged, see Q4), stderr empty; compileall exit 0.** The earlier 180/186-test and 40-case results above are kept as historical records.
+
+**Result on 2026-12-21 for v1.1.0 (final update: `patternsVersion` 1.1.0, Arabic National ID labels; Python 3.11.9): `Ran 229 tests … OK` (0 skipped); `pii-cases --json` → exit 0, `total=56 passed=56 failed=0`, `patternsVersion=1.1.0`, stderr empty; compileall exit 0.**
+
 **Delivery status (2026-12-20):** The Gitleaks secret-scan initially flagged a synthetic test-fixture value in `cases.json` (not a real credential). The fixture value was replaced, the branch history was rewritten while preserving all 10 commits, and the secret-scan then passed. The pre-rewrite history is retained only in the local backup branch `backup/de-t-050-before-gitleaks-fix`, which was not pushed. PR #87 merged into `main` on 2026-12-20 (merge commit `23167d091af76e6014a42be735d8586ccb188e61`; final branch HEAD `67c4e27257e00adb31794f7eb159a9322111f40d`; 17 files added, 0 deletions; `secret-scan` and `backend-build-test` checks passed). Owner-reported: the handoff message was sent on 2026-12-20 to Backend 1, Backend 2, and Data Science via the team group; recipient acknowledgements and technical reviews remain pending (owner-reported, not independently verified by DE).
 
 Measured worst-case scrub times on the development machine (adversarial inputs, 5 s test bound): 10 000 chars without PII 0.20 s; 10 000-char email-shaped input 0.05 s; 10 000 separators after a label < 0.01 s; 5 000 digits 0.06 s. No exponential blow-up: no shipped pattern quantifies a group with an unbounded `*`/`+` (static guard in `test_redos.py`).
@@ -149,9 +193,13 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 3. **Phone numbers containing parentheses or other separators** (`+20 (10) 1234 5678`) are not detected (`phone_parentheses_known_gap`); the contract does not define a phone format, so no separator beyond space/hyphen is guessed.
 4. **Passport/ID values containing letters** are not detected by `id_labeled` — the value class is digits-only `[0-9]{6,20}`. This is a deliberate trade-off: an alphanumeric value would make bare `id` swallow ordinary English words (`identify`, `invalid`, …). Record as an open format assumption.
 5. **Unlabeled PII is not detected** (no category detection without a label for ID/account/card/token/password/session/address). Only email and phone numbers are detected without a label. This is a detection-quality limitation, not a contract violation — **do not read it as complete PII coverage**.
-6. **Address redaction is deliberately over-broad** (`[^\n]{5,70}` after an address label) because `$` is forbidden, so the span cannot be bounded by end-of-line. Over-redaction is accepted; it must not be read as precise address parsing.
+6. **Address redaction is deliberately over-broad** (`[^\n]*` after an address label, i.e. to the end of the line; approved 2026-12-20) because `$` is forbidden. Over-redaction is accepted; it must not be read as precise address parsing.
 7. **Label substring over-redaction** is possible in rare English words (`accountability`, `invalid 123456`). Over-redaction is the safe direction; it is recorded here so it is not mistaken for a bug.
 8. No Luhn check on card numbers; no IBAN checksum; no national-ID format validation — **the authoritative sources define no such validation contract**, so none was invented.
+9. **DS14 (Egyptian National ID, labeled):** fixed in v1.1.0 — `id_labeled` now accepts `الرقم القومي` and `رقم قومي` (with the same supported word separators). The value is redacted fully as `[ID]`, including when a `phone_*` pattern also matches a prefix, and no digit of the value remains in the output. Non-delimiter continuation after the value still fails closed through the guard.
+10. **DS15 (unlabeled National ID):** not detected in v1 and deliberately not added. `29901011234567` currently yields `299[PHONE]`: only `phone_eg_local` matches (the 11-digit tail from `01`), leaving the leading `299` visible. This follows from limitation 5 (no unlabeled ID detection); it is recorded as a known gap, not a contract violation. A labeled ID is fully redacted.
+
+**Enhancement candidates (explicitly excluded from v1, not approved):** parenthesised/dotted phone formats · Unicode email local parts · OTP / Arabic verification codes · CVV / PIN · unlabeled bank-card detection · passport detection · zero-width normalization · multiline OCR handling · indexed placeholders.
 
 **Open questions for the owning tracks (not invented by DE):**
 
@@ -160,6 +208,7 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 | Q1 | What are the **default paths** for `pii-cases --json [--patterns PATH] [--cases PATH]`? Spec v1.2.2 defines none. This reference uses `data-engineering/contracts/pii/{patterns,cases}.json` relative to CWD. | Backend 1 / 2 (contract), DE to re-align once settled |
 | Q2 | What is the **exact semantics of `patternIds`** beyond field existence? The reference treats it as traceability metadata only; `pass` is a literal `actual == expected` per BD-91. Confirm whether Backend 1 must validate that only the listed patterns may fire. | Backend 1 (BD-91 owner) |
 | Q3 | **Load strictness**: this reference rejects unknown/empty keys, empty arrays, duplicate ids, and dangling `patternIds` references. Is that the intended strictness for .NET too, or should unknown keys be tolerated? | Backend 1 |
+| Q4 | **RESOLVED 2026-12-21**: the owner approved `patternsVersion = 1.1.0` for the final v1.1.0 update. Backend must update its pinned expectations (`PiiPatternsProviderTests`, `ScrubberTests` currently assert `"1.0.0"`) in its own track. | Backend 1 (closed for DE) |
 
 ---
 
@@ -177,9 +226,9 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 ### Backend 2 (.NET/Python parity CI, root CI)
 
 - Build the parity gate comparing .NET output with `pii-cases --json` output over `cases.json`.
-- Pin both sides to `patternsVersion 1.0.0` and fail on drift.
+- Pin both sides to `patternsVersion 1.1.0` and fail on drift.
 - Keep the root CI/Compose/.env changes in your own track — DE did not touch them.
-- **Evidence still owed:** CI run showing .NET == Python over all 40 cases. Not provided by DE.
+- **Evidence still owed:** CI run showing .NET == Python over all 56 cases. Not provided by DE.
 
 ### Data Science (`rasid-ai`, H-01)
 

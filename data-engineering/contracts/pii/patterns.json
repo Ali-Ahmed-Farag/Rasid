@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "normalization": [
     "digits_to_ascii",
     "strip_diacritics",
@@ -53,7 +53,7 @@
     },
     {
       "id": "id_labeled",
-      "regex": "(?i)(?:nid|national[ \\t\\u00a0_]+id|passport|id(?:[ \\t\\u00a0_]*(?:number|no))?|الهوية|هوية)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[0-9]{6,20}",
+      "regex": "(?i)(?:nid|national[ \\t\\u00a0_]+id|passport|id(?:[ \\t\\u00a0_]*(?:number|no))?|الهوية|هوية|الرقم[ \\t\\u00a0]+القومي|رقم[ \\t\\u00a0]+قومي)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[0-9]{6,20}",
       "replacement": "[ID]"
     },
     {
@@ -68,7 +68,7 @@
     },
     {
       "id": "address_labeled",
-      "regex": "(?i)(?:address|addr|location|العنوان|عنوان)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[^\\n]{5,70}",
+      "regex": "(?i)(?:address|addr|location|العنوان|عنوان)[ \\t\\u00a0\\u2000-\\u200a\\u202f\\u205f\\u3000:#+=.,;/_@-]*[^\\n]*",
       "replacement": "[ADDRESS]"
     }
   ]

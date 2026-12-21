@@ -325,5 +325,138 @@
     "patternIds": [
       "email"
     ]
+  },
+  {
+    "id": "token_astral_inside_value",
+    "input": "token abc😀defgh12",
+    "expected": "[TOKEN]",
+    "patternIds": [
+      "token_labeled"
+    ]
+  },
+  {
+    "id": "token_value_exact_utf16_max",
+    "input": "token aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "[TOKEN]",
+    "patternIds": [
+      "token_labeled"
+    ]
+  },
+  {
+    "id": "address_to_end_of_line",
+    "input": "address: 5 Main Street, Cairo\nnext line",
+    "expected": "[ADDRESS]\nnext line",
+    "patternIds": [
+      "address_labeled"
+    ]
+  },
+  {
+    "id": "address_long_tail_fully_redacted",
+    "input": "address: Flat 12, 345 Long Street Name, District 5, Cairo, Egypt",
+    "expected": "[ADDRESS]",
+    "patternIds": [
+      "address_labeled"
+    ]
+  },
+  {
+    "id": "address_astral_to_end_of_line",
+    "input": "address: 😀 15 Tahrir",
+    "expected": "[ADDRESS]",
+    "patternIds": [
+      "address_labeled"
+    ]
+  },
+  {
+    "id": "diacritic_after_guarded_value",
+    "input": "secret abc1234567َ",
+    "expected": "[SECRET]َ",
+    "patternIds": [
+      "secret_labeled"
+    ]
+  },
+  {
+    "id": "tatweel_after_guarded_value",
+    "input": "secret abc1234567ـ",
+    "expected": "[SECRET]ـ",
+    "patternIds": [
+      "secret_labeled"
+    ]
+  },
+  {
+    "id": "emoji_before_phone_offsets",
+    "input": "😀 01012345678 ok",
+    "expected": "😀 [PHONE] ok",
+    "patternIds": [
+      "phone_eg_local"
+    ]
+  },
+  {
+    "id": "token_followed_by_nbsp",
+    "input": "token abc123XYZ9 end",
+    "expected": "[TOKEN] end",
+    "patternIds": [
+      "token_labeled"
+    ]
+  },
+  {
+    "id": "id_followed_by_comma",
+    "input": "id 123456, next",
+    "expected": "[ID], next",
+    "patternIds": [
+      "id_labeled"
+    ]
+  },
+  {
+    "id": "id_followed_by_arabic_comma",
+    "input": "id 123456، next",
+    "expected": "[ID]، next",
+    "patternIds": [
+      "id_labeled"
+    ]
+  },
+  {
+    "id": "national_id_arabic_label",
+    "input": "الرقم القومي: 29901011234567",
+    "expected": "[ID]",
+    "patternIds": [
+      "id_labeled",
+      "phone_eg_local"
+    ]
+  },
+  {
+    "id": "national_id_short_arabic_label",
+    "input": "رقم قومي 29901011234567",
+    "expected": "[ID]",
+    "patternIds": [
+      "id_labeled",
+      "phone_eg_local"
+    ]
+  },
+  {
+    "id": "national_id_arabic_label_nbsp",
+    "input": "الرقم القومي: 29901011234567",
+    "expected": "[ID]",
+    "patternIds": [
+      "id_labeled",
+      "phone_eg_local"
+    ]
+  },
+  {
+    "id": "national_id_with_punctuation",
+    "input": "الرقم القومي: 29901011234567, شكرا",
+    "expected": "[ID], شكرا",
+    "patternIds": [
+      "id_labeled",
+      "phone_eg_local"
+    ]
+  },
+  {
+    "id": "national_id_overlaps_phone",
+    "input": "الرقم القومي: 01011234567890",
+    "expected": "[ID]",
+    "patternIds": [
+      "id_labeled",
+      "phone_eg_local"
+    ]
   }
 ]

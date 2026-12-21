@@ -188,9 +188,12 @@ class EveryCasePassesTests(unittest.TestCase):
         self.assertEqual(failures, [])
 
     def test_case_count_matches_coverage_claim(self) -> None:
-        # 40 hand-computed cases; a drop in count means a coverage claim in
-        # HANDOFF.md / task.md is now stale and must be re-verified.
-        self.assertEqual(len(self.cases), 40)
+        # 56 hand-computed cases (40 original, 11 from the 2026-12-20
+        # Partial Redaction Guard / UTF-16 / address update, 5 National ID
+        # cases from the 2026-12-21 v1.1.0 update); a drop in count means a
+        # coverage claim in HANDOFF.md / task.md is now stale and must be
+        # re-verified.
+        self.assertEqual(len(self.cases), 56)
 
     def test_digit_scripts_are_covered(self) -> None:
         blob = "".join(c.input for c in self.cases)
