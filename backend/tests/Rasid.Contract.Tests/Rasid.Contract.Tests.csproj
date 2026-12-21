@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Rasid.Application\Rasid.Application.csproj" />
+    <ProjectReference Include="..\..\src\Rasid.Infrastructure\Rasid.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
