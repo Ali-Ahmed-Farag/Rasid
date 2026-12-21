@@ -43,6 +43,9 @@ public static class DependencyInjection
         services.AddSingleton<PiiPatternsProvider>();
         services.AddSingleton<IPiiPatternsProvider>(provider => provider.GetRequiredService<PiiPatternsProvider>());
 
+        // factory صريحة: الـ Scrubber ليه constructor تاني للاختبارات، فمنسيبش الـ DI يختار.
+        services.AddSingleton<IScrubber>(provider => new Scrubber(provider.GetRequiredService<PiiPatternsProvider>()));
+
         // المهلة بتتحدد لكل نداء (في AiGateway) حسب الوقت المتبقي للـ deadline، فمهلة الـ HttpClient نفسها مفتوحة.
         services.AddHttpClient<IAiGateway, AiGateway>((provider, client) =>
         {
