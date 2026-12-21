@@ -1,0 +1,82 @@
+name: Data Science CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Keep the check visible on every PR.
+# Skip expensive tests only when changes are unrelated to Data Science.
+
+concurrency:
+  group: ds-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ds-build-test:
+    name: ds-build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect relevant changes
+        id: changes
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "ds=true" >> "$GITHUB_OUTPUT"
+            echo "Running all Data Science checks."
+            exit 0
+          fi
+
+          result=0
+          git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- \
+            ai/ \
+            docs/data-science/ \
+            data-engineering/contracts/pii/ \
+            data-engineering/pii/ \
+            data-engineering/pii-cases \
+            .github/workflows/ds-ci.yml || result=$?
+
+          case "$result" in
+            0)
+              echo "ds=false" >> "$GITHUB_OUTPUT"
+              ;;
+            1)
+              echo "ds=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Change detection failed."
+              exit "$result"
+              ;;
+          esac
+
+      - name: Verify Docker availability
+        if: steps.changes.outputs.ds == 'true'
+        run: docker version
+
+      - name: Run locked offline Data Science tests
+        if: steps.changes.outputs.ds == 'true'
+        shell: bash
+        run: bash ai/scripts/run_ci_tests.sh
+
+      - name: Report unrelated changes
+        if: steps.changes.outputs.ds == 'false'
+        run: echo "No relevant Data Science changes. Expensive tests skipped."
