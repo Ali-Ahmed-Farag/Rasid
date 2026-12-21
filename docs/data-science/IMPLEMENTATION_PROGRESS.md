@@ -5,7 +5,7 @@
 Owner: Amr Nabil.
 Service: rasid-ai.
 Task scope: DS-T-001 through DS-T-024.
-Working branch: feat/ds-t-012-verdict-output.
+Working branch: feat/ds-t-013-orchestrator.
 
 The existing Data Science implementation plan defines the tasks,
 dependencies, deliverables and acceptance criteria. This file records
@@ -50,7 +50,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-010 | linkChecker | In progress |
 | DS-T-011 | factResearcher | In progress |
 | DS-T-012 | verdictWriter + Unsure Policy | In progress |
-| DS-T-013 | Orchestrator + Agent Isolation | Not started |
+| DS-T-013 | Orchestrator + Agent Isolation | In progress |
 | DS-T-014 | OCR Module | Not started |
 | DS-T-015 | Baselines | Not started |
 | DS-T-016 | Embedding Retrieval Evaluation | Not started |
@@ -609,15 +609,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-013 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-009..012
 - Original deliverable: orchestrator + failure-path tests
 - Original acceptance criteria: agent failure does not halt path. No persistent state. `agents` reflects statuses. Each path has a test.
 - Original blocking decisions: PD-02/03
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Locked Codespaces Docker runner passed 611 tests in 19.792 seconds without failures, errors or skips. This adds 58 methods. Three failure-detection checks and all 40 shared PII v1.0.0 cases passed.
+- Evidence: ORCHESTRATOR.md records sequential agent coordination, text/link/image paths, short-OCR bypass and offline component integration.
+- Current blockers: PD-02/03 details, Threat Feed evidence conversion, production adapters and routes, real OCR/H-06, semantic policies and Backend integration remain outstanding. OQ-19 and OQ-30 remain unresolved.
+- Git commits: Implementation is on feat/ds-t-013-orchestrator; commit not yet recorded.
 
 ### DS-T-014 acceptance record
 
@@ -1827,3 +1827,19 @@ EvidenceInsufficient remains an internal exception.
 
 DS-T-012 remains In progress.
 This checkpoint is not production activation or full task acceptance.
+
+## 2026-12-22 DS-T-013 offline orchestration
+
+- Base revision ed70d63377573996e9a41058cef95a856460ff2f.
+- Added request-local sequential coordination and text/link/image paths.
+- Preserved ordinary failure isolation and raised fatal-error propagation.
+- Added contract validation and exact final agent-status checks.
+- Added short-OCR bypass and internal OCR response capping.
+- Locked Linux suite passed 611 tests in 19.792 seconds.
+- Added 58 methods to the previous 553-test suite.
+- Three failure-detection checks and 40 shared PII v1.0.0 cases passed.
+- Documentation was added after the successful implementation run.
+- ORCHESTRATOR.md records test substitutes and remaining acceptance.
+- Threat Feed evidence conversion and production integration remain open.
+- Sequential execution is an offline choice; PD-02/03 remain unresolved.
+- DS-T-013 remains In progress.
