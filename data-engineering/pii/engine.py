@@ -12,18 +12,49 @@ Contract (Master Spec v1.2.2):
   with it and anything after the last matched char is preserved.
 - BD-93: a zero-length match at runtime raises ScrubFailedError (fail
   closed), never a silent skip.
+- Partial Redaction Guard (DE-T-050, approved 2026-12-20): after the BD-90
+  merge, a span produced by one of GUARDED_PATTERN_IDS must be followed by
+  an approved delimiter or the end of the text; otherwise a scrub failure
+  is raised instead of emitting a span that leaves part of the sensitive
+  value in clear.
+- UTF-16 semantics: detection runs on the UTF-16 code-unit view of the
+  normalized text (.NET string semantics), while the output is rebuilt from
+  the original text through the offset map.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .loader import Pattern, PatternSet
-from .normalize import normalize_with_map
+from .normalize import normalize_with_map, to_utf16_view
+
+# Partial Redaction Guard scope (fixed by the approved decision).
+GUARDED_PATTERN_IDS: frozenset[str] = frozenset(
+    {
+        "token_labeled",
+        "password_labeled",
+        "session_labeled",
+        "secret_labeled",
+        "id_labeled",
+        "account_labeled",
+        "card_labeled",
+    }
+)
+
+# Approved delimiters after a guarded span (plus end of input).
+# "Newline" covers both "\n" and "\r" (CRLF line endings).
+ALLOWED_DELIMITERS: frozenset[str] = frozenset(
+    " \t\u00a0\n\r\u060c.;:!\u061f,?"
+)
 
 
 class ScrubFailedError(Exception):
-    """Runtime zero-length match (BD-93 equivalent of ScrubFailedException)."""
+    """Fail-closed scrub failure (equivalent of ScrubFailedException).
+
+    Raised for a runtime zero-length match (BD-93) or a Partial Redaction
+    Guard failure (a guarded merged span followed by a non-delimiter).
+    """
 
     def __init__(self, pattern_id: str) -> None:
         self.pattern_id = pattern_id
@@ -59,37 +90,75 @@ class Span:
     start: int          # normalized start
     end: int            # normalized end (exclusive)
     replacement: str
+    # Guard bookkeeping: every guarded pattern id that contributed a match to
+    # this merged span. It is never dropped when another match extends the
+    # span (review 2026-12-21: a lost contributor hid a partial disclosure).
+    # compare=False keeps the historical Span(a, b, repl) equality.
+    guard_ids: frozenset[str] = field(default_factory=frozenset, compare=False)
 
 
 def merge_matches(matches: list[RawMatch]) -> list[Span]:
     """BD-90 merge: intersecting spans combine transitively; adjacent stay apart."""
     spans: list[Span] = []
     for m in matches:
+        guarded = (
+            frozenset({m.pattern_id})
+            if m.pattern_id in GUARDED_PATTERN_IDS
+            else frozenset()
+        )
         if spans and m.start < spans[-1].end:  # shares >= 1 character
             prev = spans[-1]
-            if m.end > prev.end:
-                spans[-1] = Span(prev.start, m.end, prev.replacement)
-            # else: keep the first placeholder / span (already recorded)
+            # Whether m extends, equals or sits inside prev.end, its guarded
+            # identity must be kept: never lose a guarded contributor.
+            spans[-1] = Span(
+                prev.start,
+                max(prev.end, m.end),
+                prev.replacement,
+                prev.guard_ids | guarded,
+            )
         else:
-            spans.append(Span(m.start, m.end, m.replacement))
+            spans.append(Span(m.start, m.end, m.replacement, guarded))
     return spans
 
 
+def check_no_partial_redaction(span: Span, text: str) -> None:
+    """Partial Redaction Guard on one merged span.
+
+    If any guarded pattern contributed to the span, the character immediately
+    after the span's end (on the normalized UTF-16 view) must be an approved
+    delimiter or the end of the text. Anything else means a sensitive value
+    could continue past the redaction, so the scrub fails closed. The error
+    id is the first guard id alphabetically (deterministic).
+    """
+    if not span.guard_ids:
+        return
+    if span.end < len(text) and text[span.end] not in ALLOWED_DELIMITERS:
+        raise ScrubFailedError(sorted(span.guard_ids)[0])
+
+
 def map_span_to_original(span: Span, origins: list[int]) -> tuple[int, int]:
-    """BD-90(5): original span = first matched char .. last matched char + 1."""
+    """BD-90(5): original span = first matched char .. last matched char + 1.
+
+    `origins` is non-decreasing (two UTF-16 units can share one astral
+    original character), so a span ending mid surrogate pair still maps to
+    the whole original character.
+    """
     return origins[span.start], origins[span.end - 1] + 1
 
 
 def scrub(text: str, pattern_set: PatternSet) -> str:
     """Redact `text`; returns the original text with spans replaced."""
     normalized, origins = normalize_with_map(text)
-    matches = find_raw_matches(normalized, pattern_set.patterns)
+    # .NET semantics for bounded quantifiers: count UTF-16 code units.
+    view, view_origins = to_utf16_view(normalized, origins)
+    matches = find_raw_matches(view, pattern_set.patterns)
     spans = merge_matches(matches)
     out: list[str] = []
     cursor = 0
     for span in spans:
-        orig_start, orig_end = map_span_to_original(span, origins)
-        if orig_start < cursor:  # defensive: origins are strictly increasing
+        check_no_partial_redaction(span, view)
+        orig_start, orig_end = map_span_to_original(span, view_origins)
+        if orig_start < cursor:  # defensive: origins are non-decreasing
             raise ScrubFailedError("span_overlap")
         out.append(text[cursor:orig_start])
         out.append(span.replacement)

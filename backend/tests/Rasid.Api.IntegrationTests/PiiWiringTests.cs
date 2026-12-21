@@ -39,7 +39,7 @@ public class PiiWiringTests
         var events = StartupEvents(PiiTestPaths.PatternsPath);
 
         var loaded = events.Single(e => e.RenderMessage().Contains("PII patterns loaded"));
-        ((ScalarValue)loaded.Properties["PatternsVersion"]).Value.Should().Be("1.0.0");
+        ((ScalarValue)loaded.Properties["PatternsVersion"]).Value.Should().Be("1.1.0");
 
         foreach (var key in loaded.Properties.Keys)
         {

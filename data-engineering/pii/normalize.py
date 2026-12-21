@@ -104,3 +104,33 @@ def normalize_with_map(
             current = "".join(chars)
             origins = kept
     return current, origins
+
+
+def to_utf16_view(text: str, origins: list[int]) -> tuple[str, list[int]]:
+    """Re-encode `text` as UTF-16 code units (.NET string semantics).
+
+    .NET strings are UTF-16 and its bounded quantifiers count code units, so
+    an astral character (U+10000..U+10FFFF, e.g. an emoji) counts as 2 there
+    but as 1 code point in Python `re`. Running the patterns over this view
+    reproduces .NET's counting in the Python reference.
+
+    Both halves of a surrogate pair map back to the same original index, so
+    the returned origins list is non-decreasing (equal only for a pair) and
+    mapping a span back to original offsets still returns the whole astral
+    character. The view is for detection only; output is rebuilt from the
+    original text.
+    """
+    chars: list[str] = []
+    units: list[int] = []
+    for ch, origin in zip(text, origins):
+        cp = ord(ch)
+        if cp > 0xFFFF:
+            cp -= 0x10000
+            chars.append(chr(0xD800 + (cp >> 10)))   # high surrogate
+            chars.append(chr(0xDC00 + (cp & 0x3FF)))  # low surrogate
+            units.append(origin)
+            units.append(origin)
+        else:
+            chars.append(ch)
+            units.append(origin)
+    return "".join(chars), units
