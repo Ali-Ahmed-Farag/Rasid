@@ -21,7 +21,7 @@ public sealed class PiiPatternsProvider : IPiiPatternsProvider
         "[EMAIL]", "[PHONE]", "[ID]", "[ACCOUNT]", "[CARD]", "[ADDRESS]", "[TOKEN]", "[SECRET]",
     };
 
-    private static readonly Regex IdFormat = new("^[A-Za-z0-9_.-]{1,64}$", RegexOptions.CultureInvariant);
+    private static readonly Regex IdFormat = new("^[A-Za-z0-9_.-]{1,64}$", RegexOptions.NonBacktracking | RegexOptions.CultureInvariant);
 
     public PiiPatternsProvider(IOptions<PiiOptions> options)
     {
