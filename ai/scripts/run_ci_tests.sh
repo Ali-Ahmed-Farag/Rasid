@@ -24,4 +24,12 @@ printf '\nOffline failure-detection checks\n'
 docker run --rm --network none "$image_id" \
     python -B scripts/verify_ci_failures.py
 
+printf '\nShared DE/DS PII integration\n'
+docker run --rm --network none \
+    --volume "$repo_root/data-engineering:/de:ro" \
+    --env PYTHONPATH=/app:/de \
+    "$image_id" \
+    python -B scripts/verify_shared_pii.py \
+    --contracts /de/contracts/pii
+
 printf '\nAI test runner passed.\n'
