@@ -28,7 +28,7 @@
 
 - DS response supplied 2026-12-22 (authoritative input for the entries below).
 - `docs/data-science/OCR_PII_FINDINGS.md` (origin/main; PR #103 `f605775`).
-- Local re-verification 2026-12-22 on the DE reference (Python 3.11.9, `patternsVersion 1.1.0`), reproducing every DS "Actual" value: all confirmed.
+- Local re-verification 2026-12-22 on the DE reference (Python 3.11.9, `patternsVersion 1.1.0`) recorded the Actual values in this register; DS review identified documented differences (DS-18 reproduction input, DS-16 expected behavior) that are reconciled in this revision. DS confirmed Offline Compatibility, Shared Cases, and Contract Expectations need not be rerun.
 - `data-engineering/contracts/pii/HANDOFF.md` §10 (known gaps); `docs/Rasid-Team-Decisions-Register.md` TD-SP-01 / TD-DS-03.
 - **Required approver for every entry:** `PENDING` — the H-01 / TD-SP-01 authorization for patterns and dispositions is not recorded in the repository.
 
@@ -51,6 +51,8 @@
 | DS-22 | OCR line break in phone | OCR-aware detection or approved preprocessing | Deferred | `PROPOSED` |
 | DS-T-014 | LRM/RLM marks | Shared normalization + parity review | Deferred | `PROPOSED` |
 
+**DS review classification:** 10 findings Fix Required; 4 findings Deferred. DS has agreed to this classification in principle; final DS approval is `PENDING` until these corrections are reviewed.
+
 ## 4. Entries
 
 Common fields for DS-03..DS-22 unless stated otherwise:
@@ -58,8 +60,8 @@ Common fields for DS-03..DS-22 unless stated otherwise:
 - **Required approver:** `PENDING`.
 - **Decision status:** `PROPOSED`.
 - **Contract position:** not required by the v1.1.0 contract unless noted; these are coverage gaps that DS recommends remediating before external processing.
-- **Interim restriction (all entries):** affected content must not reach external LLM/embedding processing until the gap is fixed or an authorized acceptance/policy exists; the H-01 scrub remains mandatory and fail-closed.
-- **Evidence:** DS response 2026-12-22; locally re-verified 2026-12-22 on Python 3.11.9 / `patternsVersion 1.1.0` (actual outputs identical to DS's).
+- **Interim restriction (all entries):** affected content must not reach any External Processing boundary (External LLM, External Embeddings, Fact Check, or any other) until the gap is fixed or an authorized acceptance/policy exists; the H-01 scrub remains mandatory and fail-closed, and successful PII Gate execution alone does not prove complete detection.
+- **Evidence:** DS response 2026-12-22; local re-execution 2026-12-22 on Python 3.11.9 / `patternsVersion 1.1.0`; DS review corrections reconciled in this revision; final DS approval `PENDING`.
 
 ### DS-03 — Parenthesised phone
 - **Reproduction input:** `اتصل على +20 (10) 1234 5678`
@@ -122,21 +124,24 @@ Common fields for DS-03..DS-22 unless stated otherwise:
 - **Actual:** `299[PHONE]` (verified locally) · **Expected:** `[ID]` when reliably identifiable; otherwise block external processing (DS).
 - **DS recommendation:** DE detection and overlap policy with DS.
 - **Proposed disposition:** Deferred pending an approved detection policy. Contract: unlabeled ID detection is not required in v1 (HANDOFF §10 item 5).
-- **Required restrictions:** block external processing of content containing unlabeled long digit sequences until the policy is approved; expanding patterns needs a new approved decision.
+- **Required restrictions:** prevent potentially sensitive numbers from passing to any External Processing boundary (External LLM, External Embeddings, Fact Check, or any other) before Partial Redaction; block content containing unlabeled long digit sequences until the policy is approved; expanding patterns needs a new approved decision.
 
 ### DS-16 — Passport with letter
 - **Reproduction input:** `Passport: A12345678`
-- **Actual:** unchanged (verified locally) · **Expected:** `Passport: [ID]`
+- **Actual:** unchanged (verified locally)
+- **Expected (original DS review):** `[ID]`
+- **Proposed enhanced behavior:** `Passport: [ID]` — distinct from, and not presented as, the original review expectation.
 - **DS recommendation:** DE identifier pattern coverage.
 - **Proposed disposition:** Fix Required. Documented limitation (HANDOFF §10 item 4: letters in ID values).
 - **Required restrictions:** none specific beyond the interim restriction.
 
 ### DS-18 — Unlabeled bank card
-- **Reproduction input:** `4111 1111 1111 1111`
-- **Actual:** unchanged (verified locally) · **Expected:** `[CARD]` when approved detection conditions are met (DS).
+- **Reproduction input (primary, original DS case):** `4111111111111111`
+- **Additional reproduction input:** `4111 1111 1111 1111` (spaced variant; kept as a separate case, not a replacement for the primary case).
+- **Actual:** unchanged for both inputs (verified locally) · **Expected:** `[CARD]` when approved detection conditions are met (DS).
 - **DS recommendation:** payment-card detection policy.
 - **Proposed disposition:** Deferred pending an approved card-detection policy (Luhn and format conditions). Contract: unlabeled card detection is not required in v1.
-- **Required restrictions:** block external processing of content with unlabeled card-like sequences until the policy is approved.
+- **Required restrictions:** block content containing unlabeled payment-card numbers, both contiguous (`4111111111111111`) and separated (`4111 1111 1111 1111`), from every External Processing boundary (External LLM, External Embeddings, Fact Check, or any other) until the policy is approved.
 
 ### DS-21 — Zero-width character inside an Egyptian phone
 - **Reproduction input (DS-supplied, authoritative):** `اتصل على 010​12345678` — embedded character: U+200B (ZERO WIDTH SPACE); Python representation: `اتصل على 010\u200b12345678`.
@@ -150,7 +155,7 @@ Common fields for DS-03..DS-22 unless stated otherwise:
 - **Actual:** unchanged (verified locally) · **Expected:** `OCR: [PHONE]`
 - **DS recommendation:** OCR-aware detection or approved preprocessing.
 - **Proposed disposition:** Deferred pending an approved OCR preprocessing policy (multiline OCR handling is an excluded v1.1.0 enhancement).
-- **Required restrictions:** raw OCR kept separate; no external processing of OCR text with wrapped sensitive values until the policy is approved.
+- **Required restrictions:** prevent sensitive content split across multiple lines from reaching any External Processing boundary (External LLM, External Embeddings, Fact Check, or any other) until the policy is approved; raw OCR kept separate.
 
 ## 5. Separate finding: DS-T-014 (LRM/RLM)
 
@@ -166,15 +171,15 @@ Kept separate from DS-21; any relationship is `PENDING`.
 | `user\u200e@example.com` | Unchanged | `[EMAIL]` |
 | `user\u200f@example.com` | Unchanged | `[EMAIL]` |
 
-- **Production occurrence:** local OCR can produce LRM/RLM in mixed Arabic/English text, but their occurrence specifically inside phone numbers or email addresses in production **has not yet been demonstrated** (DS).
+- **Confirmation and production occurrence:** the issue is confirmed in the Python Reference (the four cases above remain unredacted). Local OCR can produce LRM/RLM in mixed Arabic/English text, but their occurrence specifically inside phone numbers or email addresses in production **has not yet been demonstrated** (DS).
 - **DS recommendation:** coordinate normalization policy with DE and Backend; add shared regression cases; verify Python/.NET parity; preserve raw OCR separately from processing text; verify H-01 before enabling external OCR-derived processing.
 - **Proposed disposition:** Deferred for v1.x (zero-width normalization is an explicitly excluded v1.1.0 enhancement); the policy change needs an approved decision.
 - **Proposed owner(s):** DE (normalization policy) · Backend 1 (parity) · DS (OCR source/H-01) — proposal only.
-- **Required restrictions:** raw OCR preserved separately and never sent to external processing; OCR-derived text with bidi marks must not reach external LLM/embedding calls until the H-01 scrub is verified to remove the PII; fixtures stay synthetic.
+- **Required restrictions:** keep affected content local until safe processing is demonstrated and approved; raw OCR preserved separately and never sent to external processing; OCR-derived text with bidi marks must not reach any External Processing boundary (External LLM, External Embeddings, Fact Check, or any other) until the H-01 scrub is verified to remove the PII; fixtures stay synthetic.
 - **Required approver:** `PENDING`.
 - **Evidence:** `docs/data-science/OCR_PII_FINDINGS.md`; PR #103; local re-verification above.
 - **Decision status:** `PROPOSED`.
-- **Review needed:** DE + DS + Backend review of the shared normalization policy and Python/.NET parity.
+- **Review needed (follow-up):** normalization policy and Python/.NET parity review by DE + DS + Backend; `PENDING`.
 
 ## 6. Unresolved approvals
 
@@ -182,9 +187,11 @@ Kept separate from DS-21; any relationship is `PENDING`.
 - The H-01 / TD-SP-01 pattern-and-disposition authorization: `PENDING`.
 - Production H-01 and Runtime Integration acceptance: `PENDING` (outside this register's authority).
 - DS-T-014 production occurrence evidence: `PENDING`.
+- Final DS approval of the register classification and corrections: `PENDING`.
 
 ## 7. Verification
 
-- All 13 DS "Actual" values and the 4 DS-T-014 cases re-executed locally on Python 3.11.9 / `patternsVersion 1.1.0`: identical to DS's report.
-- No `Accepted Risk`, `APPROVED`, `IMPLEMENTED`, or `VERIFIED` status recorded.
-- No source code, `patterns.json`, `cases.json`, or shared contract modified; no commit/push/merge/PR.
+- 14 findings present: 10 Fix Required, 4 Deferred (DS agreed to this classification in principle; final DS approval `PENDING`).
+- Local re-execution on Python 3.11.9 / `patternsVersion 1.1.0` is recorded in the entries; DS review identified documented differences (DS-18 reproduction input, DS-16 expected behavior) that are reconciled here. Offline Compatibility, Shared Cases, and Contract Expectations were not rerun, per DS confirmation.
+- No `Accepted Risk`, `APPROVED`, `IMPLEMENTED`, or `VERIFIED` status recorded; no disposition is finally approved.
+- No source code, `patterns.json`, `cases.json`, or shared contract modified; no merge; the only shared publication is this documentation review copy in PR #110.
