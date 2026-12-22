@@ -136,6 +136,116 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                     b.ToTable("RefreshTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Rasid.Domain.Entities.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AnalysisSnapshotJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("CleanedText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ConsentGiven")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DatasetVersion")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("IngestionState")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid?>("ScanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScanId");
+
+                    b.HasIndex("UserId", "ScanId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Reports_User_Scan")
+                        .HasFilter("[UserId] IS NOT NULL AND [ScanId] IS NOT NULL");
+
+                    b.HasIndex("Status", "IngestionState", "ReviewedAt")
+                        .HasDatabaseName("IX_Reports_Status_Ingestion");
+
+                    b.ToTable("Reports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Reports_Category", "[Category] IS NULL OR [Category] IN (N'Scam', N'Misinformation', N'Normal')");
+
+                            t.HasCheckConstraint("CK_Reports_ConsentGiven", "[ConsentGiven] = 1");
+
+                            t.HasCheckConstraint("CK_Reports_IngestionState", "[IngestionState] IN (N'None', N'Pending', N'Ingested')");
+
+                            t.HasCheckConstraint("CK_Reports_Status", "[Status] IN (N'PendingReview', N'Accepted', N'Rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.ReviewDecision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DecidedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ReviewerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("ReviewDecisions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ReviewDecisions_Decision", "[Decision] IN (N'Accept', N'Reject')");
+                        });
+                });
+
             modelBuilder.Entity("Rasid.Domain.Entities.Scan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -366,6 +476,28 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                     b.HasOne("Rasid.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.Report", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.Scan", null)
+                        .WithMany()
+                        .HasForeignKey("ScanId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Rasid.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.ReviewDecision", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.Report", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
