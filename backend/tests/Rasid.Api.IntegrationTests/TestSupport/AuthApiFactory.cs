@@ -17,6 +17,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
     private readonly string _environment;
     private readonly IReadOnlyDictionary<string, string?> _settings;
 
+    static AuthApiFactory() => TestHostDefaults.DisableConfigReload();
+
     public AuthApiFactory(
         string connectionString,
         string environment = "Development",
