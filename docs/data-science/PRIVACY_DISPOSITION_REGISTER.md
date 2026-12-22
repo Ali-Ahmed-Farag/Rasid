@@ -139,8 +139,8 @@ Common fields for DS-03..DS-22 unless stated otherwise:
 - **Required restrictions:** block external processing of content with unlabeled card-like sequences until the policy is approved.
 
 ### DS-21 — Zero-width character inside an Egyptian phone
-- **Reproduction input:** DS description only: an Egyptian phone containing an embedded zero-width character (exact string not supplied; local probe `01012\u200b345678` → unchanged, verified 2026-12-22).
-- **Actual:** unredacted · **Expected:** `[PHONE]`
+- **Reproduction input (DS-supplied, authoritative):** `اتصل على 010​12345678` — embedded character: U+200B (ZERO WIDTH SPACE); Python representation: `اتصل على 010\u200b12345678`.
+- **Actual:** phone remains unredacted under Python Reference v1.1.0 (DS-supplied evidence). · **Expected:** `اتصل على [PHONE]`
 - **DS recommendation:** shared normalization policy.
 - **Proposed disposition:** Fix Required (normalization policy via a new approved decision). Related to, but **not assumed identical to**, DS-T-014.
 - **Required restrictions:** none specific beyond the interim restriction.
