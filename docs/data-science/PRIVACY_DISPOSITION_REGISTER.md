@@ -1,0 +1,190 @@
+# Privacy Disposition Register (Draft)
+
+> **REVIEW COPY for Data Science review.** This is a tracked review copy of the local-only register `data-engineering/docs/PRIVACY_DISPOSITION_REGISTER.md`; the source register is unchanged and remains local-only.
+>
+> - All dispositions remain **`PROPOSED`** unless explicitly approved.
+> - This document **does not constitute Production H-01 acceptance**.
+> - This document **does not authorize external processing** of affected content.
+
+**Status:** DRAFT / `PROPOSED` — no disposition in this file is approved.
+**Date:** 2026-12-22
+**Owner of this draft:** Data Engineering (document only; dispositions belong to the authorized owners below).
+**Local-only:** excluded from Git via `.git/info/exclude`; not a shared contract or an approval.
+
+## 1. Rules applied
+
+1. Data Science recommendations are **proposals**, not final dispositions; each entry keeps DS's recommendation in its own field.
+2. `Accepted Risk` is never recorded without explicit approval from the authorized owner; nothing here is `APPROVED`, `IMPLEMENTED`, or `VERIFIED`.
+3. The 13 reported items are **not** assumed to be v1.1.0 contract defects; the contract position is stated per entry.
+4. v1.1.0 contract requirements are distinguished from optional privacy-coverage enhancements.
+5. DS-T-014 (LRM/RLM) is kept separate from DS-21; they are **not** assumed to be the same issue.
+6. Production H-01 and Runtime Integration acceptance are **not** claimed.
+7. A proposed deferral always carries restrictions; every entry states them.
+8. Unknown owners, approvals, and evidence are `PENDING`; nothing is invented.
+
+**DS overall recommendation (recorded as a recommendation, not a disposition):** DS recommends remediation before external processing of affected content for the phone, email, sensitive-identifier, OTP/PIN/CVV, and Unicode/OCR bypass gaps; some coverage may be deferred only with an approved detection policy and operational restrictions.
+
+## 2. Evidence
+
+- DS response supplied 2026-12-22 (authoritative input for the entries below).
+- `docs/data-science/OCR_PII_FINDINGS.md` (origin/main; PR #103 `f605775`).
+- Local re-verification 2026-12-22 on the DE reference (Python 3.11.9, `patternsVersion 1.1.0`), reproducing every DS "Actual" value: all confirmed.
+- `data-engineering/contracts/pii/HANDOFF.md` §10 (known gaps); `docs/Rasid-Team-Decisions-Register.md` TD-SP-01 / TD-DS-03.
+- **Required approver for every entry:** `PENDING` — the H-01 / TD-SP-01 authorization for patterns and dispositions is not recorded in the repository.
+
+## 3. Summary
+
+| ID | Topic | DS recommendation | Proposed disposition | Status |
+|---|---|---|---|---|
+| DS-03 | Parenthesised phone | DE phone pattern coverage | Fix Required | `PROPOSED` |
+| DS-04 | Hyphenated phone | Additional phone coverage | Fix Required | `PROPOSED` |
+| DS-05 | Dotted phone | Additional phone coverage | Fix Required | `PROPOSED` |
+| DS-07 | Unicode email local part | DE email pattern coverage | Fix Required | `PROPOSED` |
+| DS-08 | OTP | OTP coverage | Fix Required | `PROPOSED` |
+| DS-09 | Arabic verification code | Arabic verification-code coverage | Fix Required | `PROPOSED` |
+| DS-10 | CVV | CVV coverage | Fix Required | `PROPOSED` |
+| DS-11 | PIN | PIN coverage | Fix Required | `PROPOSED` |
+| DS-15 | Unlabeled National ID | DE detection/overlap policy with DS | Deferred | `PROPOSED` |
+| DS-16 | Passport with letter | DE identifier pattern coverage | Fix Required | `PROPOSED` |
+| DS-18 | Unlabeled card | Payment-card detection policy | Deferred | `PROPOSED` |
+| DS-21 | Zero-width in phone | Shared normalization policy | Fix Required | `PROPOSED` |
+| DS-22 | OCR line break in phone | OCR-aware detection or approved preprocessing | Deferred | `PROPOSED` |
+| DS-T-014 | LRM/RLM marks | Shared normalization + parity review | Deferred | `PROPOSED` |
+
+## 4. Entries
+
+Common fields for DS-03..DS-22 unless stated otherwise:
+- **Proposed owner(s):** DE (patterns/normalization artifact) · Backend 1 (parity) · DS (H-01 gate acceptance) — proposal only.
+- **Required approver:** `PENDING`.
+- **Decision status:** `PROPOSED`.
+- **Contract position:** not required by the v1.1.0 contract unless noted; these are coverage gaps that DS recommends remediating before external processing.
+- **Interim restriction (all entries):** affected content must not reach external LLM/embedding processing until the gap is fixed or an authorized acceptance/policy exists; the H-01 scrub remains mandatory and fail-closed.
+- **Evidence:** DS response 2026-12-22; locally re-verified 2026-12-22 on Python 3.11.9 / `patternsVersion 1.1.0` (actual outputs identical to DS's).
+
+### DS-03 — Parenthesised phone
+- **Reproduction input:** `اتصل على +20 (10) 1234 5678`
+- **Actual:** unchanged (verified locally) · **Expected:** `اتصل على [PHONE]`
+- **DS recommendation:** DE phone pattern coverage.
+- **Proposed disposition:** Fix Required (phone format coverage). Documented known gap in HANDOFF §10 item 3.
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-04 — Hyphenated phone
+- **Reproduction input:** `اتصل على 010-1234-5678`
+- **Actual:** unchanged (verified locally) · **Expected:** `اتصل على [PHONE]`
+- **DS recommendation:** additional phone coverage.
+- **Proposed disposition:** Fix Required.
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-05 — Dotted phone
+- **Reproduction input:** `اتصل على 010.1234.5678`
+- **Actual:** unchanged (verified locally) · **Expected:** `اتصل على [PHONE]`
+- **DS recommendation:** additional phone coverage.
+- **Proposed disposition:** Fix Required.
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-07 — Unicode email local part
+- **Reproduction input:** `البريد مستخدم@مثال.com`
+- **Actual:** unchanged (verified locally) · **Expected:** `البريد [EMAIL]`
+- **DS recommendation:** DE email pattern coverage.
+- **Proposed disposition:** Fix Required. Documented known gap in HANDOFF §10 item 2.
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-08 — OTP
+- **Reproduction input:** `كود التحقق OTP: 123456`
+- **Actual:** unchanged (verified locally) · **Expected:** `كود التحقق OTP: [SECRET]`
+- **DS recommendation:** OTP coverage.
+- **Proposed disposition:** Fix Required (`[SECRET]`). Listed as an enhancement candidate in HANDOFF §10.
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-09 — Arabic verification code
+- **Reproduction input:** `رمز التأكيد ١٢٣٤٥٦`
+- **Actual:** unchanged (verified locally) · **Expected:** `رمز التأكيد [SECRET]`
+- **DS recommendation:** Arabic verification-code coverage.
+- **Proposed disposition:** Fix Required (`[SECRET]`).
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-10 — CVV
+- **Reproduction input:** `CVV: 123`
+- **Actual:** unchanged (verified locally) · **Expected:** `CVV: [SECRET]`
+- **DS recommendation:** CVV coverage.
+- **Proposed disposition:** Fix Required (`[SECRET]`).
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-11 — PIN
+- **Reproduction input:** `PIN: 1234`
+- **Actual:** unchanged (verified locally) · **Expected:** `PIN: [SECRET]`
+- **DS recommendation:** PIN coverage.
+- **Proposed disposition:** Fix Required (`[SECRET]`).
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-15 — Unlabeled National ID
+- **Reproduction input:** `29901011234567`
+- **Actual:** `299[PHONE]` (verified locally) · **Expected:** `[ID]` when reliably identifiable; otherwise block external processing (DS).
+- **DS recommendation:** DE detection and overlap policy with DS.
+- **Proposed disposition:** Deferred pending an approved detection policy. Contract: unlabeled ID detection is not required in v1 (HANDOFF §10 item 5).
+- **Required restrictions:** block external processing of content containing unlabeled long digit sequences until the policy is approved; expanding patterns needs a new approved decision.
+
+### DS-16 — Passport with letter
+- **Reproduction input:** `Passport: A12345678`
+- **Actual:** unchanged (verified locally) · **Expected:** `Passport: [ID]`
+- **DS recommendation:** DE identifier pattern coverage.
+- **Proposed disposition:** Fix Required. Documented limitation (HANDOFF §10 item 4: letters in ID values).
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-18 — Unlabeled bank card
+- **Reproduction input:** `4111 1111 1111 1111`
+- **Actual:** unchanged (verified locally) · **Expected:** `[CARD]` when approved detection conditions are met (DS).
+- **DS recommendation:** payment-card detection policy.
+- **Proposed disposition:** Deferred pending an approved card-detection policy (Luhn and format conditions). Contract: unlabeled card detection is not required in v1.
+- **Required restrictions:** block external processing of content with unlabeled card-like sequences until the policy is approved.
+
+### DS-21 — Zero-width character inside an Egyptian phone
+- **Reproduction input:** DS description only: an Egyptian phone containing an embedded zero-width character (exact string not supplied; local probe `01012\u200b345678` → unchanged, verified 2026-12-22).
+- **Actual:** unredacted · **Expected:** `[PHONE]`
+- **DS recommendation:** shared normalization policy.
+- **Proposed disposition:** Fix Required (normalization policy via a new approved decision). Related to, but **not assumed identical to**, DS-T-014.
+- **Required restrictions:** none specific beyond the interim restriction.
+
+### DS-22 — OCR line break inside a phone
+- **Reproduction input:** `OCR: 01012\n345678`
+- **Actual:** unchanged (verified locally) · **Expected:** `OCR: [PHONE]`
+- **DS recommendation:** OCR-aware detection or approved preprocessing.
+- **Proposed disposition:** Deferred pending an approved OCR preprocessing policy (multiline OCR handling is an excluded v1.1.0 enhancement).
+- **Required restrictions:** raw OCR kept separate; no external processing of OCR text with wrapped sensitive values until the policy is approved.
+
+## 5. Separate finding: DS-T-014 (LRM/RLM)
+
+Kept separate from DS-21; any relationship is `PENDING`.
+
+- **Description:** Tesseract can emit U+200E (LRM) / U+200F (RLM) in mixed Arabic/English OCR output; BD-92 normalization does not remove them.
+- **Reproduction inputs and results (verified 2026-12-22 against the Python Reference v1.1.0):**
+
+| Input | Actual | Expected |
+|---|---|---|
+| `01012\u200e345678` | Unchanged | `[PHONE]` |
+| `01012\u200f345678` | Unchanged | `[PHONE]` |
+| `user\u200e@example.com` | Unchanged | `[EMAIL]` |
+| `user\u200f@example.com` | Unchanged | `[EMAIL]` |
+
+- **Production occurrence:** local OCR can produce LRM/RLM in mixed Arabic/English text, but their occurrence specifically inside phone numbers or email addresses in production **has not yet been demonstrated** (DS).
+- **DS recommendation:** coordinate normalization policy with DE and Backend; add shared regression cases; verify Python/.NET parity; preserve raw OCR separately from processing text; verify H-01 before enabling external OCR-derived processing.
+- **Proposed disposition:** Deferred for v1.x (zero-width normalization is an explicitly excluded v1.1.0 enhancement); the policy change needs an approved decision.
+- **Proposed owner(s):** DE (normalization policy) · Backend 1 (parity) · DS (OCR source/H-01) — proposal only.
+- **Required restrictions:** raw OCR preserved separately and never sent to external processing; OCR-derived text with bidi marks must not reach external LLM/embedding calls until the H-01 scrub is verified to remove the PII; fixtures stay synthetic.
+- **Required approver:** `PENDING`.
+- **Evidence:** `docs/data-science/OCR_PII_FINDINGS.md`; PR #103; local re-verification above.
+- **Decision status:** `PROPOSED`.
+- **Review needed:** DE + DS + Backend review of the shared normalization policy and Python/.NET parity.
+
+## 6. Unresolved approvals
+
+- Every disposition above: `PENDING` (no authorized approval recorded).
+- The H-01 / TD-SP-01 pattern-and-disposition authorization: `PENDING`.
+- Production H-01 and Runtime Integration acceptance: `PENDING` (outside this register's authority).
+- DS-T-014 production occurrence evidence: `PENDING`.
+
+## 7. Verification
+
+- All 13 DS "Actual" values and the 4 DS-T-014 cases re-executed locally on Python 3.11.9 / `patternsVersion 1.1.0`: identical to DS's report.
+- No `Accepted Risk`, `APPROVED`, `IMPLEMENTED`, or `VERIFIED` status recorded.
+- No source code, `patterns.json`, `cases.json`, or shared contract modified; no commit/push/merge/PR.
