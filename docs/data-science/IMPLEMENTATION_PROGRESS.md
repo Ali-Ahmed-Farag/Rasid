@@ -51,7 +51,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-011 | factResearcher | In progress |
 | DS-T-012 | verdictWriter + Unsure Policy | In progress |
 | DS-T-013 | Orchestrator + Agent Isolation | In progress |
-| DS-T-014 | OCR Module | Not started |
+| DS-T-014 | OCR Module | In progress |
 | DS-T-015 | Baselines | Not started |
 | DS-T-016 | Embedding Retrieval Evaluation | Not started |
 | DS-T-017 | Evaluation Harness + ModelQualityReport | Not started |
@@ -621,15 +621,15 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-014 acceptance record
 
-- Status: Not started
+- Status: In progress
 - Original dependencies: DS-T-002/003. H-06 values
 - Original deliverable: OCR module + benchmark + H-06 tests
 - Original acceptance criteria: no stored image. limits enforced. `ocrText` passes for scrub. No text logging. benchmark documented.
 - Original blocking decisions: OQ-03/09/41. H-06 OQ-41 resolved initially, engine and limits pending (§6).
-- Tests: Not run for this task. No acceptance evidence recorded.
-- Evidence: No implementation evidence recorded.
-- Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
-- Git commits: None recorded for this task.
+- Tests: Locked Docker CI passed 640 regression tests and 10 real OCR integration tests. This adds 39 test methods. All three failure-detection checks and 56 shared PII v1.1.0 cases passed. CI exit code: 0.
+- Evidence: LOCAL_OCR.md, OCR_BENCHMARK.md, OCR_LICENSE_REVIEW.md and OCR_PII_FINDINGS.md. Benchmark completed 48 synthetic executions with 36 exact matches.
+- Current blockers: Final engine and limits approval, representative Arabic and mixed-language accuracy evaluation, PII normalization gaps, production resource configuration, cleanup hardening, HTTP/Backend integration and final H-01/H-06 acceptance.
+- Git commits: Implementation is on feat/ds-t-014-local-ocr; commit not yet recorded.
 
 ### DS-T-015 acceptance record
 
