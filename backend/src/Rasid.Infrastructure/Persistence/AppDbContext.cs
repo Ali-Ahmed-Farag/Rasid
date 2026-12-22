@@ -26,6 +26,10 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<ScanJob> ScanJobs => Set<ScanJob>();
 
+    public DbSet<Report> Reports => Set<Report>();
+
+    public DbSet<ReviewDecision> ReviewDecisions => Set<ReviewDecision>();
+
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
 

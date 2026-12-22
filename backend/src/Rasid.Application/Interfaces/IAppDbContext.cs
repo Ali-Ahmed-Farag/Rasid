@@ -25,6 +25,10 @@ public interface IAppDbContext
 
     DbSet<ScanJob> ScanJobs { get; }
 
+    DbSet<Report> Reports { get; }
+
+    DbSet<ReviewDecision> ReviewDecisions { get; }
+
     DatabaseFacade Database { get; }
 
     /// <summary>Used to clear the tracker after DbUpdateConcurrencyException.</summary>
