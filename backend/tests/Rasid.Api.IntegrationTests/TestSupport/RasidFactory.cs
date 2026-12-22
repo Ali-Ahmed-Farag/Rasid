@@ -8,6 +8,8 @@ namespace Rasid.Api.IntegrationTests.TestSupport;
 /// <summary>host للاختبارات اللي مش بتلمس الـ DB (الـ health والـ Swagger والهيدرز).</summary>
 public sealed class RasidFactory : WebApplicationFactory<Program>
 {
+    static RasidFactory() => TestHostDefaults.DisableConfigReload();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
