@@ -32,4 +32,20 @@ docker run --rm --network none \
     python -B scripts/verify_shared_pii.py \
     --contracts /de/contracts/pii
 
+printf '\nBuilding local OCR test image\n'
+docker tag "$image_id" rasid-ai-test:ci-base
+ocr_image_id="$(docker build --quiet \
+    --file "$repo_root/ai/Dockerfile.ocr-test" \
+    --build-arg "OCR_TEST_BASE=rasid-ai-test:ci-base" \
+    "$repo_root/ai")"
+
+printf '\nReal local OCR integration tests\n'
+docker run --rm --init --network none \
+    --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+    --memory 512m --cpus 1 --pids-limit 64 \
+    "$ocr_image_id" \
+    python -B -m unittest discover \
+    -s tests/ocr_integration -p 'test_*.py' -v
+
 printf '\nAI test runner passed.\n'
