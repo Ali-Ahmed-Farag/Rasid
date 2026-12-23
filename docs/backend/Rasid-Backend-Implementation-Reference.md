@@ -130,10 +130,10 @@ rasid/backend/
 │   │   │   ├── 🟩 IPiiPatternsProvider.cs   # IsLoaded + PatternsVersion بس (من غير Regex في Application)
 │   │   │   ├── ⬜ IDomainExtractor.cs
 │   │   │   ├── ⬜ IDedupKeyService.cs
-│   │   │   ├── ⬜ IReportService.cs
-│   │   │   ├── ⬜ IReportReviewService.cs
-│   │   │   ├── ⬜ IInternalReportsService.cs
-│   │   │   ├── ⬜ IUserDataDeletionService.cs
+│   │   │   ├── 🟩 IReportService.cs
+│   │   │   ├── 🟩 IReportReviewService.cs
+│   │   │   ├── 🟩 IInternalReportsService.cs
+│   │   │   ├── 🟩 IUserDataDeletionService.cs
 │   │   │   ├── ⬜ ITrendsService.cs
 │   │   │   ├── ⬜ IAlertService.cs
 │   │   │   ├── ⬜ IPushSender.cs
@@ -168,16 +168,16 @@ rasid/backend/
 │   │   │   │   ├── 🟩 AiJson.cs   # اتبنت ومش مكتوبة في الأصل (G3-P1)
 │   │   │   │   └── 🟩 ValidatedAiResult.cs   # اتبنت ومش مكتوبة في الأصل (G3-P1)
 │   │   │   ├── Reports/
-│   │   │   │   ├── ⬜ CreateReportRequest.cs
-│   │   │   │   ├── ⬜ ReportCreatedDto.cs
-│   │   │   │   ├── ⬜ ReportSummaryDto.cs
-│   │   │   │   ├── ⬜ AdminReportSummaryDto.cs
-│   │   │   │   ├── ⬜ AdminReportDetailDto.cs
-│   │   │   │   ├── ⬜ AnalysisSnapshotDto.cs
-│   │   │   │   └── ⬜ ReviewReportRequest.cs
+│   │   │   │   ├── 🟩 CreateReportRequest.cs
+│   │   │   │   ├── 🟩 ReportCreatedDto.cs
+│   │   │   │   ├── 🟩 ReportSummaryDto.cs
+│   │   │   │   ├── 🟩 AdminReportSummaryDto.cs
+│   │   │   │   ├── 🟩 AdminReportDetailDto.cs
+│   │   │   │   ├── 🟩 AnalysisSnapshotDto.cs
+│   │   │   │   └── 🟩 ReviewReportRequest.cs
 │   │   │   ├── Internal/
-│   │   │   │   ├── ⬜ AcceptedReportDto.cs
-│   │   │   │   └── ⬜ ReportOutcomeRequest.cs
+│   │   │   │   ├── 🟩 AcceptedReportDto.cs
+│   │   │   │   └── 🟩 ReportOutcomeRequest.cs
 │   │   │   ├── Trends/
 │   │   │   │   ├── ⬜ TrendsReportDto.cs
 │   │   │   │   ├── ⬜ CategoryCountDto.cs
@@ -197,21 +197,21 @@ rasid/backend/
 │   │   │   │   ├── ⬜ AuditLogItemDto.cs
 │   │   │   │   └── ⬜ ModelQualityReportDto.cs
 │   │   │   └── Users/
-│   │   │       ├── ⬜ DeleteMyDataRequest.cs
-│   │   │       └── ⬜ DeleteMyDataResponse.cs
+│   │   │       ├── 🟩 DeleteMyDataRequest.cs
+│   │   │       └── 🟩 DeleteMyDataResponse.cs
 │   │   ├── Validators/
 │   │   │   ├── 🟩 RegisterRequestValidator.cs
 │   │   │   ├── 🟩 LoginRequestValidator.cs
 │   │   │   ├── 🟩 RefreshRequestValidator.cs
 │   │   │   ├── 🟩 LogoutRequestValidator.cs
 │   │   │   ├── 🟩 CreateScanRequestValidator.cs
-│   │   │   ├── ⬜ CreateReportRequestValidator.cs
-│   │   │   ├── ⬜ ReviewReportRequestValidator.cs
-│   │   │   ├── ⬜ ReportOutcomeRequestValidator.cs
+│   │   │   ├── 🟩 CreateReportRequestValidator.cs
+│   │   │   ├── 🟩 ReviewReportRequestValidator.cs
+│   │   │   ├── 🟩 ReportOutcomeRequestValidator.cs
 │   │   │   ├── ⬜ CreateAlertRequestValidator.cs
 │   │   │   ├── ⬜ RegisterDeviceRequestValidator.cs
 │   │   │   ├── ⬜ ChangeRoleRequestValidator.cs
-│   │   │   ├── ⬜ DeleteMyDataRequestValidator.cs
+│   │   │   ├── 🟩 DeleteMyDataRequestValidator.cs
 │   │   │   ├── 🟩 PageQueryValidator.cs
 │   │   │   ├── ⬜ TrendsQueryValidator.cs
 │   │   │   ├── 🟩 RuleBuilderExtensions.cs   # اتبنت ومش مكتوبة في الأصل
@@ -223,6 +223,7 @@ rasid/backend/
 │   │   │   ├── 🟩 ScanProcessor.cs
 │   │   │   ├── (ScanCompletionService اتنقلت لـ Infrastructure/Persistence)
 │   │   │   ├── 🟩 AiResultValidator.cs
+│   │   │   ├── 🟩 ReportSnapshot.cs   # allow-list snapshot (AD-28, D16)
 │   │   │   ├── ⬜ ReportService.cs
 │   │   │   ├── ⬜ ReportReviewService.cs
 │   │   │   ├── ⬜ InternalReportsService.cs
@@ -443,6 +444,10 @@ rasid/backend/
 - ⬜ **D18-1 أ:** أي بلاغ من `scanId` يتقص بعد الـ scrub عند 4000 code point من غير خطأ، ومن غير ما يقسم placeholder أو surrogate pair.
 - ⬜ **D18-2 أ:** بلاغ على صورة الـ OCR بتاعها فاضي = `409 conflict` (من غير كود جديد).
 - 🟩 **D20 أ:** الفهرس الفريد المفلتر بشرط `UserId IS NOT NULL AND ScanId IS NOT NULL`.
+- 🟩 **P2-1 أ:** حد النص المباشر (10..4000 code point) يتقاس بعد `Trim` وقبل الـ scrub. ⬜ ولو الـ scrub طوّله فوق 4000 يتقص زي D18-1.
+- ⬜ **P2-2 أ:** الملاحظة تتقاس قبل الـ scrub (UTF-16، حد 500)، ولو طولت بعده تتقص من غير ما تقسم placeholder.
+- 🟩 **P2-3 أ:** `Reject` بيتجاهل `category` و`note` (والملاحظة ما تعدّيش على الـ scrub).
+- 🟩 **P2-4 أ:** `text` الفاضي مع `scanId` يعتبر مش موجود.
 
 ---
 
@@ -1200,14 +1205,14 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | الفحص `Text`: `content`        | مطلوب، حتى 4000 حرف (Unicode code points)                                 |
 | 🟩  | الفحص `Link`: `content`        | مطلوب، حتى 2048، URL مطلق `http/https`، بدون userinfo، بدون مسافات داخلية |
 | 🟩  | `page` / `pageSize`            | `page ≥ 1`، `pageSize` من 1 إلى 50 والأكتر `400` (الافتراضي 20)           |
-| ⬜  | البلاغ: `scanId` / `text`      | بالظبط واحد منهم                                                          |
-| ⬜  | البلاغ: `consentGiven`         | لازم `true`                                                               |
-| ⬜  | البلاغ: `text`                 | من 10 إلى 4000 بعد التنظيف                                                |
-| ⬜  | المراجعة: `decision`           | `Accept` أو `Reject`                                                      |
+| 🟩  | البلاغ: `scanId` / `text`      | بالظبط واحد منهم                                                          |
+| 🟩  | البلاغ: `consentGiven`         | لازم `true`                                                               |
+| 🟩  | البلاغ: `text`                 | من 10 إلى 4000 بعد التنظيف                                                |
+| 🟩  | المراجعة: `decision`           | `Accept` أو `Reject`                                                      |
 | ⬜  | المراجعة: `category`           | `Scam`/`Misinformation`/`Normal`، إلزامي في `Accept` لو مش في اللقطة      |
 | ⬜  | المراجعة: `note`               | حتى 500، وبيتنقّى بالـ scrub                                              |
-| ⬜  | `outcome`                      | `Ingested` أو `Discarded`                                                 |
-| ⬜  | `datasetVersion`               | `[A-Za-z0-9._-]{1,64}`، إلزامي مع `Ingested`                              |
+| 🟩  | `outcome`                      | `Ingested` أو `Discarded`                                                 |
+| 🟩  | `datasetVersion`               | `[A-Za-z0-9._-]{1,64}`، إلزامي مع `Ingested`                              |
 | ⬜  | التنبيه: `title`               | من 3 إلى 120                                                              |
 | ⬜  | التنبيه: `description`         | من 1 إلى 2000                                                             |
 | ⬜  | التنبيه: `startsAt` / `endsAt` | `startsAt` اختياري (الافتراضي الآن)، و`endsAt ≥ startsAt`                 |
@@ -1215,7 +1220,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | ⬜  | الجهاز: `token`                | مطلوب، حتى 450 (حد الفهرس الفريد)                                         |
 | ⬜  | الدور: `role`                  | `User` / `Reviewer` / `Admin`                                             |
 | ⬜  | `from` / `to` (الاتجاهات)      | تاريخان UTC، `from ≤ to`، أقصى 366 يوم                                    |
-| ⬜  | حذف البيانات: `confirmation`   | لازم `true`                                                               |
+| 🟩  | حذف البيانات: `confirmation`   | لازم `true`                                                               |
 | ⬜  | تقرير الجودة                   | JSON Schema من DS (`reportSchemaVersion = 1`)                             |
 
 ### الملفات (الصور)
