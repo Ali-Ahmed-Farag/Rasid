@@ -1,6 +1,6 @@
 # Rasid Backend — Project Structure (Post-G5)
 
-> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard) completed and merged into `main`. G6 (Reports) in progress: P1 (domain + persistence) and P2 (contracts + snapshot) merged.
+> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard) completed and merged into `main`. G6 (Reports) in progress: P1 (domain + persistence), P2 (contracts + snapshot) and P3 (create report + my reports) merged.
 > **Stack:** ASP.NET Core 8 · EF Core 8 (SQL Server) · FluentValidation · Serilog · Swashbuckle · xUnit · Testcontainers.MsSql
 
 ---
@@ -73,6 +73,7 @@ src/Rasid.Application/
 │   ├── ErrorCodes.cs
 │   ├── PageQuery.cs
 │   ├── PagedResult.cs
+│   ├── ScrubbedText.cs
 │   └── Exceptions/
 │       ├── AiCallException.cs
 │       ├── AppException.cs
@@ -172,6 +173,7 @@ src/Rasid.Application/
 │   ├── ScanProcessor.cs
 │   ├── AuditLogger.cs
 │   ├── ReportSnapshot.cs
+│   ├── ReportService.cs
 │   ├── AuthService.cs
 │   ├── PasswordPolicy.cs
 │   └── ScanService.cs
@@ -252,6 +254,7 @@ src/Rasid.Api/
 │   └── launchSettings.json
 ├── Controllers/
 │   ├── AuthController.cs
+│   ├── ReportsController.cs
 │   └── ScansController.cs
 ├── Extensions/
 │   ├── AuthorizationExtensions.cs
@@ -337,6 +340,9 @@ tests/
 |   |-- ScanServiceTests.cs
 |   |-- PiiWiringTests.cs
 |   |-- ReportPersistenceTests.cs
+|   |-- ReportLoggingTests.cs
+|   |-- ReportsApiTests.cs
+|   |-- ReportServiceTests.cs
 |   |-- SeedTests.cs
 |   |-- TestHostConfigurationTests.cs
 |   |-- TestSupport/AuthApiFactory.cs
@@ -361,6 +367,7 @@ tests/
 |   |-- MessagesTests.cs
 |   |-- PageQueryValidatorTests.cs
 |   |-- ReportSnapshotTests.cs
+|   |-- ScrubbedTextTests.cs
 |   |-- ReportValidatorsTests.cs
 |   |-- PasswordPolicyTests.cs
 |   |-- PermissionsMatrixTests.cs
@@ -422,4 +429,4 @@ tests/
 | **G3** | Engine           | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
 | **G4** | Vision           | Header-only `ImageInspector` (D8), `TempFileStore`, `AnalyzeImageAsync`, image scans (`POST /api/scans/image`), 64 KiB / 11 MiB body limits, `JobScavenger`, image support in AiStub + `smoke.ps1`.                                                                    |
 | **G5** | Privacy          | `PiiOptions`, `IScrubber` (`ScrubResult`), `IPiiPatternsProvider`, `Infrastructure/Pii` (`TextNormalizer` + offset map, `PiiPatternsProvider` strict load, `PiiRegexDialect`, `Scrubber` with BD-90 merge, fail-closed), `PiiStartupExtensions` (Production fail-fast, `patternsVersion` log), `PiiParityTests` + .NET/Python parity step in `backend-ci.yml`, `PiiRulesTests`. Partial Redaction Guard (P6, patterns 1.1.0). |
-| **G6 P1-P2** | Reports (in progress) | `Report` + `ReviewDecision`, `ReportStatus`/`IngestionState`/`ReviewAction`, EF configurations, migration `AddReportTables`, domain and persistence tests. Report/internal/user DTOs, service interfaces, validators, allow-list `ReportSnapshot`. |
+| **G6 P1-P3** | Reports (in progress) | `Report` + `ReviewDecision`, `ReportStatus`/`IngestionState`/`ReviewAction`, EF configurations, migration `AddReportTables`, domain and persistence tests. Report/internal/user DTOs, service interfaces, validators, allow-list `ReportSnapshot`. `ReportService` + `ReportsController` (`POST /api/reports`, `GET /api/reports/mine`). |
