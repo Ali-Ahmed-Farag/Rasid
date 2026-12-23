@@ -35,10 +35,10 @@
 
 ## 2) قبل ما تبدأ (مش جزء من الكود)
 
-- [ ] **الـ Spec لسه ما اتسجلش فيه** الـ Partial Redaction Guard ولا `patternsVersion 1.1.0`، والـ Reference اللي اتشاف عندي لسه `v1.2.2` من غير BD-94 وX-13. سجّلهم (الـ guard وإصدار الـ patterns في §3.9/§12.1، وBD-94 وX-13 في §3.9/§17).
-- [ ] **في الـ Reference:** بند `IReportReviewService.GetAsync(id)` تحت قسم 7 معلّم 🟩 وهو لسه ما اتبنيش. رجّعه ⬜.
-- [ ] **اختلاف بين الـ Reference والـ DDL:** فهرس `Reports(UserId, ScanId)` الفريد المفلتر مكتوب في §6.7 بشرط `WHERE ScanId IS NOT NULL`، وفي الـ DDL (ملحق ب) بشرط `WHERE UserId IS NOT NULL AND ScanId IS NOT NULL`. (قرار D20 تحت.)
-- [ ] `PROJECT-STRUCTURE.md`: جدول الإنجازات مرتّب G5 قبل G4. ترتيب شكلي، صلّحه وانت بتحدّثه.
+- [x] تسجيل الـ Partial Redaction Guard و`patternsVersion 1.1.0` في الـ Spec (§3.9 و§12.1).
+- [x] **في الـ Reference:** بند `IReportReviewService.GetAsync(id)` تحت قسم 7 معلّم 🟩 وهو لسه ما اتبنيش. رجّعه ⬜.
+- [x] **اختلاف بين الـ Reference والـ DDL:** فهرس `Reports(UserId, ScanId)` الفريد المفلتر مكتوب في §6.7 بشرط `WHERE ScanId IS NOT NULL`، وفي الـ DDL (ملحق ب) بشرط `WHERE UserId IS NOT NULL AND ScanId IS NOT NULL`. (قرار D20 تحت.)
+- [x] `PROJECT-STRUCTURE.md`: جدول الإنجازات مرتّب G5 قبل G4. ترتيب شكلي، صلّحه وانت بتحدّثه.
 
 ---
 

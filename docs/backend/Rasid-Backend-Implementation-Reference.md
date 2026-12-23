@@ -42,9 +42,9 @@ rasid/backend/
 │   │   │   ├── 🟩 Category.cs
 │   │   │   ├── 🟩 AgentStatus.cs
 │   │   │   ├── 🟩 SourceType.cs
-│   │   │   ├── ⬜ ReportStatus.cs
-│   │   │   ├── ⬜ IngestionState.cs
-│   │   │   ├── ⬜ ReviewAction.cs
+│   │   │   ├── 🟩 ReportStatus.cs
+│   │   │   ├── 🟩 IngestionState.cs
+│   │   │   ├── 🟩 ReviewAction.cs
 │   │   │   ├── ⬜ TestSetName.cs
 │   │   │   └── ⬜ DevicePlatform.cs
 │   │   ├── Rules/
@@ -60,8 +60,8 @@ rasid/backend/
 │   │       ├── 🟩 ScanResult.cs
 │   │       ├── 🟩 Evidence.cs
 │   │       ├── 🟩 ScanJob.cs
-│   │       ├── ⬜ Report.cs
-│   │       ├── ⬜ ReviewDecision.cs
+│   │       ├── 🟩 Report.cs
+│   │       ├── 🟩 ReviewDecision.cs
 │   │       ├── ⬜ Device.cs
 │   │       ├── ⬜ Alert.cs
 │   │       ├── 🟩 AuditLog.cs
@@ -248,8 +248,8 @@ rasid/backend/
 │   │   │   │   ├── 🟩 ScanResultConfiguration.cs
 │   │   │   │   ├── 🟩 EvidenceConfiguration.cs
 │   │   │   │   ├── 🟩 ScanJobConfiguration.cs
-│   │   │   │   ├── ⬜ ReportConfiguration.cs
-│   │   │   │   ├── ⬜ ReviewDecisionConfiguration.cs
+│   │   │   │   ├── 🟩 ReportConfiguration.cs
+│   │   │   │   ├── 🟩 ReviewDecisionConfiguration.cs
 │   │   │   │   ├── ⬜ DeviceConfiguration.cs
 │   │   │   │   ├── ⬜ AlertConfiguration.cs
 │   │   │   │   ├── 🟩 AuditLogConfiguration.cs
@@ -436,6 +436,14 @@ rasid/backend/
 - 🟩 **النقل لـ G7:** `DedupKeyService` و`DomainExtractor` (بيتستخدموا في معاملة الإكمال مع الـ Ledger والـ facts، وPSL مرتبط بـ X-11).
 - **الحالة الرسمية:** `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد.
 
+## 3.2) قرارات G6 — البلاغات
+
+- ⬜ **D16 أ:** روابط لقطة البلاغ تتقلّص للـ host بس (`Uri.IdnHost`، حروف صغيرة، من غير تكرار، وغير القابل للقراءة يتساب). من غير PSL (الـ PSL في G7).
+- ⬜ **D17 أ:** فئة المراجع تغلب فئة اللقطة، وإلا فئة اللقطة، وإلا `400`.
+- ⬜ **D18-1 أ:** أي بلاغ من `scanId` يتقص بعد الـ scrub عند 4000 code point من غير خطأ، ومن غير ما يقسم placeholder أو surrogate pair.
+- ⬜ **D18-2 أ:** بلاغ على صورة الـ OCR بتاعها فاضي = `409 conflict` (من غير كود جديد).
+- 🟩 **D20 أ:** الفهرس الفريد المفلتر بشرط `UserId IS NOT NULL AND ScanId IS NOT NULL`.
+
 ---
 
 ## 4) الحزم (NuGet) و`Program.cs`
@@ -498,9 +506,9 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `Category` — Scam، Misinformation، Normal (و`null` مسموح فقط مع `Verdict = Unsure`)
 - 🟩 `AgentStatus` — Pending، Running، Succeeded، Failed، Skipped
 - 🟩 `SourceType` — ThreatFeed، FactCheck، KnowledgeBase، UserReports، ModelAnalysis
-- ⬜ `ReportStatus` — PendingReview، Accepted، Rejected
-- ⬜ `IngestionState` — None، Pending، Ingested
-- ⬜ `ReviewAction` — Accept، Reject
+- 🟩 `ReportStatus` — PendingReview، Accepted، Rejected
+- 🟩 `IngestionState` — None، Pending، Ingested
+- 🟩 `ReviewAction` — Accept، Reject
 - ⬜ `TestSetName` — Open، Egy
 - ⬜ `DevicePlatform` — Android
 
@@ -597,7 +605,7 @@ await app.MigrateAndSeedAsync();                                                
 
 ### 6.3 البلاغات والمراجعة
 
-#### ⬜ Reports
+#### 🟩 Reports
 
 | العمود               | النوع            | القيود                    | ملاحظات                                      |
 | -------------------- | ---------------- | ------------------------- | -------------------------------------------- |
@@ -617,7 +625,7 @@ await app.MigrateAndSeedAsync();                                                
 | ReviewedBy           | uniqueidentifier | NULL                      | بدون FK                                      |
 | RowVersion           | rowversion       | NN                        | لمنع مراجعتين متزامنتين (`409`)              |
 
-#### ⬜ ReviewDecisions
+#### 🟩 ReviewDecisions
 
 | العمود     | النوع            | القيود                   | ملاحظات                           |
 | ---------- | ---------------- | ------------------------ | --------------------------------- |
@@ -725,12 +733,12 @@ await app.MigrateAndSeedAsync();                                                
 | 🟩  | Users   | Scans              | واحد لمتعدد           | Cascade                                |
 | 🟩  | Users   | RefreshTokens      | واحد لمتعدد           | Cascade                                |
 | ⬜  | Users   | Devices            | واحد لمتعدد           | Cascade                                |
-| ⬜  | Users   | Reports            | واحد لمتعدد (اختياري) | Restrict (الحذف بقواعد قسم 8.4 صراحةً) |
+| 🟩  | Users   | Reports            | واحد لمتعدد (اختياري) | Restrict (الحذف بقواعد قسم 8.4 صراحةً) |
 | 🟩  | Scans   | ScanResults        | واحد لواحد            | Cascade                                |
 | 🟩  | Scans   | Evidence           | واحد لمتعدد           | Cascade                                |
 | 🟩  | Scans   | ScanJobs           | واحد لواحد            | Cascade                                |
-| ⬜  | Scans   | Reports (`ScanId`) | واحد لمتعدد (اختياري) | **SetNull**                            |
-| ⬜  | Reports | ReviewDecisions    | واحد لمتعدد           | Cascade                                |
+| 🟩  | Scans   | Reports (`ScanId`) | واحد لمتعدد (اختياري) | **SetNull**                            |
+| 🟩  | Reports | ReviewDecisions    | واحد لمتعدد           | Cascade                                |
 
 > `AuditLogs.ActorId` و`ReviewDecisions.ReviewerId` و`Reports.ReviewedBy` و`Alerts.CreatedBy` و`ModelQualityReports.PublishedBy` **بدون FK** عمدًا.
 
@@ -740,7 +748,7 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `RefreshTokens(TokenHash)` فريد، و`RefreshTokens(UserId, SessionId)`.
 - 🟩 `Scans(UserId, CreatedAt DESC)` للسجل، و`Scans(Status, DeadlineAt)` للـ sweeper.
 - 🟩 `ScanJobs(State, NextAttemptAt)` للـ claim، و`ScanJobs(ScanId)` فريد.
-- ⬜ `Reports(UserId, ScanId)` **فريد مفلتر** `WHERE ScanId IS NOT NULL`، و`Reports(Status, IngestionState, ReviewedAt)` لـ FIFO.
+- 🟩 `Reports(UserId, ScanId)` **فريد مفلتر** `WHERE UserId IS NOT NULL AND ScanId IS NOT NULL`، و`Reports(Status, IngestionState, ReviewedAt)` لـ FIFO.
 - ⬜ `Devices(Token)` فريد.
 - 🟩 `AuditLogs(Action, CreatedAt DESC)`.
 - ⬜ `ModelQualityReports(ModelVersion, TestSetVersion)` فريد، و`(TestSetName, EvaluatedAt DESC)`.
@@ -753,7 +761,8 @@ await app.MigrateAndSeedAsync();                                                
 - ⬜ تسجيل الـ 16 `DbSet` وتطبيق الـ Configurations عبر `ApplyConfigurationsFromAssembly`.
 - 🟩 تحويل كل الـ Enums لنصوص `HasConversion<string>()` بأطوال القسم 6. (للموجود)
 - ⬜ Global Query Filter: `Alerts.DeletedAt == null`.
-- ⬜ `RowVersion` على `Reports` (`IsRowVersion()`) والتعامل مع `DbUpdateConcurrencyException` كـ `409 conflict`.
+- 🟩 `RowVersion` على `Reports` (`IsRowVersion()`).
+- ⬜ التعامل مع `DbUpdateConcurrencyException` على `Reports` كـ `409 conflict`.
 - 🟩 الـ Check Constraints: `Users.Role` و`Users.Status`.
 - ⬜ الـ Check Constraints: `Scans.Status` و`Scans.InputType` و`ScanJobs.State` و`Reports.Status` و`Reports.IngestionState` و`ScanResults` (`Category`/`Verdict`) و`Trend*Counts.Count`.
 - ⬜ `CreatedAt` و`UpdatedAt` من `IClock` في `SaveChangesAsync`.
@@ -872,7 +881,7 @@ await app.MigrateAndSeedAsync();                                                
 #### ⬜ `IReportReviewService` — Application
 
 - ⬜ `ListAsync(status?, page, pageSize)` (الافتراضي `PendingReview`، الأقدم أولًا)
-- 🟩 `GetAsync(id)` (بدون `scanId` ولا نتيجة حية)
+- ⬜ `GetAsync(id)` (بدون `scanId` ولا نتيجة حية)
 - ⬜ `ReviewAsync(id, ReviewReportRequest)` (Accept/Reject + `ReviewDecisions` + `report.review`)
 
 #### ⬜ `IInternalReportsService` — Application

@@ -1,6 +1,6 @@
 # Rasid Backend — Project Structure (Post-G5)
 
-> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard) completed and merged into `main`.
+> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard) completed and merged into `main`. G6 (Reports) in progress: P1 (domain + persistence) merged.
 > **Stack:** ASP.NET Core 8 · EF Core 8 (SQL Server) · FluentValidation · Serilog · Swashbuckle · xUnit · Testcontainers.MsSql
 
 ---
@@ -34,6 +34,8 @@ src/Rasid.Domain/
 │   ├── AuditLog.cs
 │   ├── Evidence.cs
 │   ├── RefreshToken.cs
+│   ├── Report.cs
+│   ├── ReviewDecision.cs
 │   ├── Scan.cs
 │   ├── ScanJob.cs
 │   ├── ScanResult.cs
@@ -41,8 +43,11 @@ src/Rasid.Domain/
 ├── Enums/
 │   ├── AgentStatus.cs
 │   ├── Category.cs
+│   ├── IngestionState.cs
 │   ├── InputType.cs
 │   ├── JobState.cs
+│   ├── ReportStatus.cs
+│   ├── ReviewAction.cs
 │   ├── ScanStatus.cs
 │   ├── SourceType.cs
 │   ├── UserRole.cs
@@ -190,6 +195,8 @@ src/Rasid.Infrastructure/
 │   │   ├── AuditLogConfiguration.cs
 │   │   ├── EvidenceConfiguration.cs
 │   │   ├── RefreshTokenConfiguration.cs
+│   │   ├── ReportConfiguration.cs
+│   │   ├── ReviewDecisionConfiguration.cs
 │   │   ├── ScanConfiguration.cs
 │   │   ├── ScanJobConfiguration.cs
 │   │   ├── ScanResultConfiguration.cs
@@ -203,6 +210,8 @@ src/Rasid.Infrastructure/
 │       ├── 20261205133803_RefreshTokenRevokedAtConcurrencyToken.Designer.cs
 │       ├── 20261210225854_AddScanCoreTables.cs
 │       ├── 20261210225854_AddScanCoreTables.Designer.cs
+│       ├── 20261222225510_AddReportTables.cs
+│       ├── 20261222225510_AddReportTables.Designer.cs
 │       └── AppDbContextModelSnapshot.cs
 └── Services/
     ├── JwtTokenService.cs
@@ -304,7 +313,9 @@ tests/
 |   |-- ScansApiTests.cs
 |   |-- ScanServiceTests.cs
 |   |-- PiiWiringTests.cs
+|   |-- ReportPersistenceTests.cs
 |   |-- SeedTests.cs
+|   |-- TestHostConfigurationTests.cs
 |   |-- TestSupport/AuthApiFactory.cs
 |   |-- TestSupport/AuthHarness.cs
 |   |-- TestSupport/ClaimerHarness.cs
@@ -316,6 +327,7 @@ tests/
 |   |-- TestSupport/TestControllers.cs
 |   |-- TestSupport/TestCurrentUser.cs
 |   |-- TestSupport/TestFiles.cs
+|   |-- TestSupport/TestHostDefaults.cs
 |   |-- xunit.runner.json
 |-- Rasid.Application.Tests/
 |   |-- AiResultValidatorTests.cs
@@ -350,6 +362,7 @@ tests/
 |   |-- IdentityEntitiesTests.cs
 |   |-- LocalizedTextTests.cs
 |   |-- Rasid.Domain.Tests.csproj
+|   |-- ReportEntityTests.cs
 |   |-- ScanEntityTests.cs
 |   |-- ScanJobEntityTests.cs
 |   |-- ScanResultTests.cs
@@ -382,5 +395,6 @@ tests/
 | **G1** | Auth & Identity  | `Users`, `RefreshTokens`, `AuditLogs`, JWT HS256 + refresh rotation & reuse detection, `Permissions` matrix, DB role/status validation (`BD-73`), `AuthController`.                                                                                                    |
 | **G2** | Scan Core + i18n | `Accept-Language` (`ar`/`en`) + `.resx` resources, `LocalizedText` (CHG-10 tolerant JSON), `Scans`/`ScanResults`/`Evidence`/`ScanJobs` + migration `AddScanCoreTables`, `ScanService`, `ScansController` (5 endpoints).                                                |
 | **G3** | Engine           | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
-| **G5** | Privacy          | `PiiOptions`, `IScrubber` (`ScrubResult`), `IPiiPatternsProvider`, `Infrastructure/Pii` (`TextNormalizer` + offset map, `PiiPatternsProvider` strict load, `PiiRegexDialect`, `Scrubber` with BD-90 merge, fail-closed), `PiiStartupExtensions` (Production fail-fast, `patternsVersion` log), `PiiParityTests` + .NET/Python parity step in `backend-ci.yml`, `PiiRulesTests`. Partial Redaction Guard (P6, patterns 1.1.0). |
 | **G4** | Vision           | Header-only `ImageInspector` (D8), `TempFileStore`, `AnalyzeImageAsync`, image scans (`POST /api/scans/image`), 64 KiB / 11 MiB body limits, `JobScavenger`, image support in AiStub + `smoke.ps1`.                                                                    |
+| **G5** | Privacy          | `PiiOptions`, `IScrubber` (`ScrubResult`), `IPiiPatternsProvider`, `Infrastructure/Pii` (`TextNormalizer` + offset map, `PiiPatternsProvider` strict load, `PiiRegexDialect`, `Scrubber` with BD-90 merge, fail-closed), `PiiStartupExtensions` (Production fail-fast, `patternsVersion` log), `PiiParityTests` + .NET/Python parity step in `backend-ci.yml`, `PiiRulesTests`. Partial Redaction Guard (P6, patterns 1.1.0). |
+| **G6 P1** | Reports (in progress) | `Report` + `ReviewDecision`, `ReportStatus`/`IngestionState`/`ReviewAction`, EF configurations, migration `AddReportTables`, domain and persistence tests. |

@@ -234,6 +234,7 @@ Backend 1 هو **Backend Lead**. بيحسم:
 | BD-91 | مرجع Python (CLI) | `pii-cases --json [--patterns PATH] [--cases PATH]`. Python 3.11+ بالمكتبة القياسية فقط، بدون شبكة ولا مفاتيح، وحتمي. stdout: JSON بس `{ patternsVersion, total, passed, failed, results: [ { id, actual, pass } ] }` بترتيب `cases.json`. stderr: تشخيص بدون نص input أو output. كود الخروج: `0` كل الحالات عدّت، `1` فيه حالة فاشلة (والـ JSON بيتطبع كامل)، `2` خطأ استخدام أو ملف أو JSON أو schema (stdout فاضي). بوابة الـ parity (Backend 2) بتقارن `actual` حرفيًا بين Python و.NET وبالـ `expected` | رد DE 2026-12، قسم 15.3 |
 | BD-92 | نطاق `digits_to_ascii` | v1: ASCII (`0-9`) وعربية-هندية (`٠-٩`) وفارسية (`۰-۹`) **فقط**. الديفاناجارية (`०-९`) خارج v1 كـ **known gap** بحالة false-negative في `cases.json` | رد DE 2026-12 |
 | BD-93 | منع المطابقات بطول صفر | أي pattern بيطابق نص فاضي = فشل تحميل برسالة فيها الـ `id` بس (والـ API يرفض يبدأ في Production). ولو ظهرت مطابقة بطول صفر وقت التشغيل = `ScrubFailedException` (fail-closed)، مش تجاهل صامت | رد DE 2026-12 |
+| — | Partial Redaction Guard (`patternsVersion 1.1.0`) | على الـ merged span مع الاحتفاظ بكل guarded contributors. النطاق: `token_labeled` `password_labeled` `session_labeled` `secret_labeled` `id_labeled` `account_labeled` `card_labeled`. المستثنى: `address_labeled` و`email` و`phone_*` و`token_jwt`. أول حرف بعد الـ span في النص المطبّع لازم يكون space أو tab أو NBSP أو LF أو CR أو `، . ; : ! ؟ , ?` أو نهاية النص، وإلا `ScrubFailedException`. القايمة ثابتة في الكود والـ Spec، مش حقل في `patterns.json` | اتفاق مع DE (G5) |
 
 ## 4. بنية المشروع والبيئة
 
@@ -697,6 +698,9 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 - `Regex` بـ `RegexOptions.NonBacktracking` (يمنع ReDoS). ومعناه إن `patterns.json` لازم تفضل في **المجموعة المدعومة**: بدون lookahead/lookbehind، backreferences، atomic groups، conditionals، balancing groups، possessive quantifiers (REQ-DE-02). parity في CI هو الحكم، وأي pattern يحتاج ميزة ممنوعة = `CHG`.
 - `patterns.json` = `{ version, normalization[], patterns[{ id, regex, replacement }] }`. بلا `flags` (إلا `(?i)` المضمّن). الـ Backend بيتحقق عند التحميل إن `normalization` هي الخطوات التلاتة بنفس الترتيب، وإن كل pattern فيه `id` و`regex` و`replacement` من القايمة المسموحة، ويفشل لو لأ. و`cases.json`: كل حالة `{ id, input, expected, patternIds }` والمقارنة حرفية.
 - تداخل المطابقات: دمج متعدّي وplaceholder أول مطابقة (BD-90). المطابقات بطول صفر ممنوعة تحميلًا وتشغيلًا (BD-93).
+- **Partial Redaction Guard** (تفصيله في 3.9): قطع جزئي لقيمة حساسة بعد نمط `_labeled` = `ScrubFailedException`.
+- **إصدار الأنماط:** `patternsVersion = 1.1.0`. أي تغيير في pattern = version bump وتحديث اختبارات .NET في نفس الـ PR. `address_labeled` لنهاية السطر، و`id_labeled` فيها «الرقم القومي» و«رقم قومي» (الرقم القومي من غير label = known gap).
+- العدّ بوحدات UTF-16 في Python و.NET.
 - الـ regex في **المجموعة المشتركة** بين Python `re` و.NET `NonBacktracking`: ممنوع `\d` و`\s` و`\w` (نطاقات صريحة زي `[0-9٠-٩۰-۹]`)، و`\p{...}` و`\Z`، و`$` و`\b` على نص متعدد الأسطر، والـ named groups بصيغة Python، وأي flags غير `(?i)`. اختبارات ReDoS إلزامية.
 - ممنوع تسجيل النص الداخل أو الخارج أو أي match في اللوج. المسموح `patternsVersion` و`errorCode` بس.
 - ده تخفيف مش ضمان: الـ UX يكتب الحد المتبقي.
