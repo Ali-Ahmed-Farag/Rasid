@@ -21,6 +21,13 @@ public static class MessageKeys
         public const string SourceUserReports = "sources.user_reports";
     }
 
+    public static class Reports
+    {
+        public const string ScanNotCompleted = "report.scan_not_completed";
+        public const string Duplicate = "report.duplicate";
+        public const string NoText = "report.no_text";
+    }
+
     public static class Validation
     {
         public const string InvalidValue = "validation.invalid_value";
@@ -44,6 +51,17 @@ public static class MessageKeys
         public const string ScanLinkInvalid = "validation.scan.link_invalid";
         public const string PageMin = "validation.page.min";
         public const string PageSizeRange = "validation.page_size.range";
+        public const string ReportSourceExactlyOne = "validation.report.source_exactly_one";
+        public const string ReportScanIdInvalid = "validation.report.scan_id_invalid";
+        public const string ReportConsentRequired = "validation.report.consent_required";
+        public const string ReportTextLength = "validation.report.text_length";
+        public const string ReviewDecisionInvalid = "validation.review.decision_invalid";
+        public const string ReviewCategoryInvalid = "validation.review.category_invalid";
+        public const string ReviewNoteTooLong = "validation.review.note_too_long";
+        public const string OutcomeInvalid = "validation.outcome.invalid";
+        public const string DatasetVersionRequired = "validation.dataset_version.required";
+        public const string DatasetVersionInvalid = "validation.dataset_version.invalid";
+        public const string DeleteConfirmationRequired = "validation.delete.confirmation_required";
     }
 
     /// <summary>Error code message key equals the code itself.</summary>
