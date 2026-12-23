@@ -3,8 +3,12 @@ name: Data Engineering CI
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
 
 # بدون paths filter على مستوى الـ workflow عمدًا: الـ job لازم يظهر على كل PR
 # حتى لا يفضل الـ required check معلّقًا. الفلترة تتم داخل الـ job على مستوى
