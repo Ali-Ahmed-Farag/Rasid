@@ -227,7 +227,7 @@ frontend/              # مرجع React
 
 | التراك | التنفيذ |
 |---|---|
-| Backend | 🟨 G0–G5 خلصوا، وG6 P1 متدمج |
+| Backend | 🟨 G0–G5 خلصوا، وG6 P1–P3 متدمجين |
 | Data Science | 🟨 مكونات offline، ومفيش endpoint تحليل لسه |
 | Data Engineering | 🟨 شغل الـ PII بس |
 | UX/UI | 🟨 شاشتين (F-05 وF-10) |
@@ -313,4 +313,4 @@ frontend/              # مرجع React
 
 ---
 
-<sub>آخر تحديث للـ README: 2026-12-23 · المرجع الأعلى للعقد: `Rasid-Backend-Master-Spec.md` (v1.2.2)</sub>
+<sub>آخر تحديث للـ README: 2026-12-24 · المرجع الأعلى للعقد: `Rasid-Backend-Master-Spec.md` (v1.2.2)</sub>
