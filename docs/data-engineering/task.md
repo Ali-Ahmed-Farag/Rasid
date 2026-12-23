@@ -4,9 +4,9 @@
 
 | Field | Value |
 |---|---|
-| Version/date | 1.2 / 2026-12-20 |
+| Version/date | 1.2 / 2026-12-23 |
 | Documentation status | ARCHITECTURALLY_SPECIFIED with source gates; validation in §8 |
-| Implementation status | The historical inspections (2026-11-03 and 2026-12-11) found no implementation artifacts in their inspected workspace; the 2026-12-17 official repository inspection found Backend and AI implementation outside DE ownership and no DE implementation artifacts (§8); re-verified 2026-12-20 (`backend/` .NET solution and `ai/` implementation present; `data-platform/` and `contracts/pii/` absent); external DE implementation `NOT_VERIFIED` |
+| Implementation status | The historical inspections (2026-11-03 and 2026-12-11) found no implementation artifacts in their inspected workspace; the 2026-12-17 official repository inspection found Backend and AI implementation outside DE ownership and no DE implementation artifacts (§8); re-verified 2026-12-20 (`backend/` .NET solution and `ai/` implementation present; `data-platform/` and `contracts/pii/` absent); external DE implementation `NOT_VERIFIED`; DE-T-050 is DONE per its DE-only Definition of Done, while the remaining Data Platform implementation remains `NOT_VERIFIED` or `BLOCKED` according to its external dependencies |
 | Task count | 29 unique tasks; 24 preserved original IDs and 5 additions to close proven gaps |
 
 The statuses are TODO/IN_PROGRESS/BLOCKED/DONE/CANCELLED. P0 is a critical security/gate, P1 a foundation, P2 integration and operation, P3 improvement: local planning priorities, not source approvals. TODO means not executed and possibly waiting on a dependency; BLOCKED is a specific external gate; DONE needs evidence. DE-T-000 is DONE for the inspection of the current documents, DE-T-072 is DONE for the delivered DE CI workflow, and DE-T-050 is DONE for the delivered PII artifacts/handoff and the DS-approved Privacy Disposition Register; none of them proves the execution of any pipeline.
