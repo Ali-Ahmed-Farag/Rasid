@@ -106,7 +106,7 @@ rasid/
 - .NET 8 SDK
 - Node LTS + `pnpm` (للويب)
 - Flutter (stable) + Android SDK (للموبايل)
-- Python (للـ `ai` و`data-platform`، حسب إصدار الفريق)
+- Python (للـ `ai` و`data-engineering`، حسب إصدار الفريق)
 
 ### 1) الإعداد
 
