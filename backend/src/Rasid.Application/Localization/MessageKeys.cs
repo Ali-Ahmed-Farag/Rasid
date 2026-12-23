@@ -21,6 +21,13 @@ public static class MessageKeys
         public const string SourceUserReports = "sources.user_reports";
     }
 
+    public static class Reports
+    {
+        public const string ScanNotCompleted = "report.scan_not_completed";
+        public const string Duplicate = "report.duplicate";
+        public const string NoText = "report.no_text";
+    }
+
     public static class Validation
     {
         public const string InvalidValue = "validation.invalid_value";
