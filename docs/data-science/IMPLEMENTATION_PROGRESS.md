@@ -2058,3 +2058,83 @@ Results:
 ### Next Checkpoint
 
 BIL-05 — Bilingual Pipeline Integration.
+
+## BIL-05 — Bilingual Pipeline Integration
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: bf5ef62
+- Status: Offline integration and verification completed.
+- Public contract activation: Pending.
+
+### Implemented and Verified
+
+- Integrated the bilingual draft writer with existing text components.
+- Integrated the bilingual draft writer with existing link components.
+- Verified readable-image analysis through the existing text pipeline.
+- Verified bilingual short-OCR bypass behavior.
+- Verified retrieved evidence and request-local source citations.
+- Verified paired Arabic and English reasons.
+- Verified message provider and retrieval failure handling.
+- Verified unsafe link destination and transport failure handling.
+- Verified request-local evidence and token budget isolation.
+- Verified active contract rejection of bilingual responses.
+- Verified shared deadline enforcement.
+- Verified token budget exhaustion before provider invocation.
+- Verified writer failure without fabricated fallback responses.
+- Verified privacy failure propagation before provider invocation.
+- Added 15 offline integration test methods.
+
+### Added Files
+
+- ai/tests/test_bilingual_text_components.py
+- ai/tests/test_bilingual_link_components.py
+- ai/tests/test_bilingual_pipeline_safety.py
+
+### Verification
+
+Executed:
+
+    bash ai/scripts/run_ci_tests.sh
+
+Results:
+
+- Linux automated tests: 719 passed in 44.694 seconds.
+- Real local OCR integration tests: 10 passed in 18.403 seconds.
+- Total automated tests: 729 passed.
+- New BIL-05 tests: 15 passed.
+- Shared DE/DS PII contract v1.1.0: 56/56 cases passed.
+- Git diff check: passed.
+- Full AI test runner: passed.
+
+### Design Decisions
+
+- Reused existing contract-aware pipeline components.
+- Kept the orchestrator and all three pipeline modules unchanged.
+- Used explicit bilingual writer wiring inside offline integration tests.
+- Preserved existing single-language integration tests.
+- Preserved existing agent ordering and error propagation.
+- Introduced no public schema, route or error code changes.
+
+### Remaining Limitations
+
+- Integration wiring is verified in tests, not production HTTP routes.
+- Provider responses and translations are scripted fictional examples.
+- Semantic support and sufficiency policies remain injected test policies.
+- Request isolation tests use independently configured local adapters.
+- Contract mismatch is rejected during final response validation,
+  not necessarily before writer invocation.
+- Real bilingual generation quality remains unverified.
+- Real OCR regression tests do not establish production bilingual quality.
+- Threat Feed evidence conversion remains unresolved.
+- Production H-01 privacy acceptance remains pending.
+- Production provider selection and runtime wiring remain pending.
+- Public writer failure and token exhaustion policies remain pending.
+- No real provider latency or token consumption measurements were made.
+- Active OpenAPI v1.0.0 remains unchanged.
+- Activation requires measurement and team approval.
+
+### Next Checkpoint
+
+BIL-06 — Bilingual Measurement Tooling.
