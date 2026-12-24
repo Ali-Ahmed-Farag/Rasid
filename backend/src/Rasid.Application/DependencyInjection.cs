@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IScanService, ScanService>();
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IReportReviewService, ReportReviewService>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddSingleton<IAiResultValidator, AiResultValidator>();
         services.AddScoped<IScanProcessor, ScanProcessor>();
