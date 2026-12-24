@@ -58,12 +58,17 @@
   <data name="report.scan_not_completed" xml:space="preserve"><value>الفحص لسه ما خلصش بنجاح، فمينفعش تبلّغ عنه.</value></data>
   <data name="report.duplicate" xml:space="preserve"><value>بلّغت عن الفحص ده قبل كده.</value></data>
   <data name="report.no_text" xml:space="preserve"><value>الصورة مفيهاش نص نقدر نبلّغ عنه.</value></data>
+  <data name="report.already_reviewed" xml:space="preserve"><value>البلاغ ده اتراجع قبل كده.</value></data>
+  <data name="report.outcome_conflict" xml:space="preserve"><value>حالة البلاغ ما تسمحش بالنتيجة دي.</value></data>
+  <data name="validation.limit.range" xml:space="preserve"><value>الحد لازم يكون من 1 إلى {0}.</value></data>
+  <data name="user.last_admin" xml:space="preserve"><value>مينفعش تمسح آخر حساب Admin.</value></data>
   <data name="validation.report.source_exactly_one" xml:space="preserve"><value>ابعت فحص أو نص، واحد منهم بس.</value></data>
   <data name="validation.report.scan_id_invalid" xml:space="preserve"><value>معرّف الفحص غير صالح.</value></data>
   <data name="validation.report.consent_required" xml:space="preserve"><value>لازم توافق على إرسال البلاغ.</value></data>
   <data name="validation.report.text_length" xml:space="preserve"><value>نص البلاغ لازم يكون من {0} إلى {1} حرف.</value></data>
   <data name="validation.review.decision_invalid" xml:space="preserve"><value>القرار لازم يكون Accept أو Reject.</value></data>
   <data name="validation.review.category_invalid" xml:space="preserve"><value>الفئة غير صالحة.</value></data>
+  <data name="validation.review.category_required" xml:space="preserve"><value>لازم تختار فئة علشان تقبل البلاغ.</value></data>
   <data name="validation.review.note_too_long" xml:space="preserve"><value>الملاحظة طويلة أوي (الحد {0} حرف).</value></data>
   <data name="validation.outcome.invalid" xml:space="preserve"><value>النتيجة لازم تكون Ingested أو Discarded.</value></data>
   <data name="validation.dataset_version.required" xml:space="preserve"><value>إصدار الـ dataset مطلوب.</value></data>

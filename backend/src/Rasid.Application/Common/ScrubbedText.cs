@@ -23,6 +23,24 @@ public static class ScrubbedText
             count++;
         }
 
+        return Cut(text, cut);
+    }
+
+    /// <summary>Same as <see cref="Limit"/> but the limit is in UTF-16 units, like a database column.</summary>
+    public static string LimitUtf16(string text, int maxLength)
+    {
+        if (text.Length <= maxLength)
+        {
+            return text;
+        }
+
+        var cut = char.IsHighSurrogate(text[maxLength - 1]) ? maxLength - 1 : maxLength;
+
+        return Cut(text, cut);
+    }
+
+    private static string Cut(string text, int cut)
+    {
         if (cut == text.Length)
         {
             return text;

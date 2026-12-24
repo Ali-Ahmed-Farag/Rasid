@@ -1,8 +1,10 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Rasid.Api.HostedServices;
 using Rasid.Api.Health;
 using Rasid.Api.Middleware;
+using Rasid.Api.Security;
 using Rasid.Api.Services;
 using Rasid.Application;
 using Rasid.Application.Common;
@@ -29,6 +31,8 @@ public static class RasidServiceCollectionExtensions
         services.AddOptions<ImageOptions>().Configure<IConfiguration>(ConfigureImageOptions);
         services.AddOptions<PiiOptions>().Configure<IConfiguration>(ConfigurePiiOptions);
 
+        services.AddOptions<InternalAuthOptions>().Configure<IConfiguration>(ConfigureInternalAuthOptions);
+
         // D7: الـ Workers بتتقفل في الاختبارات بـ Workers:Enabled=false.
         if (configuration.GetValue("Workers:Enabled", true))
         {
@@ -41,6 +45,11 @@ public static class RasidServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddRasidJwt();
+
+        // /internal/* only: controllers opt in with AuthenticationSchemes.
+        services.AddSingleton<ServiceKeyFailureThrottle>();
+        services.AddAuthentication()
+            .AddScheme<AuthenticationSchemeOptions, ServiceKeyAuthHandler>(ServiceKeyAuthHandler.SchemeName, null);
         services.AddRasidAuthorization();
 
         services
@@ -105,6 +114,13 @@ public static class RasidServiceCollectionExtensions
         {
             options.TimeoutImageSeconds = imageSeconds;
         }
+    }
+
+    private static void ConfigureInternalAuthOptions(InternalAuthOptions options, IConfiguration configuration)
+    {
+        configuration.GetSection(InternalAuthOptions.SectionName).Bind(options);
+
+        options.ServiceKey = configuration["RASID_INTERNAL_SERVICE_KEY"] ?? options.ServiceKey;
     }
 
     private static void ConfigureImageOptions(ImageOptions options, IConfiguration configuration)

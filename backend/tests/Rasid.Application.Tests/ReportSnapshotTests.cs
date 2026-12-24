@@ -1,3 +1,4 @@
+using System.Globalization;
 using Rasid.Application.Common.Exceptions;
 using Rasid.Application.Interfaces;
 using Rasid.Application.Services;
@@ -84,6 +85,32 @@ public class ReportSnapshotTests
         english.Verdict.Should().Be(Verdict.Dangerous);
         english.Confidence.Should().Be(0.93m);
         english.Agents.VerdictWriter.Should().Be(AgentStatus.Succeeded);
+    }
+
+    [Theory]
+    [InlineData("ar", "تحليل النظام", "بلاغات المستخدمين")]
+    [InlineData("en", "System analysis", "User reports")]
+    public void System_source_titles_follow_the_request_language(string language, string model, string reports)
+    {
+        var evidence = new[]
+        {
+            Evidence.Create(Guid.NewGuid(), SourceType.ModelAnalysis, "stored model", null, 0),
+            Evidence.Create(Guid.NewGuid(), SourceType.UserReports, "stored reports", null, 1),
+            Source("kept", 2),
+        };
+        var snapshot = ReportSnapshot.Build(Result(), evidence, new FakeScrubber())!;
+        var original = CultureInfo.CurrentUICulture;
+
+        try
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo(language);
+
+            snapshot.ToDto(language).Sources.Select(s => s.Title).Should().Equal(model, reports, "kept");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
     }
 
     [Fact]
