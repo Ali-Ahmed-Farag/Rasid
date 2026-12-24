@@ -2138,3 +2138,48 @@ Results:
 ### Next Checkpoint
 
 BIL-06 — Bilingual Measurement Tooling.
+
+## BIL-06 - Offline Bilingual Benchmark
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Status: Offline tooling verified
+- Production acceptance: Pending
+
+### Delivered
+
+- Benchmark metrics and percentile aggregation.
+- Single-language and bilingual benchmark runner.
+- Text, link and image pipeline measurements.
+- 23 additional automated tests.
+- Benchmark documentation and JSON evidence.
+
+### Verification
+
+- Main regression suite: 742 passing tests.
+- Real OCR integration: 10 passing tests.
+- Total: 752 passing test methods.
+- Shared PII verification: PASS.
+- Measured scans: 120.
+- Valid responses: 120/120.
+- Failed scans: 0.
+- Excluded warm-up scans: 18.
+
+### Evidence
+
+- docs/data-science/BILINGUAL_BENCHMARK.md
+- docs/data-science/evidence/bilingual-offline-benchmark.json
+
+### Remaining limitations
+
+Measurements use scripted providers and synthetic UTF-8
+byte units, not real model tokens. OCR and retrieval are
+simulated within the benchmark.
+
+Production privacy, semantic quality, real provider usage
+and target VPS measurements remain pending.
+
+The active contract remains 1.0.0.
+The bilingual contract remains an inactive 1.1.0-draft.
+
+BIL-07 requires measurement and explicit team approval.
