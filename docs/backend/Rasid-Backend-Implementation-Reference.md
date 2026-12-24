@@ -225,7 +225,7 @@ rasid/backend/
 │   │   │   ├── 🟩 AiResultValidator.cs
 │   │   │   ├── 🟩 ReportSnapshot.cs   # allow-list snapshot (AD-28, D16)
 │   │   │   ├── 🟩 ReportService.cs
-│   │   │   ├── ⬜ ReportReviewService.cs
+│   │   │   ├── 🟩 ReportReviewService.cs
 │   │   │   ├── ⬜ InternalReportsService.cs
 │   │   │   ├── ⬜ UserDataDeletionService.cs
 │   │   │   ├── ⬜ TrendsService.cs
@@ -291,7 +291,7 @@ rasid/backend/
 │       │   ├── 🟩 ReportsController.cs   # /api/reports
 │       │   ├── ⬜ AlertsController.cs   # /api/alerts (عام)
 │       │   ├── ⬜ DevicesController.cs   # /api/devices
-│       │   ├── ⬜ AdminReportsController.cs   # /api/admin/reports
+│       │   ├── 🟩 AdminReportsController.cs   # /api/admin/reports
 │       │   ├── ⬜ AdminStatsController.cs   # /api/admin/stats/trends + model-quality
 │       │   ├── ⬜ AdminModelQualityController.cs   # POST /api/admin/model-quality (CHG-01)
 │       │   ├── ⬜ AdminUsersController.cs   # /api/admin/users
@@ -440,14 +440,15 @@ rasid/backend/
 ## 3.2) قرارات G6 — البلاغات
 
 - 🟩 **D16 أ:** روابط لقطة البلاغ تتقلّص للـ host بس (`Uri.IdnHost`، حروف صغيرة، من غير تكرار، وغير القابل للقراءة يتساب). من غير PSL (الـ PSL في G7).
-- ⬜ **D17 أ:** فئة المراجع تغلب فئة اللقطة، وإلا فئة اللقطة، وإلا `400`.
+- 🟩 **D17 أ:** فئة المراجع تغلب فئة اللقطة، وإلا فئة اللقطة، وإلا `400`.
 - 🟩 **D18-1 أ:** أي بلاغ من `scanId` يتقص بعد الـ scrub عند 4000 code point من غير خطأ، ومن غير ما يقسم placeholder أو surrogate pair.
 - 🟩 **D18-2 أ:** بلاغ على صورة الـ OCR بتاعها فاضي = `409 conflict` (من غير كود جديد).
 - 🟩 **D20 أ:** الفهرس الفريد المفلتر بشرط `UserId IS NOT NULL AND ScanId IS NOT NULL`.
 - 🟩 **P2-1 أ:** حد النص المباشر (10..4000 code point) يتقاس بعد `Trim` وقبل الـ scrub. ولو الـ scrub طوّله فوق 4000 يتقص زي D18-1.
-- ⬜ **P2-2 أ:** الملاحظة تتقاس قبل الـ scrub (UTF-16، حد 500)، ولو طولت بعده تتقص من غير ما تقسم placeholder.
+- 🟩 **P2-2 أ:** الملاحظة تتقاس قبل الـ scrub (UTF-16، حد 500)، ولو طولت بعده تتقص من غير ما تقسم placeholder.
 - 🟩 **P2-3 أ:** `Reject` بيتجاهل `category` و`note` (والملاحظة ما تعدّيش على الـ scrub).
 - 🟩 **P2-4 أ:** `text` الفاضي مع `scanId` يعتبر مش موجود.
+- 🟩 **P4-1 أ:** `Accept` لبلاغ من غير فئة (لا من المراجع ولا من اللقطة) = `400` على الحقل `category` برسالة `validation.review.category_required`.
 
 ---
 
@@ -883,11 +884,11 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `CreateAsync(CreateReportRequest)` (قسم 8 — قواعد البلاغ)
 - 🟩 `ListMineAsync(page, pageSize)`
 
-#### ⬜ `IReportReviewService` — Application
+#### 🟩 `IReportReviewService` — Application
 
-- ⬜ `ListAsync(status?, page, pageSize)` (الافتراضي `PendingReview`، الأقدم أولًا)
-- ⬜ `GetAsync(id)` (بدون `scanId` ولا نتيجة حية)
-- ⬜ `ReviewAsync(id, ReviewReportRequest)` (Accept/Reject + `ReviewDecisions` + `report.review`)
+- 🟩 `ListAsync(status?, page, pageSize)` (الافتراضي `PendingReview`، الأقدم أولًا)
+- 🟩 `GetAsync(id)` (بدون `scanId` ولا نتيجة حية)
+- 🟩 `ReviewAsync(id, ReviewReportRequest)` (Accept/Reject + `ReviewDecisions` + `report.review`)
 
 #### ⬜ `IInternalReportsService` — Application
 
@@ -958,11 +959,11 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 النص من `Scans.Content` (أو `OcrText` للصورة). بلاغ بنص مباشر: 10 إلى 4000 حرف بعد التنظيف. الصورة الأصلية ما بتتحفظش.
 - 🟩 الـ scrub إلزامي وfail-closed: `422 pii_scrub_failed` ولا يُحفظ شيء.
 - 🟩 اللقطة بقائمة سماح: كما هي `verdict/category/confidence/sources/agents`، وبعد scrub `summary/reasons/extracted.claims`، وتتحذف `phones` و`entities`، و`links` تتقلّص للنطاق. بلاغ نصي مباشر: اللقطة `null`.
-- ⬜ `Accept` لازم معاه فئة (من اللقطة أو من المراجع) وإلا `400`. بعدها تتحذف اللقطة و`IngestionState = Pending`.
-- ⬜ `Reject` بيحذف `CleanedText` و`Category` واللقطة والملاحظة، ويبقى الصف بالحالة والتواريخ فقط.
-- ⬜ مراجعة بلاغ مش `PendingReview` ← `409`.
-- ⬜ ملاحظة المراجعة ≤ 500 حرف وبتتنقّى بالـ scrub.
-- ⬜ لا `scanId` ولا نتيجة حية في أي رد إداري.
+- 🟩 `Accept` لازم معاه فئة (من اللقطة أو من المراجع) وإلا `400`. بعدها تتحذف اللقطة و`IngestionState = Pending`.
+- 🟩 `Reject` بيحذف `CleanedText` و`Category` واللقطة والملاحظة، ويبقى الصف بالحالة والتواريخ فقط.
+- 🟩 مراجعة بلاغ مش `PendingReview` ← `409`.
+- 🟩 ملاحظة المراجعة ≤ 500 حرف وبتتنقّى بالـ scrub.
+- 🟩 لا `scanId` ولا نتيجة حية في أي رد إداري.
 - 🟩 بلاغاتي: `Accepted` المستوعب بيختفي، و`Rejected` بيظهر بالحالة بس.
 
 ### المسارات الداخلية (الـ DE)
@@ -1072,9 +1073,9 @@ await app.MigrateAndSeedAsync();                                                
 
 |     | Method   | Route                            | الصلاحية | الوصف / الحقول                                                                                                                                       |
 | --- | -------- | -------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⬜  | `GET`    | `/api/admin/reports`             | Reviewer | query: `status?, page, pageSize` (الافتراضي `PendingReview`، الأقدم أولًا) ← `AdminReportSummary` (`id, status, submittedAt`)                        |
-| ⬜  | `GET`    | `/api/admin/reports/{id}`        | Reviewer | `AdminReportDetail`: `id, status, cleanedText, analysisSnapshot, category, consentGiven, decision?, note?, submittedAt, reviewedAt?` (بدون `scanId`) |
-| ⬜  | `PUT`    | `/api/admin/reports/{id}/review` | Reviewer | body: `decision (Accept\|Reject), category?, note?` ← `200 AdminReportDetail` بعد القرار. `Accept` من غير فئة ← `400`. غير `PendingReview` ← `409`   |
+| 🟩  | `GET`    | `/api/admin/reports`             | Reviewer | query: `status?, page, pageSize` (الافتراضي `PendingReview`، الأقدم أولًا) ← `AdminReportSummary` (`id, status, submittedAt`)                        |
+| 🟩  | `GET`    | `/api/admin/reports/{id}`        | Reviewer | `AdminReportDetail`: `id, status, cleanedText, analysisSnapshot, category, consentGiven, decision?, note?, submittedAt, reviewedAt?` (بدون `scanId`) |
+| 🟩  | `PUT`    | `/api/admin/reports/{id}/review` | Reviewer | body: `decision (Accept\|Reject), category?, note?` ← `200 AdminReportDetail` بعد القرار. `Accept` من غير فئة ← `400`. غير `PendingReview` ← `409`   |
 | ⬜  | `GET`    | `/api/admin/stats/trends`        | Reviewer | query: `from, to` (UTC شاملين) ← `TrendsReport`                                                                                                      |
 | ⬜  | `POST`   | `/api/admin/alerts`              | Reviewer | body: `title, description, startsAt?, endsAt?` ← `201 AlertDetail`                                                                                   |
 | ⬜  | `DELETE` | `/api/admin/alerts/{id}`         | Reviewer | `204` (حذف منطقي، CHG-02)                                                                                                                            |
@@ -1209,8 +1210,8 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | البلاغ: `consentGiven`         | لازم `true`                                                               |
 | 🟩  | البلاغ: `text`                 | من 10 إلى 4000 بعد التنظيف                                                |
 | 🟩  | المراجعة: `decision`           | `Accept` أو `Reject`                                                      |
-| ⬜  | المراجعة: `category`           | `Scam`/`Misinformation`/`Normal`، إلزامي في `Accept` لو مش في اللقطة      |
-| ⬜  | المراجعة: `note`               | حتى 500، وبيتنقّى بالـ scrub                                              |
+| 🟩  | المراجعة: `category`           | `Scam`/`Misinformation`/`Normal`، إلزامي في `Accept` لو مش في اللقطة      |
+| 🟩  | المراجعة: `note`               | حتى 500، وبيتنقّى بالـ scrub                                              |
 | 🟩  | `outcome`                      | `Ingested` أو `Discarded`                                                 |
 | 🟩  | `datasetVersion`               | `[A-Za-z0-9._-]{1,64}`، إلزامي مع `Ingested`                              |
 | ⬜  | التنبيه: `title`               | من 3 إلى 120                                                              |
@@ -1432,9 +1433,9 @@ docker compose --profile ai --profile pipelines up
 | ⬜  | البلاغ     | بلاغ مكرر لنفس الفحص                                                              | `409`                                                                               |
 | ⬜  | البلاغ     | فشل الـ scrub                                                                     | `422 pii_scrub_failed` ولا يُحفظ شيء                                                |
 | ⬜  | البلاغ     | لقطة البلاغ                                                                       | `phones` و`entities` اتحذفوا، و`links` اتقلّصت للنطاق، ولا `scanId` في ردود الإدارة |
-| ⬜  | المراجعة   | `Accept` بدون فئة                                                                 | `400`                                                                               |
-| ⬜  | المراجعة   | `Reject`                                                                          | النص والفئة واللقطة والملاحظة اتحذفوا، والحالة بس باقية                             |
-| ⬜  | المراجعة   | مراجعة بلاغ مش `PendingReview`                                                    | `409`                                                                               |
+| 🟩  | المراجعة   | `Accept` بدون فئة                                                                 | `400`                                                                               |
+| 🟩  | المراجعة   | `Reject`                                                                          | النص والفئة واللقطة والملاحظة اتحذفوا، والحالة بس باقية                             |
+| 🟩  | المراجعة   | مراجعة بلاغ مش `PendingReview`                                                    | `409`                                                                               |
 | ⬜  | الداخلي    | `GET accepted`                                                                    | FIFO، `limit` يتحترم، `X-Pending-Count` موجود                                       |
 | ⬜  | الداخلي    | `outcome` `Ingested` مرتين بنفس النسخة / بنسخة مختلفة / لبلاغ محذوف               | `204` / `409` / `404`                                                               |
 | ⬜  | الداخلي    | `Discarded` لبلاغ محذوف                                                           | `204`                                                                               |
