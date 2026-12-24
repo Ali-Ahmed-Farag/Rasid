@@ -1999,3 +1999,62 @@ Results:
 ### Next Checkpoint
 
 BIL-04 — Bilingual Short OCR Response.
+
+## BIL-04 — Bilingual Short OCR Response
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: 45d8e83
+- Status: Offline implementation and verification completed.
+- Public contract activation: Pending.
+
+### Implemented
+
+- Added bilingual short-OCR response support.
+- Preserved the active single-language response.
+- Reused the exact Arabic and English draft fixture summaries.
+- Preserved the existing five non-whitespace Unicode code point threshold.
+- Preserved the Unsure verdict, null category and zero confidence.
+- Preserved empty reasons, sources, extracted fields and OCR text.
+- Preserved all agent statuses as Skipped.
+- Verified the short-OCR analysis bypass and zero token consumption.
+- Verified that short raw OCR text is not exposed in the response.
+- Verified readable text continues to the analysis stage.
+- Added 12 automated bilingual short-OCR tests.
+
+### Verification
+
+Executed:
+
+    bash ai/scripts/run_ci_tests.sh
+
+Results:
+
+- Linux automated tests: 704 passed in 40.418 seconds.
+- Real local OCR integration tests: 10 passed in 16.857 seconds.
+- Total automated tests: 714 passed.
+- Shared DE/DS PII contract v1.1.0: 56/56 cases passed.
+- Git diff check: passed.
+- Full AI test runner: passed.
+
+### Design Decisions
+
+- Response language shape is selected by the internal contract instance.
+- No language flag or request header was introduced.
+- No changes were required in the existing image pipeline.
+- Existing OCR thresholds and active response behavior were preserved.
+
+### Remaining Limitations
+
+- New bilingual pipeline tests use injected OCR and analysis adapters.
+- Existing real OCR integration tests remain unchanged.
+- Real bilingual generation quality remains unverified.
+- Full bilingual text, link and readable-image pipeline integration is pending.
+- Production H-01 privacy acceptance remains pending.
+- The active OpenAPI v1.0.0 contract remains unchanged.
+- Bilingual activation requires measurement and team approval.
+
+### Next Checkpoint
+
+BIL-05 — Bilingual Pipeline Integration.
