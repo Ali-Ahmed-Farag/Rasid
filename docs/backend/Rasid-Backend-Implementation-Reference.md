@@ -227,7 +227,7 @@ rasid/backend/
 │   │   │   ├── 🟩 ReportService.cs
 │   │   │   ├── 🟩 ReportReviewService.cs
 │   │   │   ├── 🟩 InternalReportsService.cs
-│   │   │   ├── ⬜ UserDataDeletionService.cs
+│   │   │   ├── 🟩 UserDataDeletionService.cs
 │   │   │   ├── ⬜ TrendsService.cs
 │   │   │   ├── ⬜ AlertService.cs
 │   │   │   ├── ⬜ DeviceService.cs
@@ -287,7 +287,7 @@ rasid/backend/
 │       ├── Controllers/
 │       │   ├── 🟩 AuthController.cs   # /api/auth
 │       │   ├── 🟩 ScansController.cs   # /api/scans
-│       │   ├── ⬜ UsersController.cs   # /api/users/me/data
+│       │   ├── 🟩 UsersController.cs   # /api/users/me/data
 │       │   ├── 🟩 ReportsController.cs   # /api/reports
 │       │   ├── ⬜ AlertsController.cs   # /api/alerts (عام)
 │       │   ├── ⬜ DevicesController.cs   # /api/devices
@@ -370,7 +370,7 @@ rasid/backend/
         ├── 🟩 ImageUploadTests.cs
         ├── ⬜ ReportsFlowTests.cs
         ├── 🟩 InternalReportsApiTests.cs + InternalReportsServiceTests.cs
-        ├── ⬜ UserDeletionTests.cs
+        ├── 🟩 UsersApiTests.cs + UserDataDeletionServiceTests.cs
         ├── ⬜ TrendsApiTests.cs
         └── ⬜ SqlPermissionsTests.cs   # rasid_pipelines خارج حدوده
 ```
@@ -454,6 +454,10 @@ rasid/backend/
 - 🟩 **P5-2 أ:** `Discarded` لبلاغ موجود ومش `Accepted/Pending` = `409` من غير حذف. بلاغ غير موجود = `204`.
 - 🟩 **P5-3 أ:** `limit` برّه 1..500 = `400 validation_error`.
 - 🟩 **P5-4:** المسارات الداخلية بترفض كل الطلبات لو المفتاح فاضي أو مساوي لمفتاح الـ AI.
+- 🟩 **D21 أ:** `deletedCounts.devices = 0` لحد G8.
+- 🟩 **P6-1 أ:** `DELETE /api/users/me/data` لدور `User` بس، وفحص آخر Admin جوه الخدمة.
+- 🟩 **P6-2 أ:** `deletedCounts.sessions` = عدد الـ sessions النشطة المختلفة.
+- 🟩 **P6-3 أ:** الفحوصات بتتمسح مباشرة جوه معاملة الحذف الواحدة من غير `IScanCanceller`، والملفات المؤقتة بعد الـ commit.
 
 ---
 
@@ -900,9 +904,9 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `GetAcceptedAsync(limit)` (FIFO، `X-Pending-Count`)
 - 🟩 `SetOutcomeAsync(id, ReportOutcomeRequest)` (جدول 8.3 في الـ Spec)
 
-#### ⬜ `IUserDataDeletionService` — Application
+#### 🟩 `IUserDataDeletionService` — Application
 
-- ⬜ `DeleteMyDataAsync(DeleteMyDataRequest)` (قسم 8.4: معاملة واحدة، يحذف الحساب، وآخر Admin `409`)
+- 🟩 `DeleteAsync(DeleteMyDataRequest)` (قسم 8.4: معاملة واحدة، يحذف الحساب، وآخر Admin `409`)
 
 #### ⬜ `ITrendsService` — Application
 
@@ -981,10 +985,10 @@ await app.MigrateAndSeedAsync();                                                
 
 ### حذف بيانات المستخدم
 
-- ⬜ `DELETE /api/users/me/data` بيحذف **الحساب** وكل بياناته غير المستوعبة في معاملة واحدة، وبياخد `{ confirmation: true }`.
-- ⬜ الترتيب: يلغي Jobs ويحذف الفحوصات والملفات ← الرموز والأجهزة ← بلاغات `PendingReview` و`Rejected` و`Accepted` غير المستوعبة ← صف `Users`.
+- 🟩 `DELETE /api/users/me/data` بيحذف **الحساب** وكل بياناته غير المستوعبة في معاملة واحدة، وبياخد `{ confirmation: true }`.
+- 🟩 الترتيب: يلغي Jobs ويحذف الفحوصات والملفات ← الرموز والأجهزة ← بلاغات `PendingReview` و`Rejected` و`Accepted` غير المستوعبة ← صف `Users`. (الأجهزة في G8)
 - ⬜ ما بيلمسش `Accepted` المستوعب ولا `ScanTrendFacts` ولا العدادات.
-- ⬜ آخر Admin ما يتحذفش (`409`). و`AuditLogs` بتفضل.
+- 🟩 آخر Admin ما يتحذفش (`409`). و`AuditLogs` بتفضل.
 
 ### الاتجاهات
 
@@ -1057,7 +1061,7 @@ await app.MigrateAndSeedAsync();                                                
 
 |     | Method   | Route                | الصلاحية       | الوصف / الحقول                                                                                                                                  |
 | --- | -------- | -------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⬜  | `DELETE` | `/api/users/me/data` | User           | body: `{ confirmation: true }` ← `200 { deleted: true, deletedCounts: { scans, reports, devices, sessions } }`. بيحذف الحساب. آخر Admin ← `409` |
+| 🟩  | `DELETE` | `/api/users/me/data` | User           | body: `{ confirmation: true }` ← `200 { deleted: true, deletedCounts: { scans, reports, devices, sessions } }`. بيحذف الحساب. آخر Admin ← `409` |
 | ⬜  | `POST`   | `/api/devices`       | User (Android) | body: `platform (Android), token` ← `201 { id, registeredAt }`                                                                                  |
 
 ### 9.4 البلاغات
@@ -1445,7 +1449,7 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | الداخلي    | `outcome` `Ingested` مرتين بنفس النسخة / بنسخة مختلفة / لبلاغ محذوف               | `204` / `409` / `404`                                                               |
 | ⬜  | الداخلي    | `Discarded` لبلاغ محذوف                                                           | `204`                                                                               |
 | 🟩  | الداخلي    | مفتاح خدمة غلط                                                                    | `401` + `service.key_failed`                                                        |
-| ⬜  | الحذف      | `DELETE /api/users/me/data`                                                       | يحذف غير المستوعب ويبقي المستوعب بلا هوية، ويمنع آخر Admin                          |
+| 🟩  | الحذف      | `DELETE /api/users/me/data`                                                       | يحذف غير المستوعب ويبقي المستوعب بلا هوية، ويمنع آخر Admin                          |
 | ⬜  | الاتجاهات  | بيانات اختبار في التجميعات                                                        | `Σ byCategory + unclassified = Σ byDay`، وأي دومين تحت k مختفي                      |
 | ⬜  | الاتجاهات  | `from > to` أو أكتر من 366 يوم                                                    | `400`                                                                               |
 | ⬜  | التنبيهات  | القائمة العامة                                                                    | النشط فقط، والمحذوف مش بيظهر                                                        |
