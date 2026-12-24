@@ -1924,3 +1924,33 @@ Limitations and pending integration:
 - Runtime Docker HTTP smoke testing remains pending RT-08.
 
 Next phase: RT-04 - Link HTTP Endpoint Integration.
+
+### RT-04 - Link HTTP Endpoint Integration
+
+**Status:** Implemented and verified with offline test adapters.
+
+Implemented:
+- Authenticated POST /v1/analyze/link endpoint.
+- URL validation against the active API contract.
+- URL normalization through existing link selection.
+- Bounded JSON reading and request-local token budgets.
+- Link pipeline execution and response contract validation.
+- Safe error mapping and fail-closed privacy error propagation.
+- Runtime registration with explicit executor injection.
+
+Verification:
+- URL request validation: 5 passing tests.
+- Link executor: 5 passing tests.
+- Link HTTP integration: 10 passing tests.
+- Combined link test suite: 66/66 passed.
+- Tests executed in Docker with networking disabled.
+
+Limitations:
+- Default runtime returns ai_unavailable without an executor.
+- URL validation does not authorize external fetching.
+- H-05 fetch protection remains mandatory.
+- Production providers and H-01 remain unverified.
+- Analysis deadlines and budget exhaustion mapping are provisional.
+- Full regression CI deferred until RT-05.
+
+Next phase: RT-05 - Image HTTP Endpoint Integration.
