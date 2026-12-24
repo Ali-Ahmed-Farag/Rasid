@@ -1879,3 +1879,48 @@ Limitations:
 - The active OpenAPI contract remains unchanged.
 
 Next: RT-03 — Text Endpoint.
+
+### RT-03 - Text HTTP Endpoint Integration
+
+**Status:** Implemented and verified with offline test adapters.
+
+Implemented:
+- Authenticated POST /v1/analyze/text endpoint.
+- Arabic, English, and mixed-language input validation.
+- Unicode-aware content limits and bounded JSON reading.
+- Duplicate JSON key and invalid constant rejection.
+- Request-local token budgets and analysis deadlines.
+- Pipeline-to-HTTP response extraction and validation.
+- Integration with the active v1.0.0 response contract.
+- Safe error responses and request ID propagation.
+- Authentication before request body processing.
+- Content-free request logging verification.
+- Explicit executor dependency injection.
+
+Verification:
+- Request validation: 9 passing tests.
+- Bounded JSON reader: 13 passing tests.
+- Analysis bridge: 10 passing tests.
+- Text executor: 6 passing tests.
+- Text HTTP integration: 17 passing tests.
+- Total new tests: 55.
+- Full main suite: 712 passing tests.
+- Real OCR integration: 10 passing tests.
+- Shared PII contract cases: 56/56 passed.
+- CI failure-detection checks: 3/3 passed.
+- Full locked Docker CI runner passed.
+
+Limitations and pending integration:
+- Default runtime returns ai_unavailable without an executor.
+- Successful pipeline tests use synthetic agent adapters.
+- Production providers and H-01 remain unverified.
+- Shared PII case parity does not establish complete PII coverage.
+- The 64 KiB JSON limit and 5-second body timeout are provisional.
+- The 20-second analysis deadline remains provisional.
+- Token budget exhaustion mapping remains pending OQ-30.
+- Log privacy verification covers the tested request path.
+- The active API contract remains unchanged.
+- Bilingual response activation remains pending.
+- Runtime Docker HTTP smoke testing remains pending RT-08.
+
+Next phase: RT-04 - Link HTTP Endpoint Integration.

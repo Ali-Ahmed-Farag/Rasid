@@ -1,6 +1,7 @@
 """Initialize the explicitly selected offline integration runtime."""
 
 import os
+from pathlib import Path
 
 from fastapi import FastAPI
 
@@ -10,13 +11,15 @@ from rasid_ai.logging_config import create_request_logger
 from rasid_ai.request_context import resolve_request_id
 from rasid_ai.request_observability import RequestObservabilityMiddleware
 from rasid_ai.settings import load_settings
+from rasid_ai.response_contract import ResponseContract
+from rasid_ai.text_route import install_text_route
 
 
 class RuntimeConfigurationError(RuntimeError):
     """Reject unsupported or incomplete runtime configurations."""
 
 
-def create_runtime_app() -> FastAPI:
+def create_runtime_app(*, text_executor=None) -> FastAPI:
     """Create an isolated integration application without external providers."""
     mode = os.environ.get("RASID_AI_RUNTIME_MODE")
 
@@ -60,5 +63,16 @@ def create_runtime_app() -> FastAPI:
             version=version,
             activeModel="offline-integration",
         )
+
+    contract = ResponseContract(
+        Path(__file__).resolve().parents[1] / "openapi.yaml"
+    )
+
+    install_text_route(
+        app,
+        contract=contract,
+        service_key=settings.ai_service_key,
+        executor=text_executor,
+    )
 
     return app
