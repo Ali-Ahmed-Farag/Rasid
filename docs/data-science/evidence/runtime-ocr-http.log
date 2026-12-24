@@ -1,0 +1,12 @@
+Testing: rasid-ai-rt08-single
+PASS: english | 1.383s | OCR='Rasid local OCR test'
+PASS: arabic | 1.407s | OCR='اختبار قراءة النص العربي'
+PASS: mixed | 1.356s | OCR='Rasid \u200fاختبار\u200e'
+PASS: blank | 1.323s | OCR=''
+ALL REAL OCR HTTP TESTS PASSED: offline-integration
+Testing: rasid-ai-rt08-bilingual
+PASS: english | 1.403s | OCR='Rasid local OCR test'
+PASS: arabic | 1.411s | OCR='اختبار قراءة النص العربي'
+PASS: mixed | 1.460s | OCR='Rasid \u200fاختبار\u200e'
+PASS: blank | 1.339s | OCR=''
+ALL REAL OCR HTTP TESTS PASSED: offline-bilingual-draft

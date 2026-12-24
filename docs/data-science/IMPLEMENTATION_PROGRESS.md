@@ -2393,3 +2393,63 @@ Next phase: RT-07 - Bilingual Runtime Integration.
 - Production latency, token consumption and quality remain unverified.
 
 **Next:** RT-08 - Docker Smoke and Integration Verification.
+
+### RT-08 - Docker Smoke and Integration Verification
+
+**Status:** Implemented and verified for offline integration.
+
+#### Runtime verification
+
+- Built and executed both runtime modes using the same Docker image.
+- Verified active v1.0.0 and experimental v1.1.0-draft isolation.
+- Verified health, text, link and image HTTP endpoints.
+- Verified authentication and invalid request rejection.
+- Corrected startup logging version identification.
+- Preserved reproducible runtime smoke test scripts.
+
+#### OCR and upload verification
+
+- Sequential real OCR HTTP: 16/16 checks across two rounds.
+- English, Arabic, mixed-language and blank synthetic images.
+- Concurrent real OCR HTTP: 8/8 checks.
+- Upload validation: 8/8 checks.
+- Fragmented HTTP uploads: 8/8 checks.
+- Verified chunk sizes of 1, 7 and 64 bytes.
+- Verified rejection of truncated chunked multipart uploads.
+
+#### Resource measurements
+
+- Container memory limit: 768 MiB.
+- CPU limit: one CPU per container.
+- Initial idle memory: approximately 39 MiB per container.
+- Observed single-language peak memory: 227.57 MiB.
+- Observed bilingual peak memory: 209.92 MiB.
+- Sequential OCR latency: approximately 1.3-1.5 seconds.
+- Four concurrent OCR requests: approximately 7.2-9.4 seconds.
+- No observed OOM events or container restarts.
+
+#### Security verification
+
+- Non-root UID and GID 10001.
+- Read-only root filesystem.
+- Writable temporary filesystem.
+- Isolated network.
+- All Linux capabilities dropped.
+- No-new-privileges enabled.
+- Seccomp filtering enabled.
+- PID limit of 64.
+- No matching synthetic sensitive content in inspected logs.
+
+#### Limitations
+
+- Runtime remains an offline integration service.
+- OCR measurements use synthetic images.
+- Concurrent testing is limited to four requests per container.
+- Measurements are not production VPS benchmarks.
+- HTTP chunking does not guarantee identical ASGI chunk boundaries.
+- Privacy log checks do not establish complete H-01 compliance.
+- Production providers and bilingual contract approval remain pending.
+- Full CI passed before the final startup logging adjustment.
+- Final Docker smoke tests passed after that adjustment.
+
+**Next:** RT-09 - Backend Handoff.

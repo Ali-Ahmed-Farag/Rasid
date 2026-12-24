@@ -1,0 +1,14 @@
+Testing: rasid-ai-rt08-single
+PASS: Concurrent english | 8.558s
+PASS: Concurrent arabic | 9.382s
+PASS: Concurrent mixed | 9.262s
+PASS: Concurrent blank | 8.874s
+Total wall time: 9.385s
+ALL CONCURRENT OCR TESTS PASSED: offline-integration
+Testing: rasid-ai-rt08-bilingual
+PASS: Concurrent english | 8.947s
+PASS: Concurrent arabic | 9.105s
+PASS: Concurrent mixed | 9.178s
+PASS: Concurrent blank | 7.212s
+Total wall time: 9.182s
+ALL CONCURRENT OCR TESTS PASSED: offline-bilingual-draft

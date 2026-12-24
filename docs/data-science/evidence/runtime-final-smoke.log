@@ -1,0 +1,35 @@
+=== FRAGMENTED UPLOAD RESULTS ===
+PASS: Fragmented upload | Chunk size=1
+PASS: Fragmented upload | Chunk size=7
+PASS: Fragmented upload | Chunk size=64
+PASS: Truncated chunked multipart
+ALL FRAGMENTED UPLOAD TESTS PASSED: offline-integration
+PASS: Fragmented upload | Chunk size=1
+PASS: Fragmented upload | Chunk size=7
+PASS: Fragmented upload | Chunk size=64
+PASS: Truncated chunked multipart
+ALL FRAGMENTED UPLOAD TESTS PASSED: offline-bilingual-draft
+=== rasid-ai-rt08-single ===
+Image=rasid-ai:runtime-rt08-final Running=true
+{"timestamp": "2026-12-24T06:03:08.904345+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration"}
+{"timestamp": "2026-12-24T06:03:08.904858+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration"}
+{"timestamp": "2026-12-24T06:03:08.906178+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration"}
+{"timestamp": "2026-12-24T06:03:08.906930+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration"}
+PASS: Health offline-integration
+PASS: Arabic, English and mixed text
+PASS: Link
+PASS: Authentication
+PASS: Invalid text rejection
+ALL HTTP SMOKE TESTS PASSED: offline-integration
+=== rasid-ai-rt08-bilingual ===
+Image=rasid-ai:runtime-rt08-final Running=true
+{"timestamp": "2026-12-24T06:03:09.171752+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft"}
+{"timestamp": "2026-12-24T06:03:09.172096+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft"}
+{"timestamp": "2026-12-24T06:03:09.173577+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft"}
+{"timestamp": "2026-12-24T06:03:09.174096+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft"}
+PASS: Health offline-bilingual-draft
+PASS: Arabic, English and mixed text
+PASS: Link
+PASS: Authentication
+PASS: Invalid text rejection
+ALL HTTP SMOKE TESTS PASSED: offline-bilingual-draft
