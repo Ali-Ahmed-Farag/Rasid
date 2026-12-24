@@ -169,6 +169,19 @@ class DeferredTests(unittest.TestCase):
             self.assertFalse(result.build_eligible)
             self.assertIn(SCHEMA_INVALID, result.reasons)
 
+    def test_non_string_keys_fail_closed_without_exception(self) -> None:
+        # Regression: non-string keys must defer, never crash or accept.
+        variants = []
+        rec = complete_record(); rec[1] = "x"; variants.append(rec)
+        rec = complete_record(); rec["license"][2] = "x"; variants.append(rec)
+        rec = complete_record(); rec["unknownField"] = "x"; rec[3] = "y"; variants.append(rec)
+        rec = complete_record(); rec["collectionDate"] = "2026-W52-4"; variants.append(rec)
+        for rec in variants:
+            result = evaluate(rec, CURRENT_VERSION)  # must not raise
+            self.assertEqual(result.decision, Decision.DEFERRED)
+            self.assertFalse(result.build_eligible)
+            self.assertIn(SCHEMA_INVALID, result.reasons)
+
     def test_stored_accepted_status_is_never_trusted(self) -> None:
         # A record claiming ACCEPTED with incomplete evidence stays deferred.
         rec = mutated(lambda r: r["license"].update(allowsUse=None))

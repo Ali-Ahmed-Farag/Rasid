@@ -201,6 +201,62 @@ class RegistrySchemaVersionTests(unittest.TestCase):
         self.assertEqual(rec["version"], "9.9.9-fixture-source")
 
 
+class NonStringKeyTests(unittest.TestCase):
+    """Regression: non-string dict keys must yield errors, never TypeError."""
+
+    def assert_key_error(self, record: dict, needle: str) -> None:
+        errors = validate_record(record)  # must not raise
+        self.assertTrue(
+            any(needle in e for e in errors),
+            f"expected error containing {needle!r}, got {errors}",
+        )
+
+    def test_numeric_top_level_key(self) -> None:
+        rec = complete_record()
+        rec[1] = "unexpected"
+        self.assert_key_error(rec, "record: non-string key")
+
+    def test_non_string_key_inside_license(self) -> None:
+        rec = complete_record()
+        rec["license"][2] = "unexpected"
+        self.assert_key_error(rec, "license: non-string key")
+
+    def test_mixed_string_and_non_string_keys(self) -> None:
+        rec = complete_record()
+        rec["unknownField"] = "x"
+        rec[3] = "y"
+        rec["license"]["extra"] = "x"
+        rec["license"][4] = "y"
+        errors = validate_record(rec)  # must not raise on mixed-type sorting
+        self.assertTrue(any("record: non-string key" in e for e in errors))
+        self.assertTrue(any("record: unknown field" in e for e in errors))
+        self.assertTrue(any("license: non-string key" in e for e in errors))
+        self.assertTrue(any("license: unknown key" in e for e in errors))
+
+
+class DateFormatTests(unittest.TestCase):
+    def test_valid_yyyy_mm_dd_accepted_by_validation(self) -> None:
+        rec = complete_record()
+        rec["collectionDate"] = "2026-12-24"
+        self.assertEqual(validate_record(rec), ())
+
+    def test_non_yyyy_mm_dd_forms_rejected(self) -> None:
+        for bad in ("20261224", "2026-W52-4", "2026-2-4"):
+            rec = complete_record()
+            rec["collectionDate"] = bad
+            errors = validate_record(rec)
+            self.assertTrue(
+                any("collectionDate" in e for e in errors),
+                f"expected collectionDate error for {bad!r}, got {errors}",
+            )
+
+    def test_impossible_calendar_date_rejected(self) -> None:
+        rec = complete_record()
+        rec["collectionDate"] = "2026-02-30"
+        errors = validate_record(rec)
+        self.assertTrue(any("collectionDate" in e for e in errors))
+
+
 class PatternsVersionTests(unittest.TestCase):
     def test_version_matches_pii_contract_loader(self) -> None:
         # The gate version comes from the live PII contract, never assumed.

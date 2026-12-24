@@ -23,6 +23,7 @@ PII contract (`contracts/pii/patterns.json`, key `version`) by
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from enum import Enum
 from pathlib import Path
@@ -71,6 +72,9 @@ _ATTRIBUTION_KEYS = frozenset({"required", "satisfied", "evidenceRef"})
 _PROVENANCE_KEYS = frozenset({"documented", "origin", "evidenceRef"})
 _QUALITY_KEYS = frozenset({"assessed", "suitable", "evidenceRef"})
 _SCRUB_KEYS = frozenset({"result", "patternsVersion"})
+
+# Strict calendar-date shape; validity of the date itself is checked after.
+_DATE_FORMAT_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 class RecordStatus(str, Enum):
@@ -148,6 +152,22 @@ def _non_empty_str(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _string_keys(mapping: dict, label: str, errors: list[str]) -> frozenset[str]:
+    """Return the string keys of `mapping`, reporting any non-string keys.
+
+    Dict keys are not assumed to be strings: non-string keys are reported
+    as validation errors (fail-closed) instead of crashing sorted()
+    comparisons between incompatible key types.
+    """
+    string_keys: set[str] = set()
+    for key in mapping:
+        if isinstance(key, str):
+            string_keys.add(key)
+        else:
+            errors.append(f"{label}: non-string key: {key!r}")
+    return frozenset(string_keys)
+
+
 def _check_subobject(
     record: dict, field: str, keys: frozenset[str], errors: list[str]
 ) -> dict | None:
@@ -157,7 +177,7 @@ def _check_subobject(
     if not isinstance(value, dict):
         errors.append(f"{field}: expected an object")
         return None
-    got = frozenset(value)
+    got = _string_keys(value, field, errors)
     missing = sorted(keys - got)
     unknown = sorted(got - keys)
     if missing:
@@ -177,7 +197,7 @@ def validate_record(record: object) -> tuple[str, ...]:
     errors: list[str] = []
     if not isinstance(record, dict):
         return ("record: expected an object",)
-    got = frozenset(record)
+    got = _string_keys(record, "record", errors)
     expected = frozenset(SOURCE_FIELDS)
     missing = sorted(expected - got)
     unknown = sorted(got - expected)
@@ -196,8 +216,10 @@ def validate_record(record: object) -> tuple[str, ...]:
     if "collectionDate" in record:
         value = record["collectionDate"]
         if value is not None:
+            # Strict YYYY-MM-DD shape first (fromisoformat alone accepts
+            # other ISO forms on newer Pythons), then calendar validity.
             valid = False
-            if isinstance(value, str):
+            if isinstance(value, str) and _DATE_FORMAT_RE.fullmatch(value):
                 try:
                     date.fromisoformat(value)
                     valid = True
