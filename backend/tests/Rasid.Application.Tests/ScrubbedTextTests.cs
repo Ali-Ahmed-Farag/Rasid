@@ -22,4 +22,20 @@ public class ScrubbedTextTests
     {
         ScrubbedText.Limit(Emoji + Emoji + Emoji, 2).Should().Be(Emoji + Emoji);
     }
+
+    [Theory]
+    [InlineData("abc", 3, "abc")]
+    [InlineData("abcd", 3, "abc")]
+    [InlineData("ab [PHONE] cd", 9, "ab ")]
+    [InlineData("ab [PHONE] cd", 10, "ab [PHONE]")]
+    public void The_utf16_limit_never_splits_a_placeholder(string text, int max, string expected)
+    {
+        ScrubbedText.LimitUtf16(text, max).Should().Be(expected);
+    }
+
+    [Fact]
+    public void The_utf16_limit_keeps_surrogate_pairs_whole()
+    {
+        ScrubbedText.LimitUtf16(Emoji + Emoji, 3).Should().Be(Emoji);
+    }
 }

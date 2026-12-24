@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Rasid.Application.DTOs.Reports;
 using Rasid.Application.DTOs.Scans;
 using Rasid.Application.Interfaces;
+using Rasid.Application.Localization;
 using Rasid.Domain.Entities;
 using Rasid.Domain.Enums;
 using Rasid.Domain.ValueObjects;
@@ -74,9 +75,19 @@ public sealed record ReportSnapshot(
         Confidence,
         LocalizedText.Create(Summary).Resolve(language),
         Reasons.Select(reason => LocalizedText.Create(reason).Resolve(language)).ToArray(),
-        Sources,
+        Sources.Select(Localize).ToArray(),
         new SnapshotExtractedDto(Claims, Links),
         Agents);
+
+    /// <summary>The system's own sources are titled in the request language, as in the scan result.</summary>
+    private static SourceDto Localize(SourceDto source) => source.Type switch
+    {
+        SourceType.ModelAnalysis =>
+            new SourceDto(source.Type, Messages.Get(MessageKeys.Scans.SourceModelAnalysis), source.Url),
+        SourceType.UserReports =>
+            new SourceDto(source.Type, Messages.Get(MessageKeys.Scans.SourceUserReports), source.Url),
+        _ => source,
+    };
 
     /// <summary>D16: the host only (punycode, lower case, no duplicates). Anything unreadable is dropped.</summary>
     private static string[] ToHosts(IEnumerable<string> links) =>
