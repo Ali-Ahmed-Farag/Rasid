@@ -1,6 +1,6 @@
 # Rasid Backend — Project Structure (Post-G5)
 
-> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard) completed and merged into `main`. G6 (Reports) in progress: P1 (domain + persistence), P2 (contracts + snapshot), P3 (create report + my reports), P4 (admin review) and P5 (internal routes) merged.
+> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), and G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard) completed and merged into `main`. G6 (Reports) in progress: P1 (domain + persistence), P2 (contracts + snapshot), P3 (create report + my reports), P4 (admin review), P5 (internal routes) and P6 (account deletion) merged.
 > **Stack:** ASP.NET Core 8 · EF Core 8 (SQL Server) · FluentValidation · Serilog · Swashbuckle · xUnit · Testcontainers.MsSql
 
 ---
@@ -177,6 +177,7 @@ src/Rasid.Application/
 │   ├── ReportService.cs
 │   ├── ReportReviewService.cs
 │   ├── InternalReportsService.cs
+│   ├── UserDataDeletionService.cs
 │   ├── AuthService.cs
 │   ├── PasswordPolicy.cs
 │   └── ScanService.cs
@@ -260,7 +261,8 @@ src/Rasid.Api/
 │   ├── AdminReportsController.cs
 │   ├── InternalReportsController.cs
 │   ├── ReportsController.cs
-│   └── ScansController.cs
+│   ├── ScansController.cs
+│   └── UsersController.cs
 ├── Extensions/
 │   ├── AuthorizationExtensions.cs
 │   ├── JwtExtensions.cs
@@ -356,6 +358,8 @@ tests/
 |   |-- InternalReportsServiceTests.cs
 |   |-- InternalReportsApiTests.cs
 |   |-- ServiceKeyFailureThrottleTests.cs
+|   |-- UserDataDeletionServiceTests.cs
+|   |-- UsersApiTests.cs
 |   |-- SeedTests.cs
 |   |-- TestHostConfigurationTests.cs
 |   |-- TestSupport/AuthApiFactory.cs
@@ -442,4 +446,4 @@ tests/
 | **G3** | Engine           | `AiGateway`, strict `AiResultValidator` (CHG-10), `ScanJobClaimer` (atomic claim/lease/retry/sweep), `ScanCompletionService` (no Ledger yet, D4), `ScanProcessor`, `ScanWorker`/`ScanSweeper`/`AiHealthProbe` (`Workers:Enabled`), `tools/Rasid.AiStub` + `smoke.ps1`. |
 | **G4** | Vision           | Header-only `ImageInspector` (D8), `TempFileStore`, `AnalyzeImageAsync`, image scans (`POST /api/scans/image`), 64 KiB / 11 MiB body limits, `JobScavenger`, image support in AiStub + `smoke.ps1`.                                                                    |
 | **G5** | Privacy          | `PiiOptions`, `IScrubber` (`ScrubResult`), `IPiiPatternsProvider`, `Infrastructure/Pii` (`TextNormalizer` + offset map, `PiiPatternsProvider` strict load, `PiiRegexDialect`, `Scrubber` with BD-90 merge, fail-closed), `PiiStartupExtensions` (Production fail-fast, `patternsVersion` log), `PiiParityTests` + .NET/Python parity step in `backend-ci.yml`, `PiiRulesTests`. Partial Redaction Guard (P6, patterns 1.1.0). |
-| **G6 P1-P5** | Reports (in progress) | `Report` + `ReviewDecision`, `ReportStatus`/`IngestionState`/`ReviewAction`, EF configurations, migration `AddReportTables`, domain and persistence tests. Report/internal/user DTOs, service interfaces, validators, allow-list `ReportSnapshot`. `ReportService` + `ReportsController` (`POST /api/reports`, `GET /api/reports/mine`). `ReportReviewService` + `AdminReportsController` (`/api/admin/reports`, Reviewer only, `report.review` audit). `InternalReportsService` + `InternalReportsController` (`/internal/reports/*`), `ServiceKeyAuthHandler` + throttled `service.key_failed` audit, internal Swagger document. |
+| **G6 P1-P6** | Reports (in progress) | `Report` + `ReviewDecision`, `ReportStatus`/`IngestionState`/`ReviewAction`, EF configurations, migration `AddReportTables`, domain and persistence tests. Report/internal/user DTOs, service interfaces, validators, allow-list `ReportSnapshot`. `ReportService` + `ReportsController` (`POST /api/reports`, `GET /api/reports/mine`). `ReportReviewService` + `AdminReportsController` (`/api/admin/reports`, Reviewer only, `report.review` audit). `InternalReportsService` + `InternalReportsController` (`/internal/reports/*`), `ServiceKeyAuthHandler` + throttled `service.key_failed` audit, internal Swagger document. `UserDataDeletionService` + `UsersController` (`DELETE /api/users/me/data`, one transaction, last admin `409`). |
