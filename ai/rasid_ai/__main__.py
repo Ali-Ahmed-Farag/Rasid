@@ -7,7 +7,7 @@ from rasid_ai.logging_config import build_logging_config
 
 def main() -> None:
     uvicorn.run(
-        "rasid_ai.runtime:create_runtime_app",
+        "rasid_ai.runtime:create_offline_runtime_app",
         factory=True,
         host="0.0.0.0",
         port=8000,

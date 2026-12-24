@@ -1983,3 +1983,32 @@ Limitations:
 - Production provider integration and H-01 remain pending.
 
 Next phase: RT-06 - Offline Runtime Adapters.
+
+### RT-06 - Offline Runtime Adapters
+
+**Status:** Implemented and verified for offline integration.
+
+Implemented:
+- Shared offline executor factory for text, link and image.
+- Explicit integration-only Unsure responses.
+- Real local OCR through the HTTP image endpoint.
+- No external LLM, retrieval or URL fetching.
+- Explicit offline runtime entrypoint.
+
+Verification:
+- All 6 offline runtime tests passed.
+- Real Docker HTTP smoke tests passed for all four routes.
+- Arabic and English text requests passed.
+- Real blank-image OCR request passed.
+- Non-root execution verified with UID 10001.
+- Network-isolated container execution verified.
+- Idle memory usage: 39.07 MiB of 768 MiB.
+
+Limitations:
+- Offline responses do not establish semantic model quality.
+- Health remains degraded.
+- Readable Arabic and English OCR over HTTP requires further testing.
+- Concurrent resource usage remains unverified.
+- Production providers and H-01 remain pending.
+
+Next phase: RT-07 - Bilingual Runtime Integration.

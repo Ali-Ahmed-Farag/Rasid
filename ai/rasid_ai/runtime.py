@@ -15,6 +15,7 @@ from rasid_ai.response_contract import ResponseContract
 from rasid_ai.text_route import install_text_route
 from rasid_ai.link_route import install_link_route
 from rasid_ai.image_route import install_image_route
+from rasid_ai.offline_executors import build_offline_executors
 
 
 class RuntimeConfigurationError(RuntimeError):
@@ -23,6 +24,7 @@ class RuntimeConfigurationError(RuntimeError):
 
 def create_runtime_app(
     *, text_executor=None, link_executor=None, image_executor=None,
+    enable_offline_adapters=False,
 ) -> FastAPI:
     """Create an isolated integration application without external providers."""
     mode = os.environ.get("RASID_AI_RUNTIME_MODE")
@@ -72,6 +74,18 @@ def create_runtime_app(
         Path(__file__).resolve().parents[1] / "openapi.yaml"
     )
 
+    if enable_offline_adapters:
+        executors = build_offline_executors(
+            contract=contract,
+            token_limit=settings.llm_token_budget,
+        )
+        if text_executor is None:
+            text_executor = executors.text
+        if link_executor is None:
+            link_executor = executors.link
+        if image_executor is None:
+            image_executor = executors.image
+
     install_text_route(
         app,
         contract=contract,
@@ -94,3 +108,8 @@ def create_runtime_app(
     )
 
     return app
+
+
+def create_offline_runtime_app() -> FastAPI:
+    """Enable local integration adapters for the service entrypoint."""
+    return create_runtime_app(enable_offline_adapters=True)
