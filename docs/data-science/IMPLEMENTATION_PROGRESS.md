@@ -1888,3 +1888,49 @@ success does not establish complete PII detection or production H-01
 acceptance. No external provider or production policy was approved
 by this checkpoint.
 
+### Bilingual Runtime Draft — BIL-02
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: bbb571f
+- Status: Offline checkpoint verified; activation pending.
+
+#### Implementation
+
+- Added immutable bilingual explanation pairs.
+- Added an explicit bilingual verdict parser.
+- Reused strict JSON validation without changing the active parser behavior.
+- Enforced independent Arabic and English explanation limits.
+- Preserved request-local evidence binding and citation resolution.
+- Required independent support checks for both language variants.
+- Provided detached evidence copies to each support callback.
+- Preserved shared evidence references and public source attribution.
+- Preserved explicit Unsure behavior without automatic confidence rewriting.
+- Added 20 bilingual verdict test methods.
+
+#### Verification
+
+- Environment: Google Cloud Shell with locked Docker test images.
+- Linux test suite: 674 passed in 36.708 seconds.
+- Real local OCR integration: 10 passed in 17.322 seconds.
+- Total: 684 passing test methods.
+- Shared DE/DS PII v1.1.0: 56/56 cases passed.
+- Full AI test runner: passed.
+- Git diff check: passed.
+- No failed tests.
+
+#### Remaining Work
+
+- Registered bilingual writer prompt.
+- Independent output privacy checks for both languages.
+- Bilingual short-OCR response.
+- Offline writer and pipeline integration.
+- Semantic support and translation quality evaluation.
+- Required latency and token measurements.
+- Team approval before activation.
+
+The bilingual parser remains an explicit inactive draft path.
+Support callbacks establish offline control flow only.
+No production semantic policy, confidence formula, external provider,
+or public contract activation is introduced by this checkpoint.

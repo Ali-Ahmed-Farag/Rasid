@@ -6,7 +6,10 @@ from dataclasses import dataclass
 from rasid_ai.errors import ServiceError
 from rasid_ai.fact_researcher import FactResearchResult
 from rasid_ai.pii_gate import scrub_text
-from rasid_ai.verdict_output import parse_verdict_output
+from rasid_ai.verdict_output import (
+    parse_bilingual_verdict_output,
+    parse_verdict_output,
+)
 
 
 class WriterEvidenceSnapshot:
@@ -106,6 +109,17 @@ def parse_bound_verdict(raw, snapshot):
     if type(snapshot) is not WriterEvidenceSnapshot:
         raise ServiceError("internal_error")
     draft = parse_verdict_output(raw, evidence_count=len(snapshot._evidence))
+    return BoundVerdict(snapshot, draft)
+
+
+def parse_bound_bilingual_verdict(raw, snapshot):
+    """Bind an explicit bilingual draft to this request's evidence."""
+    if type(snapshot) is not WriterEvidenceSnapshot:
+        raise ServiceError("internal_error")
+
+    draft = parse_bilingual_verdict_output(
+        raw, evidence_count=len(snapshot._evidence)
+    )
     return BoundVerdict(snapshot, draft)
 
 
