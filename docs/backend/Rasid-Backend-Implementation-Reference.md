@@ -106,7 +106,7 @@ rasid/backend/
 │   │   │   ├── ⬜ RateLimitOptions.cs
 │   │   │   ├── ⬜ FcmOptions.cs
 │   │   │   ├── 🟩 PiiOptions.cs
-│   │   │   ├── ⬜ InternalAuthOptions.cs
+│   │   │   ├── 🟩 InternalAuthOptions.cs
 │   │   │   ├── ⬜ CorsOptions.cs
 │   │   │   └── 🟩 SeedOptions.cs
 │   │   ├── Interfaces/
@@ -226,7 +226,7 @@ rasid/backend/
 │   │   │   ├── 🟩 ReportSnapshot.cs   # allow-list snapshot (AD-28, D16)
 │   │   │   ├── 🟩 ReportService.cs
 │   │   │   ├── 🟩 ReportReviewService.cs
-│   │   │   ├── ⬜ InternalReportsService.cs
+│   │   │   ├── 🟩 InternalReportsService.cs
 │   │   │   ├── ⬜ UserDataDeletionService.cs
 │   │   │   ├── ⬜ TrendsService.cs
 │   │   │   ├── ⬜ AlertService.cs
@@ -297,7 +297,7 @@ rasid/backend/
 │       │   ├── ⬜ AdminUsersController.cs   # /api/admin/users
 │       │   ├── ⬜ AdminAlertsController.cs   # /api/admin/alerts
 │       │   ├── ⬜ AdminAuditLogsController.cs   # /api/admin/audit-logs
-│       │   ├── ⬜ InternalReportsController.cs   # /internal/reports (خارج Swagger العام)
+│       │   ├── 🟩 InternalReportsController.cs   # /internal/reports (خارج Swagger العام)
 │       │   └── 🟩 (بدل HealthController.cs) MapHealthChecks في Program.cs: /health/live و/health/ready
 │       ├── HostedServices/
 │       │   ├── 🟩 ScanWorker.cs
@@ -313,7 +313,7 @@ rasid/backend/
 │       │   ├── 🟩 SecurityHeadersMiddleware.cs   # اتبنت ومش مكتوبة في الأصل
 │       │   └── 🟩 ContentLanguageMiddleware.cs   # Content-Language وVary: Accept-Language (اتبنت ومش مكتوبة في الأصل، G2-P0)
 │       ├── Security/
-│       │   ├── ⬜ ServiceKeyAuthHandler.cs   # X-Service-Key للمسارات الداخلية
+│       │   ├── 🟩 ServiceKeyAuthHandler.cs   # X-Service-Key للمسارات الداخلية
 │       │   └── 🟩 DbUserTokenValidation.cs   # التحقق من الدور والحالة من DB في OnTokenValidated (بدل DbRoleAuthorizationHandler)
 │       ├── Services/
 │       │   └── 🟩 CurrentUser.cs
@@ -369,7 +369,7 @@ rasid/backend/
         ├── 🟩 DeadlineTests.cs   # جوه ScanPipelineTests.cs
         ├── 🟩 ImageUploadTests.cs
         ├── ⬜ ReportsFlowTests.cs
-        ├── ⬜ InternalReportsTests.cs
+        ├── 🟩 InternalReportsApiTests.cs + InternalReportsServiceTests.cs
         ├── ⬜ UserDeletionTests.cs
         ├── ⬜ TrendsApiTests.cs
         └── ⬜ SqlPermissionsTests.cs   # rasid_pipelines خارج حدوده
@@ -408,7 +408,7 @@ rasid/backend/
 - 🟩 **المحتوى ما يتسجلش أبدًا:** `Content` و`OcrText` ونص البلاغ والرموز والمفاتيح وأجسام الطلبات خارج أي log (BD-84).
 - 🟩 **الأخطاء** تمر عبر `ExceptionHandlingMiddleware` وتخرج بجسم العقد `{ code, message, details?, traceId? }` (مش `ProblemDetails`).
 - 🟩 **ملكية المورد:** غير المالك يشوف `404 not_found` مش `403`.
-- ⬜ **المسارات الداخلية** `/internal/*` بوثيقة Swagger منفصلة وبـ `X-Service-Key` (مفتاح مختلف عن مفتاح الـ AI).
+- 🟩 **المسارات الداخلية** `/internal/*` بوثيقة Swagger منفصلة وبـ `X-Service-Key` (مفتاح مختلف عن مفتاح الـ AI).
 - 🟩 **الصلاحيات** من `Permissions` فقط، وفصل Reviewer عن Admin بدون وراثة (BD-70)، وتتحقق من الدور والحالة من DB في مسارات الإدارة (BD-73).
 - 🟩 **ما فيش `Idempotency-Key`** في v1: الفحص المكرر فحص جديد، والعميل يعطّل الزر (BD-17).
 - 🟩 **اللغتين (ar/en)، قرار D1 (2026-12-08):** اللغة من هيدر `Accept-Language` بس (`ar` و`en` فقط، `en-*` = `en`، وأي لغة تانية أو هيدر غايب = `ar`). مفيش `?culture=` ولا cookie، ومفيش أي تغيير في `Users` أو عقد `register`/`me`. كل رد فيه `Content-Language` و`Vary: Accept-Language`.
@@ -449,6 +449,11 @@ rasid/backend/
 - 🟩 **P2-3 أ:** `Reject` بيتجاهل `category` و`note` (والملاحظة ما تعدّيش على الـ scrub).
 - 🟩 **P2-4 أ:** `text` الفاضي مع `scanId` يعتبر مش موجود.
 - 🟩 **P4-1 أ:** `Accept` لبلاغ من غير فئة (لا من المراجع ولا من اللقطة) = `400` على الحقل `category` برسالة `validation.review.category_required`.
+- 🟩 **D19 أ:** `service.key_failed` بـ `ActorId = Guid.Empty` و`TargetType = "internal"`، وصف واحد على الأكتر في الدقيقة لكل IP (العدّاد في الذاكرة).
+- 🟩 **P5-1 أ:** `X-Pending-Count` = عدد المستني بعد الدفعة اللي رجعت.
+- 🟩 **P5-2 أ:** `Discarded` لبلاغ موجود ومش `Accepted/Pending` = `409` من غير حذف. بلاغ غير موجود = `204`.
+- 🟩 **P5-3 أ:** `limit` برّه 1..500 = `400 validation_error`.
+- 🟩 **P5-4:** المسارات الداخلية بترفض كل الطلبات لو المفتاح فاضي أو مساوي لمفتاح الـ AI.
 
 ---
 
@@ -890,10 +895,10 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `GetAsync(id)` (بدون `scanId` ولا نتيجة حية)
 - 🟩 `ReviewAsync(id, ReviewReportRequest)` (Accept/Reject + `ReviewDecisions` + `report.review`)
 
-#### ⬜ `IInternalReportsService` — Application
+#### 🟩 `IInternalReportsService` — Application
 
-- ⬜ `GetAcceptedAsync(limit)` (FIFO، `X-Pending-Count`)
-- ⬜ `SetOutcomeAsync(id, ReportOutcomeRequest)` (جدول 8.3 في الـ Spec)
+- 🟩 `GetAcceptedAsync(limit)` (FIFO، `X-Pending-Count`)
+- 🟩 `SetOutcomeAsync(id, ReportOutcomeRequest)` (جدول 8.3 في الـ Spec)
 
 #### ⬜ `IUserDataDeletionService` — Application
 
@@ -968,11 +973,11 @@ await app.MigrateAndSeedAsync();                                                
 
 ### المسارات الداخلية (الـ DE)
 
-- ⬜ `GET /internal/reports/accepted?limit=` (الافتراضي 100، الأقصى 500): `Accepted` + `Pending` بس، FIFO بـ `ReviewedAt` ثم `Id`، و`X-Pending-Count`.
-- ⬜ `outcome = Ingested` + `datasetVersion` إلزامي: `204`، يصفّر `UserId` و`ScanId`، `IngestionState = Ingested`. مكرر بنفس النسخة `204`. نسخة مختلفة `409`. بلاغ غير موجود `404`.
-- ⬜ `outcome = Discarded`: `204` ويحذف البلاغ (حتى لو غير موجود).
+- 🟩 `GET /internal/reports/accepted?limit=` (الافتراضي 100، الأقصى 500): `Accepted` + `Pending` بس، FIFO بـ `ReviewedAt` ثم `Id`، و`X-Pending-Count`.
+- 🟩 `outcome = Ingested` + `datasetVersion` إلزامي: `204`، يصفّر `UserId` و`ScanId`، `IngestionState = Ingested`. مكرر بنفس النسخة `204`. نسخة مختلفة `409`. بلاغ غير موجود `404`.
+- 🟩 `outcome = Discarded`: `204` ويحذف البلاغ (حتى لو غير موجود).
 - ⬜ `datasetVersion` غير صالح ← `400`.
-- ⬜ مفتاح الخدمة غلط ← `401` + `service.key_failed` (بدون المفتاح).
+- 🟩 مفتاح الخدمة غلط ← `401` + `service.key_failed` (بدون المفتاح).
 
 ### حذف بيانات المستخدم
 
@@ -1096,8 +1101,8 @@ await app.MigrateAndSeedAsync();                                                
 
 |     | Method | Route                            | الصلاحية     | الوصف / الحقول                                                                                                                                                                           |
 | --- | ------ | -------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⬜  | `GET`  | `/internal/reports/accepted`     | مفتاح الخدمة | query: `limit` (100 / أقصى 500) ← `200 [{ reportId, cleanedText, category }]` FIFO + `X-Pending-Count`. بدون `UserId` ولا `ScanId` ولا timestamps                                        |
-| ⬜  | `POST` | `/internal/reports/{id}/outcome` | مفتاح الخدمة | body: `{ outcome: Ingested, datasetVersion }` أو `{ outcome: Discarded, datasetVersion? }` ← `204`. `409` نسخة مختلفة، `404` لـ `Ingested` على بلاغ محذوف، `400` لـ `datasetVersion` غلط |
+| 🟩  | `GET`  | `/internal/reports/accepted`     | مفتاح الخدمة | query: `limit` (100 / أقصى 500) ← `200 [{ reportId, cleanedText, category }]` FIFO + `X-Pending-Count`. بدون `UserId` ولا `ScanId` ولا timestamps                                        |
+| 🟩  | `POST` | `/internal/reports/{id}/outcome` | مفتاح الخدمة | body: `{ outcome: Ingested, datasetVersion }` أو `{ outcome: Discarded, datasetVersion? }` ← `204`. `409` نسخة مختلفة، `404` لـ `Ingested` على بلاغ محذوف، `400` لـ `datasetVersion` غلط |
 
 ### 9.9 الصحة (للـ Compose، خارج `/api` وخارج Swagger)
 
@@ -1116,7 +1121,7 @@ await app.MigrateAndSeedAsync();                                                
 | ⬜  | فحوصاتي، الإلغاء، الحذف، بلاغاتي، الأجهزة، حذف بياناتي                     | ✔ (المالك) | —        | —                  |
 | ⬜  | قائمة البلاغات الإدارية ولقطتها ومراجعتها، الاتجاهات، إنشاء وحذف التنبيهات | —          | ✔        | —                  |
 | ⬜  | جودة النموذج (قراءة/نشر)، المستخدمون والأدوار، `AuditLogs`                 | —          | —        | ✔                  |
-| ⬜  | `/internal/reports/*`                                                      | —          | —        | — (مفتاح خدمة فقط) |
+| 🟩  | `/internal/reports/*`                                                      | —          | —        | — (مفتاح خدمة فقط) |
 
 لو الفريق قرر وراثة Admin لـ Reviewer (X-10)، بيتغير `Permissions` وSwagger وواجهة React 2 واختبارات الصلاحية مع بعض.
 
@@ -1281,7 +1286,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | الجلسات           | Access Token 15 دقيقة (HS256، مفتاح ≥ 32 بايت من البيئة) + Refresh 30 يوم بتدوير في كل استخدام، يُخزَّن SHA-256 منه، وكشف إعادة الاستخدام يبطل كل جلسات المستخدم. |
 | 🟩  | الصلاحيات         | Policies من `Permissions` + فحص ملكية المورد داخل الخدمات. مسارات Reviewer/Admin بتتحقق من الدور والحالة من DB مش من التوكن بس. غير المالك يشوف `404`.            |
 | 🟩  | فصل الأدوار       | Reviewer وAdmin بدون وراثة (BD-70).                                                                                                                               |
-| ⬜  | المسارات الداخلية | `X-Service-Key` بمقارنة constant-time + شبكة Compose، ومفتاح مختلف عن مفتاح الـ AI. محاولة بمفتاح غلط تتسجل `service.key_failed` بدون المفتاح.                    |
+| 🟩  | المسارات الداخلية | `X-Service-Key` بمقارنة constant-time + شبكة Compose، ومفتاح مختلف عن مفتاح الـ AI. محاولة بمفتاح غلط تتسجل `service.key_failed` بدون المفتاح.                    |
 | ⬜  | الـ PII (H-01)    | scrub إلزامي وfail-closed قبل أي حفظ بلاغ، `NonBacktracking` ضد ReDoS، patterns من ملف الـ DE بـ parity في CI (`pii-cases --json`)، ودمج المطابقات المتداخلة (BD-90)، ومنع المطابقات بطول صفر (BD-93). التخفيف مش ضمان، والـ UX يكتب الحد المتبقي.        |
 | 🟩  | الصور             | تحقق من magic bytes وقراءة header فقط في .NET (الـ decode في `rasid-ai`)، اسم GUID، ملف مؤقت يتمسح بعد المعالجة، ولا تُحفظ صورة أبدًا في قاعدة البيانات.          |
 | ⬜  | SSRF              | كله عند `rasid-ai` (H-05). الـ Backend بيرفض فقط الـ URL غير المطلق أو بـ userinfo.                                                                               |
@@ -1436,10 +1441,10 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | المراجعة   | `Accept` بدون فئة                                                                 | `400`                                                                               |
 | 🟩  | المراجعة   | `Reject`                                                                          | النص والفئة واللقطة والملاحظة اتحذفوا، والحالة بس باقية                             |
 | 🟩  | المراجعة   | مراجعة بلاغ مش `PendingReview`                                                    | `409`                                                                               |
-| ⬜  | الداخلي    | `GET accepted`                                                                    | FIFO، `limit` يتحترم، `X-Pending-Count` موجود                                       |
-| ⬜  | الداخلي    | `outcome` `Ingested` مرتين بنفس النسخة / بنسخة مختلفة / لبلاغ محذوف               | `204` / `409` / `404`                                                               |
+| 🟩  | الداخلي    | `GET accepted`                                                                    | FIFO، `limit` يتحترم، `X-Pending-Count` موجود                                       |
+| 🟩  | الداخلي    | `outcome` `Ingested` مرتين بنفس النسخة / بنسخة مختلفة / لبلاغ محذوف               | `204` / `409` / `404`                                                               |
 | ⬜  | الداخلي    | `Discarded` لبلاغ محذوف                                                           | `204`                                                                               |
-| ⬜  | الداخلي    | مفتاح خدمة غلط                                                                    | `401` + `service.key_failed`                                                        |
+| 🟩  | الداخلي    | مفتاح خدمة غلط                                                                    | `401` + `service.key_failed`                                                        |
 | ⬜  | الحذف      | `DELETE /api/users/me/data`                                                       | يحذف غير المستوعب ويبقي المستوعب بلا هوية، ويمنع آخر Admin                          |
 | ⬜  | الاتجاهات  | بيانات اختبار في التجميعات                                                        | `Σ byCategory + unclassified = Σ byDay`، وأي دومين تحت k مختفي                      |
 | ⬜  | الاتجاهات  | `from > to` أو أكتر من 366 يوم                                                    | `400`                                                                               |
@@ -1526,13 +1531,13 @@ docker compose --profile ai --profile pipelines up
 |     | الفحص           | كيف                                                 | المتوقع                                      |
 | --- | --------------- | --------------------------------------------------- | -------------------------------------------- |
 | ⬜  | الصحة           | `GET /health/ready`                                 | `200` (DB متصلة والـ migrations مطبقة)       |
-| ⬜  | Swagger         | فتح `/swagger/v1`                                   | مفيش مسارات `/internal`                      |
+| 🟩  | Swagger         | فتح `/swagger/v1`                                   | مفيش مسارات `/internal`                      |
 | ⬜  | التسجيل والدخول | `register` ثم `login`                               | توكنات صالحة                                 |
 | ⬜  | فحص نص          | `POST /api/scans` ثم polling                        | `Completed` خلال الحد، أو `Failed` برمز واضح |
 | ⬜  | فحص صورة        | `POST /api/scans/image`                             | `202` ثم نتيجة خلال 90 ثانية                 |
 | ⬜  | الإلغاء والحذف  | `cancel` ثم `DELETE`                                | المحتوى والملف اتمسحوا                       |
 | ⬜  | بلاغ ومراجعة    | بلاغ ← `Accept`                                     | `IngestionState = Pending`                   |
-| ⬜  | الـ DE          | `GET /internal/reports/accepted` بمفتاح الخدمة      | المصفوفة، و`401` بمفتاح غلط                  |
+| 🟩  | الـ DE          | `GET /internal/reports/accepted` بمفتاح الخدمة      | المصفوفة، و`401` بمفتاح غلط                  |
 | ⬜  | الاتجاهات       | `GET /api/admin/stats/trends`                       | الأرقام متطابقة (مصالحة)                     |
 | ⬜  | Push            | إنشاء تنبيه مع جهاز مسجل                            | إشعار على الأندرويد                          |
 | ⬜  | الشبكة          | من داخل `rasid-ai`: اتصال بـ `rasid-db` وبعنوان خاص | فاشل                                         |
