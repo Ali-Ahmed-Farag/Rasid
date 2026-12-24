@@ -61,6 +61,7 @@
   <data name="report.already_reviewed" xml:space="preserve"><value>This report has already been reviewed.</value></data>
   <data name="report.outcome_conflict" xml:space="preserve"><value>The report's state does not allow this outcome.</value></data>
   <data name="validation.limit.range" xml:space="preserve"><value>Limit must be between 1 and {0}.</value></data>
+  <data name="user.last_admin" xml:space="preserve"><value>The last admin account can't be deleted.</value></data>
   <data name="validation.report.source_exactly_one" xml:space="preserve"><value>Send either a scan or a text, not both.</value></data>
   <data name="validation.report.scan_id_invalid" xml:space="preserve"><value>Invalid scan identifier.</value></data>
   <data name="validation.report.consent_required" xml:space="preserve"><value>You must agree to submit the report.</value></data>
