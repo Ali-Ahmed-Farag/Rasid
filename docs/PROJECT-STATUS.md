@@ -6,9 +6,9 @@
 
 | التراك | التوثيق | التنفيذ | الحالة |
 |---|:---:|:---:|---|
-| Backend | 🟩 | 🟨 | G0–G5 خلصوا، وG6 P1–P3 متدمجين |
+| Backend | 🟩 | 🟨 | G0–G5 خلصوا، وG6 P1–P5 متدمجين |
 | Data Science | 🟩 | 🟨 | مكونات ومنطق offline؛ الخدمة لسه مش متاحة للتحليل |
-| Data Engineering | 🟩 | 🟨 | شغل الـ PII بس |
+| Data Engineering | 🟩 | 🟨 | PII وSource Registry وAcceptance Gate (محلي ومؤقت) |
 | UX/UI | 🟩 | 🟨 | F-05 وF-10 بالإنجليزي (فاتح وغامق) |
 | React | 🟩 | ⬜ | لسه مفيش كود |
 | Flutter | 🟩 | ⬜ | لسه مفيش كود |
@@ -25,11 +25,11 @@
 - المعالجة في الخلفية (Worker وJobs) والربط بعقد `rasid-ai` مع AI stub للاختبارات
 - إخفاء البيانات الشخصية (PII) بنفس قواعد الـ DE
 - دعم العربي والإنجليزي في الـ API
-- G6 P1–P3: جداول البلاغات، العقود ولقطة البلاغ، و`POST /api/reports` و`GET /api/reports/mine`
+- G6 P1–P5: البلاغات (إنشاء و«بلاغاتي»)، مراجعة الإدارة (`api/admin/reports`)، والمسارات الداخلية (`internal/reports`) بمفتاح خدمة
 
 **الناقص**
 
-- G6 P4–P7: مراجعة الإدارة، المسارات الداخلية، حذف بيانات المستخدم، الإقفال
+- G6 P6–P7: حذف بيانات المستخدم، الإقفال
 - الاتجاهات، التنبيهات، باقي الإدارة، والتشغيل والنشر
 
 ## 3) Data Science
@@ -65,9 +65,15 @@
 
 ## 4) Data Engineering
 
-**اللي اتعمل:** `patterns.json` و`cases.json` وتنفيذ Python المرجعي واختباراته في `data-engineering/`.
+**منفذ:**
 
-**الناقص:** خطوط البيانات (`rasid-pipelines`)، قاعدة المعرفة في Qdrant، الـ datasets والـ test sets، استيعاب البلاغات، وحساب الاتجاهات.
+- عقد الـ PII: `patternsVersion=1.1.0`، ‏13 pattern و56 case، وتنفيذ Python المرجعي والـ CLI (`pii-cases --json`) والـ HANDOFF (DE-T-050، ‏PR #96). الـ Backend parity ‏56/56، واختبارات الـ PII ‏179/179.
+- CI خاص بالـ DE (`de-ci.yml`، ‏DE-T-072).
+- Source Registry وFail-Closed Acceptance Gate (DE-T-020، ‏PR #133): ‏13 حقل من Design §5، ‏schema version ‏1.0.0، ‏51 اختبار جديد، و280 اختبار ناجحين على Python 3.9.6 و3.11.18.
+
+**حدود المنفذ:** الـ Registry شريحة محلية ومؤقتة، مش اعتماد لمسار مشترك. مفيش مصدر حقيقي اتقبل أو اتعمد ترخيصه، و`ACCEPTED` معناها إن شكل الأدلة المقدمة مكتمل بس. ده كله مش اكتمال H-01 للإنتاج.
+
+**لسه:** التحقق من المصادر والتراخيص (DE-T-021)، `rasid-pipelines`، الـ Dockerfiles وخدمات PostgreSQL/Qdrant (DE-T-071)، الـ datasets والـ test sets، استيعاب البلاغات، وحساب الاتجاهات. TD-AI-02 مفتوح، وقيم B1 مستنية اعتماد X-12.
 
 ## 5) الواجهات
 

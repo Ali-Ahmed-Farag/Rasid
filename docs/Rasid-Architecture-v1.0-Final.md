@@ -1190,16 +1190,22 @@ C93. تدقيق الصياغات والتكامل النهائي: قصر scrub �
 | G3 المحرك | Worker فوق `ScanJobs`، بوابة `rasid-ai`، `tools/Rasid.AiStub` | منفذ (على الـ stub) |
 | G4 الصور | فحص header الصورة بـ parser داخلي من غير مكتبة خارجية، ملفات مؤقتة، `POST /api/scans/image` | منفذ |
 | G5 الخصوصية | Scrubber بنفس `patterns.json` بتاع DE، دمج المطابقات المتداخلة (BD-90)، parity مع Python في CI | منفذ |
-| G6 البلاغات | P1: domain والجداول · P2: العقود ولقطة البلاغ بقائمة سماح · P3: إنشاء البلاغ و«بلاغاتي» (`POST /api/reports`، `GET /api/reports/mine`) | P1–P3 منفذ، P4–P7 لسه |
+| G6 البلاغات | P1: domain والجداول · P2: العقود ولقطة البلاغ · P3: إنشاء البلاغ و«بلاغاتي» · P4: مراجعة الإدارة · P5: المسارات الداخلية | P1–P5 منفذ، P6–P7 لسه |
 | بعد G6 | الاتجاهات، التنبيهات والـ Push، باقي الإدارة، النشر | لسه |
 
 ملاحظة: جداول الاتجاهات (Ledger) متأجلة لما بعد الاتجاهات، فإكمال الفحص حاليًا من غيرها.
 
 ### E.3 Data Engineering
 
-**منفذ:** `patterns.json` (13 pattern) و`cases.json` وتنفيذ Python المرجعي (`pii-cases`) واختباراته. اتفاقات BD-90..93: دمج التداخل، واجهة الـ CLI، تحويل الأرقام العربية والفارسية (الديفاناجارية خارج v1)، ومنع المطابقات بطول صفر.
+**منفذ:**
 
-**لسه:** `rasid-pipelines`، قاعدة المعرفة في Qdrant، الـ datasets والـ test sets، استيعاب البلاغات، وحساب الاتجاهات. قيم B1 في مستندات الـ DE لسه `PENDING_TEAM_REVIEW`.
+- عقد الـ PII: `patternsVersion=1.1.0`، ‏13 pattern و56 case، وتنفيذ Python المرجعي والـ CLI (`pii-cases --json`) والـ HANDOFF (DE-T-050، ‏PR #96). الـ Backend parity ‏56/56، واختبارات الـ PII ‏179/179.
+- CI خاص بالـ DE (`de-ci.yml`، ‏DE-T-072).
+- Source Registry وFail-Closed Acceptance Gate (DE-T-020، ‏PR #133): ‏13 حقل من Design §5، ‏schema version ‏1.0.0، ‏51 اختبار جديد، و280 اختبار ناجحين على Python 3.9.6 و3.11.18.
+
+**حدود المنفذ:** الـ Registry شريحة محلية ومؤقتة، مش اعتماد لمسار مشترك. مفيش مصدر حقيقي اتقبل أو اتعمد ترخيصه، و`ACCEPTED` معناها إن شكل الأدلة المقدمة مكتمل بس. ده كله مش اكتمال H-01 للإنتاج.
+
+**لسه:** التحقق من المصادر والتراخيص (DE-T-021)، `rasid-pipelines`، الـ Dockerfiles وخدمات PostgreSQL/Qdrant (DE-T-071)، الـ datasets والـ test sets، استيعاب البلاغات، وحساب الاتجاهات. TD-AI-02 مفتوح، وقيم B1 مستنية اعتماد X-12.
 
 ### E.4 Data Science
 
@@ -1232,10 +1238,14 @@ C93. تدقيق الصياغات والتكامل النهائي: قصر scrub �
 
 ### E.5 مطلوب من DE
 
-- [ ] تأكيد إن `patterns.json` و`cases.json` نسخة نهائية
-- [ ] Dockerfiles وأوامر CI لـ `rasid-pipelines`
-- [ ] استهلاك `GET /internal/reports/accepted` وإرسال `POST /internal/reports/{id}/outcome` (المسارات لسه هتتعمل في G6)
-- [ ] عند `404` على `Ingested` تتمسح نقطة Qdrant ونسخة staging
+**اتسلم:** ملفات PII (المسار النهائي مربوط بـ TD-AI-02، واعتماد B1 لسه) وCI الخاص بالـ DE.
+
+**لسه:**
+
+- [ ] الـ Dockerfiles وخدمات `rasid-pipelines` وPostgreSQL وQdrant (DE-T-071، مستنية اعتماد الـ layout)
+- [ ] CI الخاص بتشغيل الـ pipelines (غير CI اختبارات الـ DE)
+- [ ] استهلاك `GET /internal/reports/accepted` و`POST /internal/reports/{id}/outcome` (الـ endpoints منفذة في الـ Backend)
+- [ ] عند `404` على `Ingested`: حذف نقطة Qdrant ونسخة staging بشكل idempotent وقابل لإعادة المحاولة، بمعرّف ثابت مربوط بـ `reportId`، ومتتحسبش خلصت قبل التأكد من الاتنين. السياسة دي محتاجة اعتماد جماعي قبل الإنتاج.
 
 ### E.6 الواجهات
 
