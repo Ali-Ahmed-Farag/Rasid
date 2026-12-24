@@ -27,6 +27,7 @@ public static class MessageKeys
         public const string Duplicate = "report.duplicate";
         public const string NoText = "report.no_text";
         public const string AlreadyReviewed = "report.already_reviewed";
+        public const string OutcomeConflict = "report.outcome_conflict";
     }
 
     public static class Validation
@@ -52,6 +53,7 @@ public static class MessageKeys
         public const string ScanLinkInvalid = "validation.scan.link_invalid";
         public const string PageMin = "validation.page.min";
         public const string PageSizeRange = "validation.page_size.range";
+        public const string LimitRange = "validation.limit.range";
         public const string ReportSourceExactlyOne = "validation.report.source_exactly_one";
         public const string ReportScanIdInvalid = "validation.report.scan_id_invalid";
         public const string ReportConsentRequired = "validation.report.consent_required";

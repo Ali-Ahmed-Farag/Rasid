@@ -36,6 +36,10 @@ public static class SwaggerExtensions
             options.OperationFilter<AcceptLanguageOperationFilter>();
             options.OperationFilter<ImageUploadOperationFilter>();
             options.SchemaFilter<AuthExamplesSchemaFilter>();
+
+            // After the Bearer filter: internal operations replace its requirement.
+            options.OperationFilter<ServiceKeyOperationFilter>();
+            options.DocumentFilter<ServiceKeyDocumentFilter>();
         });
 
         return services;
