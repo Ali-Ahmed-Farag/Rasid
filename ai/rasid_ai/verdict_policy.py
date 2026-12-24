@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from rasid_ai.errors import InvalidModelOutput, ServiceError
+from rasid_ai.verdict_output import explanation_texts
 from rasid_ai.writer_evidence import resolve_writer_citations
 
 
@@ -37,14 +38,19 @@ def assess_verdict_support(
     sufficient = None
     try:
         for reason in bound.draft.reasons:
-            referenced = [
-                dict(evidence[index]) for index in reason.evidence_indices
-            ]
-            supported = reason_is_supported(reason.text, referenced)
-            if type(supported) is not bool:
-                raise ValueError("Invalid support policy result.")
-            if not supported:
-                unsupported = True
+            for text in explanation_texts(reason.text):
+                referenced = [
+                    dict(evidence[index])
+                    for index in reason.evidence_indices
+                ]
+                supported = reason_is_supported(text, referenced)
+                if type(supported) is not bool:
+                    raise ValueError("Invalid support policy result.")
+                if not supported:
+                    unsupported = True
+                    break
+
+            if unsupported:
                 break
 
         if not unsupported:

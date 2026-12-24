@@ -11,7 +11,10 @@ from rasid_ai.logging_config import create_request_logger
 from rasid_ai.request_context import resolve_request_id
 from rasid_ai.request_observability import RequestObservabilityMiddleware
 from rasid_ai.settings import load_settings
-from rasid_ai.response_contract import ResponseContract
+from rasid_ai.response_contract import (
+    ResponseContract,
+    BilingualDraftResponseContract,
+)
 from rasid_ai.text_route import install_text_route
 from rasid_ai.link_route import install_link_route
 from rasid_ai.image_route import install_image_route
@@ -29,7 +32,7 @@ def create_runtime_app(
     """Create an isolated integration application without external providers."""
     mode = os.environ.get("RASID_AI_RUNTIME_MODE")
 
-    if mode != "offline-integration":
+    if mode not in ("offline-integration", "offline-bilingual-draft"):
         raise RuntimeConfigurationError(
             "An explicitly supported runtime mode is required."
         )
@@ -41,7 +44,7 @@ def create_runtime_app(
             "Service authentication must be configured."
         )
 
-    version = "0.1.0-offline-integration"
+    version = f"0.1.0-{mode}"
 
     app = FastAPI(
         title="Rasid AI Offline Integration",
@@ -67,12 +70,17 @@ def create_runtime_app(
         return HealthResponse(
             status="degraded",
             version=version,
-            activeModel="offline-integration",
+            activeModel=mode,
         )
 
-    contract = ResponseContract(
-        Path(__file__).resolve().parents[1] / "openapi.yaml"
-    )
+    root = Path(__file__).resolve().parents[1]
+
+    if mode == "offline-bilingual-draft":
+        contract = BilingualDraftResponseContract(
+            root / "drafts/1.1.0-draft/openapi.yaml"
+        )
+    else:
+        contract = ResponseContract(root / "openapi.yaml")
 
     if enable_offline_adapters:
         executors = build_offline_executors(

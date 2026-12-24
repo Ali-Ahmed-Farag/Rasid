@@ -27,6 +27,7 @@ RUN python -m pip install --no-cache-dir \
 COPY rasid_ai/ ./rasid_ai/
 COPY prompts/ ./prompts/
 COPY openapi.yaml ./
+COPY drafts/1.1.0-draft/openapi.yaml ./drafts/1.1.0-draft/
 
 USER 10001:10001
 

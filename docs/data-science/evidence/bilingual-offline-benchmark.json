@@ -1,0 +1,465 @@
+{
+  "benchmark": "rasid-bilingual-offline",
+  "measurement_status": "provisional",
+  "provider": "scripted-offline",
+  "token_unit": "synthetic-utf8-byte",
+  "real_provider_token_usage": false,
+  "real_ocr": false,
+  "real_embeddings": false,
+  "real_network": false,
+  "semantic_quality_evaluated": false,
+  "production_acceptance": false,
+  "python_version": "3.11.18",
+  "platform": "Linux",
+  "configuration": {
+    "runs_per_group": 20,
+    "warmup_per_group": 3,
+    "synthetic_budget_limit": 20000,
+    "timeout_seconds": 5.0,
+    "retries": 0
+  },
+  "contracts": {
+    "single": "1.0.0",
+    "bilingual": "1.1.0-draft"
+  },
+  "groups": [
+    {
+      "route": "text",
+      "mode": "single",
+      "scan_count": 20,
+      "success_count": 20,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "contract_valid_count": 20,
+      "outcome_counts": {
+        "success": 20,
+        "failed": 0,
+        "timeout": 0,
+        "budget_exhausted": 0,
+        "privacy_failure": 0,
+        "invalid_response": 0
+      },
+      "latency_seconds_all": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.00298055039997962,
+        "p50": 0.0029607789997498912,
+        "p95": 0.0030966189997343463,
+        "max": 0.0031997199994293624
+      },
+      "latency_seconds_success": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.00298055039997962,
+        "p50": 0.0029607789997498912,
+        "p95": 0.0030966189997343463,
+        "max": 0.0031997199994293624
+      },
+      "input_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2674,
+        "p50": 2674.0,
+        "p95": 2674,
+        "max": 2674
+      },
+      "output_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 186,
+        "p50": 186.0,
+        "p95": 186,
+        "max": 186
+      },
+      "total_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2860,
+        "p50": 2860.0,
+        "p95": 2860,
+        "max": 2860
+      },
+      "charged_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2860,
+        "p50": 2860.0,
+        "p95": 2860,
+        "max": 2860
+      },
+      "provider_calls": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2,
+        "p50": 2.0,
+        "p95": 2,
+        "max": 2
+      }
+    },
+    {
+      "route": "text",
+      "mode": "bilingual",
+      "scan_count": 20,
+      "success_count": 20,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "contract_valid_count": 20,
+      "outcome_counts": {
+        "success": 20,
+        "failed": 0,
+        "timeout": 0,
+        "budget_exhausted": 0,
+        "privacy_failure": 0,
+        "invalid_response": 0
+      },
+      "latency_seconds_all": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.0046499300500727255,
+        "p50": 0.004391144500004884,
+        "p95": 0.005938354000136314,
+        "max": 0.007057421999888902
+      },
+      "latency_seconds_success": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.0046499300500727255,
+        "p50": 0.004391144500004884,
+        "p95": 0.005938354000136314,
+        "max": 0.007057421999888902
+      },
+      "input_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 3060,
+        "p50": 3060.0,
+        "p95": 3060,
+        "max": 3060
+      },
+      "output_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 243,
+        "p50": 243.0,
+        "p95": 243,
+        "max": 243
+      },
+      "total_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 3303,
+        "p50": 3303.0,
+        "p95": 3303,
+        "max": 3303
+      },
+      "charged_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 3303,
+        "p50": 3303.0,
+        "p95": 3303,
+        "max": 3303
+      },
+      "provider_calls": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2,
+        "p50": 2.0,
+        "p95": 2,
+        "max": 2
+      }
+    },
+    {
+      "route": "link",
+      "mode": "single",
+      "scan_count": 20,
+      "success_count": 20,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "contract_valid_count": 20,
+      "outcome_counts": {
+        "success": 20,
+        "failed": 0,
+        "timeout": 0,
+        "budget_exhausted": 0,
+        "privacy_failure": 0,
+        "invalid_response": 0
+      },
+      "latency_seconds_all": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.0029563320000306702,
+        "p50": 0.0028784199998881377,
+        "p95": 0.0036064539999642875,
+        "max": 0.0036387999998623854
+      },
+      "latency_seconds_success": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.0029563320000306702,
+        "p50": 0.0028784199998881377,
+        "p95": 0.0036064539999642875,
+        "max": 0.0036387999998623854
+      },
+      "input_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 1658,
+        "p50": 1658.0,
+        "p95": 1658,
+        "max": 1658
+      },
+      "output_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 143,
+        "p50": 143.0,
+        "p95": 143,
+        "max": 143
+      },
+      "total_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 1801,
+        "p50": 1801.0,
+        "p95": 1801,
+        "max": 1801
+      },
+      "charged_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 1801,
+        "p50": 1801.0,
+        "p95": 1801,
+        "max": 1801
+      },
+      "provider_calls": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 1,
+        "p50": 1.0,
+        "p95": 1,
+        "max": 1
+      }
+    },
+    {
+      "route": "link",
+      "mode": "bilingual",
+      "scan_count": 20,
+      "success_count": 20,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "contract_valid_count": 20,
+      "outcome_counts": {
+        "success": 20,
+        "failed": 0,
+        "timeout": 0,
+        "budget_exhausted": 0,
+        "privacy_failure": 0,
+        "invalid_response": 0
+      },
+      "latency_seconds_all": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.004441171199914606,
+        "p50": 0.004206957999485894,
+        "p95": 0.004989782999473391,
+        "max": 0.0073180689996661386
+      },
+      "latency_seconds_success": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.004441171199914606,
+        "p50": 0.004206957999485894,
+        "p95": 0.004989782999473391,
+        "max": 0.0073180689996661386
+      },
+      "input_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2044,
+        "p50": 2044.0,
+        "p95": 2044,
+        "max": 2044
+      },
+      "output_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 200,
+        "p50": 200.0,
+        "p95": 200,
+        "max": 200
+      },
+      "total_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2244,
+        "p50": 2244.0,
+        "p95": 2244,
+        "max": 2244
+      },
+      "charged_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2244,
+        "p50": 2244.0,
+        "p95": 2244,
+        "max": 2244
+      },
+      "provider_calls": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 1,
+        "p50": 1.0,
+        "p95": 1,
+        "max": 1
+      }
+    },
+    {
+      "route": "image",
+      "mode": "single",
+      "scan_count": 20,
+      "success_count": 20,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "contract_valid_count": 20,
+      "outcome_counts": {
+        "success": 20,
+        "failed": 0,
+        "timeout": 0,
+        "budget_exhausted": 0,
+        "privacy_failure": 0,
+        "invalid_response": 0
+      },
+      "latency_seconds_all": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.0037085644501075876,
+        "p50": 0.0036908910001329787,
+        "p95": 0.003972175999479077,
+        "max": 0.004072138999617891
+      },
+      "latency_seconds_success": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.0037085644501075876,
+        "p50": 0.0036908910001329787,
+        "p95": 0.003972175999479077,
+        "max": 0.004072138999617891
+      },
+      "input_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2624,
+        "p50": 2624.0,
+        "p95": 2624,
+        "max": 2624
+      },
+      "output_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 186,
+        "p50": 186.0,
+        "p95": 186,
+        "max": 186
+      },
+      "total_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2810,
+        "p50": 2810.0,
+        "p95": 2810,
+        "max": 2810
+      },
+      "charged_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2810,
+        "p50": 2810.0,
+        "p95": 2810,
+        "max": 2810
+      },
+      "provider_calls": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2,
+        "p50": 2.0,
+        "p95": 2,
+        "max": 2
+      }
+    },
+    {
+      "route": "image",
+      "mode": "bilingual",
+      "scan_count": 20,
+      "success_count": 20,
+      "failure_count": 0,
+      "failure_rate": 0.0,
+      "contract_valid_count": 20,
+      "outcome_counts": {
+        "success": 20,
+        "failed": 0,
+        "timeout": 0,
+        "budget_exhausted": 0,
+        "privacy_failure": 0,
+        "invalid_response": 0
+      },
+      "latency_seconds_all": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.005252638849924551,
+        "p50": 0.005127363999690715,
+        "p95": 0.00586738600031822,
+        "max": 0.006631882999499794
+      },
+      "latency_seconds_success": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 0.005252638849924551,
+        "p50": 0.005127363999690715,
+        "p95": 0.00586738600031822,
+        "max": 0.006631882999499794
+      },
+      "input_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 3010,
+        "p50": 3010.0,
+        "p95": 3010,
+        "max": 3010
+      },
+      "output_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 243,
+        "p50": 243.0,
+        "p95": 243,
+        "max": 243
+      },
+      "total_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 3253,
+        "p50": 3253.0,
+        "p95": 3253,
+        "max": 3253
+      },
+      "charged_tokens": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 3253,
+        "p50": 3253.0,
+        "p95": 3253,
+        "max": 3253
+      },
+      "provider_calls": {
+        "known_count": 20,
+        "missing_count": 0,
+        "mean": 2,
+        "p50": 2.0,
+        "p95": 2,
+        "max": 2
+      }
+    }
+  ]
+}

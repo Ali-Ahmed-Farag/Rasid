@@ -9,11 +9,13 @@ from rasid_ai.link_executor import execute_link_analysis
 from rasid_ai.image_executor import execute_image_analysis
 from rasid_ai.text_pipeline import run_text_pipeline
 from rasid_ai.runtime_ocr import runtime_ocr
+from rasid_ai.response_contract import BilingualDraftResponseContract
 from rasid_ai.offline_adapters import (
     offline_message,
     offline_links,
     offline_research,
     offline_writer,
+    offline_bilingual_writer,
 )
 
 
@@ -26,12 +28,18 @@ class OfflineExecutors:
 
 def build_offline_executors(*, contract, token_limit):
     """Share configuration, not request-local analysis state."""
+    writer = (
+        offline_bilingual_writer
+        if isinstance(contract, BilingualDraftResponseContract)
+        else offline_writer
+    )
+
     text_options = {
         "contract": contract,
         "message_agent": offline_message,
         "link_agent": offline_links,
         "research_agent": offline_research,
-        "writer_agent": offline_writer,
+        "writer_agent": writer,
     }
 
     return OfflineExecutors(
@@ -44,7 +52,7 @@ def build_offline_executors(*, contract, token_limit):
             execute_link_analysis,
             contract=contract,
             link_agent=offline_links,
-            writer_agent=offline_writer,
+            writer_agent=writer,
             token_limit=token_limit,
         ),
         image=partial(

@@ -59,3 +59,21 @@ async def offline_writer(*args, **kwargs):
         },
         (),
     )
+
+
+async def offline_bilingual_writer(*args, **kwargs):
+    """Return a bilingual integration-only abstention."""
+    result = await offline_writer(*args, **kwargs)
+
+    response = {
+        **result.response,
+        "summary": {
+            "ar": result.response["summary"],
+            "en": (
+                "Integration testing mode only. "
+                "Actual analysis is unavailable."
+            ),
+        },
+    }
+
+    return WriterAssembly(response, ())
