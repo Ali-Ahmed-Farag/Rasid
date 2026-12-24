@@ -59,6 +59,8 @@
   <data name="report.duplicate" xml:space="preserve"><value>بلّغت عن الفحص ده قبل كده.</value></data>
   <data name="report.no_text" xml:space="preserve"><value>الصورة مفيهاش نص نقدر نبلّغ عنه.</value></data>
   <data name="report.already_reviewed" xml:space="preserve"><value>البلاغ ده اتراجع قبل كده.</value></data>
+  <data name="report.outcome_conflict" xml:space="preserve"><value>حالة البلاغ ما تسمحش بالنتيجة دي.</value></data>
+  <data name="validation.limit.range" xml:space="preserve"><value>الحد لازم يكون من 1 إلى {0}.</value></data>
   <data name="validation.report.source_exactly_one" xml:space="preserve"><value>ابعت فحص أو نص، واحد منهم بس.</value></data>
   <data name="validation.report.scan_id_invalid" xml:space="preserve"><value>معرّف الفحص غير صالح.</value></data>
   <data name="validation.report.consent_required" xml:space="preserve"><value>لازم توافق على إرسال البلاغ.</value></data>
