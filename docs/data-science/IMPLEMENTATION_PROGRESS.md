@@ -1934,3 +1934,68 @@ The bilingual parser remains an explicit inactive draft path.
 Support callbacks establish offline control flow only.
 No production semantic policy, confidence formula, external provider,
 or public contract activation is introduced by this checkpoint.
+
+## BIL-03 — Bilingual Writer Prompt and Privacy Integration
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: c735998
+- Status: Offline implementation and verification completed.
+- Public contract activation: Pending.
+
+### Implemented
+
+- Added the independent verdict-writer-v2-bilingual-draft prompt.
+- Registered the prompt with SHA-256 content verification.
+- Preserved the existing single-language writer prompt.
+- Added an explicit bilingual prompt loader.
+- Added generate_bilingual_verdict and write_bilingual_verdict.
+- Reused existing generation, retry, deadline and token accounting logic.
+- Added explicit active/draft contract separation.
+- Preserved request-local evidence binding and citation resolution.
+- Applied independent privacy checks to Arabic and English explanations.
+- Preserved fail-closed behavior for detected privacy failures.
+- Added 18 automated bilingual writer and prompt tests.
+
+### Verification
+
+Executed:
+
+    bash ai/scripts/run_ci_tests.sh
+
+Results:
+
+- Linux automated tests: 692 passed in 39.060 seconds.
+- Real local OCR integration tests: 10 passed in 17.158 seconds.
+- Total automated tests: 702 passed.
+- Shared DE/DS PII contract v1.1.0: 56/56 cases passed.
+- Offline failure-detection checks: 3/3 passed.
+- Git diff check: passed.
+- Full AI test runner: passed.
+
+### Design Decisions
+
+- The bilingual writer uses explicit internal entry points.
+- Shared internal functions avoid duplicating generation logic.
+- The bilingual prompt is registered separately from the active prompt.
+- Both reason language variants share the same evidence references.
+- Existing single-language call behavior remains covered by regression tests.
+- Public Python wrapper signatures now use keyword option forwarding.
+
+### Remaining Limitations
+
+- No production LLM provider was selected or contacted.
+- Mock replies do not establish real bilingual generation quality.
+- Translation equivalence and semantic evidence support remain unverified.
+- Shared PII case success does not establish complete PII detection.
+- Production H-01 privacy acceptance remains pending.
+- Active writer prompt identity is not newly enforced by this checkpoint.
+- Real-provider token estimation and latency remain unmeasured.
+- Short OCR and full pipeline bilingual integration remain pending.
+- The active OpenAPI v1.0.0 contract remains unchanged.
+- Bilingual activation requires measurement and team approval.
+
+### Next Checkpoint
+
+BIL-04 — Bilingual Short OCR Response.
