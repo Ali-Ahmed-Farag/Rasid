@@ -1,0 +1,427 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rasid Model Quality Report",
+  "description": "Draft contract pending H-07 and team approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reportSchemaVersion",
+    "modelVersion",
+    "datasetVersion",
+    "testSetVersion",
+    "testSetName",
+    "components",
+    "evaluatedAt",
+    "metrics"
+  ],
+  "properties": {
+    "reportSchemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "modelVersion": {
+      "$ref": "#/$defs/modelVersion"
+    },
+    "datasetVersion": {
+      "$ref": "#/$defs/version"
+    },
+    "testSetVersion": {
+      "$ref": "#/$defs/version"
+    },
+    "testSetName": {
+      "enum": [
+        "open",
+        "egy"
+      ]
+    },
+    "components": {
+      "$ref": "#/$defs/components"
+    },
+    "evaluatedAt": {
+      "$ref": "#/$defs/evaluatedAt"
+    },
+    "metrics": {
+      "$ref": "#/$defs/metrics"
+    },
+    "calibration": {
+      "$ref": "#/$defs/calibration"
+    }
+  },
+  "$defs": {
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "\\S"
+    },
+    "modelVersion": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^rasid-[0-9]{8}-[0-9a-f]+-r[1-9][0-9]*$"
+    },
+    "evaluatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "llm",
+        "promptVersion",
+        "baselineVersion",
+        "embeddingModel"
+      ],
+      "properties": {
+        "llm": {
+          "$ref": "#/$defs/version"
+        },
+        "promptVersion": {
+          "$ref": "#/$defs/version"
+        },
+        "baselineVersion": {
+          "$ref": "#/$defs/version"
+        },
+        "embeddingModel": {
+          "$ref": "#/$defs/version"
+        }
+      }
+    },
+    "categoryClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "precision",
+        "recall",
+        "f1",
+        "support"
+      ],
+      "properties": {
+        "category": {
+          "enum": [
+            "Scam",
+            "Misinformation",
+            "Normal"
+          ]
+        },
+        "precision": {
+          "$ref": "#/$defs/ratio"
+        },
+        "recall": {
+          "$ref": "#/$defs/ratio"
+        },
+        "f1": {
+          "$ref": "#/$defs/ratio"
+        },
+        "support": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "verdictClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "precision",
+        "recall",
+        "f1",
+        "support"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "Safe",
+            "Suspicious",
+            "Dangerous"
+          ]
+        },
+        "precision": {
+          "$ref": "#/$defs/ratio"
+        },
+        "recall": {
+          "$ref": "#/$defs/ratio"
+        },
+        "f1": {
+          "$ref": "#/$defs/ratio"
+        },
+        "support": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "categoryMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "labels",
+        "rows"
+      ],
+      "properties": {
+        "labels": {
+          "const": [
+            "Scam",
+            "Misinformation",
+            "Normal"
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        }
+      }
+    },
+    "verdictMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "labels",
+        "rows"
+      ],
+      "properties": {
+        "labels": {
+          "const": [
+            "Safe",
+            "Suspicious",
+            "Dangerous"
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        }
+      }
+    },
+    "categoryMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perClass",
+        "macroF1",
+        "weightedF1",
+        "confusionMatrix"
+      ],
+      "properties": {
+        "perClass": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/categoryClass"
+          },
+          "allOf": [
+            {
+              "contains": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "Scam"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "Misinformation"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": "Normal"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          ]
+        },
+        "macroF1": {
+          "$ref": "#/$defs/ratio"
+        },
+        "weightedF1": {
+          "$ref": "#/$defs/ratio"
+        },
+        "confusionMatrix": {
+          "$ref": "#/$defs/categoryMatrix"
+        }
+      }
+    },
+    "verdictMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perClass",
+        "macroF1",
+        "weightedF1",
+        "confusionMatrix"
+      ],
+      "properties": {
+        "perClass": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/verdictClass"
+          },
+          "allOf": [
+            {
+              "contains": {
+                "required": [
+                  "verdict"
+                ],
+                "properties": {
+                  "verdict": {
+                    "const": "Safe"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "required": [
+                  "verdict"
+                ],
+                "properties": {
+                  "verdict": {
+                    "const": "Suspicious"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "required": [
+                  "verdict"
+                ],
+                "properties": {
+                  "verdict": {
+                    "const": "Dangerous"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          ]
+        },
+        "macroF1": {
+          "$ref": "#/$defs/ratio"
+        },
+        "weightedF1": {
+          "$ref": "#/$defs/ratio"
+        },
+        "confusionMatrix": {
+          "$ref": "#/$defs/verdictMatrix"
+        }
+      }
+    },
+    "unsureMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate",
+        "coverage"
+      ],
+      "properties": {
+        "rate": {
+          "$ref": "#/$defs/ratio"
+        },
+        "coverage": {
+          "$ref": "#/$defs/ratio"
+        }
+      }
+    },
+    "calibration": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "value"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "unsure"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/categoryMetrics"
+        },
+        "verdict": {
+          "$ref": "#/$defs/verdictMetrics"
+        },
+        "unsure": {
+          "$ref": "#/$defs/unsureMetrics"
+        }
+      }
+    }
+  }
+}

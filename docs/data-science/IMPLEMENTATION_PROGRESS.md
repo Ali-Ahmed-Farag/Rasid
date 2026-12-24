@@ -1843,3 +1843,44 @@ This checkpoint is not production activation or full task acceptance.
 - Threat Feed evidence conversion and production integration remain open.
 - Sequential execution is an offline choice; PD-02/03 remain unresolved.
 - DS-T-013 remains In progress.
+
+### DS-T-017 - Draft Model Quality Report Contract
+
+- Status: In progress.
+- Checkpoint: Draft schema and synthetic examples implemented.
+- Branch: feat/ds-t-017-model-quality-schema
+- Contract approval: H-07 pending.
+
+#### Implemented
+
+- JSON Schema Draft 2020-12 with reportSchemaVersion 1.
+- Separate synthetic examples for open and egy test sets.
+- Required category and Unsure metrics.
+- Optional verdict and calibration metrics.
+- Version, timestamp, numeric and class constraints.
+- Confusion matrix structure and unique class validation.
+- Contract documentation and locked Docker test integration.
+- No changes to the active inference API contract.
+
+#### Verification
+
+- Main test suite: 666 passed.
+- New model quality contract tests: 26 passed.
+- OCR integration suite: 10 passed.
+- Total automated tests: 676 passed.
+- Shared PII integration: PASS.
+- Full CI runner: PASS.
+
+#### Remaining Work
+
+- Backend review and formal H-07 approval.
+- Semantic metric validation and abstention denominator rules.
+- Metrics computation and evaluation harness.
+- Arabic, English and mixed-language evaluation.
+- Dataset version checks and leakage prevention.
+- Reproducible evaluation using approved test sets.
+- Real model quality reports and publication integration.
+
+The example reports contain synthetic values only.
+They do not establish measured model quality or approved thresholds.
+DS-T-017 remains in progress.
