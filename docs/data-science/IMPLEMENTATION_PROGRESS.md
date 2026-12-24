@@ -1954,3 +1954,32 @@ Limitations:
 - Full regression CI deferred until RT-05.
 
 Next phase: RT-05 - Image HTTP Endpoint Integration.
+
+### RT-05 - Image HTTP Endpoint Integration
+
+**Status:** Implemented and verified with offline test adapters.
+
+Implemented:
+- Authenticated POST /v1/analyze/image endpoint.
+- Bounded in-memory multipart upload processing.
+- File size and supported media type enforcement.
+- Multipart completion and single-file validation.
+- Integration with the existing image analysis pipeline.
+- Local OCR adapter with explicit resource limits.
+- Request-local token budget and analysis deadline.
+- Short OCR bypass and fail-closed error propagation.
+
+Verification:
+- 14 new image endpoint and executor tests.
+- Full regression CI passed.
+- Shared PII integration passed.
+- All 10 real OCR integration tests passed.
+
+Limitations:
+- Default runtime still requires explicit executor configuration.
+- End-to-end HTTP with real OCR remains pending.
+- Concurrent upload resource limits require further verification.
+- H-06 limits and runtime deadlines remain provisional.
+- Production provider integration and H-01 remain pending.
+
+Next phase: RT-06 - Offline Runtime Adapters.

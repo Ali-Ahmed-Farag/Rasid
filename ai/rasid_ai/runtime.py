@@ -14,13 +14,16 @@ from rasid_ai.settings import load_settings
 from rasid_ai.response_contract import ResponseContract
 from rasid_ai.text_route import install_text_route
 from rasid_ai.link_route import install_link_route
+from rasid_ai.image_route import install_image_route
 
 
 class RuntimeConfigurationError(RuntimeError):
     """Reject unsupported or incomplete runtime configurations."""
 
 
-def create_runtime_app(*, text_executor=None, link_executor=None) -> FastAPI:
+def create_runtime_app(
+    *, text_executor=None, link_executor=None, image_executor=None,
+) -> FastAPI:
     """Create an isolated integration application without external providers."""
     mode = os.environ.get("RASID_AI_RUNTIME_MODE")
 
@@ -81,6 +84,13 @@ def create_runtime_app(*, text_executor=None, link_executor=None) -> FastAPI:
         contract=contract,
         service_key=settings.ai_service_key,
         executor=link_executor,
+    )
+
+    install_image_route(
+        app,
+        contract=contract,
+        service_key=settings.ai_service_key,
+        executor=image_executor,
     )
 
     return app
