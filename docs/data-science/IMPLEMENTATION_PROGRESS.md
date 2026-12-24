@@ -2453,3 +2453,42 @@ Next phase: RT-07 - Bilingual Runtime Integration.
 - Final Docker smoke tests passed after that adjustment.
 
 **Next:** RT-09 - Backend Handoff.
+
+### RT-09 - Backend Integration Handoff
+
+**Status:** Offline implementation and verification complete.
+Pull request and Backend acceptance pending.
+
+#### Deliverables
+
+- Backend integration guide.
+- Docker runtime configuration and startup instructions.
+- Current and experimental bilingual contract documentation.
+- Reproducible private network integration tests.
+- Preserved runtime and CI verification evidence.
+- Separate DS-T-017 model quality schema handoff via PR #127.
+
+#### Verification
+
+- Synchronized the runtime branch with upstream main.
+- Reviewed Backend AiGateway and AiOptions compatibility.
+- Verified Docker DNS resolution using rasid-ai:8000.
+- Verified both runtime modes across an internal Docker network.
+- Passed 14/14 cross-container HTTP checks.
+- Passed 860 main tests and 10 real OCR integration tests.
+- Passed all 56 shared PII reference checks.
+- No Backend source files modified.
+
+#### Remaining Dependencies
+
+- Backend C# end-to-end integration and acceptance.
+- Runtime pull request review.
+- H-01 production privacy compliance.
+- Approved external providers and processing permissions.
+- Production retrieval and embedding integration.
+- Bilingual contract activation approval.
+- Production performance and model quality evaluation.
+
+The offline runtime is ready for synthetic Backend integration
+testing. This does not establish production readiness or close
+the outstanding Data Science implementation tasks.
