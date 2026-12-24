@@ -1843,3 +1843,39 @@ This checkpoint is not production activation or full task acceptance.
 - Threat Feed evidence conversion and production integration remain open.
 - Sequential execution is an offline choice; PD-02/03 remain unresolved.
 - DS-T-013 remains In progress.
+
+### Runtime API Integration — RT-02: Runtime Foundation
+
+**Status:** Offline runtime foundation verified.
+
+Implemented:
+- Runtime Dockerfile with pinned Python dependencies.
+- Arabic and English Tesseract OCR packages.
+- Non-root execution and explicit service entrypoint.
+- Constant-time service authentication helper.
+- Explicit offline-integration runtime mode.
+- Health endpoint with degraded dependency status.
+- Request ID propagation and structured logging.
+- Rejection of missing runtime mode and service key.
+- Rejection of unsupported production mode.
+
+Verification:
+- Main regression suite: 657 passing tests.
+- Real OCR integration: 10 passing tests.
+- Total automated tests: 667 passing tests.
+- Shared PII contract cases: 56/56 passing.
+- CI failure-detection checks: 3/3 passing.
+- Docker health endpoint: HTTP 200.
+- Read-only filesystem and network isolation verified.
+- Non-root container user: 10001:10001.
+
+Limitations:
+- Production runtime remains disabled.
+- The offline activeModel value is provisional.
+- Analysis endpoints and provider wiring remain pending.
+- Authentication helper is not yet wired to analysis routes.
+- Shared PII parity does not establish production H-01 readiness.
+- Startup error sanitization and security audit remain pending.
+- The active OpenAPI contract remains unchanged.
+
+Next: RT-03 — Text Endpoint.

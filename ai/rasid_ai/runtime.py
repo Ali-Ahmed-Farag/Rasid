@@ -1,0 +1,64 @@
+"""Initialize the explicitly selected offline integration runtime."""
+
+import os
+
+from fastapi import FastAPI
+
+from rasid_ai.app import HealthResponse
+from rasid_ai.errors import install_error_handlers
+from rasid_ai.logging_config import create_request_logger
+from rasid_ai.request_context import resolve_request_id
+from rasid_ai.request_observability import RequestObservabilityMiddleware
+from rasid_ai.settings import load_settings
+
+
+class RuntimeConfigurationError(RuntimeError):
+    """Reject unsupported or incomplete runtime configurations."""
+
+
+def create_runtime_app() -> FastAPI:
+    """Create an isolated integration application without external providers."""
+    mode = os.environ.get("RASID_AI_RUNTIME_MODE")
+
+    if mode != "offline-integration":
+        raise RuntimeConfigurationError(
+            "An explicitly supported runtime mode is required."
+        )
+
+    settings = load_settings()
+
+    if not settings.ai_service_key:
+        raise RuntimeConfigurationError(
+            "Service authentication must be configured."
+        )
+
+    version = "0.1.0-offline-integration"
+
+    app = FastAPI(
+        title="Rasid AI Offline Integration",
+        version=version,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+
+    app.state.settings = settings
+    app.state.runtime_mode = mode
+
+    install_error_handlers(app)
+
+    app.add_middleware(
+        RequestObservabilityMiddleware,
+        logger=create_request_logger(version),
+        trace_id_resolver=resolve_request_id,
+    )
+
+    @app.get("/v1/health", response_model=HealthResponse)
+    def health() -> HealthResponse:
+        return HealthResponse(
+            status="degraded",
+            version=version,
+            activeModel="offline-integration",
+        )
+
+    return app
