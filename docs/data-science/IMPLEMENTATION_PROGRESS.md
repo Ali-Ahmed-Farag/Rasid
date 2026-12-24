@@ -1843,3 +1843,48 @@ This checkpoint is not production activation or full task acceptance.
 - Threat Feed evidence conversion and production integration remain open.
 - Sequential execution is an offline choice; PD-02/03 remain unresolved.
 - DS-T-013 remains In progress.
+
+### Bilingual Runtime Draft — BIL-01
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Base commit: d39e72837ecc76f897b2cbe4839d6c1f2e03ae35
+- Status: Offline checkpoint verified; activation pending.
+
+#### Implementation
+
+- Added an explicit BilingualDraftResponseContract.
+- Preserved the default single-language ResponseContract.
+- Validated Arabic and English explanations independently.
+- Preserved paired reasons, source ordering and detached response assembly.
+- Kept the active OpenAPI contract and existing API behavior unchanged.
+- Added 14 independent runtime test methods.
+
+#### Verification
+
+- Environment: Google Cloud Shell with locked Docker test images.
+- Container Python: 3.11.18.
+- Linux test suite: 654 passed in 34.660 seconds.
+- Real local OCR integration: 10 passed in 16.677 seconds.
+- Total: 664 passing test methods.
+- Shared DE/DS PII v1.1.0: 56/56 contract cases passed.
+- All three offline failure-detection checks passed.
+- Dependency consistency: passed.
+- No failed tests.
+
+#### Remaining Work
+
+- Bilingual verdict parsing and request-local evidence binding.
+- Registered bilingual writer prompt and output privacy validation.
+- Bilingual short-OCR response.
+- Offline pipeline integration and measurement tooling.
+- Language quality and semantic evidence-support evaluation.
+- Required VPS latency and token measurements.
+- Team approval before contract activation.
+
+The bilingual contract remains inactive. Shared PII contract-case
+success does not establish complete PII detection or production H-01
+acceptance. No external provider or production policy was approved
+by this checkpoint.
+
