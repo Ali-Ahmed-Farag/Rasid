@@ -3265,3 +3265,21 @@ Status: In progress - candidate implementation verified; closure pending.
 - No global rule or file-level exclusion was introduced.
 - Shared security configuration changes require reviewer approval.
 - CI confirmation remains pending.
+
+### DS-T-002 - Unified Local Model Runtime
+
+- Local model startup integrated with the HTTP application lifecycle.
+- Existing offline runtime modes preserved.
+- Added local-model-integration and local-model-bilingual-draft modes.
+- All four established HTTP routes remain registered.
+- Real BGE-M3 multilingual inference verified.
+- Startup failure and vector mismatch regression tests added.
+- Model references cleared on application shutdown.
+- Real OCR regression executed against the updated model runtime image.
+- Secret scan passed after verified checksum fingerprint exclusions.
+- Health remains degraded while external dependencies are unavailable.
+- Bilingual contract approved for integration, not primary activation.
+- External providers and production retrieval remain disabled.
+- Shared configuration, Compose integration and security acceptance pending.
+
+Status: In progress - local runtime integration implemented.
