@@ -3008,3 +3008,64 @@ Final preprocessing, normalization and truncation parity
 must be coordinated before retrieval integration.
 
 DS-T-002 remains In progress.
+
+
+## DS-T-002 — Real multilingual embedding checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Candidate acquisition
+
+- Pinned BAAI/bge-m3 revision verified.
+- MIT license metadata verified.
+- Thirteen candidate files acquired.
+- Published LFS SHA-256 checks verified where available.
+- Local integrity manifest generated.
+- Offline file integrity and inventory verified.
+- Candidate assets stored outside Git in a Docker volume.
+
+### Real embedding verification
+
+- ONNX CPU execution.
+- English, Arabic, Egyptian Arabic and mixed-language inputs.
+- Actual vector dimension: 1024.
+- Finite, nonzero and L2-normalized vectors.
+- CLS and sentence output agreement on tested samples.
+- Repeated inference consistency verified.
+- Initial model startup: 1.955 seconds.
+- Initial mean inference latency: 141.733 ms.
+- Initial peak process RSS: 1517.50 MiB.
+
+### Compatibility
+
+- Tokenizers 1.0.1 did not expose the required API.
+- Tokenizers 0.22.2 passed six multilingual tokenization tests.
+- Hugging Face Hub resolved to 1.33.0.
+- Final dependency cleanup and security review remain pending.
+
+### Resource benchmark
+
+- One-CPU and two-CPU configurations.
+- Four language groups.
+- Four token lengths: 32, 128, 256 and 512.
+- 160 measured inferences and 32 warm-up inferences.
+- Detailed results preserved in evidence/bge-m3-cpu-benchmark.md.
+- Reproducible benchmark script added.
+
+### Remaining work
+
+- Integrate the real ONNX adapter into rasid-ai.
+- Integrate acquisition with the official model initialization CLI.
+- Establish clean, reproducible runtime dependencies.
+- Complete dependency and model-loading security verification.
+- Retain initialized models through the service lifecycle.
+- Verify startup failure behavior using real assets.
+- Complete DE preprocessing and embedding parity checks.
+- Resolve shared configuration and Compose wiring.
+- Run final integration and regression tests.
+
+The candidate remains provisional.
+
+DS-T-002 is not Complete.
