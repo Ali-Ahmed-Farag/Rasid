@@ -2585,3 +2585,23 @@ and merged.
 
 Completion accounting after merge: 1 of 24 tasks.
 Foundation closure accounting after merge: 1 of 14 tasks.
+
+## 2026-12-25 DS-T-003 runtime observability checkpoint
+
+Status: In progress.
+
+Implemented runtime RequestCounters integration for both
+offline-integration and offline-bilingual-draft modes.
+
+Verification:
+
+- Five new runtime tests passed.
+- Seven existing observability tests passed.
+- Arabic, English and mixed-language logging privacy verified.
+- Request correlation and counter isolation verified.
+- No public API or monitoring stack changes.
+
+Evidence: docs/data-science/evidence/runtime-observability.log.
+
+Remaining: production dependency logging, agent/provider
+observability, patternsVersion integration and OQ-33 alert decisions.

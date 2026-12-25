@@ -95,3 +95,29 @@ The current and bilingual draft contracts describe the header behavior
 and health error responses. No new error code or route is introduced.
 Earlier invalid-header TBD and optional-tracing descriptions are superseded.
 Pending B1, bilingual activation, model and infrastructure decisions remain pending.
+
+## 2026-12-25 Runtime observability integration
+
+Both supported offline runtime modes now initialize independent
+RequestCounters instances and connect them to request middleware.
+
+The counters are accessible internally through app.state.
+No public metrics endpoint or monitoring service is introduced.
+
+Focused verification passed 12 test methods:
+
+- Five runtime counter and multilingual privacy tests.
+- Seven existing request and service observability tests.
+
+Arabic, English and mixed-language synthetic requests were tested
+in both runtime modes. Request content and the synthetic service
+key were excluded from captured request logs.
+
+Successful and rejected requests are counted for established routes.
+Unknown paths are excluded from aggregate counters.
+
+The counters remain process-local and reset on restart.
+
+Production dependency logging, agent/provider observability,
+patternsVersion integration and pending alert decisions remain
+outstanding. This evidence does not establish production readiness.

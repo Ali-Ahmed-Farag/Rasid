@@ -11,6 +11,7 @@ from rasid_ai.logging_config import create_request_logger
 from rasid_ai.request_context import resolve_request_id
 from rasid_ai.request_observability import RequestObservabilityMiddleware
 from rasid_ai.settings import load_settings
+from rasid_ai.operational_counters import RequestCounters
 from rasid_ai.response_contract import (
     ResponseContract,
     BilingualDraftResponseContract,
@@ -56,6 +57,7 @@ def create_runtime_app(
 
     app.state.settings = settings
     app.state.runtime_mode = mode
+    app.state.request_counters = RequestCounters()
 
     install_error_handlers(app)
 
@@ -63,6 +65,7 @@ def create_runtime_app(
         RequestObservabilityMiddleware,
         logger=create_request_logger(version),
         trace_id_resolver=resolve_request_id,
+        counters=app.state.request_counters,
     )
 
     @app.get("/v1/health", response_model=HealthResponse)
