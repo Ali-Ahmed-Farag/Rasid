@@ -3175,3 +3175,38 @@ Status: In progress.
 
 The candidate manifest is not an approved shared configuration.
 DS-T-002 remains In progress.
+
+
+## DS-T-002 — Real HTTP startup checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Explicit candidate Uvicorn application factory implemented.
+- Real HTTP service startup verified.
+- Readiness wait: 19.064 seconds.
+- Twenty HTTP health requests passed.
+- Request ID propagation verified.
+- Active model: bge-m3.
+- Health status: degraded.
+- Median health latency: 2.344 ms.
+- Maximum health latency: 13.428 ms.
+- Peak container memory: 2346807296 bytes.
+- No OOM events recorded.
+- No external network traffic recorded.
+- Documentation endpoints disabled.
+- Graceful application shutdown verified.
+- SIGTERM exit code 143 accepted after shutdown log verification.
+- Invalid vector dimension rejected during real service startup.
+
+### Limitations
+
+- Candidate entrypoint exposes health functionality only.
+- HTTP verification uses container-local loopback.
+- Analysis routes are not wired to the real model factory.
+- Production concurrency and capacity remain unverified.
+- DE approval and Backend Compose integration remain pending.
+- Dependency security review remains pending.
+
+DS-T-002 remains In progress.

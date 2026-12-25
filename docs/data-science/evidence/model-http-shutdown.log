@@ -1,0 +1,32 @@
+INFO:     Started server process [7]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+{"timestamp": "2026-12-25T04:07:01.972500+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "1f721bab-240e-4bd6-b32b-91a6efb097c8", "endpoint": "/v1/health", "latencyMs": 29.085651000059443}
+{"timestamp": "2026-12-25T04:07:02.520289+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "b6a6f905-b8aa-4370-94be-d0ebd3800b9b", "endpoint": "/v1/health", "latencyMs": 1.6400149997934932}
+{"timestamp": "2026-12-25T04:07:02.523155+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "48b5e77f-8f3d-4048-abf1-f5c86bbcf097", "endpoint": "/v1/health", "latencyMs": 1.390792999700352}
+{"timestamp": "2026-12-25T04:07:02.525810+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "5dac2aad-e4f2-4386-8256-722f8b12cc5e", "endpoint": "/v1/health", "latencyMs": 1.3272270007291809}
+{"timestamp": "2026-12-25T04:07:02.528533+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "20f1c015-2015-4d3b-919a-ad486654273c", "endpoint": "/v1/health", "latencyMs": 1.1981449997620075}
+{"timestamp": "2026-12-25T04:07:02.531665+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "87b19e64-d035-4418-bc02-d6feb45e0ce4", "endpoint": "/v1/health", "latencyMs": 1.2951319995408994}
+{"timestamp": "2026-12-25T04:07:02.534663+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "165e8d64-362c-4fd2-9240-92f31b5c4145", "endpoint": "/v1/health", "latencyMs": 1.6354999997929554}
+{"timestamp": "2026-12-25T04:07:02.537590+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "ef8c7037-695b-490a-8552-06e8f8321705", "endpoint": "/v1/health", "latencyMs": 1.494572999945376}
+{"timestamp": "2026-12-25T04:07:02.543149+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "7437c604-18c7-4c1d-ac6d-31ca255f7ada", "endpoint": "/v1/health", "latencyMs": 3.2028320001700195}
+{"timestamp": "2026-12-25T04:07:02.547865+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "1bc8b8c5-3ea3-4da0-9dbb-7ddb4c4b4d36", "endpoint": "/v1/health", "latencyMs": 2.7464630002214108}
+{"timestamp": "2026-12-25T04:07:02.550195+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "abd914cd-68dd-44a6-ab66-35327e632eb2", "endpoint": "/v1/health", "latencyMs": 1.170682999145356}
+{"timestamp": "2026-12-25T04:07:02.552519+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "6a1cd02a-db4e-403c-a89f-64b57db397cb", "endpoint": "/v1/health", "latencyMs": 1.1124250004286296}
+{"timestamp": "2026-12-25T04:07:02.554802+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "c203f04b-d066-427b-bff0-609472ff1e7f", "endpoint": "/v1/health", "latencyMs": 1.0793840001497301}
+{"timestamp": "2026-12-25T04:07:02.557096+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "40beb0e3-0320-4af1-b1ec-908c6f7cbdfc", "endpoint": "/v1/health", "latencyMs": 1.070088000233227}
+{"timestamp": "2026-12-25T04:07:02.559272+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "04439089-9a27-41e3-9d38-22cebe3d368f", "endpoint": "/v1/health", "latencyMs": 1.0199600001215003}
+{"timestamp": "2026-12-25T04:07:02.561434+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "3a932105-1a5f-4dc8-babb-928f5ead0188", "endpoint": "/v1/health", "latencyMs": 1.0267980005664867}
+{"timestamp": "2026-12-25T04:07:02.563582+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "4864a0a6-b2a3-46af-85ef-8356f18eec09", "endpoint": "/v1/health", "latencyMs": 1.0044909995485796}
+{"timestamp": "2026-12-25T04:07:02.565734+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "5787e6b0-26ed-4b7d-b9d9-37bd7c589746", "endpoint": "/v1/health", "latencyMs": 0.9929799998644739}
+{"timestamp": "2026-12-25T04:07:02.567788+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "92d0626e-295c-469e-b42f-88532a66ac26", "endpoint": "/v1/health", "latencyMs": 0.9925459999067243}
+{"timestamp": "2026-12-25T04:07:02.569824+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "6eb01c14-7d82-47af-8275-c0c2e2c738a6", "endpoint": "/v1/health", "latencyMs": 0.9985090000554919}
+{"timestamp": "2026-12-25T04:07:02.572015+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "159b7422-7cb4-4c04-8518-59eb47569143", "endpoint": "/v1/health", "latencyMs": 1.0273839998262702}
+{"timestamp": "2026-12-25T04:07:02.573951+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "aeb2bc1a-fb9e-4e05-be87-f0acb714fc3e", "latencyMs": 0.4543860004559974}
+{"timestamp": "2026-12-25T04:07:02.575596+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "7899bd7c-1c85-4abb-aa1b-f42bd6182f6c", "latencyMs": 0.4307589997551986}
+{"timestamp": "2026-12-25T04:07:02.576959+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "97938197-8699-41a8-8a6d-d9f1bf658139", "latencyMs": 0.4074439993928536}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [7]
