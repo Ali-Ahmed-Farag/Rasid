@@ -2,11 +2,13 @@
 
 import asyncio
 import math
+from time import perf_counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
 from rasid_ai.errors import InvalidModelOutput, ServiceError
+from rasid_ai.component_context import current_component_counters
 from rasid_ai.pii_gate import scrub_text
 from rasid_ai.retry_after import clean_retry_after
 from rasid_ai.token_budget import ScanTokenBudget, TokenAccountingError
@@ -100,6 +102,9 @@ async def generate_text(
     retry_after = None
     invalid_output = False
     reply = None
+    counters = current_component_counters()
+    started = perf_counter()
+    completed = False
 
     try:
         reply = await asyncio.wait_for(
@@ -121,6 +126,7 @@ async def generate_text(
             or reply.output_tokens > max_output_tokens
         ):
             raise InvalidModelOutput()
+        completed = True
     except asyncio.CancelledError:
         raise
     except TimeoutError:
@@ -141,6 +147,12 @@ async def generate_text(
         except TokenAccountingError:
             # Accounting errors fail closed without inventing a new error code.
             error_code = "internal_error"
+        finally:
+            if counters is not None:
+                counters.record_provider(
+                    completed and error_code is None,
+                    (perf_counter() - started) * 1000,
+                )
 
     if invalid_output and error_code == "internal_error":
         raise InvalidModelOutput() from None

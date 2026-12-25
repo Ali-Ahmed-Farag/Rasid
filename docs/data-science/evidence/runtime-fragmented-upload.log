@@ -1,0 +1,10 @@
+PASS: Fragmented upload | Chunk size=1
+PASS: Fragmented upload | Chunk size=7
+PASS: Fragmented upload | Chunk size=64
+PASS: Truncated chunked multipart
+ALL FRAGMENTED UPLOAD TESTS PASSED: offline-integration
+PASS: Fragmented upload | Chunk size=1
+PASS: Fragmented upload | Chunk size=7
+PASS: Fragmented upload | Chunk size=64
+PASS: Truncated chunked multipart
+ALL FRAGMENTED UPLOAD TESTS PASSED: offline-bilingual-draft

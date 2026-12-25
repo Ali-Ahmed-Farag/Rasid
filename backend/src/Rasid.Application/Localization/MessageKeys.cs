@@ -30,6 +30,11 @@ public static class MessageKeys
         public const string OutcomeConflict = "report.outcome_conflict";
     }
 
+    public static class Users
+    {
+        public const string LastAdmin = "user.last_admin";
+    }
+
     public static class Validation
     {
         public const string InvalidValue = "validation.invalid_value";

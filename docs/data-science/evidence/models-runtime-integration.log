@@ -1,0 +1,41 @@
+=== VERIFY EXPECTED CHANGES ===
+?? ai/Dockerfile.models-runtime
+=== CREATE ISOLATED MODEL VOLUME ===
+=== INITIALIZE OCR MODELS ===
+Arabic and English OCR assets verified.
+=== VERIFY OCR LICENSE ===
+PASS: Full Apache-2.0 license captured
+=== VERIFY RUNTIME ENVIRONMENT ===
+List of available languages in "/models/ocr/tessdata/" (2):
+ara
+eng
+WARNING: The directory '/tmp/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+No broken requirements found.
+PASS: Runtime environment verified
+=== RUN REAL BILINGUAL OCR TESTS ===
+test_animated_images (test_local_ocr.LocalOcrTests.test_animated_images) ... ok
+test_arabic (test_local_ocr.LocalOcrTests.test_arabic) ... ok
+test_dimension_limits (test_local_ocr.LocalOcrTests.test_dimension_limits) ... ok
+test_english (test_local_ocr.LocalOcrTests.test_english) ... ok
+test_invalid_images (test_local_ocr.LocalOcrTests.test_invalid_images) ... ok
+test_mixed_language (test_local_ocr.LocalOcrTests.test_mixed_language) ... ok
+test_multiline (test_local_ocr.LocalOcrTests.test_multiline) ... ok
+test_pipeline_blank_image (test_local_ocr.LocalOcrTests.test_pipeline_blank_image) ... Executing <Task pending name='Task-87' coro=<LocalOcrTests.test_pipeline_blank_image() running at /app/tests/ocr_integration/test_local_ocr.py:188> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.11/asyncio/tasks.py:908, Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.219 seconds
+ok
+test_pipeline_privacy_failure (test_local_ocr.LocalOcrTests.test_pipeline_privacy_failure) ... ok
+test_worker_execution_limits (test_local_ocr.LocalOcrTests.test_worker_execution_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 16.029s
+
+OK
+=== VERIFY MODEL INTEGRITY AFTER EXECUTION ===
+PASS: OCR assets unchanged after execution
+=== MEASURE OCR MODEL STORAGE ===
+5.4M	/models/ocr
+=== COMPARE RUNTIME IMAGES ===
+REPOSITORY   TAG              SIZE
+rasid-ai     models-runtime   378MB
+=== VERIFY CHANGES ===
+?? ai/Dockerfile.models-runtime
+=== VERIFICATION COMPLETE ===

@@ -1,0 +1,46 @@
+=== CREATE ONNX GRAPH SECURITY VALIDATOR ===
+=== CREATE REAL BGE-M3 ADAPTER ===
+=== CREATE ADAPTER TESTS ===
+=== RUN FOCUSED UNIT TESTS ===
+test_rejects_gpu (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_gpu) ... ok
+test_rejects_invalid_limits (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_invalid_limits) ... ok
+test_rejects_missing_snapshot (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_missing_snapshot) ... ok
+test_rejects_remote_code (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_code) ... ok
+test_rejects_remote_loading (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_loading) ... ok
+test_absolute_path (test_bge_m3_adapter.GraphSecurityTests.test_absolute_path) ... ok
+test_custom_operator_domain (test_bge_m3_adapter.GraphSecurityTests.test_custom_operator_domain) ... ok
+test_external_symlink (test_bge_m3_adapter.GraphSecurityTests.test_external_symlink) ... ok
+test_missing_external_data (test_bge_m3_adapter.GraphSecurityTests.test_missing_external_data) ... ok
+test_negative_offset (test_bge_m3_adapter.GraphSecurityTests.test_negative_offset) ... ok
+test_out_of_bounds (test_bge_m3_adapter.GraphSecurityTests.test_out_of_bounds) ... ok
+test_path_traversal (test_bge_m3_adapter.GraphSecurityTests.test_path_traversal) ... ok
+test_valid_external_data (test_bge_m3_adapter.GraphSecurityTests.test_valid_external_data) ... ok
+test_infinite_vector (test_bge_m3_adapter.VectorTests.test_infinite_vector) ... ok
+test_invalid_dimension (test_bge_m3_adapter.VectorTests.test_invalid_dimension) ... ok
+test_nan_vector (test_bge_m3_adapter.VectorTests.test_nan_vector) ... ok
+test_normalization (test_bge_m3_adapter.VectorTests.test_normalization) ... ok
+test_zero_vector (test_bge_m3_adapter.VectorTests.test_zero_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.014s
+
+OK
+=== REAL ADAPTER INTEGRATION ===
+PASS: Verified real adapter initialized: 17.98 seconds
+PASS: english dimension=1024 latency_ms=173.86
+PASS: arabic dimension=1024 latency_ms=163.89
+PASS: egyptian dimension=1024 latency_ms=181.06
+PASS: mixed dimension=1024 latency_ms=171.68
+PASS: unrelated dimension=1024 latency_ms=169.65
+PASS: Repeated inference consistent
+English vs arabic: 0.911873
+English vs egyptian: 0.825543
+English vs mixed: 0.928623
+English vs unrelated: 0.54356
+PASS: Invalid inputs rejected
+PASS: Real adapter integration complete
+=== VERIFY CHANGES ===
+?? ai/rasid_ai/bge_m3_adapter.py
+?? ai/rasid_ai/onnx_graph_security.py
+?? ai/tests/test_bge_m3_adapter.py
+=== ADAPTER CHECKPOINT COMPLETE ===

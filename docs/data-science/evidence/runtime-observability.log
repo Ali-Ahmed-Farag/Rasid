@@ -1,0 +1,41 @@
+Switched to a new branch 'feat/ds-t-003-observability-closure'
+PASS: Runtime counters integrated
+=== BUILD TEST IMAGE ===
+sha256:ba079bdaf02fca21a1738e6799089bc31a73d6b979bd270a30807f4e555c9a58
+=== NEW RUNTIME TESTS ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_application_instances_are_independent (test_runtime_counters.RuntimeCountersTests.test_application_instances_are_independent) ... {"timestamp": "2026-12-25T02:32:23.213542+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4a25c136-83b6-4d47-bd6a-1b055153705d", "endpoint": "/v1/health", "latencyMs": 3.4157360000790504}
+ok
+test_failed_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_failed_requests_are_counted) ... {"timestamp": "2026-12-25T02:32:23.295423+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "8628f20d-3de3-46bf-aece-4b0f1f607536", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.1998509996592475}
+ok
+test_health_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_health_requests_are_counted) ... {"timestamp": "2026-12-25T02:32:23.376410+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "5b20f077-15a3-4746-bf79-71cf9e49cc2e", "endpoint": "/v1/health", "latencyMs": 2.916496000125335}
+{"timestamp": "2026-12-25T02:32:23.380862+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ca1aff6c-8921-49c3-8225-c1668043d3af", "endpoint": "/v1/health", "latencyMs": 1.8492090002837358}
+{"timestamp": "2026-12-25T02:32:23.385562+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0fe7df8d-8789-4c17-a088-dadb338ad765", "endpoint": "/v1/health", "latencyMs": 1.809528999729082}
+ok
+test_multilingual_requests_and_private_logs (test_runtime_counters.RuntimeCountersTests.test_multilingual_requests_and_private_logs) ... ok
+test_unknown_paths_are_excluded (test_runtime_counters.RuntimeCountersTests.test_unknown_paths_are_excluded) ... {"timestamp": "2026-12-25T02:32:23.669050+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "14b7902b-f4ee-4a84-8eb1-83b71a8b69f1", "latencyMs": 1.7236640001101478}
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.648s
+
+OK
+=== EXISTING OBSERVABILITY TESTS ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_absent_header_gets_a_new_guid_per_request (test_request_observability.RequestObservabilityTests.test_absent_header_gets_a_new_guid_per_request) ... ok
+test_backend_guid_is_propagated_to_state_header_and_log (test_request_observability.RequestObservabilityTests.test_backend_guid_is_propagated_to_state_header_and_log) ... ok
+test_request_body_query_and_credentials_are_not_logged (test_request_observability.RequestObservabilityTests.test_request_body_query_and_credentials_are_not_logged) ... ok
+test_unknown_path_is_not_logged (test_request_observability.RequestObservabilityTests.test_unknown_path_is_not_logged) ... ok
+test_concurrent_requests_keep_independent_ids (test_service_observability.ServiceObservabilityTests.test_concurrent_requests_keep_independent_ids) ... ok
+test_degraded_health_keeps_trace (test_service_observability.ServiceObservabilityTests.test_degraded_health_keeps_trace) ... ok
+test_health_contract_and_trace_header (test_service_observability.ServiceObservabilityTests.test_health_contract_and_trace_header) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.161s
+
+OK
+=== CHANGE VERIFICATION ===
+ M ai/rasid_ai/runtime.py
+?? ai/tests/test_runtime_counters.py

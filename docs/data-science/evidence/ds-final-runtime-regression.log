@@ -1,0 +1,1346 @@
+=== ADD RUNTIME REGRESSION TESTS ===
+=== VERIFY CONFIG CONSTRUCTOR ===
+Config fields: ['model_slug', 'vector_size', 'model_id', 'version']
+=== FULL CI REGRESSION ===
+
+Building locked AI test image
+
+Test image
+sha256:de5769b879e7721fab6e606f385f0f380617442e753e997966b3acc26285311a
+
+Container Python
+Python 3.11.18
+
+Dependency consistency
+No broken requirements found.
+
+Full Linux test suite
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_budget_is_shared_and_exhaustion_propagates (test_agent_runner.AgentRunnerTests.test_budget_is_shared_and_exhaustion_propagates) ... ok
+test_expired_deadline_prevents_operation (test_agent_runner.AgentRunnerTests.test_expired_deadline_prevents_operation) ... ok
+test_failed_component_preserves_partial_result (test_agent_runner.AgentRunnerTests.test_failed_component_preserves_partial_result) ... ok
+test_fatal_errors_preserve_identity_and_retry_guidance (test_agent_runner.AgentRunnerTests.test_fatal_errors_preserve_identity_and_retry_guidance) ... ok
+test_missing_operation_is_skipped (test_agent_runner.AgentRunnerTests.test_missing_operation_is_skipped) ... ok
+test_ordinary_failure_allows_later_operation (test_agent_runner.AgentRunnerTests.test_ordinary_failure_allows_later_operation) ... ok
+test_service_failure_is_isolated (test_agent_runner.AgentRunnerTests.test_service_failure_is_isolated) ... ok
+test_success_receives_same_budget_and_remaining_time (test_agent_runner.AgentRunnerTests.test_success_receives_same_budget_and_remaining_time) ... ok
+test_timeout_cancels_running_operation (test_agent_runner.AgentRunnerTests.test_timeout_cancels_running_operation) ... ok
+test_invalid_model_json_is_http_500_without_retry (test_agent_service_errors.AgentServiceErrorHttpTests.test_invalid_model_json_is_http_500_without_retry) ... ok
+test_invalid_output_type_keeps_only_established_public_code (test_agent_service_errors.AgentServiceErrorHttpTests.test_invalid_output_type_keeps_only_established_public_code) ... ok
+test_malformed_provider_reply_is_http_500_without_retry (test_agent_service_errors.AgentServiceErrorHttpTests.test_malformed_provider_reply_is_http_500_without_retry) ... ok
+test_rate_limit_guidance_survives_both_agents_without_retry (test_agent_service_errors.AgentServiceErrorHttpTests.test_rate_limit_guidance_survives_both_agents_without_retry) ... ok
+test_scrub_failure_stops_http_processing_before_counting (test_agent_service_errors.AgentServiceErrorHttpTests.test_scrub_failure_stops_http_processing_before_counting) ... ok
+test_malformed_optional_feed_response_remains_isolated (test_agent_service_errors.OptionalFeedFailureTests.test_malformed_optional_feed_response_remains_isolated) ... ok
+test_agent_status_mismatch (test_analysis_bridge.AnalysisBridgeTests.test_agent_status_mismatch) ... ok
+test_contract_validation_failure (test_analysis_bridge.AnalysisBridgeTests.test_contract_validation_failure) ... ok
+test_invalid_pipeline_result (test_analysis_bridge.AnalysisBridgeTests.test_invalid_pipeline_result) ... ok
+test_invalid_writer_value (test_analysis_bridge.AnalysisBridgeTests.test_invalid_writer_value) ... ok
+test_known_writer_failures (test_analysis_bridge.AnalysisBridgeTests.test_known_writer_failures) ... ok
+test_missing_writer (test_analysis_bridge.AnalysisBridgeTests.test_missing_writer) ... ok
+test_skipped_writer (test_analysis_bridge.AnalysisBridgeTests.test_skipped_writer) ... ok
+test_successful_writer_response (test_analysis_bridge.AnalysisBridgeTests.test_successful_writer_response) ... ok
+test_unknown_writer_failure (test_analysis_bridge.AnalysisBridgeTests.test_unknown_writer_failure) ... ok
+test_writer_failure_without_code (test_analysis_bridge.AnalysisBridgeTests.test_writer_failure_without_code) ... ok
+test_dimension_mismatch_refuses_startup (test_app.AppTests.test_dimension_mismatch_refuses_startup) ... ok
+test_health_reflects_last_known_dependency_state (test_app.AppTests.test_health_reflects_last_known_dependency_state) ... {"timestamp": "2026-12-25T05:12:46.709974+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "66210f3d-d33d-4a5d-b18a-7d597b40b770", "endpoint": "/v1/health", "latencyMs": 2.981412999361055}
+{"timestamp": "2026-12-25T05:12:46.714837+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "c8e3dc1d-1697-43a2-a756-f4bc356cb096", "endpoint": "/v1/health", "latencyMs": 1.9464449997030897}
+ok
+test_health_without_authentication (test_app.AppTests.test_health_without_authentication) ... {"timestamp": "2026-12-25T05:12:46.727158+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "4df7ad45-09c8-4b35-923d-4fa596ed2035", "endpoint": "/v1/health", "latencyMs": 3.898322000168264}
+ok
+test_missing_configuration_refuses_startup (test_app.AppTests.test_missing_configuration_refuses_startup) ... ok
+test_runtime_documentation_routes_are_disabled (test_app.AppTests.test_runtime_documentation_routes_are_disabled) ... {"timestamp": "2026-12-25T05:12:46.792227+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "2286fe50-1db7-4333-bf99-3de08bb63f0d", "latencyMs": 1.0856610006158007}
+{"timestamp": "2026-12-25T05:12:46.796534+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "7c07667c-ddd9-4636-887d-3d6b7b474758", "latencyMs": 1.2039880002703285}
+{"timestamp": "2026-12-25T05:12:46.801677+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "30950514-0a35-4e30-8b10-76e94e0fb11c", "latencyMs": 2.1662359995389124}
+ok
+test_unavailable_dependencies_report_degraded (test_app.AppTests.test_unavailable_dependencies_report_degraded) ... {"timestamp": "2026-12-25T05:12:46.823625+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "251c6f91-a07e-449a-943f-77c6b8567a9b", "endpoint": "/v1/health", "latencyMs": 5.73324099968886}
+{"timestamp": "2026-12-25T05:12:46.837281+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "19203bb3-d319-4bf3-a42e-2eb9e1a3ef91", "endpoint": "/v1/health", "latencyMs": 3.5102469992125407}
+{"timestamp": "2026-12-25T05:12:46.851222+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "9ddc2317-9f01-4709-a1b2-981662dae02a", "endpoint": "/v1/health", "latencyMs": 3.3949930002563633}
+{"timestamp": "2026-12-25T05:12:46.862638+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "2f59681a-2086-44d0-8a46-d27f8ae67e81", "endpoint": "/v1/health", "latencyMs": 3.136986000754405}
+ok
+test_directory_is_not_a_file (test_asset_integrity.AssetIntegrityTests.test_directory_is_not_a_file) ... ok
+test_empty_metadata_rejected (test_asset_integrity.AssetIntegrityTests.test_empty_metadata_rejected) ... ok
+test_invalid_checksums_rejected (test_asset_integrity.AssetIntegrityTests.test_invalid_checksums_rejected) ... ok
+test_missing_file_rejected (test_asset_integrity.AssetIntegrityTests.test_missing_file_rejected) ... ok
+test_modified_file_rejected (test_asset_integrity.AssetIntegrityTests.test_modified_file_rejected) ... ok
+test_nested_file (test_asset_integrity.AssetIntegrityTests.test_nested_file) ... ok
+test_symbolic_link_rejected (test_asset_integrity.AssetIntegrityTests.test_symbolic_link_rejected) ... ok
+test_symbolic_parent_rejected (test_asset_integrity.AssetIntegrityTests.test_symbolic_parent_rejected) ... ok
+test_symbolic_root_rejected (test_asset_integrity.AssetIntegrityTests.test_symbolic_root_rejected) ... ok
+test_unsafe_paths_rejected (test_asset_integrity.AssetIntegrityTests.test_unsafe_paths_rejected) ... ok
+test_valid_file (test_asset_integrity.AssetIntegrityTests.test_valid_file) ... ok
+test_verification_preserves_file (test_asset_integrity.AssetIntegrityTests.test_verification_preserves_file) ... ok
+test_lock_creates_no_files (test_asset_lock.AssetLockTests.test_lock_creates_no_files) ... ok
+test_lock_released_after_failure (test_asset_lock.AssetLockTests.test_lock_released_after_failure) ... ok
+test_second_writer_rejected (test_asset_lock.AssetLockTests.test_second_writer_rejected) ... ok
+test_hardlinked_asset_rejected (test_asset_security_hardening.AssetSecurityHardeningTests.test_hardlinked_asset_rejected) ... ok
+test_manifest_parent_symlink_rejected (test_asset_security_hardening.AssetSecurityHardeningTests.test_manifest_parent_symlink_rejected) ... ok
+test_oversized_manifest_rejected (test_asset_security_hardening.AssetSecurityHardeningTests.test_oversized_manifest_rejected) ... ok
+test_parent_symlink_rejected (test_asset_security_hardening.AssetSecurityHardeningTests.test_parent_symlink_rejected) ... ok
+test_regular_asset_accepted (test_asset_security_hardening.AssetSecurityHardeningTests.test_regular_asset_accepted) ... ok
+test_symlink_manifest_rejected (test_asset_security_hardening.AssetSecurityHardeningTests.test_symlink_manifest_rejected) ... ok
+test_all_missing_values (test_benchmark_metrics.BenchmarkMetricsTests.test_all_missing_values) ... ok
+test_empty_group_is_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_empty_group_is_rejected) ... ok
+test_failure_remains_in_aggregation (test_benchmark_metrics.BenchmarkMetricsTests.test_failure_remains_in_aggregation) ... ok
+test_incomplete_usage_is_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_incomplete_usage_is_rejected) ... ok
+test_inconsistent_contract_status_is_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_inconsistent_contract_status_is_rejected) ... ok
+test_invalid_counters_are_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_invalid_counters_are_rejected) ... ok
+test_invalid_group_is_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_invalid_group_is_rejected) ... ok
+test_invalid_latency_is_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_invalid_latency_is_rejected) ... ok
+test_invalid_percentile_is_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_invalid_percentile_is_rejected) ... ok
+test_missing_usage_is_not_zero (test_benchmark_metrics.BenchmarkMetricsTests.test_missing_usage_is_not_zero) ... ok
+test_mixed_groups_are_rejected (test_benchmark_metrics.BenchmarkMetricsTests.test_mixed_groups_are_rejected) ... ok
+test_nearest_rank_percentile (test_benchmark_metrics.BenchmarkMetricsTests.test_nearest_rank_percentile) ... ok
+test_numeric_summary (test_benchmark_metrics.BenchmarkMetricsTests.test_numeric_summary) ... ok
+test_total_tokens (test_benchmark_metrics.BenchmarkMetricsTests.test_total_tokens) ... ok
+test_zero_calls_cannot_report_nonzero_usage (test_benchmark_metrics.BenchmarkMetricsTests.test_zero_calls_cannot_report_nonzero_usage) ... ok
+test_rejects_gpu (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_gpu) ... ok
+test_rejects_invalid_limits (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_invalid_limits) ... ok
+test_rejects_missing_snapshot (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_missing_snapshot) ... ok
+test_rejects_remote_code (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_code) ... ok
+test_rejects_remote_loading (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_loading) ... ok
+test_absolute_path (test_bge_m3_adapter.GraphSecurityTests.test_absolute_path) ... skipped 'ONNX dependencies unavailable'
+test_custom_operator_domain (test_bge_m3_adapter.GraphSecurityTests.test_custom_operator_domain) ... skipped 'ONNX dependencies unavailable'
+test_external_symlink (test_bge_m3_adapter.GraphSecurityTests.test_external_symlink) ... skipped 'ONNX dependencies unavailable'
+test_missing_external_data (test_bge_m3_adapter.GraphSecurityTests.test_missing_external_data) ... skipped 'ONNX dependencies unavailable'
+test_negative_offset (test_bge_m3_adapter.GraphSecurityTests.test_negative_offset) ... skipped 'ONNX dependencies unavailable'
+test_out_of_bounds (test_bge_m3_adapter.GraphSecurityTests.test_out_of_bounds) ... skipped 'ONNX dependencies unavailable'
+test_path_traversal (test_bge_m3_adapter.GraphSecurityTests.test_path_traversal) ... skipped 'ONNX dependencies unavailable'
+test_valid_external_data (test_bge_m3_adapter.GraphSecurityTests.test_valid_external_data) ... skipped 'ONNX dependencies unavailable'
+test_infinite_vector (test_bge_m3_adapter.VectorTests.test_infinite_vector) ... skipped 'ONNX dependencies unavailable'
+test_invalid_dimension (test_bge_m3_adapter.VectorTests.test_invalid_dimension) ... skipped 'ONNX dependencies unavailable'
+test_nan_vector (test_bge_m3_adapter.VectorTests.test_nan_vector) ... skipped 'ONNX dependencies unavailable'
+test_normalization (test_bge_m3_adapter.VectorTests.test_normalization) ... skipped 'ONNX dependencies unavailable'
+test_zero_vector (test_bge_m3_adapter.VectorTests.test_zero_vector) ... skipped 'ONNX dependencies unavailable'
+test_all_six_route_mode_groups (test_bilingual_benchmark.BilingualBenchmarkTests.test_all_six_route_mode_groups) ... Executing <Task pending name='Task-163' coro=<BilingualBenchmarkTests.test_all_six_route_mode_groups() running at /app/tests/test_bilingual_benchmark.py:47> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.202 seconds
+ok
+test_budget_exhaustion_is_recorded (test_bilingual_benchmark.BilingualBenchmarkTests.test_budget_exhaustion_is_recorded) ... ok
+test_client_accounts_for_rendered_input (test_bilingual_benchmark.BilingualBenchmarkTests.test_client_accounts_for_rendered_input) ... ok
+test_link_uses_only_writer_provider (test_bilingual_benchmark.BilingualBenchmarkTests.test_link_uses_only_writer_provider) ... ok
+test_report_is_content_free_and_provisional (test_bilingual_benchmark.BilingualBenchmarkTests.test_report_is_content_free_and_provisional) ... Executing <Task pending name='Task-194' coro=<BilingualBenchmarkTests.test_report_is_content_free_and_provisional() running at /app/tests/test_bilingual_benchmark.py:129> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.153 seconds
+ok
+test_successful_usage_matches_budget_charge (test_bilingual_benchmark.BilingualBenchmarkTests.test_successful_usage_matches_budget_charge) ... ok
+test_synthetic_units_are_utf8_bytes (test_bilingual_benchmark.BilingualBenchmarkTests.test_synthetic_units_are_utf8_bytes) ... ok
+test_warmup_is_excluded (test_bilingual_benchmark.BilingualBenchmarkTests.test_warmup_is_excluded) ... Executing <Task pending name='Task-223' coro=<BilingualBenchmarkTests.test_warmup_is_excluded() running at /app/tests/test_bilingual_benchmark.py:76> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.147 seconds
+ok
+test_all_draft_fixtures (test_bilingual_contract.BilingualDraftTests.test_all_draft_fixtures) ... ok
+test_both_languages_and_independent_limits (test_bilingual_contract.BilingualDraftTests.test_both_languages_and_independent_limits) ... ok
+test_document_is_valid_and_separate (test_bilingual_contract.BilingualDraftTests.test_document_is_valid_and_separate) ... ok
+test_paired_reasons_and_limits (test_bilingual_contract.BilingualDraftTests.test_paired_reasons_and_limits) ... ok
+test_active_contract_unchanged (test_bilingual_http_runtime.BilingualHttpRuntimeTests.test_active_contract_unchanged) ... {"timestamp": "2026-12-25T05:12:48.291866+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "cbda217f-8e40-4e71-be57-47266fa812e8", "endpoint": "/v1/analyze/text", "latencyMs": 4.464659999939613}
+ok
+test_authentication (test_bilingual_http_runtime.BilingualHttpRuntimeTests.test_authentication) ... {"timestamp": "2026-12-25T05:12:48.382141+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "97873c49-a152-4e34-8f72-41a646640ff2", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 1.8530230008764192}
+{"timestamp": "2026-12-25T05:12:48.386987+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "dec3becb-c544-4d78-8242-b6b67df0566c", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 1.981268000236014}
+{"timestamp": "2026-12-25T05:12:48.392055+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "868deca8-05de-4764-93e8-fd476ee30ece", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 2.0299759999033995}
+ok
+test_bilingual_health (test_bilingual_http_runtime.BilingualHttpRuntimeTests.test_bilingual_health) ... {"timestamp": "2026-12-25T05:12:48.478206+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "a09cbc62-01de-48c6-a39a-73b3ecfd404b", "endpoint": "/v1/health", "latencyMs": 2.935441998488386}
+ok
+test_bilingual_image (test_bilingual_http_runtime.BilingualHttpRuntimeTests.test_bilingual_image) ... {"timestamp": "2026-12-25T05:12:48.572665+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "5d890110-5d51-441b-90df-2ead1dbcde19", "endpoint": "/v1/analyze/image", "latencyMs": 5.084313999759615}
+{"timestamp": "2026-12-25T05:12:48.661836+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "a1c373f0-c23a-43cd-bdc5-f62702649f15", "endpoint": "/v1/analyze/image", "latencyMs": 5.842464999659569}
+{"timestamp": "2026-12-25T05:12:48.755030+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "2ca9fbba-fd05-4027-a815-9c2714d939b3", "endpoint": "/v1/analyze/image", "latencyMs": 6.125113999587484}
+ok
+test_bilingual_link (test_bilingual_http_runtime.BilingualHttpRuntimeTests.test_bilingual_link) ... {"timestamp": "2026-12-25T05:12:48.847835+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "34e932a4-02ab-42c5-955a-510f0a214173", "endpoint": "/v1/analyze/link", "latencyMs": 5.160632001206977}
+ok
+test_bilingual_text (test_bilingual_http_runtime.BilingualHttpRuntimeTests.test_bilingual_text) ... {"timestamp": "2026-12-25T05:12:48.943456+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "4489e60e-a4f1-4161-ba5e-0ed1c0b766c4", "endpoint": "/v1/analyze/text", "latencyMs": 4.983945000276435}
+{"timestamp": "2026-12-25T05:12:48.951234+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "519bca08-6550-4522-84d5-77b2396789bb", "endpoint": "/v1/analyze/text", "latencyMs": 4.445879998456803}
+{"timestamp": "2026-12-25T05:12:48.959113+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "95217346-067a-4b2c-8fef-b3f7e498b36c", "endpoint": "/v1/analyze/text", "latencyMs": 4.2323189991293475}
+ok
+test_private_dns_blocks_connection_and_writer_returns_unsure (test_bilingual_link_components.BilingualLinkComponentTests.test_private_dns_blocks_connection_and_writer_returns_unsure) ... ok
+test_transport_failure_does_not_imply_unsafe_verdict (test_bilingual_link_components.BilingualLinkComponentTests.test_transport_failure_does_not_imply_unsafe_verdict) ... ok
+test_active_pipeline_rejects_bilingual_response (test_bilingual_pipeline_safety.BilingualPipelineSafetyTests.test_active_pipeline_rejects_bilingual_response) ... ok
+test_budget_exhaustion_prevents_writer_provider_call (test_bilingual_pipeline_safety.BilingualPipelineSafetyTests.test_budget_exhaustion_prevents_writer_provider_call) ... ok
+test_concurrent_requests_keep_evidence_isolated (test_bilingual_pipeline_safety.BilingualPipelineSafetyTests.test_concurrent_requests_keep_evidence_isolated) ... ok
+test_shared_deadline_stops_later_agents (test_bilingual_pipeline_safety.BilingualPipelineSafetyTests.test_shared_deadline_stops_later_agents) ... ok
+test_writer_failure_does_not_fabricate_response (test_bilingual_pipeline_safety.BilingualPipelineSafetyTests.test_writer_failure_does_not_fabricate_response) ... ok
+test_writer_privacy_failure_stops_provider_call (test_bilingual_pipeline_safety.BilingualPipelineSafetyTests.test_writer_privacy_failure_stops_provider_call) ... ok
+test_all_success_fixtures (test_bilingual_runtime.BilingualRuntimeTests.test_all_success_fixtures) ... ok
+test_assembly_preserves_paired_reasons_and_sources (test_bilingual_runtime.BilingualRuntimeTests.test_assembly_preserves_paired_reasons_and_sources) ... ok
+test_contract_versions_remain_isolated (test_bilingual_runtime.BilingualRuntimeTests.test_contract_versions_remain_isolated) ... ok
+test_current_contract_rejects_bilingual_payload (test_bilingual_runtime.BilingualRuntimeTests.test_current_contract_rejects_bilingual_payload) ... ok
+test_display_formatting_in_both_languages (test_bilingual_runtime.BilingualRuntimeTests.test_display_formatting_in_both_languages) ... ok
+test_independent_reason_unicode_limits (test_bilingual_runtime.BilingualRuntimeTests.test_independent_reason_unicode_limits) ... ok
+test_independent_summary_unicode_limits (test_bilingual_runtime.BilingualRuntimeTests.test_independent_summary_unicode_limits) ... ok
+test_invalid_source_title_is_rejected (test_bilingual_runtime.BilingualRuntimeTests.test_invalid_source_title_is_rejected) ... ok
+test_maximum_reason_count (test_bilingual_runtime.BilingualRuntimeTests.test_maximum_reason_count) ... ok
+test_missing_empty_and_extra_languages (test_bilingual_runtime.BilingualRuntimeTests.test_missing_empty_and_extra_languages) ... ok
+test_nonfinal_agents_and_invalid_confidence (test_bilingual_runtime.BilingualRuntimeTests.test_nonfinal_agents_and_invalid_confidence) ... ok
+test_route_specific_ocr_rules (test_bilingual_runtime.BilingualRuntimeTests.test_route_specific_ocr_rules) ... ok
+test_single_language_payload_is_rejected (test_bilingual_runtime.BilingualRuntimeTests.test_single_language_payload_is_rejected) ... ok
+test_validation_returns_detached_explanations (test_bilingual_runtime.BilingualRuntimeTests.test_validation_returns_detached_explanations) ... ok
+test_blank_image_bypasses_analysis (test_bilingual_short_ocr.BilingualShortOcrPipelineTests.test_blank_image_bypasses_analysis) ... ok
+test_readable_text_reaches_analysis (test_bilingual_short_ocr.BilingualShortOcrPipelineTests.test_readable_text_reaches_analysis) ... ok
+test_short_ocr_does_not_expose_raw_text (test_bilingual_short_ocr.BilingualShortOcrPipelineTests.test_short_ocr_does_not_expose_raw_text) ... ok
+test_active_response_remains_unchanged (test_bilingual_short_ocr.BilingualShortOcrTests.test_active_response_remains_unchanged) ... ok
+test_bilingual_summary_has_exact_language_fields (test_bilingual_short_ocr.BilingualShortOcrTests.test_bilingual_summary_has_exact_language_fields) ... ok
+test_empty_text_matches_draft_fixture (test_bilingual_short_ocr.BilingualShortOcrTests.test_empty_text_matches_draft_fixture) ... ok
+test_fewer_than_five_code_points_bypasses_analysis (test_bilingual_short_ocr.BilingualShortOcrTests.test_fewer_than_five_code_points_bypasses_analysis) ... ok
+test_five_code_points_continue_analysis (test_bilingual_short_ocr.BilingualShortOcrTests.test_five_code_points_continue_analysis) ... ok
+test_invalid_contract_is_rejected (test_bilingual_short_ocr.BilingualShortOcrTests.test_invalid_contract_is_rejected) ... ok
+test_invalid_ocr_output_is_rejected (test_bilingual_short_ocr.BilingualShortOcrTests.test_invalid_ocr_output_is_rejected) ... ok
+test_responses_are_detached (test_bilingual_short_ocr.BilingualShortOcrTests.test_responses_are_detached) ... ok
+test_whitespace_only_returns_bilingual_response (test_bilingual_short_ocr.BilingualShortOcrTests.test_whitespace_only_returns_bilingual_response) ... ok
+test_actual_components_return_explicit_unsure (test_bilingual_text_components.BilingualTextComponentTests.test_actual_components_return_explicit_unsure) ... ok
+test_image_ocr_runs_actual_text_components (test_bilingual_text_components.BilingualTextComponentTests.test_image_ocr_runs_actual_text_components) ... ok
+test_message_provider_failure_still_reaches_writer (test_bilingual_text_components.BilingualTextComponentTests.test_message_provider_failure_still_reaches_writer) ... ok
+test_real_gate_failure_prevents_both_provider_calls (test_bilingual_text_components.BilingualTextComponentTests.test_real_gate_failure_prevents_both_provider_calls) ... ok
+test_retrieval_failure_preserves_explicit_unsure_path (test_bilingual_text_components.BilingualTextComponentTests.test_retrieval_failure_preserves_explicit_unsure_path) ... ok
+test_retrieved_evidence_reaches_writer_and_cited_source (test_bilingual_text_components.BilingualTextComponentTests.test_retrieved_evidence_reaches_writer_and_cited_source) ... ok
+test_short_image_ocr_never_enters_text_components (test_bilingual_text_components.BilingualTextComponentTests.test_short_image_ocr_never_enters_text_components) ... ok
+test_active_contract_rejects_bilingual_assembly (test_bilingual_verdict.BilingualVerdictTests.test_active_contract_rejects_bilingual_assembly) ... ok
+test_active_parser_rejects_bilingual_output (test_bilingual_verdict.BilingualVerdictTests.test_active_parser_rejects_bilingual_output) ... ok
+test_assembly_preserves_pairs_and_shared_citations (test_bilingual_verdict.BilingualVerdictTests.test_assembly_preserves_pairs_and_shared_citations) ... ok
+test_both_languages_receive_same_evidence (test_bilingual_verdict.BilingualVerdictTests.test_both_languages_receive_same_evidence) ... ok
+test_cross_request_binding_rejected_before_policy (test_bilingual_verdict.BilingualVerdictTests.test_cross_request_binding_rejected_before_policy) ... ok
+test_draft_parser_rejects_single_language_output (test_bilingual_verdict.BilingualVerdictTests.test_draft_parser_rejects_single_language_output) ... ok
+test_duplicate_nested_json_keys_are_rejected (test_bilingual_verdict.BilingualVerdictTests.test_duplicate_nested_json_keys_are_rejected) ... ok
+test_exact_language_fields_required (test_bilingual_verdict.BilingualVerdictTests.test_exact_language_fields_required) ... ok
+test_extra_model_sources_and_reason_fields_rejected (test_bilingual_verdict.BilingualVerdictTests.test_extra_model_sources_and_reason_fields_rejected) ... ok
+test_immutable_and_detached_explanations (test_bilingual_verdict.BilingualVerdictTests.test_immutable_and_detached_explanations) ... ok
+test_independent_reason_limits (test_bilingual_verdict.BilingualVerdictTests.test_independent_reason_limits) ... ok
+test_independent_summary_limits (test_bilingual_verdict.BilingualVerdictTests.test_independent_summary_limits) ... ok
+test_insufficient_evidence_and_explicit_unsure (test_bilingual_verdict.BilingualVerdictTests.test_insufficient_evidence_and_explicit_unsure) ... ok
+test_invalid_confidence_and_category (test_bilingual_verdict.BilingualVerdictTests.test_invalid_confidence_and_category) ... ok
+test_invalid_display_text_in_either_language (test_bilingual_verdict.BilingualVerdictTests.test_invalid_display_text_in_either_language) ... ok
+test_invalid_evidence_references (test_bilingual_verdict.BilingualVerdictTests.test_invalid_evidence_references) ... ok
+test_policy_mutation_cannot_change_other_language_evidence (test_bilingual_verdict.BilingualVerdictTests.test_policy_mutation_cannot_change_other_language_evidence) ... ok
+test_request_local_citation_mapping (test_bilingual_verdict.BilingualVerdictTests.test_request_local_citation_mapping) ... ok
+test_unsupported_either_language_blocks_verdict (test_bilingual_verdict.BilingualVerdictTests.test_unsupported_either_language_blocks_verdict) ... ok
+test_valid_bilingual_draft (test_bilingual_verdict.BilingualVerdictTests.test_valid_bilingual_draft) ... ok
+test_modified_bilingual_prompt_is_rejected (test_bilingual_writer.BilingualPromptTests.test_modified_bilingual_prompt_is_rejected) ... ok
+test_prompt_versions_are_isolated (test_bilingual_writer.BilingualPromptTests.test_prompt_versions_are_isolated) ... ok
+test_registered_bilingual_prompt_loads (test_bilingual_writer.BilingualPromptTests.test_registered_bilingual_prompt_loads) ... ok
+test_active_contract_blocks_bilingual_provider_call (test_bilingual_writer.BilingualWriterTests.test_active_contract_blocks_bilingual_provider_call) ... ok
+test_active_writer_rejects_draft_contract (test_bilingual_writer.BilingualWriterTests.test_active_writer_rejects_draft_contract) ... ok
+test_all_four_explanation_values_are_scrubbed (test_bilingual_writer.BilingualWriterTests.test_all_four_explanation_values_are_scrubbed) ... ok
+test_complete_writer_preserves_pairs_and_citations (test_bilingual_writer.BilingualWriterTests.test_complete_writer_preserves_pairs_and_citations) ... ok
+test_input_and_evidence_scrub_failure_blocks_provider (test_bilingual_writer.BilingualWriterTests.test_input_and_evidence_scrub_failure_blocks_provider) ... ok
+test_insufficient_budget_blocks_provider (test_bilingual_writer.BilingualWriterTests.test_insufficient_budget_blocks_provider) ... ok
+test_missing_scrubber_blocks_provider (test_bilingual_writer.BilingualWriterTests.test_missing_scrubber_blocks_provider) ... ok
+test_output_scrubber_failure_is_fail_closed (test_bilingual_writer.BilingualWriterTests.test_output_scrubber_failure_is_fail_closed) ... ok
+test_private_output_in_either_language_is_rejected (test_bilingual_writer.BilingualWriterTests.test_private_output_in_either_language_is_rejected) ... ok
+test_provider_receives_scrubbed_rendered_prompt (test_bilingual_writer.BilingualWriterTests.test_provider_receives_scrubbed_rendered_prompt) ... ok
+test_retry_preserves_rendered_prompt_and_accounting (test_bilingual_writer.BilingualWriterTests.test_retry_preserves_rendered_prompt_and_accounting) ... ok
+test_single_language_reply_is_rejected (test_bilingual_writer.BilingualWriterTests.test_single_language_reply_is_rejected) ... ok
+test_successful_bilingual_generation (test_bilingual_writer.BilingualWriterTests.test_successful_bilingual_generation) ... ok
+test_timeout_prevents_response_and_policy_execution (test_bilingual_writer.BilingualWriterTests.test_timeout_prevents_response_and_policy_execution) ... ok
+test_wrong_prompt_blocks_provider (test_bilingual_writer.BilingualWriterTests.test_wrong_prompt_blocks_provider) ... ok
+test_agent_outcomes (test_component_counters.ComponentCountersTests.test_agent_outcomes) ... ok
+test_concurrent_updates (test_component_counters.ComponentCountersTests.test_concurrent_updates) ... ok
+test_instances_are_independent (test_component_counters.ComponentCountersTests.test_instances_are_independent) ... ok
+test_invalid_latency_is_excluded (test_component_counters.ComponentCountersTests.test_invalid_latency_is_excluded) ... ok
+test_private_labels_are_excluded (test_component_counters.ComponentCountersTests.test_private_labels_are_excluded) ... ok
+test_provider_attempts (test_component_counters.ComponentCountersTests.test_provider_attempts) ... ok
+test_snapshots_are_independent (test_component_counters.ComponentCountersTests.test_snapshots_are_independent) ... ok
+test_agent_final_outcomes (test_component_instrumentation.InstrumentationTests.test_agent_final_outcomes) ... ok
+test_budget_failure_has_no_provider_attempt (test_component_instrumentation.InstrumentationTests.test_budget_failure_has_no_provider_attempt) ... ok
+test_cancellation_is_preserved (test_component_instrumentation.InstrumentationTests.test_cancellation_is_preserved) ... ok
+test_concurrent_context_isolation (test_component_instrumentation.InstrumentationTests.test_concurrent_context_isolation) ... ok
+test_fatal_agent_failure_stops_pipeline (test_component_instrumentation.InstrumentationTests.test_fatal_agent_failure_stops_pipeline) ... ok
+test_invalid_reply_is_failed (test_component_instrumentation.InstrumentationTests.test_invalid_reply_is_failed) ... ok
+test_privacy_failure_has_no_provider_attempt (test_component_instrumentation.InstrumentationTests.test_privacy_failure_has_no_provider_attempt) ... ok
+test_provider_failure (test_component_instrumentation.InstrumentationTests.test_provider_failure) ... ok
+test_provider_success (test_component_instrumentation.InstrumentationTests.test_provider_success) ... ok
+test_provider_timeout (test_component_instrumentation.InstrumentationTests.test_provider_timeout) ... ok
+test_retry_counts_separate_attempts (test_component_instrumentation.InstrumentationTests.test_retry_counts_separate_attempts) ... ok
+test_multilingual_runtime_agent_counters (test_component_instrumentation.RuntimeInstrumentationTests.test_multilingual_runtime_agent_counters) ... {"timestamp": "2026-12-25T05:12:57.234572+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "114741e3-fe2c-4b0d-8246-3a2686a8a3d9", "endpoint": "/v1/analyze/text", "latencyMs": 4.475298999750521}
+{"timestamp": "2026-12-25T05:12:57.240668+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "160b9c5a-d6d2-44fe-b7e6-e1b7ea55816a", "endpoint": "/v1/analyze/text", "latencyMs": 3.5646579999593087}
+{"timestamp": "2026-12-25T05:12:57.247404+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "addd0f1a-457f-452f-bed3-0f3008837734", "endpoint": "/v1/analyze/text", "latencyMs": 3.6348710000311257}
+{"timestamp": "2026-12-25T05:12:57.416286+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "c275bee3-986d-45d3-8d2b-292c204339d6", "endpoint": "/v1/analyze/text", "latencyMs": 6.227965001016855}
+{"timestamp": "2026-12-25T05:12:57.423410+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "3f6bb15e-7596-4193-a802-6ecc5de1c917", "endpoint": "/v1/analyze/text", "latencyMs": 3.9420939992851345}
+{"timestamp": "2026-12-25T05:12:57.430308+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "a96c8a15-ffc6-4caf-acf9-7a86d702212b", "endpoint": "/v1/analyze/text", "latencyMs": 3.9625230001547607}
+ok
+test_agent_final_states (test_contract.ContractTests.test_agent_final_states) ... ok
+test_current_contract_and_routes (test_contract.ContractTests.test_current_contract_and_routes) ... ok
+test_empty_ocr_fixture (test_contract.ContractTests.test_empty_ocr_fixture) ... ok
+test_error_fixtures_match_http_response_schemas (test_contract.ContractTests.test_error_fixtures_match_http_response_schemas) ... ok
+test_every_required_result_field_is_enforced (test_contract.ContractTests.test_every_required_result_field_is_enforced) ... ok
+test_invalid_result_values_are_rejected (test_contract.ContractTests.test_invalid_result_values_are_rejected) ... ok
+test_openapi_is_valid (test_contract.ContractTests.test_openapi_is_valid) ... ok
+test_source_url_policies (test_contract.ContractTests.test_source_url_policies) ... ok
+test_success_fixtures (test_contract.ContractTests.test_success_fixtures) ... ok
+test_duplicate_extracted_links_are_rejected (test_contract_boundaries.ContractBoundaryTests.test_duplicate_extracted_links_are_rejected) ... ok
+test_extracted_list_limits (test_contract_boundaries.ContractBoundaryTests.test_extracted_list_limits) ... ok
+test_image_ocr_unicode_limit_and_type (test_contract_boundaries.ContractBoundaryTests.test_image_ocr_unicode_limit_and_type) ... ok
+test_link_request_policy_and_length (test_contract_boundaries.ContractBoundaryTests.test_link_request_policy_and_length) ... ok
+test_result_list_limits (test_contract_boundaries.ContractBoundaryTests.test_result_list_limits) ... ok
+test_summary_and_reason_unicode_limits (test_contract_boundaries.ContractBoundaryTests.test_summary_and_reason_unicode_limits) ... ok
+test_text_request_boundaries (test_contract_boundaries.ContractBoundaryTests.test_text_request_boundaries) ... ok
+test_source_title_limit_counts_unicode_code_points (test_contract_compatibility.ContractCompatibilityTests.test_source_title_limit_counts_unicode_code_points) ... ok
+test_whitespace_only_extracted_items_are_rejected (test_contract_compatibility.ContractCompatibilityTests.test_whitespace_only_extracted_items_are_rejected) ... ok
+test_whitespace_only_reasons_are_rejected (test_contract_compatibility.ContractCompatibilityTests.test_whitespace_only_reasons_are_rejected) ... ok
+test_whitespace_only_source_titles_are_rejected (test_contract_compatibility.ContractCompatibilityTests.test_whitespace_only_source_titles_are_rejected) ... ok
+test_whitespace_only_summaries_are_rejected (test_contract_compatibility.ContractCompatibilityTests.test_whitespace_only_summaries_are_rejected) ... ok
+test_current_summaries_match_the_arabic_examples (test_contract_fixture_text.ContractFixtureTextTests.test_current_summaries_match_the_arabic_examples) ... ok
+test_draft_summaries_keep_both_languages (test_contract_fixture_text.ContractFixtureTextTests.test_draft_summaries_keep_both_languages) ... ok
+test_exact_character_boundary (test_embedding_input.EmbeddingInputTests.test_exact_character_boundary) ... ok
+test_invalid_input (test_embedding_input.EmbeddingInputTests.test_invalid_input) ... ok
+test_multilingual_input (test_embedding_input.EmbeddingInputTests.test_multilingual_input) ... ok
+test_oversized_input (test_embedding_input.EmbeddingInputTests.test_oversized_input) ... ok
+test_oversized_input_never_reaches_encoder (test_embedding_input.EmbeddingInputTests.test_oversized_input_never_reaches_encoder) ... ok
+test_valid_input_reaches_encoder_unchanged (test_embedding_input.EmbeddingInputTests.test_valid_input_reaches_encoder_unchanged) ... ok
+test_all_language_probes_are_executed (test_embedding_loader.EmbeddingLoaderTests.test_all_language_probes_are_executed) ... ok
+test_arabic_english_and_mixed_input (test_embedding_loader.EmbeddingLoaderTests.test_arabic_english_and_mixed_input) ... ok
+test_corrupted_assets_prevent_model_loading (test_embedding_loader.EmbeddingLoaderTests.test_corrupted_assets_prevent_model_loading) ... ok
+test_dimension_mismatch_rejects_startup (test_embedding_loader.EmbeddingLoaderTests.test_dimension_mismatch_rejects_startup) ... ok
+test_extra_assets_prevent_model_loading (test_embedding_loader.EmbeddingLoaderTests.test_extra_assets_prevent_model_loading) ... ok
+test_factory_failure_is_sanitized (test_embedding_loader.EmbeddingLoaderTests.test_factory_failure_is_sanitized) ... ok
+test_identity_mismatch_prevents_model_loading (test_embedding_loader.EmbeddingLoaderTests.test_identity_mismatch_prevents_model_loading) ... ok
+test_invalid_encoder_is_rejected (test_embedding_loader.EmbeddingLoaderTests.test_invalid_encoder_is_rejected) ... ok
+test_invalid_input_does_not_call_encoder (test_embedding_loader.EmbeddingLoaderTests.test_invalid_input_does_not_call_encoder) ... ok
+test_invalid_vectors_reject_startup (test_embedding_loader.EmbeddingLoaderTests.test_invalid_vectors_reject_startup) ... ok
+test_later_language_probe_failure_rejects_startup (test_embedding_loader.EmbeddingLoaderTests.test_later_language_probe_failure_rejects_startup) ... ok
+test_offline_factory_arguments (test_embedding_loader.EmbeddingLoaderTests.test_offline_factory_arguments) ... ok
+test_runtime_dimension_mismatch_is_rejected (test_embedding_loader.EmbeddingLoaderTests.test_runtime_dimension_mismatch_is_rejected) ... ok
+test_runtime_error_does_not_expose_input (test_embedding_loader.EmbeddingLoaderTests.test_runtime_error_does_not_expose_input) ... ok
+test_verified_model_is_loaded (test_embedding_loader.EmbeddingLoaderTests.test_verified_model_is_loaded) ... ok
+test_invalid_configuration_fields_fail (test_embeddings_config.EmbeddingsConfigTests.test_invalid_configuration_fields_fail) ... ok
+test_matching_dimensions_pass (test_embeddings_config.EmbeddingsConfigTests.test_matching_dimensions_pass) ... ok
+test_mismatched_and_invalid_dimensions_fail (test_embeddings_config.EmbeddingsConfigTests.test_mismatched_and_invalid_dimensions_fail) ... ok
+test_missing_and_malformed_files_fail (test_embeddings_config.EmbeddingsConfigTests.test_missing_and_malformed_files_fail) ... ok
+test_reads_established_fields_without_changing_file (test_embeddings_config.EmbeddingsConfigTests.test_reads_established_fields_without_changing_file) ... ok
+test_each_established_field_is_required (test_embeddings_identity.EmbeddingsIdentityTests.test_each_established_field_is_required) ... ok
+test_identity_and_extra_fields_preserve_file_bytes (test_embeddings_identity.EmbeddingsIdentityTests.test_identity_and_extra_fields_preserve_file_bytes) ... ok
+test_invalid_config_stops_before_runtime_loader (test_embeddings_identity.EmbeddingsIdentityTests.test_invalid_config_stops_before_runtime_loader) ... ok
+test_invalid_identity_values_are_rejected_without_echo (test_embeddings_identity.EmbeddingsIdentityTests.test_invalid_identity_values_are_rejected_without_echo) ... ok
+test_runtime_receives_identity_and_health_contract_is_preserved (test_embeddings_identity.EmbeddingsIdentityTests.test_runtime_receives_identity_and_health_contract_is_preserved) ... {"timestamp": "2026-12-25T05:12:57.728764+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "34333bbf-2f5c-4b51-a21a-68973cbcfbdd", "endpoint": "/v1/health", "latencyMs": 2.9402180007309653}
+ok
+test_slug_accepts_only_declared_ascii_characters (test_embeddings_identity.EmbeddingsIdentityTests.test_slug_accepts_only_declared_ascii_characters) ... ok
+test_cross_request_selection_is_rejected (test_evidence_handoff.EvidenceHandoffTests.test_cross_request_selection_is_rejected) ... ok
+test_duplicate_selection_does_not_duplicate_evidence (test_evidence_handoff.EvidenceHandoffTests.test_duplicate_selection_does_not_duplicate_evidence) ... ok
+test_empty_selection_needs_no_approval_or_scrubber (test_evidence_handoff.EvidenceHandoffTests.test_empty_selection_needs_no_approval_or_scrubber) ... ok
+test_missing_or_failing_scrubber_prevents_handoff (test_evidence_handoff.EvidenceHandoffTests.test_missing_or_failing_scrubber_prevents_handoff) ... ok
+test_selected_text_is_scrubbed_and_bound_to_source (test_evidence_handoff.EvidenceHandoffTests.test_selected_text_is_scrubbed_and_bound_to_source) ... ok
+test_trimmed_source_text_is_not_handed_off (test_evidence_handoff.EvidenceHandoffTests.test_trimmed_source_text_is_not_handed_off) ... Executing <Task finished name='Task-596' coro=<EvidenceHandoffTests.asyncSetUp() done, defined at /app/tests/test_evidence_handoff.py:17> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.126 seconds
+ok
+test_unapproved_source_stops_before_evidence_scrubbing (test_evidence_handoff.EvidenceHandoffTests.test_unapproved_source_stops_before_evidence_scrubbing) ... ok
+test_user_report_uses_generic_source_title (test_evidence_handoff.EvidenceHandoffTests.test_user_report_uses_generic_source_title) ... ok
+test_candidate_representation_hides_evidence_text (test_evidence_inspection.EvidenceInspectionTests.test_candidate_representation_hides_evidence_text) ... ok
+test_empty_batch_has_no_candidates (test_evidence_inspection.EvidenceInspectionTests.test_empty_batch_has_no_candidates) ... ok
+test_inspection_is_detached_and_candidates_are_immutable (test_evidence_inspection.EvidenceInspectionTests.test_inspection_is_detached_and_candidates_are_immutable) ... ok
+test_invalid_batch_and_text_are_rejected_without_content (test_evidence_inspection.EvidenceInspectionTests.test_invalid_batch_and_text_are_rejected_without_content) ... ok
+test_text_and_positions_are_available_without_private_metadata (test_evidence_inspection.EvidenceInspectionTests.test_text_and_positions_are_available_without_private_metadata) ... ok
+test_text_based_selection_still_requires_source_approval (test_evidence_inspection.EvidenceInspectionTests.test_text_based_selection_still_requires_source_approval) ... ok
+test_high_score_does_not_bypass_source_approval (test_evidence_ranking.EvidenceRankingIntegrationTests.test_high_score_does_not_bypass_source_approval) ... ok
+test_ranked_candidate_keeps_its_source_and_text_link (test_evidence_ranking.EvidenceRankingIntegrationTests.test_ranked_candidate_keeps_its_source_and_text_link) ... ok
+test_descending_scores_return_original_positions (test_evidence_ranking.EvidenceRankingTests.test_descending_scores_return_original_positions) ... ok
+test_empty_negative_and_unbounded_scores_have_no_hidden_defaults (test_evidence_ranking.EvidenceRankingTests.test_empty_negative_and_unbounded_scores_have_no_hidden_defaults) ... ok
+test_input_scores_are_not_mutated (test_evidence_ranking.EvidenceRankingTests.test_input_scores_are_not_mutated) ... ok
+test_invalid_values_and_policy_are_sanitized (test_evidence_ranking.EvidenceRankingTests.test_invalid_values_and_policy_are_sanitized) ... ok
+test_threshold_is_inclusive_and_can_return_empty (test_evidence_ranking.EvidenceRankingTests.test_threshold_is_inclusive_and_can_return_empty) ... ok
+test_ties_preserve_original_order (test_evidence_ranking.EvidenceRankingTests.test_ties_preserve_original_order) ... ok
+test_deduplication_preserves_first_appearance (test_extracted_links.ExtractedLinkTests.test_deduplication_preserves_first_appearance) ... ok
+test_invalid_links_are_rejected (test_extracted_links.ExtractedLinkTests.test_invalid_links_are_rejected) ... ok
+test_ipv6_and_port_are_preserved (test_extracted_links.ExtractedLinkTests.test_ipv6_and_port_are_preserved) ... ok
+test_limit_is_applied_after_deduplication (test_extracted_links.ExtractedLinkTests.test_limit_is_applied_after_deduplication) ... ok
+test_outputs_match_current_link_schema (test_extracted_links.ExtractedLinkTests.test_outputs_match_current_link_schema) ... ok
+test_scheme_host_credentials_and_fragment (test_extracted_links.ExtractedLinkTests.test_scheme_host_credentials_and_fragment) ... ok
+test_cancellation_is_preserved (test_fact_check.FactCheckStubTests.test_cancellation_is_preserved) ... ok
+test_claim_is_not_retained_and_representations_hide_content (test_fact_check.FactCheckStubTests.test_claim_is_not_retained_and_representations_hide_content) ... ok
+test_empty_or_exhausted_script_never_fabricates_evidence (test_fact_check.FactCheckStubTests.test_empty_or_exhausted_script_never_fabricates_evidence) ... ok
+test_invalid_scripts_are_rejected (test_fact_check.FactCheckStubTests.test_invalid_scripts_are_rejected) ... ok
+test_scripted_replies_preserve_order (test_fact_check.FactCheckStubTests.test_scripted_replies_preserve_order) ... ok
+test_service_error_instance_and_retry_guidance_are_preserved (test_fact_check.FactCheckStubTests.test_service_error_instance_and_retry_guidance_are_preserved) ... ok
+test_adapter_receives_response_and_returns_detached_immutable_candidates (test_fact_check_evidence.FactCheckEvidenceTests.test_adapter_receives_response_and_returns_detached_immutable_candidates) ... ok
+test_decoder_failure_is_sanitized_and_candidates_are_not_approved (test_fact_check_evidence.FactCheckEvidenceTests.test_decoder_failure_is_sanitized_and_candidates_are_not_approved) ... ok
+test_invalid_policy_prevents_decoder_execution (test_fact_check_evidence.FactCheckEvidenceTests.test_invalid_policy_prevents_decoder_execution) ... ok
+test_no_matches_returns_empty_candidates_without_verdict (test_fact_check_evidence.FactCheckEvidenceTests.test_no_matches_returns_empty_candidates_without_verdict) ... ok
+test_public_fact_check_url_rules_are_enforced (test_fact_check_evidence.FactCheckEvidenceTests.test_public_fact_check_url_rules_are_enforced) ... ok
+test_wrong_shapes_missing_fields_and_candidate_overflow_are_rejected (test_fact_check_evidence.FactCheckEvidenceTests.test_wrong_shapes_missing_fields_and_candidate_overflow_are_rejected) ... ok
+test_cancellation_and_service_error_are_preserved (test_fact_check_lookup.FactCheckLookupTests.test_cancellation_and_service_error_are_preserved) ... ok
+test_invalid_policy_stops_client (test_fact_check_lookup.FactCheckLookupTests.test_invalid_policy_stops_client) ... ok
+test_malformed_or_oversized_reply_is_rejected (test_fact_check_lookup.FactCheckLookupTests.test_malformed_or_oversized_reply_is_rejected) ... ok
+test_missing_failed_invalid_or_empty_scrub_stops_client (test_fact_check_lookup.FactCheckLookupTests.test_missing_failed_invalid_or_empty_scrub_stops_client) ... ok
+test_only_scrubbed_claim_reaches_client (test_fact_check_lookup.FactCheckLookupTests.test_only_scrubbed_claim_reaches_client) ... ok
+test_scrub_elapsed_time_prevents_late_call (test_fact_check_lookup.FactCheckLookupTests.test_scrub_elapsed_time_prevents_late_call) ... ok
+test_timeout_cancels_provider_wait (test_fact_check_lookup.FactCheckLookupTests.test_timeout_cancels_provider_wait) ... ok
+test_unexpected_provider_failure_is_sanitized (test_fact_check_lookup.FactCheckLookupTests.test_unexpected_provider_failure_is_sanitized) ... ok
+test_cancellation_and_throttling_are_preserved (test_fact_check_research.FactCheckResearchTests.test_cancellation_and_throttling_are_preserved) ... Executing <Task finished name='Task-722' coro=<FactCheckResearchTests.test_cancellation_and_throttling_are_preserved() done, defined at /app/tests/test_fact_check_research.py:117> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.141 seconds
+ok
+test_decoder_elapsed_time_counts_toward_deadline (test_fact_check_research.FactCheckResearchTests.test_decoder_elapsed_time_counts_toward_deadline) ... Executing <Task finished name='Task-727' coro=<FactCheckResearchTests.test_decoder_elapsed_time_counts_toward_deadline() done, defined at /app/tests/test_fact_check_research.py:107> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.101 seconds
+ok
+test_deduplication_and_source_cap_preserve_valid_indices (test_fact_check_research.FactCheckResearchTests.test_deduplication_and_source_cap_preserve_valid_indices) ... ok
+test_empty_provider_results_produce_no_evidence (test_fact_check_research.FactCheckResearchTests.test_empty_provider_results_produce_no_evidence) ... ok
+test_evidence_scrub_failure_returns_no_handoff (test_fact_check_research.FactCheckResearchTests.test_evidence_scrub_failure_returns_no_handoff) ... ok
+test_only_scrubbed_claim_and_evidence_cross_their_boundaries (test_fact_check_research.FactCheckResearchTests.test_only_scrubbed_claim_and_evidence_cross_their_boundaries) ... ok
+test_privacy_failure_prevents_provider_call (test_fact_check_research.FactCheckResearchTests.test_privacy_failure_prevents_provider_call) ... Executing <Task finished name='Task-752' coro=<FactCheckResearchTests.test_privacy_failure_prevents_provider_call() done, defined at /app/tests/test_fact_check_research.py:66> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.139 seconds
+ok
+test_unapproved_and_unknown_selections_cannot_become_sources (test_fact_check_research.FactCheckResearchTests.test_unapproved_and_unknown_selections_cannot_become_sources) ... Executing <Task finished name='Task-757' coro=<FactCheckResearchTests.test_unapproved_and_unknown_selections_cannot_become_sources() done, defined at /app/tests/test_fact_check_research.py:73> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.217 seconds
+ok
+test_both_branches_keep_origin_and_one_claim_citation (test_fact_research_branches.FactResearchBranchTests.test_both_branches_keep_origin_and_one_claim_citation) ... ok
+test_cancellation_during_fact_check_is_preserved (test_fact_research_branches.FactResearchBranchTests.test_cancellation_during_fact_check_is_preserved) ... ok
+test_fact_failure_preserves_rag_and_allows_later_claim (test_fact_research_branches.FactResearchBranchTests.test_fact_failure_preserves_rag_and_allows_later_claim) ... ok
+test_fact_timeout_preserves_prior_rag_evidence (test_fact_research_branches.FactResearchBranchTests.test_fact_timeout_preserves_prior_rag_evidence) ... ok
+test_invalid_optional_callback_prevents_work (test_fact_research_branches.FactResearchBranchTests.test_invalid_optional_callback_prevents_work) ... ok
+test_rag_failure_does_not_prevent_fact_check (test_fact_research_branches.FactResearchBranchTests.test_rag_failure_does_not_prevent_fact_check) ... ok
+test_real_offline_lookup_uses_scrubbed_claim_and_evidence (test_fact_research_branches.FactResearchBranchTests.test_real_offline_lookup_uses_scrubbed_claim_and_evidence) ... ok
+test_throttling_preserves_error_and_stops_later_claims (test_fact_research_branches.FactResearchBranchTests.test_throttling_preserves_error_and_stops_later_claims) ... ok
+test_empty_evidence_has_explicit_empty_claim_attribution (test_fact_research_citations.FactResearchCitationTests.test_empty_evidence_has_explicit_empty_claim_attribution) ... ok
+test_failed_claim_does_not_shift_later_attribution (test_fact_research_citations.FactResearchCitationTests.test_failed_claim_does_not_shift_later_attribution) ... ok
+test_shared_source_links_both_claims_to_retained_index (test_fact_research_citations.FactResearchCitationTests.test_shared_source_links_both_claims_to_retained_index) ... ok
+test_source_limit_never_leaves_dangling_indices (test_fact_research_citations.FactResearchCitationTests.test_source_limit_never_leaves_dangling_indices) ... ok
+test_cross_claim_duplicates_retain_each_claim_evidence (test_fact_research_handoff.FactResearchHandoffTests.test_cross_claim_duplicates_retain_each_claim_evidence) ... ok
+test_global_source_trimming_removes_orphan_evidence (test_fact_research_handoff.FactResearchHandoffTests.test_global_source_trimming_removes_orphan_evidence) ... ok
+test_missing_evidence_scrubber_fails_closed (test_fact_research_handoff.FactResearchHandoffTests.test_missing_evidence_scrubber_fails_closed) ... ok
+test_selected_scrubbed_text_reaches_internal_result (test_fact_research_handoff.FactResearchHandoffTests.test_selected_scrubbed_text_reaches_internal_result) ... ok
+test_unapproved_evidence_is_not_returned (test_fact_research_handoff.FactResearchHandoffTests.test_unapproved_evidence_is_not_returned) ... ok
+test_cancellation_and_retrieval_timeout_are_preserved (test_fact_research_rag.FactResearchRagTests.test_cancellation_and_retrieval_timeout_are_preserved) ... ok
+test_empty_retrieval_produces_no_sources_or_verdict (test_fact_research_rag.FactResearchRagTests.test_empty_retrieval_produces_no_sources_or_verdict) ... ok
+test_invalid_policy_prevents_retrieval_work (test_fact_research_rag.FactResearchRagTests.test_invalid_policy_prevents_retrieval_work) ... ok
+test_scrub_failure_prevents_embedding_and_retrieval (test_fact_research_rag.FactResearchRagTests.test_scrub_failure_prevents_embedding_and_retrieval) ... ok
+test_scrubbed_query_returns_only_approved_public_fields (test_fact_research_rag.FactResearchRagTests.test_scrubbed_query_returns_only_approved_public_fields) ... ok
+test_selection_time_counts_toward_deadline (test_fact_research_rag.FactResearchRagTests.test_selection_time_counts_toward_deadline) ... ok
+test_unapproved_source_cannot_become_a_citation (test_fact_research_rag.FactResearchRagTests.test_unapproved_source_cannot_become_a_citation) ... ok
+test_unknown_or_cross_request_selection_is_rejected (test_fact_research_rag.FactResearchRagTests.test_unknown_or_cross_request_selection_is_rejected) ... ok
+test_cancellation_is_not_isolated (test_fact_researcher.FactResearcherTests.test_cancellation_is_not_isolated) ... ok
+test_failed_claim_preserves_other_claim_evidence (test_fact_researcher.FactResearcherTests.test_failed_claim_preserves_other_claim_evidence) ... ok
+test_invalid_claim_list_stops_before_retrieval (test_fact_researcher.FactResearcherTests.test_invalid_claim_list_stops_before_retrieval) ... ok
+test_no_claims_skips_without_retrieval (test_fact_researcher.FactResearcherTests.test_no_claims_skips_without_retrieval) ... ok
+test_real_scrub_gate_stops_embedding_and_retrieval (test_fact_researcher.FactResearcherTests.test_real_scrub_gate_stops_embedding_and_retrieval) ... ok
+test_service_wide_errors_stop_later_claims (test_fact_researcher.FactResearcherTests.test_service_wide_errors_stop_later_claims) ... ok
+test_success_deduplicates_sources_without_a_verdict (test_fact_researcher.FactResearcherTests.test_success_deduplicates_sources_without_a_verdict) ... ok
+test_total_deadline_stops_later_claims (test_fact_researcher.FactResearcherTests.test_total_deadline_stops_later_claims) ... ok
+test_answers_are_deduplicated_in_resolver_order (test_fetch_addresses.FetchAddressTests.test_answers_are_deduplicated_in_resolver_order) ... ok
+test_empty_and_malformed_answer_sets_are_rejected (test_fetch_addresses.FetchAddressTests.test_empty_and_malformed_answer_sets_are_rejected) ... ok
+test_invalid_values_are_rejected_without_echo (test_fetch_addresses.FetchAddressTests.test_invalid_values_are_rejected_without_echo) ... ok
+test_nonpublic_and_special_addresses_are_rejected (test_fetch_addresses.FetchAddressTests.test_nonpublic_and_special_addresses_are_rejected) ... ok
+test_one_nonpublic_answer_rejects_the_entire_set (test_fetch_addresses.FetchAddressTests.test_one_nonpublic_answer_rejects_the_entire_set) ... ok
+test_public_ipv4_and_ipv6_are_accepted (test_fetch_addresses.FetchAddressTests.test_public_ipv4_and_ipv6_are_accepted) ... ok
+test_resolver_iteration_failure_does_not_return_partial_results (test_fetch_addresses.FetchAddressTests.test_resolver_iteration_failure_does_not_return_partial_results) ... ok
+test_cancellation_closes_socket (test_fetch_connection.FetchConnectionTests.test_cancellation_closes_socket) ... ok
+test_cancellation_during_tls_closes_socket (test_fetch_connection.FetchConnectionTests.test_cancellation_during_tls_closes_socket) ... ok
+test_connect_timeout_closes_socket (test_fetch_connection.FetchConnectionTests.test_connect_timeout_closes_socket) ... ok
+test_http_does_not_enable_tls (test_fetch_connection.FetchConnectionTests.test_http_does_not_enable_tls) ... ok
+test_https_pins_ip_and_uses_original_tls_hostname (test_fetch_connection.FetchConnectionTests.test_https_pins_ip_and_uses_original_tls_hostname) ... ok
+test_invalid_timeouts_never_create_socket (test_fetch_connection.FetchConnectionTests.test_invalid_timeouts_never_create_socket) ... ok
+test_missing_or_nonpublic_peer_is_rejected (test_fetch_connection.FetchConnectionTests.test_missing_or_nonpublic_peer_is_rejected) ... ok
+test_peer_mismatch_after_tls_closes_writer (test_fetch_connection.FetchConnectionTests.test_peer_mismatch_after_tls_closes_writer) ... ok
+test_peer_mismatch_closes_socket_before_tls (test_fetch_connection.FetchConnectionTests.test_peer_mismatch_closes_socket_before_tls) ... ok
+test_private_destination_never_creates_socket (test_fetch_connection.FetchConnectionTests.test_private_destination_never_creates_socket) ... ok
+test_tls_failure_closes_socket (test_fetch_connection.FetchConnectionTests.test_tls_failure_closes_socket) ... ok
+test_all_address_families_are_requested_and_validated (test_fetch_dns.FetchDnsTests.test_all_address_families_are_requested_and_validated) ... ok
+test_cancellation_is_preserved (test_fetch_dns.FetchDnsTests.test_cancellation_is_preserved) ... ok
+test_invalid_timeout_prevents_lookup (test_fetch_dns.FetchDnsTests.test_invalid_timeout_prevents_lookup) ... ok
+test_lookup_failure_does_not_expose_error_content (test_fetch_dns.FetchDnsTests.test_lookup_failure_does_not_expose_error_content) ... ok
+test_one_private_answer_rejects_entire_resolution (test_fetch_dns.FetchDnsTests.test_one_private_answer_rejects_entire_resolution) ... ok
+test_timeout_stops_waiting (test_fetch_dns.FetchDnsTests.test_timeout_stops_waiting) ... ok
+test_lookup_deadline_is_timeout_failure (test_fetch_dns_errors.FetchDnsErrorTests.test_lookup_deadline_is_timeout_failure) ... ok
+test_lookup_error_is_transport_failure (test_fetch_dns_errors.FetchDnsErrorTests.test_lookup_error_is_transport_failure) ... ok
+test_cancellation_during_read_closes_connection (test_fetch_http.FetchHttpLifecycleTests.test_cancellation_during_read_closes_connection) ... ok
+test_read_timeout_closes_connection (test_fetch_http.FetchHttpLifecycleTests.test_read_timeout_closes_connection) ... ok
+test_write_failure_is_sanitized_and_closed (test_fetch_http.FetchHttpLifecycleTests.test_write_failure_is_sanitized_and_closed) ... ok
+test_bounded_response_and_original_host (test_fetch_http.FetchHttpTests.test_bounded_response_and_original_host) ... ok
+test_exact_wire_header_limit_is_accepted (test_fetch_http.FetchHttpTests.test_exact_wire_header_limit_is_accepted) ... ok
+test_header_padding_counts_toward_wire_limit (test_fetch_http.FetchHttpTests.test_header_padding_counts_toward_wire_limit) ... ok
+test_informational_headers_share_the_wire_budget (test_fetch_http.FetchHttpTests.test_informational_headers_share_the_wire_budget) ... ok
+test_large_declared_or_streamed_body_is_rejected (test_fetch_http.FetchHttpTests.test_large_declared_or_streamed_body_is_rejected) ... ok
+test_one_byte_over_wire_header_limit_is_rejected (test_fetch_http.FetchHttpTests.test_one_byte_over_wire_header_limit_is_rejected) ... ok
+test_oversized_headers_are_rejected (test_fetch_http.FetchHttpTests.test_oversized_headers_are_rejected) ... ok
+test_reason_phrase_counts_toward_wire_limit (test_fetch_http.FetchHttpTests.test_reason_phrase_counts_toward_wire_limit) ... ok
+test_redirect_returns_headers_without_reading_body (test_fetch_http.FetchHttpTests.test_redirect_returns_headers_without_reading_body) ... ok
+test_truncated_response_is_rejected_and_closed (test_fetch_http.FetchHttpTests.test_truncated_response_is_rejected_and_closed) ... ok
+test_unsafe_missing_or_compressed_content_is_rejected (test_fetch_http.FetchHttpTests.test_unsafe_missing_or_compressed_content_is_rejected) ... ok
+test_checksum_failure_cleans_staging (test_fetch_models_cli.FetchModelsCliTests.test_checksum_failure_cleans_staging) ... ok
+test_download_publishes_verified_snapshot (test_fetch_models_cli.FetchModelsCliTests.test_download_publishes_verified_snapshot) ... ok
+test_duplicate_json_keys_are_rejected (test_fetch_models_cli.FetchModelsCliTests.test_duplicate_json_keys_are_rejected) ... ok
+test_existing_verified_snapshot_is_reused (test_fetch_models_cli.FetchModelsCliTests.test_existing_verified_snapshot_is_reused) ... ok
+test_invalid_checksum_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_checksum_prevents_download) ... ok
+test_invalid_revision_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_revision_prevents_download) ... ok
+test_missing_manifest_is_rejected (test_fetch_models_cli.FetchModelsCliTests.test_missing_manifest_is_rejected) ... ok
+test_unsafe_filename_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_unsafe_filename_prevents_download) ... ok
+test_validation_only_does_not_download (test_fetch_models_cli.FetchModelsCliTests.test_validation_only_does_not_download) ... ok
+test_nonpublic_addresses_forbidden_hosts_and_ports_are_destination_blocks (test_fetch_rejection_types.DestinationRejectionTests.test_nonpublic_addresses_forbidden_hosts_and_ports_are_destination_blocks) ... ok
+test_peer_mismatch_or_missing_peer_is_a_destination_block (test_fetch_rejection_types.DestinationRejectionTests.test_peer_mismatch_or_missing_peer_is_a_destination_block) ... ok
+test_unsupported_url_forms_are_not_destination_blocks (test_fetch_rejection_types.DestinationRejectionTests.test_unsupported_url_forms_are_not_destination_blocks) ... ok
+test_actual_http_parser_preserves_response_rejection_through_agent (test_fetch_rejection_types.FetchRejectionIntegrationTests.test_actual_http_parser_preserves_response_rejection_through_agent) ... ok
+test_only_destination_rejection_sets_unsafe_flag_and_uses_caller_label (test_fetch_rejection_types.FetchRejectionIntegrationTests.test_only_destination_rejection_sets_unsafe_flag_and_uses_caller_label) ... ok
+test_redirect_rejections_distinguish_blocked_target_from_bad_response (test_fetch_rejection_types.FetchRejectionIntegrationTests.test_redirect_rejections_distinguish_blocked_target_from_bad_response) ... ok
+test_response_rejection_keeps_later_link_without_false_destination_flag (test_fetch_rejection_types.FetchRejectionIntegrationTests.test_response_rejection_keeps_later_link_without_false_destination_flag) ... ok
+test_format_limits_media_and_encoding_are_response_rejections (test_fetch_rejection_types.HttpRejectionTests.test_format_limits_media_and_encoding_are_response_rejections) ... ok
+test_invalid_limits_remain_configuration_policy_errors (test_fetch_rejection_types.HttpRejectionTests.test_invalid_limits_remain_configuration_policy_errors) ... ok
+test_transport_failure_and_timeout_keep_their_distinct_types (test_fetch_rejection_types.HttpRejectionTests.test_transport_failure_and_timeout_keep_their_distinct_types) ... ok
+test_dns_root_dot_is_canonicalized (test_fetch_url.FetchUrlTests.test_dns_root_dot_is_canonicalized) ... ok
+test_invalid_port_policy_is_rejected (test_fetch_url.FetchUrlTests.test_invalid_port_policy_is_rejected) ... ok
+test_port_allowlist_is_explicit (test_fetch_url.FetchUrlTests.test_port_allowlist_is_explicit) ... ok
+test_public_literal_addresses_are_validated (test_fetch_url.FetchUrlTests.test_public_literal_addresses_are_validated) ... ok
+test_unsafe_urls_are_rejected (test_fetch_url.FetchUrlTests.test_unsafe_urls_are_rejected) ... ok
+test_valid_url_preserves_path_and_query_but_not_fragment (test_fetch_url.FetchUrlTests.test_valid_url_preserves_path_and_query_but_not_fragment) ... ok
+test_each_missing_agent_is_rejected (test_final_agents.FinalAgentBoundaryTests.test_each_missing_agent_is_rejected) ... ok
+test_exact_four_final_agents_pass_for_all_input_types (test_final_agents.FinalAgentBoundaryTests.test_exact_four_final_agents_pass_for_all_input_types) ... ok
+test_extra_agent_is_rejected_without_echo (test_final_agents.FinalAgentBoundaryTests.test_extra_agent_is_rejected_without_echo) ... ok
+test_four_keys_with_a_renamed_agent_are_rejected (test_final_agents.FinalAgentBoundaryTests.test_four_keys_with_a_renamed_agent_are_rejected) ... ok
+test_invalid_agent_containers_are_rejected (test_final_agents.FinalAgentBoundaryTests.test_invalid_agent_containers_are_rejected) ... ok
+test_invalid_agents_are_rejected_before_source_assembly (test_final_agents.FinalAgentBoundaryTests.test_invalid_agents_are_rejected_before_source_assembly) ... ok
+test_nonfinal_and_invalid_state_values_are_rejected (test_final_agents.FinalAgentBoundaryTests.test_nonfinal_and_invalid_state_values_are_rejected) ... ok
+test_framework_status_mappings (test_framework_errors.FrameworkErrorTests.test_framework_status_mappings) ... ok
+test_malformed_json_returns_safe_400 (test_framework_errors.FrameworkErrorTests.test_malformed_json_returns_safe_400) ... ok
+test_missing_field_returns_safe_400 (test_framework_errors.FrameworkErrorTests.test_missing_field_returns_safe_400) ... ok
+test_routing_statuses_remain_generic (test_framework_errors.FrameworkErrorTests.test_routing_statuses_remain_generic) ... ok
+test_unclassified_framework_422_is_not_misidentified (test_framework_errors.FrameworkErrorTests.test_unclassified_framework_422_is_not_misidentified) ... ok
+test_wrong_type_returns_safe_400 (test_framework_errors.FrameworkErrorTests.test_wrong_type_returns_safe_400) ... ok
+test_cancellation (test_image_executor.ImageExecutorTests.test_cancellation) ... ok
+test_privacy_failure (test_image_executor.ImageExecutorTests.test_privacy_failure) ... ok
+test_short_ocr_bypasses_agents (test_image_executor.ImageExecutorTests.test_short_ocr_bypasses_agents) ... ok
+test_timeout (test_image_executor.ImageExecutorTests.test_timeout) ... ok
+test_cancellation_during_ocr_is_preserved (test_image_pipeline.ImagePipelineTests.test_cancellation_during_ocr_is_preserved) ... ok
+test_exactly_five_characters_trigger_analysis (test_image_pipeline.ImagePipelineTests.test_exactly_five_characters_trigger_analysis) ... ok
+test_failed_writer_produces_no_fallback_response (test_image_pipeline.ImagePipelineTests.test_failed_writer_produces_no_fallback_response) ... ok
+test_full_text_is_analyzed_but_returned_ocr_is_capped (test_image_pipeline.ImagePipelineTests.test_full_text_is_analyzed_but_returned_ocr_is_capped) ... ok
+test_ocr_failure_is_sanitized_and_stops_analysis (test_image_pipeline.ImagePipelineTests.test_ocr_failure_is_sanitized_and_stops_analysis) ... ok
+test_ocr_timeout_cancels_and_stops_analysis (test_image_pipeline.ImagePipelineTests.test_ocr_timeout_cancels_and_stops_analysis) ... ok
+test_privacy_error_from_analysis_propagates (test_image_pipeline.ImagePipelineTests.test_privacy_error_from_analysis_propagates) ... ok
+test_short_ocr_bypasses_all_analysis (test_image_pipeline.ImagePipelineTests.test_short_ocr_bypasses_all_analysis) ... ok
+test_authentication_before_upload_reading (test_image_route.ImageRouteTests.test_authentication_before_upload_reading) ... {"timestamp": "2026-12-25T05:13:05.390130+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "00b8cb38-95f6-4076-91d3-76fb23e9f7fb", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 2.1584129990515066}
+ok
+test_executor_errors (test_image_route.ImageRouteTests.test_executor_errors) ... {"timestamp": "2026-12-25T05:13:05.473765+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0a8624d9-9c5f-42e0-aab5-71b330dacb0a", "errorCode": "image_unsupported", "endpoint": "/v1/analyze/image", "latencyMs": 1.9479290003800998}
+{"timestamp": "2026-12-25T05:13:05.563834+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "941c05d4-f13c-4b92-b7c1-dc557961b936", "errorCode": "unsupported_media_type", "endpoint": "/v1/analyze/image", "latencyMs": 2.1912860011070734}
+{"timestamp": "2026-12-25T05:13:05.643185+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "12b57703-61f9-4a18-b4f5-a84d66c55c6b", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 1.969766000911477}
+{"timestamp": "2026-12-25T05:13:05.726731+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7bb61dd8-b6ab-4d37-9fac-3f0f29dadba2", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/image", "latencyMs": 2.436835999105824}
+ok
+test_missing_authentication (test_image_route.ImageRouteTests.test_missing_authentication) ... {"timestamp": "2026-12-25T05:13:05.807560+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "cf1a0585-0b44-43c4-8806-54a198061397", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 1.8130469998141052}
+ok
+test_missing_file (test_image_route.ImageRouteTests.test_missing_file) ... {"timestamp": "2026-12-25T05:13:05.889220+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "35e1d189-f2ee-49cc-9793-cb49cad9cb98", "errorCode": "validation_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.566592000221135}
+ok
+test_multiple_files (test_image_route.ImageRouteTests.test_multiple_files) ... {"timestamp": "2026-12-25T05:13:05.968825+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e6c56191-5a2c-4582-9487-88e7b743edb7", "errorCode": "validation_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.1723819991166238}
+ok
+test_oversized_file (test_image_route.ImageRouteTests.test_oversized_file) ... {"timestamp": "2026-12-25T05:13:06.071302+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e93289be-76ae-4524-8e93-be5d7a437cf3", "errorCode": "file_too_large", "endpoint": "/v1/analyze/image", "latencyMs": 14.650205999714672}
+ok
+test_successful_upload (test_image_route.ImageRouteTests.test_successful_upload) ... {"timestamp": "2026-12-25T05:13:06.159100+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "9066ff63-0579-47db-82ee-a98aef73393f", "endpoint": "/v1/analyze/image", "latencyMs": 3.3013209995260695}
+ok
+test_truncated_multipart (test_image_route.ImageRouteTests.test_truncated_multipart) ... {"timestamp": "2026-12-25T05:13:06.243096+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "078ec607-4e44-41b5-af11-9c358e75f47b", "errorCode": "validation_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.348365998841473}
+ok
+test_unconfigured_executor (test_image_route.ImageRouteTests.test_unconfigured_executor) ... {"timestamp": "2026-12-25T05:13:06.322848+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "83658a69-c918-44ff-b054-53cd3cdcd376", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/image", "latencyMs": 2.36980699992273}
+ok
+test_unsupported_media_type (test_image_route.ImageRouteTests.test_unsupported_media_type) ... {"timestamp": "2026-12-25T05:13:06.406291+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "f44c51e2-2ea7-40d1-a230-99496e8daec0", "errorCode": "unsupported_media_type", "endpoint": "/v1/analyze/image", "latencyMs": 2.386115998888272}
+ok
+test_animated_png_and_webp_are_rejected (test_image_validation.ImageValidationTests.test_animated_png_and_webp_are_rejected) ... ok
+test_corrupt_supported_header_is_rejected (test_image_validation.ImageValidationTests.test_corrupt_supported_header_is_rejected) ... ok
+test_decoder_errors_are_sanitized (test_image_validation.ImageValidationTests.test_decoder_errors_are_sanitized) ... ok
+test_exact_byte_limit_is_accepted (test_image_validation.ImageValidationTests.test_exact_byte_limit_is_accepted) ... ok
+test_exact_dimension_limits_are_accepted (test_image_validation.ImageValidationTests.test_exact_dimension_limits_are_accepted) ... ok
+test_invalid_limits_are_rejected (test_image_validation.ImageValidationTests.test_invalid_limits_are_rejected) ... ok
+test_longest_side_limit_is_enforced (test_image_validation.ImageValidationTests.test_longest_side_limit_is_enforced) ... ok
+test_mismatched_magic_is_rejected_before_decoder (test_image_validation.ImageValidationTests.test_mismatched_magic_is_rejected_before_decoder) ... ok
+test_non_bytes_input_is_rejected (test_image_validation.ImageValidationTests.test_non_bytes_input_is_rejected) ... ok
+test_oversized_upload_is_rejected_before_decoder (test_image_validation.ImageValidationTests.test_oversized_upload_is_rejected_before_decoder) ... ok
+test_pixel_limit_is_enforced (test_image_validation.ImageValidationTests.test_pixel_limit_is_enforced) ... ok
+test_supported_formats_decode_to_rgb (test_image_validation.ImageValidationTests.test_supported_formats_decode_to_rgb) ... ok
+test_tiff_rejected_before_decoder (test_image_validation.ImageValidationTests.test_tiff_rejected_before_decoder) ... ok
+test_truncated_pixel_data_is_rejected (test_image_validation.ImageValidationTests.test_truncated_pixel_data_is_rejected) ... ok
+test_unknown_magic_is_rejected (test_image_validation.ImageValidationTests.test_unknown_magic_is_rejected) ... ok
+test_unsupported_media_type_is_rejected_before_decoder (test_image_validation.ImageValidationTests.test_unsupported_media_type_is_rejected_before_decoder) ... ok
+test_actual_fetcher_preserves_typed_dns_failure (test_link_checker.LinkCheckerTests.test_actual_fetcher_preserves_typed_dns_failure) ... ok
+test_agent_deadline_stops_fetch_wait (test_link_checker.LinkCheckerTests.test_agent_deadline_stops_fetch_wait) ... ok
+test_cancellation_during_feed_wait_is_preserved (test_link_checker.LinkCheckerTests.test_cancellation_during_feed_wait_is_preserved) ... ok
+test_cancellation_is_preserved (test_link_checker.LinkCheckerTests.test_cancellation_is_preserved) ... ok
+test_explicit_unsafe_label_is_not_a_production_default (test_link_checker.LinkCheckerTests.test_explicit_unsafe_label_is_not_a_production_default) ... ok
+test_feed_failure_is_isolated (test_link_checker.LinkCheckerTests.test_feed_failure_is_isolated) ... ok
+test_feed_throttling_preserves_service_error (test_link_checker.LinkCheckerTests.test_feed_throttling_preserves_service_error) ... ok
+test_feed_timeout_preserves_structural_evidence (test_link_checker.LinkCheckerTests.test_feed_timeout_preserves_structural_evidence) ... ok
+test_fetch_timeout_does_not_label_target_unsafe (test_link_checker.LinkCheckerTests.test_fetch_timeout_does_not_label_target_unsafe) ... ok
+test_no_links_skips_without_fetch_or_feed (test_link_checker.LinkCheckerTests.test_no_links_skips_without_fetch_or_feed) ... ok
+test_nonpublic_dns_never_connects_or_queries_feed (test_link_checker.LinkCheckerTests.test_nonpublic_dns_never_connects_or_queries_feed) ... ok
+test_page_content_is_not_in_agent_result (test_link_checker.LinkCheckerTests.test_page_content_is_not_in_agent_result) ... ok
+test_partial_evidence_survives_later_feed_failure (test_link_checker.LinkCheckerTests.test_partial_evidence_survives_later_feed_failure) ... ok
+test_redirect_count_is_structural_metadata_only (test_link_checker.LinkCheckerTests.test_redirect_count_is_structural_metadata_only) ... ok
+test_success_checks_at_most_three_and_minimizes_feed_input (test_link_checker.LinkCheckerTests.test_success_checks_at_most_three_and_minimizes_feed_input) ... ok
+test_transport_failure_does_not_label_target_unsafe (test_link_checker.LinkCheckerTests.test_transport_failure_does_not_label_target_unsafe) ... ok
+test_analysis_timeout (test_link_executor.LinkExecutorTests.test_analysis_timeout) ... ok
+test_budget_exhaustion (test_link_executor.LinkExecutorTests.test_budget_exhaustion) ... ok
+test_cancellation_propagates (test_link_executor.LinkExecutorTests.test_cancellation_propagates) ... ok
+test_pipeline_execution_and_budget_isolation (test_link_executor.LinkExecutorTests.test_pipeline_execution_and_budget_isolation) ... ok
+test_privacy_failure_propagates (test_link_executor.LinkExecutorTests.test_privacy_failure_propagates) ... ok
+test_actual_fetcher_blocks_private_answer_and_checks_third_link (test_link_isolation.LinkIsolationTests.test_actual_fetcher_blocks_private_answer_and_checks_third_link) ... ok
+test_cancellation_from_fetch_or_feed_stops_later_calls (test_link_isolation.LinkIsolationTests.test_cancellation_from_fetch_or_feed_stops_later_calls) ... ok
+test_destination_only_summary_preserves_explicit_caller_label (test_link_isolation.LinkIsolationTests.test_destination_only_summary_preserves_explicit_caller_label) ... ok
+test_expired_source_assembly_time_cannot_return_success (test_link_isolation.LinkIsolationTests.test_expired_source_assembly_time_cannot_return_success) ... ok
+test_failure_metadata_contains_no_urls_or_body (test_link_isolation.LinkIsolationTests.test_failure_metadata_contains_no_urls_or_body) ... ok
+test_feed_failure_at_each_position_keeps_other_sources (test_link_isolation.LinkIsolationTests.test_feed_failure_at_each_position_keeps_other_sources) ... ok
+test_fetch_transport_failure_at_each_position_keeps_other_sources (test_link_isolation.LinkIsolationTests.test_fetch_transport_failure_at_each_position_keeps_other_sources) ... ok
+test_local_fetch_timeout_does_not_consume_other_links (test_link_isolation.LinkIsolationTests.test_local_fetch_timeout_does_not_consume_other_links) ... ok
+test_mixed_local_failures_retain_each_cause_in_selection_order (test_link_isolation.LinkIsolationTests.test_mixed_local_failures_retain_each_cause_in_selection_order) ... ok
+test_policy_rejection_is_not_retried_and_later_link_runs (test_link_isolation.LinkIsolationTests.test_policy_rejection_is_not_retried_and_later_link_runs) ... ok
+test_privacy_service_error_is_not_isolated_as_optional_failure (test_link_isolation.LinkIsolationTests.test_privacy_service_error_is_not_isolated_as_optional_failure) ... ok
+test_rate_limit_at_each_position_stops_later_calls (test_link_isolation.LinkIsolationTests.test_rate_limit_at_each_position_stops_later_calls) ... ok
+test_total_deadline_preserves_prior_evidence_and_stops_third_link (test_link_isolation.LinkIsolationTests.test_total_deadline_preserves_prior_evidence_and_stops_third_link) ... ok
+test_credentials_are_rejected_before_callbacks (test_link_pipeline.LinkPipelineTests.test_credentials_are_rejected_before_callbacks) ... ok
+test_failed_link_result_keeps_partial_sources (test_link_pipeline.LinkPipelineTests.test_failed_link_result_keeps_partial_sources) ... ok
+test_invalid_writer_response_is_failed (test_link_pipeline.LinkPipelineTests.test_invalid_writer_response_is_failed) ... ok
+test_link_failure_still_reaches_writer (test_link_pipeline.LinkPipelineTests.test_link_failure_still_reaches_writer) ... ok
+test_privacy_failure_prevents_writer (test_link_pipeline.LinkPipelineTests.test_privacy_failure_prevents_writer) ... ok
+test_url_only_statuses_and_local_handoff (test_link_pipeline.LinkPipelineTests.test_url_only_statuses_and_local_handoff) ... ok
+test_wrong_response_status_is_rejected (test_link_pipeline.LinkPipelineTests.test_wrong_response_status_is_rejected) ... ok
+test_private_dns_blocks_connection_and_writer_returns_unsure (test_link_pipeline_components.LinkComponentTests.test_private_dns_blocks_connection_and_writer_returns_unsure) ... ok
+test_transport_failure_does_not_imply_unsafe_verdict (test_link_pipeline_components.LinkComponentTests.test_transport_failure_does_not_imply_unsafe_verdict) ... ok
+test_additional_fields_are_ignored (test_link_request_validation.LinkRequestValidationTests.test_additional_fields_are_ignored) ... ok
+test_invalid_payloads (test_link_request_validation.LinkRequestValidationTests.test_invalid_payloads) ... ok
+test_invalid_urls (test_link_request_validation.LinkRequestValidationTests.test_invalid_urls) ... ok
+test_length_boundary (test_link_request_validation.LinkRequestValidationTests.test_length_boundary) ... ok
+test_valid_urls (test_link_request_validation.LinkRequestValidationTests.test_valid_urls) ... ok
+test_actual_pipeline_integration (test_link_route.LinkRouteTests.test_actual_pipeline_integration) ... {"timestamp": "2026-12-25T05:13:09.989748+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "8ab6052c-e8d0-488b-9982-f0fc24def032", "endpoint": "/v1/analyze/link", "latencyMs": 4.869287000474287}
+ok
+test_authentication_before_body_reading (test_link_route.LinkRouteTests.test_authentication_before_body_reading) ... {"timestamp": "2026-12-25T05:13:10.073536+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "137e5e5f-5e5b-4b2d-b247-9d644a82efb4", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 2.9207990010036156}
+ok
+test_duplicate_json_keys (test_link_route.LinkRouteTests.test_duplicate_json_keys) ... {"timestamp": "2026-12-25T05:13:10.158506+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "576e24bc-e5dd-407d-9e07-89e460b7d0a0", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.2330110004986636}
+ok
+test_executor_errors (test_link_route.LinkRouteTests.test_executor_errors) ... {"timestamp": "2026-12-25T05:13:10.240500+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e168583c-7fb5-4085-be88-ddbfa164ab2f", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/link", "latencyMs": 2.7522079999471316}
+{"timestamp": "2026-12-25T05:13:10.319908+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d2747bcc-6e7c-4bec-85e2-421eaf46adcf", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/link", "latencyMs": 2.331820998733747}
+{"timestamp": "2026-12-25T05:13:10.400508+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "3c1f1c09-a96e-4acb-a06f-de34d1d8b6ff", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/link", "latencyMs": 2.683897999304463}
+ok
+test_invalid_executor_response (test_link_route.LinkRouteTests.test_invalid_executor_response) ... {"timestamp": "2026-12-25T05:13:10.482072+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0ea24028-97ce-407b-b773-61682d61f27f", "errorCode": "internal_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.4315489990840433}
+ok
+test_invalid_urls_never_reach_executor (test_link_route.LinkRouteTests.test_invalid_urls_never_reach_executor) ... {"timestamp": "2026-12-25T05:13:10.574453+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4e5ec5e9-7b33-4682-9f35-87466572569d", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.0539790002658265}
+{"timestamp": "2026-12-25T05:13:10.578827+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "487789b0-2b21-47a0-a27a-9d375eb612cf", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.3591890001407592}
+{"timestamp": "2026-12-25T05:13:10.583185+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e2172fc6-e7ff-49a1-8104-7319538738c5", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.406570998369716}
+{"timestamp": "2026-12-25T05:13:10.587490+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "acc01014-506c-4a5d-8876-3d94a08b64bc", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.2574820011650445}
+{"timestamp": "2026-12-25T05:13:10.591476+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "180433eb-c90d-4601-9e07-ec4ef796bef0", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.210565000292263}
+{"timestamp": "2026-12-25T05:13:10.595753+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "42d88401-59b5-4c85-910c-165c694768a8", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.3268839993543224}
+ok
+test_missing_authentication (test_link_route.LinkRouteTests.test_missing_authentication) ... {"timestamp": "2026-12-25T05:13:10.675946+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2d615818-2ded-49ca-a9d4-9693181c5017", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 2.2381210001185536}
+ok
+test_oversized_request (test_link_route.LinkRouteTests.test_oversized_request) ... {"timestamp": "2026-12-25T05:13:10.755932+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "019fc8fb-d118-4e78-9a8d-28dbdae37b49", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.539262000937015}
+ok
+test_pipeline_privacy_failure_stops_writer (test_link_route.LinkRouteTests.test_pipeline_privacy_failure_stops_writer) ... {"timestamp": "2026-12-25T05:13:10.908182+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e8a40f6b-1423-4f3d-97b3-ff6460c48044", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/link", "latencyMs": 2.4222359988925746}
+ok
+test_unconfigured_executor (test_link_route.LinkRouteTests.test_unconfigured_executor) ... {"timestamp": "2026-12-25T05:13:10.989065+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "fc74745f-a6b2-4efe-b133-22db727a5187", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/link", "latencyMs": 1.9313190005050274}
+ok
+test_duplicates_do_not_consume_link_slots (test_link_selection.LinkSelectionTests.test_duplicates_do_not_consume_link_slots) ... ok
+test_feed_indicator_removes_credentials_and_fragment (test_link_selection.LinkSelectionTests.test_feed_indicator_removes_credentials_and_fragment) ... ok
+test_input_credentials_are_rejected (test_link_selection.LinkSelectionTests.test_input_credentials_are_rejected) ... ok
+test_input_link_is_first_and_total_is_three (test_link_selection.LinkSelectionTests.test_input_link_is_first_and_total_is_three) ... ok
+test_invalid_links_fail_without_echoing_content (test_link_selection.LinkSelectionTests.test_invalid_links_fail_without_echoing_content) ... ok
+test_no_links_returns_empty_selection (test_link_selection.LinkSelectionTests.test_no_links_returns_empty_selection) ... ok
+test_selected_url_preserves_query_but_feed_indicator_does_not (test_link_selection.LinkSelectionTests.test_selected_url_preserves_query_but_feed_indicator_does_not) ... ok
+test_without_input_extraction_order_is_preserved (test_link_selection.LinkSelectionTests.test_without_input_extraction_order_is_preserved) ... ok
+test_live_server_preserves_trace_and_excludes_sensitive_content (test_live_server_logging.LiveServerLoggingTests.test_live_server_preserves_trace_and_excludes_sensitive_content) ... ok
+test_cancellation_is_preserved_and_charged (test_llm_adapter.LlmAdapterTests.test_cancellation_is_preserved_and_charged) ... ok
+test_exhausted_budget_prevents_call (test_llm_adapter.LlmAdapterTests.test_exhausted_budget_prevents_call) ... ok
+test_expired_counter_time_prevents_call (test_llm_adapter.LlmAdapterTests.test_expired_counter_time_prevents_call) ... ok
+test_expired_scrub_time_prevents_call (test_llm_adapter.LlmAdapterTests.test_expired_scrub_time_prevents_call) ... ok
+test_invalid_output_maps_to_internal_error (test_llm_adapter.LlmAdapterTests.test_invalid_output_maps_to_internal_error) ... ok
+test_invalid_reported_usage_keeps_full_reservation (test_llm_adapter.LlmAdapterTests.test_invalid_reported_usage_keeps_full_reservation) ... ok
+test_invalid_token_counter_prevents_call (test_llm_adapter.LlmAdapterTests.test_invalid_token_counter_prevents_call) ... ok
+test_malformed_provider_reply_keeps_reservation (test_llm_adapter.LlmAdapterTests.test_malformed_provider_reply_keeps_reservation) ... ok
+test_missing_or_failing_scrubber_prevents_provider_call (test_llm_adapter.LlmAdapterTests.test_missing_or_failing_scrubber_prevents_provider_call) ... ok
+test_only_scrubbed_text_reaches_counter_and_client (test_llm_adapter.LlmAdapterTests.test_only_scrubbed_text_reaches_counter_and_client) ... ok
+test_output_limit_violation_is_charged_and_rejected (test_llm_adapter.LlmAdapterTests.test_output_limit_violation_is_charged_and_rejected) ... ok
+test_provider_failure_mapping_and_unknown_usage_charge (test_llm_adapter.LlmAdapterTests.test_provider_failure_mapping_and_unknown_usage_charge) ... ok
+test_reply_representation_hides_text (test_llm_adapter.LlmAdapterTests.test_reply_representation_hides_text) ... ok
+test_timeout_cancels_wait_and_keeps_reservation (test_llm_adapter.LlmAdapterTests.test_timeout_cancels_wait_and_keeps_reservation) ... ok
+test_invalid_retry_after_is_neither_returned_nor_logged (test_llm_http.LlmHttpTests.test_invalid_retry_after_is_neither_returned_nor_logged) ... ok
+test_missing_retry_after_is_omitted (test_llm_http.LlmHttpTests.test_missing_retry_after_is_omitted) ... ok
+test_retry_after_is_not_added_to_other_error_codes (test_llm_http.LlmHttpTests.test_retry_after_is_not_added_to_other_error_codes) ... ok
+test_valid_retry_after_reaches_429 (test_llm_http.LlmHttpTests.test_valid_retry_after_reaches_429) ... ok
+test_disabled_or_unselected_retry_is_not_attempted (test_llm_retries.LlmRetryTests.test_disabled_or_unselected_retry_is_not_attempted) ... ok
+test_failed_scrub_is_never_retried (test_llm_retries.LlmRetryTests.test_failed_scrub_is_never_retried) ... ok
+test_invalid_policy_prevents_provider_call (test_llm_retries.LlmRetryTests.test_invalid_policy_prevents_provider_call) ... ok
+test_no_third_attempt (test_llm_retries.LlmRetryTests.test_no_third_attempt) ... ok
+test_one_retry_can_succeed_and_both_attempts_are_charged (test_llm_retries.LlmRetryTests.test_one_retry_can_succeed_and_both_attempts_are_charged) ... ok
+test_shared_token_budget_can_block_retry (test_llm_retries.LlmRetryTests.test_shared_token_budget_can_block_retry) ... ok
+test_total_timeout_stops_provider_wait (test_llm_retries.LlmRetryTests.test_total_timeout_stops_provider_wait) ... ok
+test_failed_model_startup (test_local_model_runtime.LocalModelRuntimeTests.test_failed_model_startup) ... ok
+test_local_model_modes (test_local_model_runtime.LocalModelRuntimeTests.test_local_model_modes) ... {"timestamp": "2026-12-25T05:13:12.786598+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-local-model-integration", "traceId": "d4387a33-de59-4a10-84dd-a61b3216593f", "endpoint": "/v1/health", "latencyMs": 3.018334000444156}
+{"timestamp": "2026-12-25T05:13:12.872811+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-local-model-bilingual-draft", "traceId": "dc6608d4-c598-4745-ba1e-c28b0887c2d8", "endpoint": "/v1/health", "latencyMs": 2.6675319986679824}
+ok
+test_vector_dimension_mismatch (test_local_model_runtime.LocalModelRuntimeTests.test_vector_dimension_mismatch) ... ok
+test_access_logging_is_discarded (test_logging_config.LoggingConfigTests.test_access_logging_is_discarded) ... ok
+test_root_logger_also_uses_metadata_formatting (test_logging_config.LoggingConfigTests.test_root_logger_also_uses_metadata_formatting) ... ok
+test_server_and_client_logs_exclude_raw_content (test_logging_config.LoggingConfigTests.test_server_and_client_logs_exclude_raw_content) ... ok
+test_allowed_operational_fields (test_logging_policy.LoggingPolicyTests.test_allowed_operational_fields) ... ok
+test_exception_and_stack_content_are_excluded (test_logging_policy.LoggingPolicyTests.test_exception_and_stack_content_are_excluded) ... ok
+test_invalid_latency_is_excluded (test_logging_policy.LoggingPolicyTests.test_invalid_latency_is_excluded) ... ok
+test_message_arguments_and_extra_content_are_excluded (test_logging_policy.LoggingPolicyTests.test_message_arguments_and_extra_content_are_excluded) ... ok
+test_raw_path_and_unvalidated_trace_are_excluded (test_logging_policy.LoggingPolicyTests.test_raw_path_and_unvalidated_trace_are_excluded) ... ok
+test_all_local_phones_are_checked_before_trimming (test_message_analyzer.MessageAnalyzerTests.test_all_local_phones_are_checked_before_trimming) ... ok
+test_budget_exhaustion_is_not_hidden_as_agent_failure (test_message_analyzer.MessageAnalyzerTests.test_budget_exhaustion_is_not_hidden_as_agent_failure) ... ok
+test_cancellation_is_preserved (test_message_analyzer.MessageAnalyzerTests.test_cancellation_is_preserved) ... ok
+test_fabricated_extraction_is_a_service_error (test_message_analyzer.MessageAnalyzerTests.test_fabricated_extraction_is_a_service_error) ... ok
+test_failed_scrub_is_not_isolated_as_agent_failure (test_message_analyzer.MessageAnalyzerTests.test_failed_scrub_is_not_isolated_as_agent_failure) ... ok
+test_invalid_local_phone_results_fail_closed (test_message_analyzer.MessageAnalyzerTests.test_invalid_local_phone_results_fail_closed) ... ok
+test_known_phone_remaining_in_text_prevents_call (test_message_analyzer.MessageAnalyzerTests.test_known_phone_remaining_in_text_prevents_call) ... ok
+test_local_phone_output_is_limited_to_five (test_message_analyzer.MessageAnalyzerTests.test_local_phone_output_is_limited_to_five) ... ok
+test_missing_phone_extractor_fails_closed (test_message_analyzer.MessageAnalyzerTests.test_missing_phone_extractor_fails_closed) ... ok
+test_phone_extraction_time_counts_toward_deadline (test_message_analyzer.MessageAnalyzerTests.test_phone_extraction_time_counts_toward_deadline) ... ok
+test_phone_extractor_failure_stops_processing (test_message_analyzer.MessageAnalyzerTests.test_phone_extractor_failure_stops_processing) ... ok
+test_provider_failure_is_isolated (test_message_analyzer.MessageAnalyzerTests.test_provider_failure_is_isolated) ... ok
+test_success_keeps_local_phones_out_of_provider_and_counter (test_message_analyzer.MessageAnalyzerTests.test_success_keeps_local_phones_out_of_provider_and_counter) ... ok
+test_all_links_removed_before_output_is_trimmed (test_message_link_privacy.MessageLinkPrivacyTests.test_all_links_removed_before_output_is_trimmed) ... ok
+test_failed_scrub_prevents_counter_and_provider_calls (test_message_link_privacy.MessageLinkPrivacyTests.test_failed_scrub_prevents_counter_and_provider_calls) ... ok
+test_invented_model_link_is_a_service_error (test_message_link_privacy.MessageLinkPrivacyTests.test_invented_model_link_is_a_service_error) ... ok
+test_local_links_survive_without_reaching_provider_or_counter (test_message_link_privacy.MessageLinkPrivacyTests.test_local_links_survive_without_reaching_provider_or_counter) ... ok
+test_malformed_local_url_prevents_provider_call (test_message_link_privacy.MessageLinkPrivacyTests.test_malformed_local_url_prevents_provider_call) ... ok
+test_provider_failure_preserves_local_links (test_message_link_privacy.MessageLinkPrivacyTests.test_provider_failure_preserves_local_links) ... ok
+test_retry_still_uses_url_free_inputs (test_message_link_privacy.MessageLinkPrivacyTests.test_retry_still_uses_url_free_inputs) ... ok
+test_scrubber_returning_original_text_still_cannot_send_urls (test_message_link_privacy.MessageLinkPrivacyTests.test_scrubber_returning_original_text_still_cannot_send_urls) ... ok
+test_all_urls_are_removed_even_beyond_five_output_links (test_message_links.MessageLinkTests.test_all_urls_are_removed_even_beyond_five_output_links) ... ok
+test_deduplication_preserves_first_appearance (test_message_links.MessageLinkTests.test_deduplication_preserves_first_appearance) ... ok
+test_delimiters_and_case_preserve_current_token_rules (test_message_links.MessageLinkTests.test_delimiters_and_case_preserve_current_token_rules) ... ok
+test_malformed_candidate_fails_without_echo (test_message_links.MessageLinkTests.test_malformed_candidate_fails_without_echo) ... ok
+test_nonstring_inputs_are_rejected (test_message_links.MessageLinkTests.test_nonstring_inputs_are_rejected) ... ok
+test_normalization_preserves_local_path_and_query (test_message_links.MessageLinkTests.test_normalization_preserves_local_path_and_query) ... ok
+test_plain_message_is_preserved (test_message_links.MessageLinkTests.test_plain_message_is_preserved) ... ok
+test_complete_path_and_query_are_preserved (test_message_output.MessageOutputTests.test_complete_path_and_query_are_preserved) ... ok
+test_duplicate_json_keys_and_non_json_wrappers_are_rejected (test_message_output.MessageOutputTests.test_duplicate_json_keys_and_non_json_wrappers_are_rejected) ... ok
+test_extractions_must_appear_in_scrubbed_input (test_message_output.MessageOutputTests.test_extractions_must_appear_in_scrubbed_input) ... ok
+test_invalid_output_is_not_in_exception (test_message_output.MessageOutputTests.test_invalid_output_is_not_in_exception) ... ok
+test_invented_claim_link_or_entity_is_rejected (test_message_output.MessageOutputTests.test_invented_claim_link_or_entity_is_rejected) ... ok
+test_links_are_ordered_normalized_and_deduplicated (test_message_output.MessageOutputTests.test_links_are_ordered_normalized_and_deduplicated) ... ok
+test_list_limits_and_types_are_enforced (test_message_output.MessageOutputTests.test_list_limits_and_types_are_enforced) ... ok
+test_phone_or_other_extra_output_fields_are_rejected (test_message_output.MessageOutputTests.test_phone_or_other_extra_output_fields_are_rejected) ... ok
+test_shortened_host_is_not_a_source_link (test_message_output.MessageOutputTests.test_shortened_host_is_not_a_source_link) ... ok
+test_shortened_path_is_not_a_source_link (test_message_output.MessageOutputTests.test_shortened_path_is_not_a_source_link) ... ok
+test_client_receives_exact_rendered_prompt (test_message_prompt.MessagePromptTests.test_client_receives_exact_rendered_prompt) ... ok
+test_missing_or_empty_prompt_is_rejected (test_message_prompt.MessagePromptTests.test_missing_or_empty_prompt_is_rejected) ... ok
+test_repository_prompt_loads (test_message_prompt.MessagePromptTests.test_repository_prompt_loads) ... ok
+test_untrusted_text_cannot_replace_json_instruction_key (test_message_prompt.MessagePromptTests.test_untrusted_text_cannot_replace_json_instruction_key) ... ok
+test_registered_v2_reaches_client_and_counter_with_local_links (test_message_prompt_versions.MessagePromptV2ClientTests.test_registered_v2_reaches_client_and_counter_with_local_links) ... ok
+test_both_prompt_versions_keep_their_reviewed_hashes (test_message_prompt_versions.MessagePromptVersionTests.test_both_prompt_versions_keep_their_reviewed_hashes) ... ok
+test_previous_file_cannot_be_loaded_as_the_current_prompt (test_message_prompt_versions.MessagePromptVersionTests.test_previous_file_cannot_be_loaded_as_the_current_prompt) ... ok
+test_corrupt_snapshot_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_corrupt_snapshot_is_not_published) ... ok
+test_download_failure_cleans_staging (test_model_acquisition.ModelAcquisitionTests.test_download_failure_cleans_staging) ... ok
+test_existing_corrupt_snapshot_is_not_overwritten (test_model_acquisition.ModelAcquisitionTests.test_existing_corrupt_snapshot_is_not_overwritten) ... ok
+test_existing_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_existing_extra_file_is_rejected) ... ok
+test_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_extra_file_is_rejected) ... ok
+test_invalid_storage_directory_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_invalid_storage_directory_is_rejected) ... ok
+test_missing_file_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_missing_file_is_not_published) ... ok
+test_symbolic_link_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_symbolic_link_is_rejected) ... ok
+test_valid_snapshot_is_published (test_model_acquisition.ModelAcquisitionTests.test_valid_snapshot_is_published) ... ok
+test_verified_snapshot_is_reused (test_model_acquisition.ModelAcquisitionTests.test_verified_snapshot_is_reused) ... ok
+test_input_metadata_is_not_modified (test_model_assets.ModelAssetTests.test_input_metadata_is_not_modified) ... ok
+test_invalid_document_types (test_model_assets.ModelAssetTests.test_invalid_document_types) ... ok
+test_invalid_license_metadata (test_model_assets.ModelAssetTests.test_invalid_license_metadata) ... ok
+test_invalid_model_identifiers (test_model_assets.ModelAssetTests.test_invalid_model_identifiers) ... ok
+test_invalid_model_slugs (test_model_assets.ModelAssetTests.test_invalid_model_slugs) ... ok
+test_missing_fields (test_model_assets.ModelAssetTests.test_missing_fields) ... ok
+test_shared_configuration_mismatch (test_model_assets.ModelAssetTests.test_shared_configuration_mismatch) ... ok
+test_unknown_fields (test_model_assets.ModelAssetTests.test_unknown_fields) ... ok
+test_unpinned_revisions (test_model_assets.ModelAssetTests.test_unpinned_revisions) ... ok
+test_valid_metadata (test_model_assets.ModelAssetTests.test_valid_metadata) ... ok
+test_downloaded_file_is_materialized (test_model_download.ModelDownloadTests.test_downloaded_file_is_materialized) ... ok
+test_duplicate_files_are_rejected (test_model_download.ModelDownloadTests.test_duplicate_files_are_rejected) ... ok
+test_empty_file_list_is_rejected (test_model_download.ModelDownloadTests.test_empty_file_list_is_rejected) ... ok
+test_exact_pinned_download_arguments (test_model_download.ModelDownloadTests.test_exact_pinned_download_arguments) ... ok
+test_invalid_model_identity_rejected (test_model_download.ModelDownloadTests.test_invalid_model_identity_rejected) ... ok
+test_missing_downloaded_file_rejected (test_model_download.ModelDownloadTests.test_missing_downloaded_file_rejected) ... ok
+test_nested_files (test_model_download.ModelDownloadTests.test_nested_files) ... ok
+test_nonempty_destination_rejected (test_model_download.ModelDownloadTests.test_nonempty_destination_rejected) ... ok
+test_only_declared_files_are_requested (test_model_download.ModelDownloadTests.test_only_declared_files_are_requested) ... ok
+test_provider_error_is_sanitized (test_model_download.ModelDownloadTests.test_provider_error_is_sanitized) ... ok
+test_unpinned_revision_rejected (test_model_download.ModelDownloadTests.test_unpinned_revision_rejected) ... ok
+test_unsafe_paths_rejected_before_download (test_model_download.ModelDownloadTests.test_unsafe_paths_rejected_before_download) ... ok
+test_dimension_mismatch_rejects_startup (test_model_lifecycle.ModelLifecycleTests.test_dimension_mismatch_rejects_startup) ... ok
+test_health_reports_actual_model (test_model_lifecycle.ModelLifecycleTests.test_health_reports_actual_model) ... {"timestamp": "2026-12-25T05:13:15.381706+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "aa498f9c-b381-4fe6-9194-5a82c0718b12", "endpoint": "/v1/health", "latencyMs": 75.05534799929592}
+ok
+test_loader_failure_rejects_startup (test_model_lifecycle.ModelLifecycleTests.test_loader_failure_rejects_startup) ... ok
+test_models_initialized_once (test_model_lifecycle.ModelLifecycleTests.test_models_initialized_once) ... {"timestamp": "2026-12-25T05:13:15.399196+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "8df0ee0d-8831-482f-be47-7aeae4896d51", "endpoint": "/v1/health", "latencyMs": 2.5224960008927155}
+{"timestamp": "2026-12-25T05:13:15.403425+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "bea49a60-7174-494d-a8c2-782e31e45dad", "endpoint": "/v1/health", "latencyMs": 1.7819050008256454}
+{"timestamp": "2026-12-25T05:13:15.408207+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "b840a89b-dbd8-4dcf-894c-cf535e24c0d9", "endpoint": "/v1/health", "latencyMs": 2.0199009995849337}
+ok
+test_models_released_after_shutdown (test_model_lifecycle.ModelLifecycleTests.test_models_released_after_shutdown) ... ok
+test_models_retained_during_lifespan (test_model_lifecycle.ModelLifecycleTests.test_models_retained_during_lifespan) ... ok
+test_dataset_version_constraints_are_independent (test_model_quality_contract.ModelQualityContractTests.test_dataset_version_constraints_are_independent) ... ok
+test_duplicate_classes (test_model_quality_contract.ModelQualityContractTests.test_duplicate_classes) ... ok
+test_egy_report (test_model_quality_contract.ModelQualityContractTests.test_egy_report) ... ok
+test_invalid_aggregate_metrics (test_model_quality_contract.ModelQualityContractTests.test_invalid_aggregate_metrics) ... ok
+test_invalid_calibration (test_model_quality_contract.ModelQualityContractTests.test_invalid_calibration) ... ok
+test_invalid_class_metrics (test_model_quality_contract.ModelQualityContractTests.test_invalid_class_metrics) ... ok
+test_invalid_dataset_version_characters (test_model_quality_contract.ModelQualityContractTests.test_invalid_dataset_version_characters) ... ok
+test_invalid_dataset_version_length (test_model_quality_contract.ModelQualityContractTests.test_invalid_dataset_version_length) ... ok
+test_invalid_dataset_version_types (test_model_quality_contract.ModelQualityContractTests.test_invalid_dataset_version_types) ... ok
+test_invalid_matrix_cell (test_model_quality_contract.ModelQualityContractTests.test_invalid_matrix_cell) ... ok
+test_invalid_matrix_dimensions (test_model_quality_contract.ModelQualityContractTests.test_invalid_matrix_dimensions) ... ok
+test_invalid_matrix_labels (test_model_quality_contract.ModelQualityContractTests.test_invalid_matrix_labels) ... ok
+test_invalid_model_version (test_model_quality_contract.ModelQualityContractTests.test_invalid_model_version) ... ok
+test_invalid_schema_version (test_model_quality_contract.ModelQualityContractTests.test_invalid_schema_version) ... ok
+test_invalid_support (test_model_quality_contract.ModelQualityContractTests.test_invalid_support) ... ok
+test_invalid_test_set_name (test_model_quality_contract.ModelQualityContractTests.test_invalid_test_set_name) ... ok
+test_invalid_timestamp (test_model_quality_contract.ModelQualityContractTests.test_invalid_timestamp) ... ok
+test_invalid_unsure_metrics (test_model_quality_contract.ModelQualityContractTests.test_invalid_unsure_metrics) ... ok
+test_missing_class (test_model_quality_contract.ModelQualityContractTests.test_missing_class) ... ok
+test_missing_required_fields (test_model_quality_contract.ModelQualityContractTests.test_missing_required_fields) ... ok
+test_open_report (test_model_quality_contract.ModelQualityContractTests.test_open_report) ... ok
+test_optional_calibration (test_model_quality_contract.ModelQualityContractTests.test_optional_calibration) ... ok
+test_optional_verdict (test_model_quality_contract.ModelQualityContractTests.test_optional_verdict) ... ok
+test_required_category_and_unsure (test_model_quality_contract.ModelQualityContractTests.test_required_category_and_unsure) ... ok
+test_schema_is_valid (test_model_quality_contract.ModelQualityContractTests.test_schema_is_valid) ... ok
+test_unknown_category (test_model_quality_contract.ModelQualityContractTests.test_unknown_category) ... ok
+test_unknown_nested_field (test_model_quality_contract.ModelQualityContractTests.test_unknown_nested_field) ... ok
+test_unknown_root_field (test_model_quality_contract.ModelQualityContractTests.test_unknown_root_field) ... ok
+test_unsure_is_not_risk_label (test_model_quality_contract.ModelQualityContractTests.test_unsure_is_not_risk_label) ... ok
+test_valid_calibration (test_model_quality_contract.ModelQualityContractTests.test_valid_calibration) ... ok
+test_valid_dataset_version (test_model_quality_contract.ModelQualityContractTests.test_valid_dataset_version) ... ok
+test_corrupted_embedding_refuses_startup (test_model_startup.ModelStartupTests.test_corrupted_embedding_refuses_startup) ... ok
+test_dimension_mismatch_refuses_startup (test_model_startup.ModelStartupTests.test_dimension_mismatch_refuses_startup) ... ok
+test_failed_ocr_probe_refuses_startup (test_model_startup.ModelStartupTests.test_failed_ocr_probe_refuses_startup) ... ok
+test_health_reports_verified_model_slug (test_model_startup.ModelStartupTests.test_health_reports_verified_model_slug) ... {"timestamp": "2026-12-25T05:13:15.606032+00:00", "level": "INFO", "service": "rasid-ai", "version": "synthetic-startup-test", "traceId": "429c484c-c018-48d7-8265-a1ecdfbe2058", "endpoint": "/v1/health", "latencyMs": 2.288585001224419}
+ok
+test_missing_arabic_ocr_refuses_startup (test_model_startup.ModelStartupTests.test_missing_arabic_ocr_refuses_startup) ... ok
+test_missing_english_ocr_refuses_startup (test_model_startup.ModelStartupTests.test_missing_english_ocr_refuses_startup) ... ok
+test_missing_manifest_refuses_startup (test_model_startup.ModelStartupTests.test_missing_manifest_refuses_startup) ... ok
+test_missing_snapshot_refuses_startup (test_model_startup.ModelStartupTests.test_missing_snapshot_refuses_startup) ... ok
+test_startup_failure_is_sanitized (test_model_startup.ModelStartupTests.test_startup_failure_is_sanitized) ... ok
+test_uninitialized_external_dependencies (test_model_startup.ModelStartupTests.test_uninitialized_external_dependencies) ... ok
+test_verified_dependencies_initialize (test_model_startup.ModelStartupTests.test_verified_dependencies_initialize) ... ok
+test_both_language_assets_are_verified (test_ocr_assets.OcrAssetTests.test_both_language_assets_are_verified) ... ok
+test_empty_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_empty_asset_is_rejected) ... ok
+test_extra_language_file_is_rejected (test_ocr_assets.OcrAssetTests.test_extra_language_file_is_rejected) ... ok
+test_incomplete_manifest_is_rejected (test_ocr_assets.OcrAssetTests.test_incomplete_manifest_is_rejected) ... ok
+test_invalid_checksum_is_rejected (test_ocr_assets.OcrAssetTests.test_invalid_checksum_is_rejected) ... ok
+test_missing_arabic_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_missing_arabic_asset_is_rejected) ... ok
+test_missing_english_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_missing_english_asset_is_rejected) ... ok
+test_modified_language_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_modified_language_asset_is_rejected) ... ok
+test_required_languages (test_ocr_assets.OcrAssetTests.test_required_languages) ... ok
+test_symbolic_language_file_is_rejected (test_ocr_assets.OcrAssetTests.test_symbolic_language_file_is_rejected) ... ok
+test_verification_does_not_modify_assets (test_ocr_assets.OcrAssetTests.test_verification_does_not_modify_assets) ... ok
+test_existing_assets_do_not_require_source (test_ocr_initialization.OcrInitializationTests.test_existing_assets_do_not_require_source) ... ok
+test_existing_corruption_is_not_overwritten (test_ocr_initialization.OcrInitializationTests.test_existing_corruption_is_not_overwritten) ... ok
+test_initialization_is_idempotent (test_ocr_initialization.OcrInitializationTests.test_initialization_is_idempotent) ... ok
+test_invalid_root_is_rejected (test_ocr_initialization.OcrInitializationTests.test_invalid_root_is_rejected) ... ok
+test_missing_source_asset_is_rejected (test_ocr_initialization.OcrInitializationTests.test_missing_source_asset_is_rejected) ... ok
+test_modified_source_asset_is_rejected (test_ocr_initialization.OcrInitializationTests.test_modified_source_asset_is_rejected) ... ok
+test_pinned_package_versions (test_ocr_initialization.OcrInitializationTests.test_pinned_package_versions) ... ok
+test_symbolic_source_is_rejected (test_ocr_initialization.OcrInitializationTests.test_symbolic_source_is_rejected) ... ok
+test_unexpected_package_version_is_rejected (test_ocr_initialization.OcrInitializationTests.test_unexpected_package_version_is_rejected) ... ok
+test_valid_assets_are_published (test_ocr_initialization.OcrInitializationTests.test_valid_assets_are_published) ... ok
+test_cancellation (test_ocr_process.OcrProcessTests.test_cancellation) ... ok
+test_continuous_output_cleanup (test_ocr_process.OcrProcessTests.test_continuous_output_cleanup) ... ok
+test_exact_output_limit (test_ocr_process.OcrProcessTests.test_exact_output_limit) ... ok
+test_invalid_configuration (test_ocr_process.OcrProcessTests.test_invalid_configuration) ... ok
+test_missing_executable (test_ocr_process.OcrProcessTests.test_missing_executable) ... ok
+test_output_overflow (test_ocr_process.OcrProcessTests.test_output_overflow) ... ok
+test_process_group_cleanup (test_ocr_process.OcrProcessTests.test_process_group_cleanup) ... ok
+test_success (test_ocr_process.OcrProcessTests.test_success) ... ok
+test_timeout (test_ocr_process.OcrProcessTests.test_timeout) ... ok
+test_worker_error_mapping (test_ocr_process.OcrProcessTests.test_worker_error_mapping) ... ok
+test_worker_failure (test_ocr_process.OcrProcessTests.test_worker_failure) ... ok
+test_cpu_exhaustion (test_ocr_resources.OcrResourceTests.test_cpu_exhaustion) ... ok
+test_memory_exhaustion (test_ocr_resources.OcrResourceTests.test_memory_exhaustion) ... ok
+test_resource_limits (test_ocr_resources.OcrResourceTests.test_resource_limits) ... ok
+test_authentication (test_offline_runtime.OfflineRuntimeTests.test_authentication) ... {"timestamp": "2026-12-25T05:13:18.419866+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ebe0b49d-15fc-44dc-b7af-f0fe6ea0b929", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 1.9856470007653115}
+{"timestamp": "2026-12-25T05:13:18.424551+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e80a7492-fb6c-4de1-a4a2-fe649308deeb", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 1.781180000762106}
+{"timestamp": "2026-12-25T05:13:18.429260+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "85f5cbb7-212e-4be6-9fd8-e60124a96c39", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 1.8909099999291357}
+ok
+test_health (test_offline_runtime.OfflineRuntimeTests.test_health) ... {"timestamp": "2026-12-25T05:13:18.509670+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "6667f079-35e4-4c1d-a20b-aff55b94e43c", "endpoint": "/v1/health", "latencyMs": 2.4451879999105586}
+ok
+test_link (test_offline_runtime.OfflineRuntimeTests.test_link) ... {"timestamp": "2026-12-25T05:13:18.600923+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "38742ba6-ee06-4363-a520-30ee9cbd0cf3", "endpoint": "/v1/analyze/link", "latencyMs": 4.099437999684596}
+ok
+test_readable_image (test_offline_runtime.OfflineRuntimeTests.test_readable_image) ... {"timestamp": "2026-12-25T05:13:18.685364+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "fc69389c-965c-4857-b7f3-b3d5d31d11b3", "endpoint": "/v1/analyze/image", "latencyMs": 5.390738999267342}
+{"timestamp": "2026-12-25T05:13:18.771753+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "8f51482a-101f-4ac7-880d-de733aa0d9fc", "endpoint": "/v1/analyze/image", "latencyMs": 5.473052999150241}
+ok
+test_short_image (test_offline_runtime.OfflineRuntimeTests.test_short_image) ... {"timestamp": "2026-12-25T05:13:18.858188+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "75e1e1d0-78b2-42c6-9e3e-758cd26ecb37", "endpoint": "/v1/analyze/image", "latencyMs": 4.135773999223602}
+ok
+test_text (test_offline_runtime.OfflineRuntimeTests.test_text) ... {"timestamp": "2026-12-25T05:13:18.945480+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2514ada2-7265-4ef6-bc3f-b128b280bde2", "endpoint": "/v1/analyze/text", "latencyMs": 4.519287000221084}
+{"timestamp": "2026-12-25T05:13:18.952731+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "47130176-a8c1-4437-840a-a8d60ba032d0", "endpoint": "/v1/analyze/text", "latencyMs": 3.7965030005580047}
+{"timestamp": "2026-12-25T05:13:18.959620+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1e49e871-ae87-4ab9-a021-211e1cca4fe1", "endpoint": "/v1/analyze/text", "latencyMs": 3.746668000530917}
+ok
+test_concurrent_updates_are_not_lost (test_operational_counters.OperationalCounterTests.test_concurrent_updates_are_not_lost) ... ok
+test_count_latency_and_independent_snapshots (test_operational_counters.OperationalCounterTests.test_count_latency_and_independent_snapshots) ... ok
+test_unknown_labels_and_invalid_latency_are_ignored (test_operational_counters.OperationalCounterTests.test_unknown_labels_and_invalid_latency_are_ignored) ... ok
+test_all_missing_operations_are_skipped (test_orchestrator.OrchestratorTests.test_all_missing_operations_are_skipped) ... ok
+test_concurrent_requests_do_not_share_outcomes (test_orchestrator.OrchestratorTests.test_concurrent_requests_do_not_share_outcomes) ... ok
+test_deadline_cancels_stage_and_prevents_later_calls (test_orchestrator.OrchestratorTests.test_deadline_cancels_stage_and_prevents_later_calls) ... ok
+test_invalid_configuration_prevents_all_calls (test_orchestrator.OrchestratorTests.test_invalid_configuration_prevents_all_calls) ... ok
+test_order_previous_results_and_shared_budget (test_orchestrator.OrchestratorTests.test_order_previous_results_and_shared_budget) ... ok
+test_ordinary_failure_does_not_stop_later_stages (test_orchestrator.OrchestratorTests.test_ordinary_failure_does_not_stop_later_stages) ... ok
+test_partial_result_reaches_next_stage (test_orchestrator.OrchestratorTests.test_partial_result_reaches_next_stage) ... ok
+test_privacy_failure_stops_later_stages (test_orchestrator.OrchestratorTests.test_privacy_failure_stops_later_stages) ... ok
+test_common_markup_and_explicit_urls_are_rejected (test_output_text.OutputTextTests.test_common_markup_and_explicit_urls_are_rejected) ... ok
+test_fictional_ux_example_displays_reasons_and_source (test_output_text.OutputTextTests.test_fictional_ux_example_displays_reasons_and_source) ... ok
+test_format_errors_do_not_echo_content (test_output_text.OutputTextTests.test_format_errors_do_not_echo_content) ... ok
+test_invalid_text_values_are_rejected (test_output_text.OutputTextTests.test_invalid_text_values_are_rejected) ... ok
+test_plain_text_and_unicode_are_preserved (test_output_text.OutputTextTests.test_plain_text_and_unicode_are_preserved) ... ok
+test_runtime_summary_and_reasons_are_checked (test_output_text.OutputTextTests.test_runtime_summary_and_reasons_are_checked) ... ok
+test_source_titles_are_checked (test_output_text.OutputTextTests.test_source_titles_are_checked) ... ok
+test_empty_scrubbed_output_is_preserved (test_pii_gate.PiiGateTests.test_empty_scrubbed_output_is_preserved) ... ok
+test_invalid_input_does_not_call_scrubber (test_pii_gate.PiiGateTests.test_invalid_input_does_not_call_scrubber) ... ok
+test_invalid_results_stop_processing (test_pii_gate.PiiGateTests.test_invalid_results_stop_processing) ... ok
+test_missing_scrubber_stops_processing (test_pii_gate.PiiGateTests.test_missing_scrubber_stops_processing) ... ok
+test_only_scrubber_output_reaches_next_step (test_pii_gate.PiiGateTests.test_only_scrubber_output_reaches_next_step) ... ok
+test_scrubber_exception_stops_processing_without_chaining (test_pii_gate.PiiGateTests.test_scrubber_exception_stops_processing_without_chaining) ... ok
+test_invalid_scrubber_output_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_invalid_scrubber_output_returns_safe_422) ... ok
+test_missing_scrubber_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_missing_scrubber_returns_safe_422) ... ok
+test_scrubber_exception_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_scrubber_exception_returns_safe_422) ... ok
+test_content_change_or_missing_final_newline_is_rejected (test_prompt_registry.PromptRegistryTests.test_content_change_or_missing_final_newline_is_rejected) ... ok
+test_duplicate_version_or_path_is_rejected (test_prompt_registry.PromptRegistryTests.test_duplicate_version_or_path_is_rejected) ... ok
+test_lf_and_crlf_have_same_text_hash (test_prompt_registry.PromptRegistryTests.test_lf_and_crlf_have_same_text_hash) ... ok
+test_missing_invalid_or_escaping_metadata_is_rejected (test_prompt_registry.PromptRegistryTests.test_missing_invalid_or_escaping_metadata_is_rejected) ... ok
+test_repository_prompt_matches_declared_version (test_prompt_registry.PromptRegistryTests.test_repository_prompt_matches_declared_version) ... ok
+test_unregistered_prompt_is_rejected (test_prompt_registry.PromptRegistryTests.test_unregistered_prompt_is_rejected) ... ok
+test_changed_prompt_prevents_loading (test_registered_message_prompt.RegisteredMessagePromptTests.test_changed_prompt_prevents_loading) ... ok
+test_different_registered_file_is_not_the_message_prompt (test_registered_message_prompt.RegisteredMessagePromptTests.test_different_registered_file_is_not_the_message_prompt) ... ok
+test_extra_prompt_prevents_loading (test_registered_message_prompt.RegisteredMessagePromptTests.test_extra_prompt_prevents_loading) ... ok
+test_missing_registry_prevents_loading (test_registered_message_prompt.RegisteredMessagePromptTests.test_missing_registry_prevents_loading) ... ok
+test_registered_text_loads_with_normalized_line_endings (test_registered_message_prompt.RegisteredMessagePromptTests.test_registered_text_loads_with_normalized_line_endings) ... ok
+test_wrong_registered_version_prevents_loading (test_registered_message_prompt.RegisteredMessagePromptTests.test_wrong_registered_version_prevents_loading) ... ok
+test_duplicate_content_length (test_request_body.RequestBodyTests.test_duplicate_content_length) ... ok
+test_duplicate_keys (test_request_body.RequestBodyTests.test_duplicate_keys) ... ok
+test_exact_body_limit (test_request_body.RequestBodyTests.test_exact_body_limit) ... ok
+test_invalid_content_length (test_request_body.RequestBodyTests.test_invalid_content_length) ... ok
+test_invalid_json (test_request_body.RequestBodyTests.test_invalid_json) ... ok
+test_invalid_utf8 (test_request_body.RequestBodyTests.test_invalid_utf8) ... ok
+test_missing_media_type (test_request_body.RequestBodyTests.test_missing_media_type) ... ok
+test_multilingual_json (test_request_body.RequestBodyTests.test_multilingual_json) ... ok
+test_multiple_chunks (test_request_body.RequestBodyTests.test_multiple_chunks) ... ok
+test_nonstandard_constants (test_request_body.RequestBodyTests.test_nonstandard_constants) ... ok
+test_oversized_body (test_request_body.RequestBodyTests.test_oversized_body) ... ok
+test_oversized_stream (test_request_body.RequestBodyTests.test_oversized_stream) ... ok
+test_wrong_media_type (test_request_body.RequestBodyTests.test_wrong_media_type) ... ok
+test_async_context_isolation (test_request_context.RequestContextTests.test_async_context_isolation) ... ok
+test_context_supplies_trace_and_resets (test_request_context.RequestContextTests.test_context_supplies_trace_and_resets) ... ok
+test_exception_metadata_survives_context_exit (test_request_context.RequestContextTests.test_exception_metadata_survives_context_exit) ... ok
+test_invalid_id_does_not_echo_supplied_value (test_request_context.RequestContextTests.test_invalid_id_does_not_echo_supplied_value) ... ok
+test_only_established_error_codes_are_emitted (test_request_context.RequestContextTests.test_only_established_error_codes_are_emitted) ... ok
+test_valid_and_absent_ids (test_request_context.RequestContextTests.test_valid_and_absent_ids) ... ok
+test_absent_header_gets_a_new_guid_per_request (test_request_observability.RequestObservabilityTests.test_absent_header_gets_a_new_guid_per_request) ... ok
+test_backend_guid_is_propagated_to_state_header_and_log (test_request_observability.RequestObservabilityTests.test_backend_guid_is_propagated_to_state_header_and_log) ... ok
+test_request_body_query_and_credentials_are_not_logged (test_request_observability.RequestObservabilityTests.test_request_body_query_and_credentials_are_not_logged) ... ok
+test_unknown_path_is_not_logged (test_request_observability.RequestObservabilityTests.test_unknown_path_is_not_logged) ... ok
+test_additional_fields_follow_current_schema (test_request_validation.TextRequestTests.test_additional_fields_follow_current_schema) ... ok
+test_invalid_content_types (test_request_validation.TextRequestTests.test_invalid_content_types) ... ok
+test_invalid_length (test_request_validation.TextRequestTests.test_invalid_length) ... ok
+test_invalid_payload_types (test_request_validation.TextRequestTests.test_invalid_payload_types) ... ok
+test_invalid_unicode (test_request_validation.TextRequestTests.test_invalid_unicode) ... ok
+test_missing_content (test_request_validation.TextRequestTests.test_missing_content) ... ok
+test_valid_length_boundaries (test_request_validation.TextRequestTests.test_valid_length_boundaries) ... ok
+test_valid_multilingual_content (test_request_validation.TextRequestTests.test_valid_multilingual_content) ... ok
+test_whitespace_only (test_request_validation.TextRequestTests.test_whitespace_only) ... ok
+test_assembly_does_not_mutate_input (test_response_assembler.ResponseAssemblerTests.test_assembly_does_not_mutate_input) ... ok
+test_image_ocr_is_capped_but_text_ocr_is_rejected (test_response_assembler.ResponseAssemblerTests.test_image_ocr_is_capped_but_text_ocr_is_rejected) ... ok
+test_incomplete_agents_and_invalid_confidence_fail (test_response_assembler.ResponseAssemblerTests.test_incomplete_agents_and_invalid_confidence_fail) ... ok
+test_lists_are_trimmed_and_links_normalized (test_response_assembler.ResponseAssemblerTests.test_lists_are_trimmed_and_links_normalized) ... ok
+test_long_summary_is_rejected_without_silent_truncation (test_response_assembler.ResponseAssemblerTests.test_long_summary_is_rejected_without_silent_truncation) ... ok
+test_sources_are_rebuilt_from_evidence_not_analysis_fields (test_response_assembler.ResponseAssemblerTests.test_sources_are_rebuilt_from_evidence_not_analysis_fields) ... ok
+test_draft_and_missing_contracts_are_rejected (test_response_contract.ResponseContractTests.test_draft_and_missing_contracts_are_rejected) ... ok
+test_existing_success_fixtures_pass (test_response_contract.ResponseContractTests.test_existing_success_fixtures_pass) ... ok
+test_malformed_contract_and_unknown_input_type_are_rejected (test_response_contract.ResponseContractTests.test_malformed_contract_and_unknown_input_type_are_rejected) ... ok
+test_missing_fields_and_nonfinal_agents_are_rejected (test_response_contract.ResponseContractTests.test_missing_fields_and_nonfinal_agents_are_rejected) ... ok
+test_nonfinite_confidence_is_rejected (test_response_contract.ResponseContractTests.test_nonfinite_confidence_is_rejected) ... ok
+test_ocr_is_route_specific (test_response_contract.ResponseContractTests.test_ocr_is_route_specific) ... ok
+test_validation_returns_an_independent_copy (test_response_contract.ResponseContractTests.test_validation_returns_an_independent_copy) ... ok
+test_invalid_schema_keyword_value_is_rejected_at_load (test_response_contract_loading.ResponseContractLoadingTests.test_invalid_schema_keyword_value_is_rejected_at_load) ... ok
+test_missing_source_schema_is_rejected_at_load (test_response_contract_loading.ResponseContractLoadingTests.test_missing_source_schema_is_rejected_at_load) ... ok
+test_unresolved_schema_reference_is_rejected_at_load (test_response_contract_loading.ResponseContractLoadingTests.test_unresolved_schema_reference_is_rejected_at_load) ... ok
+test_version_alone_is_not_a_usable_contract (test_response_contract_loading.ResponseContractLoadingTests.test_version_alone_is_not_a_usable_contract) ... ok
+test_blank_generic_report_title_is_rejected (test_response_runtime_boundaries.ResponseRuntimeBoundaryTests.test_blank_generic_report_title_is_rejected) ... ok
+test_invalid_response_error_does_not_contain_payload (test_response_runtime_boundaries.ResponseRuntimeBoundaryTests.test_invalid_response_error_does_not_contain_payload) ... ok
+test_reason_limit_counts_unicode_code_points (test_response_runtime_boundaries.ResponseRuntimeBoundaryTests.test_reason_limit_counts_unicode_code_points) ... ok
+test_source_url_and_title_boundaries (test_response_runtime_boundaries.ResponseRuntimeBoundaryTests.test_source_url_and_title_boundaries) ... ok
+test_summary_limit_counts_unicode_code_points (test_response_runtime_boundaries.ResponseRuntimeBoundaryTests.test_summary_limit_counts_unicode_code_points) ... ok
+test_cancellation_is_preserved (test_retrieval_evidence.RetrievalEvidenceTests.test_cancellation_is_preserved) ... ok
+test_deadline_cancels_embedding_before_retrieval (test_retrieval_evidence.RetrievalEvidenceTests.test_deadline_cancels_embedding_before_retrieval) ... ok
+test_duplicates_are_removed_before_the_eight_source_limit (test_retrieval_evidence.RetrievalEvidenceTests.test_duplicates_are_removed_before_the_eight_source_limit) ... ok
+test_empty_retrieval_requires_no_source_approval (test_retrieval_evidence.RetrievalEvidenceTests.test_empty_retrieval_requires_no_source_approval) ... ok
+test_expired_scrub_time_prevents_embedding (test_retrieval_evidence.RetrievalEvidenceTests.test_expired_scrub_time_prevents_embedding) ... ok
+test_failed_scrub_prevents_embedding_and_retrieval (test_retrieval_evidence.RetrievalEvidenceTests.test_failed_scrub_prevents_embedding_and_retrieval) ... ok
+test_invalid_embedding_vector_never_reaches_adapter (test_retrieval_evidence.RetrievalEvidenceTests.test_invalid_embedding_vector_never_reaches_adapter) ... ok
+test_missing_failed_or_nonboolean_approval_is_rejected (test_retrieval_evidence.RetrievalEvidenceTests.test_missing_failed_or_nonboolean_approval_is_rejected) ... ok
+test_mixed_source_types_follow_public_url_rules (test_retrieval_evidence.RetrievalEvidenceTests.test_mixed_source_types_follow_public_url_rules) ... ok
+test_other_request_selection_is_rejected (test_retrieval_evidence.RetrievalEvidenceTests.test_other_request_selection_is_rejected) ... ok
+test_rejected_source_cannot_be_selected (test_retrieval_evidence.RetrievalEvidenceTests.test_rejected_source_cannot_be_selected) ... ok
+test_scrubbed_claim_retrieves_and_assembles_only_public_source_fields (test_retrieval_evidence.RetrievalEvidenceTests.test_scrubbed_claim_retrieves_and_assembles_only_public_source_fields) ... ok
+test_snapshots_and_approval_inputs_do_not_mutate_sources (test_retrieval_evidence.RetrievalEvidenceTests.test_snapshots_and_approval_inputs_do_not_mutate_sources) ... ok
+test_unknown_boolean_and_negative_indices_are_rejected (test_retrieval_evidence.RetrievalEvidenceTests.test_unknown_boolean_and_negative_indices_are_rejected) ... ok
+test_user_reports_require_generic_title_and_null_url (test_retrieval_evidence.RetrievalEvidenceTests.test_user_reports_require_generic_title_and_null_url) ... ok
+test_each_established_field_is_required (test_retrieval_payload.RetrievalPayloadTests.test_each_established_field_is_required) ... ok
+test_external_schema_reference_is_rejected (test_retrieval_payload.RetrievalPayloadTests.test_external_schema_reference_is_rejected) ... ok
+test_failure_message_does_not_echo_payload (test_retrieval_payload.RetrievalPayloadTests.test_failure_message_does_not_echo_payload) ... ok
+test_missing_and_malformed_schema_files_fail (test_retrieval_payload.RetrievalPayloadTests.test_missing_and_malformed_schema_files_fail) ... ok
+test_missing_or_unsupported_dialect_fails (test_retrieval_payload.RetrievalPayloadTests.test_missing_or_unsupported_dialect_fails) ... ok
+test_payload_uses_supplied_schema_and_is_detached (test_retrieval_payload.RetrievalPayloadTests.test_payload_uses_supplied_schema_and_is_detached) ... ok
+test_supplied_type_constraints_are_enforced (test_retrieval_payload.RetrievalPayloadTests.test_supplied_type_constraints_are_enforced) ... ok
+test_either_dimension_mismatch_fails (test_retrieval_vectors.RetrievalVectorTests.test_either_dimension_mismatch_fails) ... ok
+test_errors_do_not_echo_invalid_vector_content (test_retrieval_vectors.RetrievalVectorTests.test_errors_do_not_echo_invalid_vector_content) ... ok
+test_invalid_actual_dimensions_fail (test_retrieval_vectors.RetrievalVectorTests.test_invalid_actual_dimensions_fail) ... ok
+test_matching_model_and_collection_dimensions_pass (test_retrieval_vectors.RetrievalVectorTests.test_matching_model_and_collection_dimensions_pass) ... ok
+test_numeric_vector_is_detached_without_rescaling (test_retrieval_vectors.RetrievalVectorTests.test_numeric_vector_is_detached_without_rescaling) ... ok
+test_wrong_shape_and_nonfinite_values_fail (test_retrieval_vectors.RetrievalVectorTests.test_wrong_shape_and_nonfinite_values_fail) ... ok
+test_adapter_cannot_return_more_than_requested (test_retriever.RetrieverTests.test_adapter_cannot_return_more_than_requested) ... ok
+test_adapter_error_is_sanitized (test_retriever.RetrieverTests.test_adapter_error_is_sanitized) ... ok
+test_collection_mismatch_prevents_queries (test_retriever.RetrieverTests.test_collection_mismatch_prevents_queries) ... ok
+test_empty_retrieval_is_valid (test_retriever.RetrieverTests.test_empty_retrieval_is_valid) ... ok
+test_failed_reprepare_revokes_previous_readiness (test_retriever.RetrieverTests.test_failed_reprepare_revokes_previous_readiness) ... ok
+test_invalid_payload_fails_entire_result (test_retriever.RetrieverTests.test_invalid_payload_fails_entire_result) ... ok
+test_invalid_policy_prevents_query (test_retriever.RetrieverTests.test_invalid_policy_prevents_query) ... ok
+test_invalid_query_vector_never_reaches_adapter (test_retriever.RetrieverTests.test_invalid_query_vector_never_reaches_adapter) ... ok
+test_model_mismatch_prevents_adapter_calls (test_retriever.RetrieverTests.test_model_mismatch_prevents_adapter_calls) ... ok
+test_prepare_timeout_keeps_queries_disabled (test_retriever.RetrieverTests.test_prepare_timeout_keeps_queries_disabled) ... ok
+test_query_before_prepare_is_rejected (test_retriever.RetrieverTests.test_query_before_prepare_is_rejected) ... ok
+test_query_cancellation_is_preserved (test_retriever.RetrieverTests.test_query_cancellation_is_preserved) ... ok
+test_query_timeout (test_retriever.RetrieverTests.test_query_timeout) ... ok
+test_reads_only_through_fixed_alias (test_retriever.RetrieverTests.test_reads_only_through_fixed_alias) ... ok
+test_delay_seconds_are_canonicalized (test_retry_after.RetryAfterTests.test_delay_seconds_are_canonicalized) ... ok
+test_http_date_is_preserved (test_retry_after.RetryAfterTests.test_http_date_is_preserved) ... ok
+test_invalid_or_control_character_values_are_excluded (test_retry_after.RetryAfterTests.test_invalid_or_control_character_values_are_excluded) ... ok
+test_blank_service_key_rejected (test_runtime.RuntimeTests.test_blank_service_key_rejected) ... ok
+test_documentation_routes_disabled (test_runtime.RuntimeTests.test_documentation_routes_disabled) ... {"timestamp": "2026-12-25T05:13:22.724182+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d08c9953-714a-460d-b2d2-82c73e03dc35", "latencyMs": 1.6970130000117933}
+{"timestamp": "2026-12-25T05:13:22.728204+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "92f5de95-5ef3-4451-9acf-178ae464ec5e", "latencyMs": 1.226197999130818}
+{"timestamp": "2026-12-25T05:13:22.732220+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "40da4869-7062-4a78-a718-af3a97215b87", "latencyMs": 1.0539770009927452}
+ok
+test_generated_request_id (test_runtime.RuntimeTests.test_generated_request_id) ... {"timestamp": "2026-12-25T05:13:22.814481+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0fe1fbf4-f402-4031-8916-33046556affa", "endpoint": "/v1/health", "latencyMs": 3.5901250012102537}
+ok
+test_health_without_authentication (test_runtime.RuntimeTests.test_health_without_authentication) ... {"timestamp": "2026-12-25T05:13:22.896951+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d038c2b5-bf58-4665-8f2b-66e19b08eb0a", "endpoint": "/v1/health", "latencyMs": 3.159832000164897}
+ok
+test_invalid_request_id_rejected (test_runtime.RuntimeTests.test_invalid_request_id_rejected) ... {"timestamp": "2026-12-25T05:13:22.981698+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "229ce7dd-8143-4607-95bf-75fd8df6829b", "errorCode": "validation_error", "endpoint": "/v1/health", "latencyMs": 1.8392899983155075}
+ok
+test_missing_mode_rejected (test_runtime.RuntimeTests.test_missing_mode_rejected) ... ok
+test_missing_service_key_rejected (test_runtime.RuntimeTests.test_missing_service_key_rejected) ... ok
+test_production_mode_rejected (test_runtime.RuntimeTests.test_production_mode_rejected) ... ok
+test_supplied_request_id_is_preserved (test_runtime.RuntimeTests.test_supplied_request_id_is_preserved) ... {"timestamp": "2026-12-25T05:13:23.065593+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "12345678-1234-4234-8234-123456789abc", "endpoint": "/v1/health", "latencyMs": 2.9491079985746183}
+ok
+test_application_instances_are_independent (test_runtime_counters.RuntimeCountersTests.test_application_instances_are_independent) ... {"timestamp": "2026-12-25T05:13:23.221606+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0131f359-5bcc-441a-946e-aae84b45d05b", "endpoint": "/v1/health", "latencyMs": 2.676010999493883}
+ok
+test_failed_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_failed_requests_are_counted) ... {"timestamp": "2026-12-25T05:13:23.304694+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2a125f3c-cc2d-4783-ac29-a200e4e8047c", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 1.9980390006821835}
+ok
+test_health_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_health_requests_are_counted) ... {"timestamp": "2026-12-25T05:13:23.460050+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "68b05640-d622-4aea-8985-8de3f91899bf", "endpoint": "/v1/health", "latencyMs": 2.410801000223728}
+{"timestamp": "2026-12-25T05:13:23.464714+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7c3607ca-2b03-47be-925b-7e5198730ade", "endpoint": "/v1/health", "latencyMs": 1.8687880001380108}
+{"timestamp": "2026-12-25T05:13:23.469157+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "00fab410-8145-40db-a6a1-5964604a7512", "endpoint": "/v1/health", "latencyMs": 1.7458960010117153}
+ok
+test_multilingual_requests_and_private_logs (test_runtime_counters.RuntimeCountersTests.test_multilingual_requests_and_private_logs) ... ok
+test_unknown_paths_are_excluded (test_runtime_counters.RuntimeCountersTests.test_unknown_paths_are_excluded) ... {"timestamp": "2026-12-25T05:13:23.756213+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d60a83df-36d9-4141-94da-4fc93fd7d327", "latencyMs": 1.5674850001232699}
+ok
+test_invalid_configuration_rejects_startup (test_runtime_shared_pii.RuntimeSharedPiiTests.test_invalid_configuration_rejects_startup) ... ok
+test_unconfigured_offline_runtime (test_runtime_shared_pii.RuntimeSharedPiiTests.test_unconfigured_offline_runtime) ... ok
+test_cancellation_is_not_converted_to_policy_error (test_safe_fetcher.SafeFetcherTests.test_cancellation_is_not_converted_to_policy_error) ... ok
+test_changed_dns_answer_blocks_second_connection (test_safe_fetcher.SafeFetcherTests.test_changed_dns_answer_blocks_second_connection) ... ok
+test_connection_failure_is_not_retried_or_exposed (test_safe_fetcher.SafeFetcherTests.test_connection_failure_is_not_retried_or_exposed) ... ok
+test_fourth_redirect_is_not_followed (test_safe_fetcher.SafeFetcherTests.test_fourth_redirect_is_not_followed) ... ok
+test_invalid_initial_url_never_reaches_dns (test_safe_fetcher.SafeFetcherTests.test_invalid_initial_url_never_reaches_dns) ... ok
+test_invalid_locations_are_rejected (test_safe_fetcher.SafeFetcherTests.test_invalid_locations_are_rejected) ... ok
+test_private_redirect_is_rejected_before_second_dns (test_safe_fetcher.SafeFetcherTests.test_private_redirect_is_rejected_before_second_dns) ... ok
+test_redirect_revalidates_and_resolves_new_host (test_safe_fetcher.SafeFetcherTests.test_redirect_revalidates_and_resolves_new_host) ... ok
+test_success_connects_only_to_approved_ip (test_safe_fetcher.SafeFetcherTests.test_success_connects_only_to_approved_ip) ... ok
+test_three_redirects_are_allowed (test_safe_fetcher.SafeFetcherTests.test_three_redirects_are_allowed) ... ok
+test_total_deadline_stops_dns_wait (test_safe_fetcher.SafeFetcherTests.test_total_deadline_stops_dns_wait) ... ok
+test_blank_configuration (test_service_auth.ServiceAuthTests.test_blank_configuration) ... ok
+test_case_sensitive_key (test_service_auth.ServiceAuthTests.test_case_sensitive_key) ... ok
+test_correct_key (test_service_auth.ServiceAuthTests.test_correct_key) ... ok
+test_duplicate_keys (test_service_auth.ServiceAuthTests.test_duplicate_keys) ... ok
+test_empty_key (test_service_auth.ServiceAuthTests.test_empty_key) ... ok
+test_incorrect_key (test_service_auth.ServiceAuthTests.test_incorrect_key) ... ok
+test_missing_configuration (test_service_auth.ServiceAuthTests.test_missing_configuration) ... ok
+test_missing_key (test_service_auth.ServiceAuthTests.test_missing_key) ... ok
+test_all_ten_codes_have_correct_status_and_schema (test_service_errors.ServiceErrorTests.test_all_ten_codes_have_correct_status_and_schema) ... ok
+test_generated_trace_matches_error_header_body_and_log (test_service_errors.ServiceErrorTests.test_generated_trace_matches_error_header_body_and_log) ... ok
+test_unexpected_exception_is_not_exposed (test_service_errors.ServiceErrorTests.test_unexpected_exception_is_not_exposed) ... ok
+test_concurrent_requests_keep_independent_ids (test_service_observability.ServiceObservabilityTests.test_concurrent_requests_keep_independent_ids) ... ok
+test_degraded_health_keeps_trace (test_service_observability.ServiceObservabilityTests.test_degraded_health_keeps_trace) ... ok
+test_health_contract_and_trace_header (test_service_observability.ServiceObservabilityTests.test_health_contract_and_trace_header) ... ok
+test_blank_optional_values_remain_unset (test_settings.SettingsTests.test_blank_optional_values_remain_unset) ... ok
+test_defaults_do_not_select_provider_or_model (test_settings.SettingsTests.test_defaults_do_not_select_provider_or_model) ... ok
+test_injected_values_are_read_without_output (test_settings.SettingsTests.test_injected_values_are_read_without_output) ... ok
+test_invalid_numeric_values_are_rejected_without_echo (test_settings.SettingsTests.test_invalid_numeric_values_are_rejected_without_echo) ... ok
+test_optional_external_configuration (test_settings.SettingsTests.test_optional_external_configuration) ... ok
+test_all_shared_cases (test_shared_pii.SharedPiiTests.test_all_shared_cases) ... ok
+test_invalid_json_fails_closed (test_shared_pii.SharedPiiTests.test_invalid_json_fails_closed) ... ok
+test_missing_file_fails_closed (test_shared_pii.SharedPiiTests.test_missing_file_fails_closed) ... ok
+test_missing_library_fails_closed (test_shared_pii.SharedPiiTests.test_missing_library_fails_closed) ... ok
+test_multilingual_scrubbing (test_shared_pii.SharedPiiTests.test_multilingual_scrubbing) ... ok
+test_runtime_initializes_validated_shared_pii (test_shared_pii.SharedPiiTests.test_runtime_initializes_validated_shared_pii) ... ok
+test_scrubber_failure_is_sanitized (test_shared_pii.SharedPiiTests.test_scrubber_failure_is_sanitized) ... ok
+test_successful_initialization_logs_version (test_shared_pii.SharedPiiTests.test_successful_initialization_logs_version) ... ok
+test_unapproved_version_metadata_is_excluded (test_shared_pii.SharedPiiTests.test_unapproved_version_metadata_is_excluded) ... ok
+test_version_drift_fails_closed (test_shared_pii.SharedPiiTests.test_version_drift_fails_closed) ... ok
+test_empty_text_matches_existing_fixture (test_short_ocr.ShortOcrTests.test_empty_text_matches_existing_fixture) ... ok
+test_exactly_five_characters_continue_analysis (test_short_ocr.ShortOcrTests.test_exactly_five_characters_continue_analysis) ... ok
+test_invalid_ocr_output_has_established_error (test_short_ocr.ShortOcrTests.test_invalid_ocr_output_has_established_error) ... ok
+test_late_characters_are_counted_before_output_trimming (test_short_ocr.ShortOcrTests.test_late_characters_are_counted_before_output_trimming) ... ok
+test_result_mutation_does_not_affect_later_calls (test_short_ocr.ShortOcrTests.test_result_mutation_does_not_affect_later_calls) ... ok
+test_unicode_code_points_are_counted (test_short_ocr.ShortOcrTests.test_unicode_code_points_are_counted) ... ok
+test_whitespace_does_not_count_toward_threshold (test_short_ocr.ShortOcrTests.test_whitespace_does_not_count_toward_threshold) ... ok
+test_no_selected_evidence_returns_no_sources (test_sources.SourceBuilderTests.test_no_selected_evidence_returns_no_sources) ... ok
+test_output_is_detached_and_contains_only_public_source_fields (test_sources.SourceBuilderTests.test_output_is_detached_and_contains_only_public_source_fields) ... ok
+test_reports_require_explicit_generic_title (test_sources.SourceBuilderTests.test_reports_require_explicit_generic_title) ... ok
+test_selection_preserves_order_and_deduplicates (test_sources.SourceBuilderTests.test_selection_preserves_order_and_deduplicates) ... ok
+test_source_type_url_rules_are_enforced (test_sources.SourceBuilderTests.test_source_type_url_rules_are_enforced) ... ok
+test_sources_are_trimmed_after_ordered_deduplication (test_sources.SourceBuilderTests.test_sources_are_trimmed_after_ordered_deduplication) ... ok
+test_unknown_or_invalid_selection_is_rejected (test_sources.SourceBuilderTests.test_unknown_or_invalid_selection_is_rejected) ... ok
+test_exhausted_script_does_not_fabricate_a_reply (test_stub_llm.StubLlmTests.test_exhausted_script_does_not_fabricate_a_reply) ... ok
+test_invalid_script_is_rejected (test_stub_llm.StubLlmTests.test_invalid_script_is_rejected) ... ok
+test_request_text_is_not_retained (test_stub_llm.StubLlmTests.test_request_text_is_not_retained) ... ok
+test_scripted_failure_can_be_followed_by_success (test_stub_llm.StubLlmTests.test_scripted_failure_can_be_followed_by_success) ... ok
+test_scripted_replies_preserve_order (test_stub_llm.StubLlmTests.test_scripted_replies_preserve_order) ... ok
+test_budget_exhaustion (test_text_executor.TextExecutorTests.test_budget_exhaustion) ... ok
+test_cancellation_propagates (test_text_executor.TextExecutorTests.test_cancellation_propagates) ... ok
+test_pipeline_arguments (test_text_executor.TextExecutorTests.test_pipeline_arguments) ... ok
+test_privacy_failure_propagates (test_text_executor.TextExecutorTests.test_privacy_failure_propagates) ... ok
+test_request_budgets_are_independent (test_text_executor.TextExecutorTests.test_request_budgets_are_independent) ... ok
+test_timeout (test_text_executor.TextExecutorTests.test_timeout) ... ok
+test_failed_message_preserves_local_links (test_text_pipeline.TextPipelineTests.test_failed_message_preserves_local_links) ... ok
+test_failed_research_keeps_partial_evidence_for_writer (test_text_pipeline.TextPipelineTests.test_failed_research_keeps_partial_evidence_for_writer) ... ok
+test_incorrect_response_agent_status_is_rejected (test_text_pipeline.TextPipelineTests.test_incorrect_response_agent_status_is_rejected) ... ok
+test_invalid_callback_prevents_processing (test_text_pipeline.TextPipelineTests.test_invalid_callback_prevents_processing) ... ok
+test_invalid_writer_response_is_not_successful (test_text_pipeline.TextPipelineTests.test_invalid_writer_response_is_not_successful) ... ok
+test_link_failure_does_not_stop_research_or_writer (test_text_pipeline.TextPipelineTests.test_link_failure_does_not_stop_research_or_writer) ... ok
+test_privacy_failure_stops_later_stages (test_text_pipeline.TextPipelineTests.test_privacy_failure_stops_later_stages) ... ok
+test_raised_message_failure_allows_remaining_stages (test_text_pipeline.TextPipelineTests.test_raised_message_failure_allows_remaining_stages) ... ok
+test_success_passes_extraction_and_component_results (test_text_pipeline.TextPipelineTests.test_success_passes_extraction_and_component_results) ... ok
+test_writer_failure_has_no_successful_value (test_text_pipeline.TextPipelineTests.test_writer_failure_has_no_successful_value) ... ok
+test_actual_components_return_explicit_unsure (test_text_pipeline_components.TextComponentTests.test_actual_components_return_explicit_unsure) ... ok
+test_image_ocr_runs_actual_text_components (test_text_pipeline_components.TextComponentTests.test_image_ocr_runs_actual_text_components) ... ok
+test_message_provider_failure_still_reaches_writer (test_text_pipeline_components.TextComponentTests.test_message_provider_failure_still_reaches_writer) ... ok
+test_real_gate_failure_prevents_both_provider_calls (test_text_pipeline_components.TextComponentTests.test_real_gate_failure_prevents_both_provider_calls) ... ok
+test_retrieval_failure_preserves_explicit_unsure_path (test_text_pipeline_components.TextComponentTests.test_retrieval_failure_preserves_explicit_unsure_path) ... ok
+test_retrieved_evidence_reaches_writer_and_cited_source (test_text_pipeline_components.TextComponentTests.test_retrieved_evidence_reaches_writer_and_cited_source) ... ok
+test_short_image_ocr_never_enters_text_components (test_text_pipeline_components.TextComponentTests.test_short_image_ocr_never_enters_text_components) ... ok
+test_actual_pipeline_integration (test_text_route.TextRouteTests.test_actual_pipeline_integration) ... {"timestamp": "2026-12-25T05:13:27.189019+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "bd0afb3c-495e-4e5f-8841-6549df0cc118", "endpoint": "/v1/analyze/text", "latencyMs": 4.8148869991564425}
+ok
+test_analysis_timeout (test_text_route.TextRouteTests.test_analysis_timeout) ... {"timestamp": "2026-12-25T05:13:27.274466+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "524ab930-ad33-4b30-8014-14a2c010e379", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/text", "latencyMs": 2.519453000786598}
+ok
+test_authentication_precedes_body_validation (test_text_route.TextRouteTests.test_authentication_precedes_body_validation) ... {"timestamp": "2026-12-25T05:13:27.354496+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ccffe225-5ddd-499b-86e4-2fa5deb15c5b", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.3052739998092875}
+ok
+test_duplicate_service_keys (test_text_route.TextRouteTests.test_duplicate_service_keys) ... {"timestamp": "2026-12-25T05:13:27.437925+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1d4c8419-a7ab-4509-8e84-02bcd75ccdef", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.4606030001450563}
+ok
+test_error_preserves_request_id (test_text_route.TextRouteTests.test_error_preserves_request_id) ... {"timestamp": "2026-12-25T05:13:27.519951+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "12345678-1234-4234-8234-123456789abc", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/text", "latencyMs": 2.251636000437429}
+ok
+test_incorrect_service_key (test_text_route.TextRouteTests.test_incorrect_service_key) ... {"timestamp": "2026-12-25T05:13:27.607568+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d99d9e79-40f9-4b7c-93c0-4ec84712c10d", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.099237000948051}
+ok
+test_invalid_executor_response (test_text_route.TextRouteTests.test_invalid_executor_response) ... {"timestamp": "2026-12-25T05:13:27.690627+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d6dcf0ab-ed5c-47cc-83ac-f24103a04e0f", "errorCode": "internal_error", "endpoint": "/v1/analyze/text", "latencyMs": 2.1873119985684752}
+ok
+test_invalid_json (test_text_route.TextRouteTests.test_invalid_json) ... {"timestamp": "2026-12-25T05:13:27.772328+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0590961e-683a-4b3c-8285-d7b9bd06c553", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 2.2362440013239393}
+ok
+test_invalid_text_inputs (test_text_route.TextRouteTests.test_invalid_text_inputs) ... {"timestamp": "2026-12-25T05:13:27.852524+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "38d21b39-86a3-4dd1-8150-d0644bbb733e", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.9203850006306311}
+{"timestamp": "2026-12-25T05:13:27.856810+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7a2fe325-a45d-463b-835c-cce4ea60991e", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.3943430003564572}
+{"timestamp": "2026-12-25T05:13:27.861115+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "dd782e95-55e8-4739-9118-d7c65d4c5552", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.3720160004595527}
+{"timestamp": "2026-12-25T05:13:27.865163+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d8b6cf6c-d994-4d12-bb5d-f8f012089d8b", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.3340030000108527}
+{"timestamp": "2026-12-25T05:13:27.869292+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "3b682448-a065-4156-8d3b-7f7b2c3d8288", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.162028000180726}
+ok
+test_missing_service_key (test_text_route.TextRouteTests.test_missing_service_key) ... {"timestamp": "2026-12-25T05:13:28.033484+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "63fdb93d-54a3-4765-bc60-5647e5dcc32b", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 84.29019399954996}
+ok
+test_oversized_body (test_text_route.TextRouteTests.test_oversized_body) ... {"timestamp": "2026-12-25T05:13:28.114621+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2052afc5-2cd8-446a-b736-837a7c25ed62", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.9813319995591883}
+ok
+test_privacy_failure (test_text_route.TextRouteTests.test_privacy_failure) ... {"timestamp": "2026-12-25T05:13:28.200174+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d5bc7958-351e-4bfb-adea-5df823401faf", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/text", "latencyMs": 2.377054999669781}
+ok
+test_request_logs_exclude_sensitive_content (test_text_route.TextRouteTests.test_request_logs_exclude_sensitive_content) ... ok
+test_request_reading_timeout (test_text_route.TextRouteTests.test_request_reading_timeout) ... {"timestamp": "2026-12-25T05:13:28.378127+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4e796a99-4b95-42ad-8cd2-5249b6bcce95", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/text", "latencyMs": 13.304178000907996}
+ok
+test_successful_multilingual_requests (test_text_route.TextRouteTests.test_successful_multilingual_requests) ... {"timestamp": "2026-12-25T05:13:28.461099+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "402f98e9-7f61-4fff-9cdc-2ca21bd203bb", "endpoint": "/v1/analyze/text", "latencyMs": 2.9620690002047922}
+{"timestamp": "2026-12-25T05:13:28.466419+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "9f6b93b2-b89f-460b-95b5-d8d46c5c6118", "endpoint": "/v1/analyze/text", "latencyMs": 2.154674999474082}
+{"timestamp": "2026-12-25T05:13:28.471582+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7f940317-bf7d-4817-90ba-b9cc46796aac", "endpoint": "/v1/analyze/text", "latencyMs": 2.1597320010187104}
+ok
+test_unauthorized_request_does_not_read_body (test_text_route.TextRouteTests.test_unauthorized_request_does_not_read_body) ... {"timestamp": "2026-12-25T05:13:28.564006+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d6081e98-d3f7-4f58-a924-9fd592f00cbd", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.277909999975236}
+ok
+test_unconfigured_executor (test_text_route.TextRouteTests.test_unconfigured_executor) ... {"timestamp": "2026-12-25T05:13:28.647773+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "49894622-64be-42f4-9c07-a0941fdcb917", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/text", "latencyMs": 2.254889001051197}
+ok
+test_no_results_means_no_evidence_not_safe (test_threat_feed.ThreatFeedTests.test_no_results_means_no_evidence_not_safe) ... ok
+test_offline_stub_does_not_retain_indicator (test_threat_feed.ThreatFeedTests.test_offline_stub_does_not_retain_indicator) ... ok
+test_only_minimized_indicator_reaches_client (test_threat_feed.ThreatFeedTests.test_only_minimized_indicator_reaches_client) ... ok
+test_sources_are_deduplicated (test_threat_feed.ThreatFeedTests.test_sources_are_deduplicated) ... ok
+test_target_echo_and_wrong_source_type_are_rejected (test_threat_feed.ThreatFeedTests.test_target_echo_and_wrong_source_type_are_rejected) ... ok
+test_throttling_preserves_safe_retry_guidance (test_threat_feed.ThreatFeedTests.test_throttling_preserves_safe_retry_guidance) ... ok
+test_unconfigured_client_is_unavailable (test_threat_feed.ThreatFeedTests.test_unconfigured_client_is_unavailable) ... ok
+test_concurrent_reservations_cannot_overspend (test_token_budget.TokenBudgetTests.test_concurrent_reservations_cannot_overspend) ... ok
+test_exhaustion_prevents_new_reservation (test_token_budget.TokenBudgetTests.test_exhaustion_prevents_new_reservation) ... ok
+test_invalid_counts_are_rejected (test_token_budget.TokenBudgetTests.test_invalid_counts_are_rejected) ... ok
+test_overrun_is_recorded_and_blocks_further_spending (test_token_budget.TokenBudgetTests.test_overrun_is_recorded_and_blocks_further_spending) ... ok
+test_reservations_and_usage_are_shared_across_calls (test_token_budget.TokenBudgetTests.test_reservations_and_usage_are_shared_across_calls) ... ok
+test_ticket_cannot_be_unknown_or_settled_twice (test_token_budget.TokenBudgetTests.test_ticket_cannot_be_unknown_or_settled_twice) ... ok
+test_unknown_usage_keeps_full_reservation_charged (test_token_budget.TokenBudgetTests.test_unknown_usage_keeps_full_reservation_charged) ... ok
+test_absent_ids_are_unique_and_context_is_reset (test_trace_regressions.TraceRegressionTests.test_absent_ids_are_unique_and_context_is_reset) ... ok
+test_default_factory_always_installs_tracing (test_trace_regressions.TraceRegressionTests.test_default_factory_always_installs_tracing) ... ok
+test_duplicate_headers_are_rejected_without_selecting_one (test_trace_regressions.TraceRegressionTests.test_duplicate_headers_are_rejected_without_selecting_one) ... ok
+test_inner_logs_receive_request_context (test_trace_regressions.TraceRegressionTests.test_inner_logs_receive_request_context) ... ok
+test_invalid_headers_return_400_and_are_logged_safely (test_trace_regressions.TraceRegressionTests.test_invalid_headers_return_400_and_are_logged_safely) ... ok
+test_unexpected_exception_keeps_safe_correlation_after_unwind (test_trace_regressions.TraceRegressionTests.test_unexpected_exception_keeps_safe_correlation_after_unwind) ... ok
+test_unexpected_resolver_failure_still_has_trace_and_log (test_trace_regressions.TraceRegressionTests.test_unexpected_resolver_failure_still_has_trace_and_log) ... ok
+test_metadata_mode_rejects_ocr_flag (test_unified_model_cli.UnifiedModelCliTests.test_metadata_mode_rejects_ocr_flag) ... ok
+test_ocr_package_failure_prevents_download (test_unified_model_cli.UnifiedModelCliTests.test_ocr_package_failure_prevents_download) ... ok
+test_unified_initialization (test_unified_model_cli.UnifiedModelCliTests.test_unified_initialization) ... ok
+test_verify_both_asset_types (test_unified_model_cli.UnifiedModelCliTests.test_verify_both_asset_types) ... ok
+test_verify_corrupted_snapshot (test_unified_model_cli.UnifiedModelCliTests.test_verify_corrupted_snapshot) ... ok
+test_verify_existing_snapshot (test_unified_model_cli.UnifiedModelCliTests.test_verify_existing_snapshot) ... ok
+test_verify_missing_ocr_assets (test_unified_model_cli.UnifiedModelCliTests.test_verify_missing_ocr_assets) ... ok
+test_verify_missing_snapshot (test_unified_model_cli.UnifiedModelCliTests.test_verify_missing_snapshot) ... ok
+test_duplicate_keys_non_json_and_nonstandard_constants_fail (test_verdict_output.VerdictOutputTests.test_duplicate_keys_non_json_and_nonstandard_constants_fail) ... ok
+test_errors_do_not_echo_private_content (test_verdict_output.VerdictOutputTests.test_errors_do_not_echo_private_content) ... ok
+test_invalid_enums_and_nonfinite_or_boolean_confidence_fail (test_verdict_output.VerdictOutputTests.test_invalid_enums_and_nonfinite_or_boolean_confidence_fail) ... ok
+test_markup_urls_extra_sources_and_reason_overflow_fail (test_verdict_output.VerdictOutputTests.test_markup_urls_extra_sources_and_reason_overflow_fail) ... ok
+test_null_category_requires_unsure_and_empty_reasons_are_structurally_valid (test_verdict_output.VerdictOutputTests.test_null_category_requires_unsure_and_empty_reasons_are_structurally_valid) ... ok
+test_text_limits_count_codepoints_without_truncation (test_verdict_output.VerdictOutputTests.test_text_limits_count_codepoints_without_truncation) ... ok
+test_unknown_negative_boolean_and_duplicate_references_fail (test_verdict_output.VerdictOutputTests.test_unknown_negative_boolean_and_duplicate_references_fail) ... ok
+test_valid_draft_detaches_reason_references (test_verdict_output.VerdictOutputTests.test_valid_draft_detaches_reason_references) ... ok
+test_cross_request_binding_is_checked_before_policies (test_verdict_policy.VerdictPolicyTests.test_cross_request_binding_is_checked_before_policies) ... ok
+test_empty_evidence_cannot_be_approved_by_a_true_callback (test_verdict_policy.VerdictPolicyTests.test_empty_evidence_cannot_be_approved_by_a_true_callback) ... ok
+test_insufficient_evidence_blocks_non_unsure_but_allows_unsure (test_verdict_policy.VerdictPolicyTests.test_insufficient_evidence_blocks_non_unsure_but_allows_unsure) ... ok
+test_missing_invalid_and_failing_policies_fail_without_content (test_verdict_policy.VerdictPolicyTests.test_missing_invalid_and_failing_policies_fail_without_content) ... ok
+test_policy_mutation_does_not_change_snapshot (test_verdict_policy.VerdictPolicyTests.test_policy_mutation_does_not_change_snapshot) ... ok
+test_supported_sufficient_draft_can_proceed_without_confidence_rewrite (test_verdict_policy.VerdictPolicyTests.test_supported_sufficient_draft_can_proceed_without_confidence_rewrite) ... ok
+test_unsupported_reason_is_invalid_model_output (test_verdict_policy.VerdictPolicyTests.test_unsupported_reason_is_invalid_model_output) ... ok
+test_embedded_links_are_removed_before_provider_call (test_verdict_writer.VerdictWriterTests.test_embedded_links_are_removed_before_provider_call) ... ok
+test_empty_evidence_allows_explicit_unsure (test_verdict_writer.VerdictWriterTests.test_empty_evidence_allows_explicit_unsure) ... ok
+test_empty_evidence_cannot_approve_non_unsure (test_verdict_writer.VerdictWriterTests.test_empty_evidence_cannot_approve_non_unsure) ... ok
+test_evidence_scrub_failure_blocks_provider (test_verdict_writer.VerdictWriterTests.test_evidence_scrub_failure_blocks_provider) ... ok
+test_explicit_unsure_with_null_category_is_valid (test_verdict_writer.VerdictWriterTests.test_explicit_unsure_with_null_category_is_valid) ... ok
+test_input_scrub_failure_blocks_provider (test_verdict_writer.VerdictWriterTests.test_input_scrub_failure_blocks_provider) ... ok
+test_insufficient_budget_blocks_provider (test_verdict_writer.VerdictWriterTests.test_insufficient_budget_blocks_provider) ... ok
+test_insufficient_evidence_blocks_non_unsure_verdict (test_verdict_writer.VerdictWriterTests.test_insufficient_evidence_blocks_non_unsure_verdict) ... ok
+test_invalid_policy_blocks_provider (test_verdict_writer.VerdictWriterTests.test_invalid_policy_blocks_provider) ... ok
+test_invalid_timeout_blocks_provider (test_verdict_writer.VerdictWriterTests.test_invalid_timeout_blocks_provider) ... ok
+test_malformed_output_is_rejected (test_verdict_writer.VerdictWriterTests.test_malformed_output_is_rejected) ... ok
+test_missing_scrubber_blocks_provider (test_verdict_writer.VerdictWriterTests.test_missing_scrubber_blocks_provider) ... ok
+test_non_unsure_null_category_is_rejected (test_verdict_writer.VerdictWriterTests.test_non_unsure_null_category_is_rejected) ... ok
+test_output_scrubber_failure_is_fail_closed (test_verdict_writer.VerdictWriterTests.test_output_scrubber_failure_is_fail_closed) ... ok
+test_output_url_is_rejected (test_verdict_writer.VerdictWriterTests.test_output_url_is_rejected) ... ok
+test_policy_deadline_prevents_late_success (test_verdict_writer.VerdictWriterTests.test_policy_deadline_prevents_late_success) ... Executing <Task finished name='Task-2828' coro=<VerdictWriterTests.test_policy_deadline_prevents_late_success() done, defined at /app/tests/test_verdict_writer.py:405> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.252 seconds
+ok
+test_private_reason_is_rejected (test_verdict_writer.VerdictWriterTests.test_private_reason_is_rejected) ... ok
+test_private_summary_is_rejected (test_verdict_writer.VerdictWriterTests.test_private_summary_is_rejected) ... ok
+test_provider_failure_does_not_invent_unsure (test_verdict_writer.VerdictWriterTests.test_provider_failure_does_not_invent_unsure) ... ok
+test_provider_receives_only_scrubbed_content (test_verdict_writer.VerdictWriterTests.test_provider_receives_only_scrubbed_content) ... ok
+test_provider_timeout_prevents_final_response (test_verdict_writer.VerdictWriterTests.test_provider_timeout_prevents_final_response) ... ok
+test_retry_preserves_payload_and_charges_both_attempts (test_verdict_writer.VerdictWriterTests.test_retry_preserves_payload_and_charges_both_attempts) ... ok
+test_successful_writer_binds_actual_evidence (test_verdict_writer.VerdictWriterTests.test_successful_writer_binds_actual_evidence) ... ok
+test_supported_verdict_assembles_valid_response (test_verdict_writer.VerdictWriterTests.test_supported_verdict_assembles_valid_response) ... ok
+test_unknown_evidence_reference_is_rejected (test_verdict_writer.VerdictWriterTests.test_unknown_evidence_reference_is_rejected) ... ok
+test_unsupported_reason_blocks_final_response (test_verdict_writer.VerdictWriterTests.test_unsupported_reason_blocks_final_response) ... ok
+test_actual_schema_and_citation_mapping_are_preserved (test_writer_assembly.WriterAssemblyTests.test_actual_schema_and_citation_mapping_are_preserved) ... ok
+test_explicit_unsure_passes_existing_success_contract (test_writer_assembly.WriterAssemblyTests.test_explicit_unsure_passes_existing_success_contract) ... ok
+test_input_fields_are_not_mutated (test_writer_assembly.WriterAssemblyTests.test_input_fields_are_not_mutated) ... ok
+test_insufficient_proposed_verdict_is_not_silently_rewritten (test_writer_assembly.WriterAssemblyTests.test_insufficient_proposed_verdict_is_not_silently_rewritten) ... ok
+test_model_or_analysis_source_fields_cannot_replace_bound_sources (test_writer_assembly.WriterAssemblyTests.test_model_or_analysis_source_fields_cannot_replace_bound_sources) ... ok
+test_unsupported_reason_prevents_response_assembly (test_writer_assembly.WriterAssemblyTests.test_unsupported_reason_prevents_response_assembly) ... ok
+test_empty_evidence_can_be_snapshotted_without_a_provider_call (test_writer_evidence.WriterEvidenceTests.test_empty_evidence_can_be_snapshotted_without_a_provider_call) ... ok
+test_invalid_linkage_and_limits_fail_before_scrub (test_writer_evidence.WriterEvidenceTests.test_invalid_linkage_and_limits_fail_before_scrub) ... ok
+test_missing_scrubber_prevents_snapshot (test_writer_evidence.WriterEvidenceTests.test_missing_scrubber_prevents_snapshot) ... ok
+test_other_request_snapshot_is_rejected (test_writer_evidence.WriterEvidenceTests.test_other_request_snapshot_is_rejected) ... ok
+test_prompt_view_contains_only_scrubbed_text_and_positions (test_writer_evidence.WriterEvidenceTests.test_prompt_view_contains_only_scrubbed_text_and_positions) ... ok
+test_reasons_resolve_to_existing_sources_only (test_writer_evidence.WriterEvidenceTests.test_reasons_resolve_to_existing_sources_only) ... ok
+test_research_and_prompt_view_mutation_do_not_change_snapshot (test_writer_evidence.WriterEvidenceTests.test_research_and_prompt_view_mutation_do_not_change_snapshot) ... ok
+test_unknown_reference_is_invalid_model_output (test_writer_evidence.WriterEvidenceTests.test_unknown_reference_is_invalid_model_output) ... ok
+test_missing_registry_is_rejected (test_writer_prompt.WriterPromptLoaderTests.test_missing_registry_is_rejected) ... ok
+test_modified_prompt_is_rejected (test_writer_prompt.WriterPromptLoaderTests.test_modified_prompt_is_rejected) ... ok
+test_registered_prompt_loads (test_writer_prompt.WriterPromptLoaderTests.test_registered_prompt_loads) ... ok
+test_swapped_registered_versions_are_rejected (test_writer_prompt.WriterPromptLoaderTests.test_swapped_registered_versions_are_rejected) ... ok
+test_unregistered_prompt_is_rejected (test_writer_prompt.WriterPromptLoaderTests.test_unregistered_prompt_is_rejected) ... ok
+test_wrong_prompt_path_is_rejected (test_writer_prompt.WriterPromptLoaderTests.test_wrong_prompt_path_is_rejected) ... ok
+test_empty_evidence_is_supported (test_writer_prompt.WriterPromptRenderingTests.test_empty_evidence_is_supported) ... ok
+test_evidence_order_is_preserved (test_writer_prompt.WriterPromptRenderingTests.test_evidence_order_is_preserved) ... ok
+test_instructions_and_data_are_separated (test_writer_prompt.WriterPromptRenderingTests.test_instructions_and_data_are_separated) ... ok
+test_invalid_inputs_are_rejected (test_writer_prompt.WriterPromptRenderingTests.test_invalid_inputs_are_rejected) ... ok
+test_source_metadata_is_not_rendered (test_writer_prompt.WriterPromptRenderingTests.test_source_metadata_is_not_rendered) ... ok
+
+----------------------------------------------------------------------
+Ran 1078 tests in 47.622s
+
+OK (skipped=13)
+
+Offline failure-detection checks
+PASS: baseline / expected assertion failure / restored: test_pii_gate.PiiGateTests.test_missing_scrubber_stops_processing
+PASS: baseline / expected assertion failure / restored: test_fetch_addresses.FetchAddressTests.test_one_nonpublic_answer_rejects_the_entire_set
+PASS: baseline / expected assertion failure / restored: test_response_contract.ResponseContractTests.test_missing_fields_and_nonfinal_agents_are_rejected
+All three offline failure-detection checks passed.
+
+Shared DE/DS PII integration
+Shared PII version: 1.1.0
+Shared PII cases: 56
+PASS email_ascii
+PASS email_unicode_local_known_gap
+PASS phone_egyptian_ascii
+PASS phone_egyptian_arabic_indic
+PASS phone_egyptian_persian
+PASS phone_diacritic_inside_number
+PASS phone_tatweel_inside_number
+PASS phone_devanagari_known_gap
+PASS phone_intl_00_arabic_indic
+PASS phone_plus_arabic_indic
+PASS phone_parentheses_known_gap
+PASS phone_scammer_and_victim_both_redacted
+PASS jwt_token
+PASS token_labeled_english
+PASS token_labeled_underscore
+PASS token_labeled_arabic
+PASS password_labeled_english
+PASS password_labeled_arabic
+PASS session_labeled_english
+PASS session_labeled_arabic
+PASS secret_api_key_underscore
+PASS secret_client_secret
+PASS id_labeled_english
+PASS id_labeled_arabic_indic
+PASS id_national_english
+PASS account_iban_english
+PASS account_arabic_indic
+PASS card_labeled_english
+PASS card_labeled_overlaps_phone
+PASS address_labeled_english
+PASS address_labeled_arabic
+PASS multi_category_single_input
+PASS overlap_no_placeholder_priority
+PASS adjacent_phone_matches_stay_separate
+PASS emoji_around_phone
+PASS nbsp_separator_token
+PASS diacritics_outside_number_preserved
+PASS no_pii_input
+PASS long_input_without_pii
+PASS long_email_input
+PASS token_astral_inside_value
+PASS token_value_exact_utf16_max
+PASS address_to_end_of_line
+PASS address_long_tail_fully_redacted
+PASS address_astral_to_end_of_line
+PASS diacritic_after_guarded_value
+PASS tatweel_after_guarded_value
+PASS emoji_before_phone_offsets
+PASS token_followed_by_nbsp
+PASS id_followed_by_comma
+PASS id_followed_by_arabic_comma
+PASS national_id_arabic_label
+PASS national_id_short_arabic_label
+PASS national_id_arabic_label_nbsp
+PASS national_id_with_punctuation
+PASS national_id_overlaps_phone
+
+=== Shared PII Integration Summary ===
+Total: 56
+Passed: 56
+Failed: 0
+SHARED PII INTEGRATION PASS
+
+Building local OCR test image
+
+Real local OCR integration tests
+test_animated_images (test_local_ocr.LocalOcrTests.test_animated_images) ... ok
+test_arabic (test_local_ocr.LocalOcrTests.test_arabic) ... ok
+test_dimension_limits (test_local_ocr.LocalOcrTests.test_dimension_limits) ... ok
+test_english (test_local_ocr.LocalOcrTests.test_english) ... ok
+test_invalid_images (test_local_ocr.LocalOcrTests.test_invalid_images) ... ok
+test_mixed_language (test_local_ocr.LocalOcrTests.test_mixed_language) ... ok
+test_multiline (test_local_ocr.LocalOcrTests.test_multiline) ... ok
+test_pipeline_blank_image (test_local_ocr.LocalOcrTests.test_pipeline_blank_image) ... Executing <Task pending name='Task-87' coro=<LocalOcrTests.test_pipeline_blank_image() running at /app/tests/ocr_integration/test_local_ocr.py:188> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.11/asyncio/tasks.py:908, Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.223 seconds
+ok
+test_pipeline_privacy_failure (test_local_ocr.LocalOcrTests.test_pipeline_privacy_failure) ... ok
+test_worker_execution_limits (test_local_ocr.LocalOcrTests.test_worker_execution_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 15.713s
+
+OK
+
+AI test runner passed.
+=== POST-PATCH REAL OCR ===
+test_animated_images (test_local_ocr.LocalOcrTests.test_animated_images) ... Executing <Task pending name='Task-2' coro=<LocalOcrTests.test_animated_images() running at /tests/test_local_ocr.py:123> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.11/asyncio/tasks.py:908, Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.127 seconds
+ok
+test_arabic (test_local_ocr.LocalOcrTests.test_arabic) ... ok
+test_dimension_limits (test_local_ocr.LocalOcrTests.test_dimension_limits) ... ok
+test_english (test_local_ocr.LocalOcrTests.test_english) ... ok
+test_invalid_images (test_local_ocr.LocalOcrTests.test_invalid_images) ... ok
+test_mixed_language (test_local_ocr.LocalOcrTests.test_mixed_language) ... ok
+test_multiline (test_local_ocr.LocalOcrTests.test_multiline) ... ok
+test_pipeline_blank_image (test_local_ocr.LocalOcrTests.test_pipeline_blank_image) ... Executing <Task pending name='Task-87' coro=<LocalOcrTests.test_pipeline_blank_image() running at /tests/test_local_ocr.py:188> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.11/asyncio/tasks.py:908, Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.215 seconds
+ok
+test_pipeline_privacy_failure (test_local_ocr.LocalOcrTests.test_pipeline_privacy_failure) ... ok
+test_worker_execution_limits (test_local_ocr.LocalOcrTests.test_worker_execution_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 15.728s
+
+OK
+=== SAVE INTEGRATION EVIDENCE ===
+[feat/ds-t-002-model-assets ea07847] feat(ds): integrate verified local models into HTTP runtime
+ 5 files changed, 284 insertions(+), 4 deletions(-)
+ create mode 100644 ai/tests/test_local_model_runtime.py
+ create mode 100644 docs/data-science/evidence/ds-unified-runtime.log
+To https://github.com/Ali-Ahmed-Farag/Rasid.git
+   3591d2f..ea07847  HEAD -> feat/ds-t-002-model-assets
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets
+ea07847 feat(ds): integrate verified local models into HTTP runtime
+3591d2f fix(ds): document verified checksum false positives
+3c8816e fix(ds): patch available OS vulnerabilities and document residual risks

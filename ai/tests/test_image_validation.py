@@ -86,6 +86,34 @@ class ImageValidationTests(unittest.TestCase):
             )
         opened.assert_not_called()
 
+    def test_tiff_rejected_before_decoder(self):
+        for mode in ("RGB", "I"):
+            output = BytesIO()
+
+            with Image.new(mode, (12, 8)) as image:
+                image.save(output, format="TIFF")
+
+            for media_type in (
+                "image/tiff",
+                "image/png",
+                "image/jpeg",
+                "image/webp",
+            ):
+                with self.subTest(
+                    mode=mode,
+                    media_type=media_type,
+                ):
+                    with patch(
+                        "rasid_ai.image_validation.Image.open"
+                    ) as opened:
+                        self.assert_rejected(
+                            "unsupported_media_type",
+                            output.getvalue(),
+                            media_type=media_type,
+                        )
+
+                    opened.assert_not_called()
+
     def test_unknown_magic_is_rejected(self):
         self.assert_rejected("unsupported_media_type", b"not an image")
         self.assert_rejected("unsupported_media_type", b"")

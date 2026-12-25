@@ -1,0 +1,105 @@
+PASS: Shared PII runtime initialization
+PASS: Runtime integration tests added
+=== BUILD TEST IMAGE ===
+sha256:bff36d84ac1e17f22317dd91bf25eb816aef4c8c22c05b99b8a407b75b347922
+=== RUNTIME PII FAILURE TESTS ===
+test_invalid_configuration_rejects_startup (test_runtime_shared_pii.RuntimeSharedPiiTests.test_invalid_configuration_rejects_startup) ... ok
+test_unconfigured_offline_runtime (test_runtime_shared_pii.RuntimeSharedPiiTests.test_unconfigured_offline_runtime) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.181s
+
+OK
+=== SHARED PII SUCCESS AND FAILURE TESTS ===
+test_all_shared_cases (test_shared_pii.SharedPiiTests.test_all_shared_cases) ... ok
+test_invalid_json_fails_closed (test_shared_pii.SharedPiiTests.test_invalid_json_fails_closed) ... ok
+test_missing_file_fails_closed (test_shared_pii.SharedPiiTests.test_missing_file_fails_closed) ... ok
+test_missing_library_fails_closed (test_shared_pii.SharedPiiTests.test_missing_library_fails_closed) ... ok
+test_multilingual_scrubbing (test_shared_pii.SharedPiiTests.test_multilingual_scrubbing) ... ok
+test_runtime_initializes_validated_shared_pii (test_shared_pii.SharedPiiTests.test_runtime_initializes_validated_shared_pii) ... ok
+test_scrubber_failure_is_sanitized (test_shared_pii.SharedPiiTests.test_scrubber_failure_is_sanitized) ... ok
+test_successful_initialization_logs_version (test_shared_pii.SharedPiiTests.test_successful_initialization_logs_version) ... ok
+test_unapproved_version_metadata_is_excluded (test_shared_pii.SharedPiiTests.test_unapproved_version_metadata_is_excluded) ... ok
+test_version_drift_fails_closed (test_shared_pii.SharedPiiTests.test_version_drift_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.497s
+
+OK
+=== RUNTIME COUNTERS REGRESSION ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_application_instances_are_independent (test_runtime_counters.RuntimeCountersTests.test_application_instances_are_independent) ... {"timestamp": "2026-12-25T02:40:15.162355+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "efc35bc9-5ee2-4d32-97ed-aae9e2497f13", "endpoint": "/v1/health", "latencyMs": 4.098286000044027}
+ok
+test_failed_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_failed_requests_are_counted) ... {"timestamp": "2026-12-25T02:40:15.247779+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "6f7894c5-8c8f-47af-8c46-eb07fbf76289", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.2007360003044596}
+ok
+test_health_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_health_requests_are_counted) ... {"timestamp": "2026-12-25T02:40:15.337831+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "adbaa6cd-37bf-4de5-aafc-556aa7ab77c4", "endpoint": "/v1/health", "latencyMs": 3.004638999755116}
+{"timestamp": "2026-12-25T02:40:15.343199+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "5ae2832e-7a98-4fe1-a481-a03cd50a4a16", "endpoint": "/v1/health", "latencyMs": 2.185051000196836}
+{"timestamp": "2026-12-25T02:40:15.348459+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "74f1438b-ac8c-4847-a989-29c934512a6f", "endpoint": "/v1/health", "latencyMs": 2.250247000119998}
+ok
+test_multilingual_requests_and_private_logs (test_runtime_counters.RuntimeCountersTests.test_multilingual_requests_and_private_logs) ... ok
+test_unknown_paths_are_excluded (test_runtime_counters.RuntimeCountersTests.test_unknown_paths_are_excluded) ... {"timestamp": "2026-12-25T02:40:15.637746+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "acb39a88-da2e-416f-971f-4e9ab7d2f896", "latencyMs": 1.7534300000079384}
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.684s
+
+OK
+=== CI SCRIPT ===
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd -- "$script_dir/../.." && pwd)"
+
+printf '\nBuilding locked AI test image\n'
+image_id="$(docker build --quiet \
+    --file "$repo_root/ai/Dockerfile.test" \
+    "$repo_root/ai")"
+
+printf '\nTest image\n%s\n' "$image_id"
+
+printf '\nContainer Python\n'
+docker run --rm --network none "$image_id" python --version
+
+printf '\nDependency consistency\n'
+docker run --rm --network none "$image_id" python -m pip check
+
+printf '\nFull Linux test suite\n'
+docker run --rm --network none "$image_id"
+
+printf '\nOffline failure-detection checks\n'
+docker run --rm --network none "$image_id" \
+    python -B scripts/verify_ci_failures.py
+
+printf '\nShared DE/DS PII integration\n'
+docker run --rm --network none \
+    --volume "$repo_root/data-engineering:/de:ro" \
+    --env PYTHONPATH=/app:/de \
+    "$image_id" \
+    python -B scripts/verify_shared_pii.py \
+    --contracts /de/contracts/pii
+
+printf '\nBuilding local OCR test image\n'
+docker tag "$image_id" rasid-ai-test:ci-base
+ocr_image_id="$(docker build --quiet \
+    --file "$repo_root/ai/Dockerfile.ocr-test" \
+    --build-arg "OCR_TEST_BASE=rasid-ai-test:ci-base" \
+    "$repo_root/ai")"
+
+printf '\nReal local OCR integration tests\n'
+docker run --rm --init --network none \
+    --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+    --memory 512m --cpus 1 --pids-limit 64 \
+    "$ocr_image_id" \
+    python -B -m unittest discover \
+    -s tests/ocr_integration -p 'test_*.py' -v
+
+printf '\nAI test runner passed.\n'
+=== VERIFY CHANGES ===
+ M ai/rasid_ai/logging_policy.py
+ M ai/rasid_ai/runtime.py
+?? ai/rasid_ai/shared_pii.py
+?? ai/tests/test_runtime_shared_pii.py
+?? ai/tests/test_shared_pii.py

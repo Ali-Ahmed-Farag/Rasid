@@ -1,0 +1,16 @@
+=== VERIFY FLAGGED CHECKSUMS ===
+PASS: Verified SHA-256 checksum: onnx/special_tokens_map.json
+PASS: Verified SHA-256 checksum: onnx/tokenizer.json
+PASS: Verified SHA-256 checksum: onnx/tokenizer_config.json
+ALL FLAGGED VALUES VERIFIED AS FILE CHECKSUMS
+=== EXISTING SECRET SCAN CONFIGURATION ===
+.github/workflows/backend-ci.yml:160:      - uses: gitleaks/gitleaks-action@v3
+=== EXISTING ALLOWLIST CONFIG ===
+=== FLAGGED COMMIT METADATA ===
+Commit e913c70a38ffb538a82bb628af084fe7873af449
+Fingerprint e913c70a38ffb538a82bb628af084fe7873af449:ai/model-assets/bge-m3-candidate.json:generic-api-key:14
+Commit e913c70a38ffb538a82bb628af084fe7873af449
+Fingerprint e913c70a38ffb538a82bb628af084fe7873af449:ai/model-assets/bge-m3-candidate.json:generic-api-key:15
+Commit e913c70a38ffb538a82bb628af084fe7873af449
+Fingerprint e913c70a38ffb538a82bb628af084fe7873af449:ai/model-assets/bge-m3-candidate.json:generic-api-key:16
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets

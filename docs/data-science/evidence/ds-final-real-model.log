@@ -1,0 +1,21 @@
+Startup seconds: 19.307
+PASS English 170.92 ms
+PASS Arabic 166.98 ms
+PASS Egyptian 177.12 ms
+PASS Mixed 171.39 ms
+PASS: Invalid and oversized input rejected
+PASS: Arabic and English OCR assets verified
+Peak RSS MiB: 1552.1640625
+REAL MODEL VERIFICATION PASS
+=== CI SUMMARY ===
+Ran 1075 tests in 48.782s
+OK (skipped=13)
+Ran 10 tests in 16.662s
+OK
+AI test runner passed.
+=== OS INVENTORY ===
+157 /tmp/ds-runtime-os-packages.txt
+834c69b fix(ds): serialize asset initialization and harden model paths
+5beddde fix(ds): harden model assets and multilingual embedding inputs
+124d17a test(ds): verify TIFF rejection and document dependency security finding
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets

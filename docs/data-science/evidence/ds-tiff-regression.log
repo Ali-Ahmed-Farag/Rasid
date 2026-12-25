@@ -1,0 +1,180 @@
+PASS: TIFF regression test added
+=== RUN IMAGE SECURITY TESTS ===
+test_animated_png_and_webp_are_rejected (test_image_validation.ImageValidationTests.test_animated_png_and_webp_are_rejected) ... ok
+test_corrupt_supported_header_is_rejected (test_image_validation.ImageValidationTests.test_corrupt_supported_header_is_rejected) ... ok
+test_decoder_errors_are_sanitized (test_image_validation.ImageValidationTests.test_decoder_errors_are_sanitized) ... ok
+test_exact_byte_limit_is_accepted (test_image_validation.ImageValidationTests.test_exact_byte_limit_is_accepted) ... ok
+test_exact_dimension_limits_are_accepted (test_image_validation.ImageValidationTests.test_exact_dimension_limits_are_accepted) ... ok
+test_invalid_limits_are_rejected (test_image_validation.ImageValidationTests.test_invalid_limits_are_rejected) ... ok
+test_longest_side_limit_is_enforced (test_image_validation.ImageValidationTests.test_longest_side_limit_is_enforced) ... ok
+test_mismatched_magic_is_rejected_before_decoder (test_image_validation.ImageValidationTests.test_mismatched_magic_is_rejected_before_decoder) ... ok
+test_non_bytes_input_is_rejected (test_image_validation.ImageValidationTests.test_non_bytes_input_is_rejected) ... ok
+test_oversized_upload_is_rejected_before_decoder (test_image_validation.ImageValidationTests.test_oversized_upload_is_rejected_before_decoder) ... ok
+test_pixel_limit_is_enforced (test_image_validation.ImageValidationTests.test_pixel_limit_is_enforced) ... ok
+test_supported_formats_decode_to_rgb (test_image_validation.ImageValidationTests.test_supported_formats_decode_to_rgb) ... ok
+test_tiff_rejected_before_decoder (test_image_validation.ImageValidationTests.test_tiff_rejected_before_decoder) ... ok
+test_truncated_pixel_data_is_rejected (test_image_validation.ImageValidationTests.test_truncated_pixel_data_is_rejected) ... ok
+test_unknown_magic_is_rejected (test_image_validation.ImageValidationTests.test_unknown_magic_is_rejected) ... ok
+test_unsupported_media_type_is_rejected_before_decoder (test_image_validation.ImageValidationTests.test_unsupported_media_type_is_rejected_before_decoder) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.201s
+
+OK
+=== VERIFY CHANGES ===
+ ai/tests/test_image_validation.py | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+=== IMAGE VALIDATION SOURCE ===
+"""Validate and decode supported images before local OCR."""
+
+from dataclasses import dataclass
+from io import BytesIO
+
+from PIL import Image
+
+from rasid_ai.errors import ServiceError
+
+
+@dataclass(frozen=True)
+class ImageLimits:
+    """Explicit caller-supplied limits; production approval is separate."""
+
+    max_bytes: int
+    max_side: int
+    max_pixels: int
+
+    def __post_init__(self):
+        for value in (self.max_bytes, self.max_side, self.max_pixels):
+            if type(value) is not int or value <= 0:
+                raise ServiceError("internal_error")
+
+
+MEDIA_FORMATS = {
+    "image/jpeg": "JPEG",
+    "image/png": "PNG",
+    "image/webp": "WEBP",
+}
+
+
+def _signature_format(data: bytes) -> str | None:
+    if data.startswith(b"\xff\xd8\xff"):
+        return "JPEG"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "PNG"
+    if (
+        len(data) >= 12
+        and data[:4] == b"RIFF"
+        and data[8:12] == b"WEBP"
+    ):
+        return "WEBP"
+    return None
+
+
+def _check_header(image, expected_format, limits):
+    if image.format != expected_format:
+        raise ValueError("Unexpected image format.")
+
+    width, height = image.size
+    if (
+        width <= 0
+        or height <= 0
+        or max(width, height) > limits.max_side
+        or width * height > limits.max_pixels
+    ):
+        raise ValueError("Unsupported image dimensions.")
+
+    if (
+        getattr(image, "is_animated", False)
+        or getattr(image, "n_frames", 1) != 1
+    ):
+        raise ValueError("Multiple image frames are unsupported.")
+
+
+def decode_image(
+    data: bytes,
+    *,
+    media_type: str,
+    limits: ImageLimits,
+) -> Image.Image:
+    """Return a detached RGB image owned and closed by the caller.
+
+    This function performs no OCR, network access, logging or file writes.
+    The request reader must enforce max_bytes while reading the upload.
+    Worker resource limits and cancellation belong to the OCR adapter.
+    """
+    if type(limits) is not ImageLimits:
+        raise ServiceError("internal_error")
+    if type(data) is not bytes:
+        raise ServiceError("image_unsupported")
+    if len(data) > limits.max_bytes:
+        raise ServiceError("file_too_large")
+
+    expected_format = (
+        MEDIA_FORMATS.get(media_type)
+        if isinstance(media_type, str)
+        else None
+    )
+    if (
+        expected_format is None
+        or _signature_format(data) != expected_format
+    ):
+        raise ServiceError("unsupported_media_type")
+
+    result = None
+    failed = False
+    try:
+        with Image.open(
+            BytesIO(data), formats=[expected_format]
+        ) as image:
+            _check_header(image, expected_format, limits)
+            image.verify()
+
+        # Verification does not decode pixels; reopen and force decoding.
+        with Image.open(
+            BytesIO(data), formats=[expected_format]
+        ) as image:
+            _check_header(image, expected_format, limits)
+            image.load()
+            result = image.convert("RGB")
+            result.info.clear()
+    except Exception:
+        failed = True
+
+    if failed:
+        if result is not None:
+            result.close()
+        raise ServiceError("image_unsupported") from None
+
+    return result
+=== OCR WORKER SOURCE ===
+"""Decode images and execute local OCR inside a restricted worker."""
+
+import os
+import subprocess
+
+from io import BytesIO
+
+from rasid_ai.image_validation import decode_image
+from rasid_ai.errors import ServiceError
+
+
+def recognize_image(data, *, media_type, limits):
+    with decode_image(
+        data, media_type=media_type, limits=limits
+    ) as image:
+        with BytesIO() as buffer:
+            image.save(buffer, format="PNG")
+            payload = buffer.getvalue()
+
+    result = subprocess.run(
+        ["tesseract", "stdin", "stdout",
+         "-l", "eng+ara", "--oem", "1", "--psm", "3"],
+        input=payload,
+        stdout=None,
+        stderr=subprocess.DEVNULL,
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+        check=False,
+    )
+
+    if result.returncode != 0:
+        raise ServiceError("internal_error")

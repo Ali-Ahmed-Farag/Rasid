@@ -1,10 +1,24 @@
 # smoke بسيط: لازم الـ API (بورت 64495) والـ stub (بورت 8000) شغالين.
-# الـ API لازم يتشغل بـ RASID_AI_SERVICE_KEY=stub-key وRASID_SQL_CONNECTION وRASID_JWT_SIGNING_KEY (32+ حرف).
+# الـ API لازم يتشغل بـ RASID_AI_SERVICE_KEY=stub-key و RASID_AI_BASE_URL=http://localhost:8000 و وRASID_SQL_CONNECTION وRASID_JWT_SIGNING_KEY (32+ حرف).
+# -Reports بيكمّل مسار البلاغ (G6) في بيئة Development، ومحتاج في الـ API كمان:
+#   RASID_PII_PATTERNS_PATH وRASID_SEED_DEV_PASSWORD (حساب reviewer@rasid.local)
+#   وRASID_INTERNAL_SERVICE_KEY (مختلف عن مفتاح الـ AI).
+# وآخر اتنين لازم يكونوا متظبطين بنفس القيمة في الـ terminal اللي بيشغل السكريبت.
 param(
     [string]$Api = "http://localhost:64495",
     [string[]]$Messages = @("hello", "this is a scam", "maybe true", "unsure", "please fail"),
-    [string[]]$Images = @("safe", "stub:scam", "stub:maybe", "stub:unsure", "stub:fail")
+    [string[]]$Images = @("safe", "stub:scam", "stub:maybe", "stub:unsure", "stub:fail"),
+    [switch]$Reports,
+    [string]$ReviewerEmail = "reviewer@rasid.local",
+    [string]$ReviewerPassword = $env:RASID_SEED_DEV_PASSWORD,
+    [string]$InternalKey = $env:RASID_INTERNAL_SERVICE_KEY
 )
+
+$ErrorActionPreference = "Stop"
+
+if ($Reports -and (-not $ReviewerPassword -or -not $InternalKey)) {
+    throw "-Reports needs RASID_SEED_DEV_PASSWORD and RASID_INTERNAL_SERVICE_KEY in this terminal."
+}
 
 function Wait-SmokeScan([string]$Id) {
     $result = $null
@@ -75,3 +89,55 @@ foreach ($image in $Images) {
 }
 
 $http.Dispose()
+
+if (-not $Reports) { return }
+
+function Send-SmokeJson([string]$Method, [string]$Path, [hashtable]$Headers, $Body) {
+    Invoke-RestMethod -Method $Method -Uri "$Api$Path" -Headers $Headers -ContentType "application/json" `
+        -Body ($Body | ConvertTo-Json)
+}
+
+function Get-SmokeAccepted {
+    $response = Invoke-WebRequest -UseBasicParsing -Uri "$Api/internal/reports/accepted?limit=500" `
+        -Headers @{ "X-Service-Key" = $InternalKey }
+    $items = $response.Content | ConvertFrom-Json
+    "pending after this batch: {0}" -f ($response.Headers["X-Pending-Count"] -join "") | Write-Host
+    return $items
+}
+
+"--- reports ---"
+
+# Report 1 comes from a completed scan, report 2 from direct text.
+$scan = Send-SmokeJson "Post" "/api/scans" $headers @{ inputType = "Text"; content = "this is a scam, send your wallet code now" }
+$result = Wait-SmokeScan $scan.id
+if ($result.status -ne "Completed") { throw "Scan did not complete: $($result.status)" }
+
+$fromScan = Send-SmokeJson "Post" "/api/reports" $headers @{ scanId = $scan.id; consentGiven = $true }
+$fromText = Send-SmokeJson "Post" "/api/reports" $headers @{ text = "smoke report: a suspicious prize message"; consentGiven = $true }
+"created            -> {0} {1}" -f $fromScan.status, $fromText.status
+
+$login = Send-SmokeJson "Post" "/api/auth/login" @{} @{ email = $ReviewerEmail; password = $ReviewerPassword }
+$reviewer = @{ Authorization = "Bearer $($login.accessToken)"; "Accept-Language" = "en" }
+
+# Report 1 keeps the category of its snapshot; report 2 has none, so the reviewer chooses it.
+$first = Send-SmokeJson "Put" "/api/admin/reports/$($fromScan.id)/review" $reviewer @{ decision = "Accept" }
+$second = Send-SmokeJson "Put" "/api/admin/reports/$($fromText.id)/review" $reviewer @{ decision = "Accept"; category = "Scam" }
+"reviewed           -> {0} {1}" -f $first.status, $second.status
+
+$ids = @($fromScan.id, $fromText.id)
+$found = @(Get-SmokeAccepted | Where-Object { $ids -contains $_.reportId })
+if ($found.Count -ne 2) { throw "Expected both reports in accepted, found $($found.Count)." }
+"accepted           -> {0} of 2" -f $found.Count
+
+$service = @{ "X-Service-Key" = $InternalKey }
+Send-SmokeJson "Post" "/internal/reports/$($fromScan.id)/outcome" $service @{ outcome = "Ingested"; datasetVersion = "smoke-1" } | Out-Null
+Send-SmokeJson "Post" "/internal/reports/$($fromText.id)/outcome" $service @{ outcome = "Discarded" } | Out-Null
+
+$left = @(Get-SmokeAccepted | Where-Object { $ids -contains $_.reportId })
+if ($left.Count -ne 0) { throw "Reports are still waiting after their outcome." }
+
+$mine = Invoke-RestMethod -Uri "$Api/api/reports/mine" -Headers $headers
+if ($mine.total -ne 0) { throw "Ingested and discarded reports must not be listed, found $($mine.total)." }
+
+"outcomes           -> Ingested + Discarded, mine is empty"
+"reports path OK"

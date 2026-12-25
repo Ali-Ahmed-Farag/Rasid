@@ -1,0 +1,120 @@
+PASS: Restricted PII version metadata added
+=== BUILD TEST IMAGE ===
+sha256:0131d1b9480a452221b922466ebe0a5c18602417ee8f667b83c496f320acadd2
+=== SHARED PII INTEGRATION TESTS ===
+test_all_shared_cases (test_shared_pii.SharedPiiTests.test_all_shared_cases) ... ok
+test_invalid_json_fails_closed (test_shared_pii.SharedPiiTests.test_invalid_json_fails_closed) ... ok
+test_missing_file_fails_closed (test_shared_pii.SharedPiiTests.test_missing_file_fails_closed) ... ok
+test_missing_library_fails_closed (test_shared_pii.SharedPiiTests.test_missing_library_fails_closed) ... ok
+test_multilingual_scrubbing (test_shared_pii.SharedPiiTests.test_multilingual_scrubbing) ... ok
+test_scrubber_failure_is_sanitized (test_shared_pii.SharedPiiTests.test_scrubber_failure_is_sanitized) ... ok
+test_successful_initialization_logs_version (test_shared_pii.SharedPiiTests.test_successful_initialization_logs_version) ... ok
+test_unapproved_version_metadata_is_excluded (test_shared_pii.SharedPiiTests.test_unapproved_version_metadata_is_excluded) ... ok
+test_version_drift_fails_closed (test_shared_pii.SharedPiiTests.test_version_drift_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.081s
+
+OK
+=== LOGGING REGRESSION TESTS ===
+test_access_logging_is_discarded (test_logging_config.LoggingConfigTests.test_access_logging_is_discarded) ... ok
+test_root_logger_also_uses_metadata_formatting (test_logging_config.LoggingConfigTests.test_root_logger_also_uses_metadata_formatting) ... ok
+test_server_and_client_logs_exclude_raw_content (test_logging_config.LoggingConfigTests.test_server_and_client_logs_exclude_raw_content) ... ok
+test_allowed_operational_fields (test_logging_policy.LoggingPolicyTests.test_allowed_operational_fields) ... ok
+test_exception_and_stack_content_are_excluded (test_logging_policy.LoggingPolicyTests.test_exception_and_stack_content_are_excluded) ... ok
+test_invalid_latency_is_excluded (test_logging_policy.LoggingPolicyTests.test_invalid_latency_is_excluded) ... ok
+test_message_arguments_and_extra_content_are_excluded (test_logging_policy.LoggingPolicyTests.test_message_arguments_and_extra_content_are_excluded) ... ok
+test_raw_path_and_unvalidated_trace_are_excluded (test_logging_policy.LoggingPolicyTests.test_raw_path_and_unvalidated_trace_are_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.079s
+
+OK
+=== EXISTING PII GATE TESTS ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_empty_scrubbed_output_is_preserved (test_pii_gate.PiiGateTests.test_empty_scrubbed_output_is_preserved) ... ok
+test_invalid_input_does_not_call_scrubber (test_pii_gate.PiiGateTests.test_invalid_input_does_not_call_scrubber) ... ok
+test_invalid_results_stop_processing (test_pii_gate.PiiGateTests.test_invalid_results_stop_processing) ... ok
+test_missing_scrubber_stops_processing (test_pii_gate.PiiGateTests.test_missing_scrubber_stops_processing) ... ok
+test_only_scrubber_output_reaches_next_step (test_pii_gate.PiiGateTests.test_only_scrubber_output_reaches_next_step) ... ok
+test_scrubber_exception_stops_processing_without_chaining (test_pii_gate.PiiGateTests.test_scrubber_exception_stops_processing_without_chaining) ... ok
+test_invalid_scrubber_output_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_invalid_scrubber_output_returns_safe_422) ... ok
+test_missing_scrubber_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_missing_scrubber_returns_safe_422) ... ok
+test_scrubber_exception_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_scrubber_exception_returns_safe_422) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.080s
+
+OK
+=== VERIFY ALL SHARED CASES ===
+Shared PII version: 1.1.0
+Shared PII cases: 56
+PASS email_ascii
+PASS email_unicode_local_known_gap
+PASS phone_egyptian_ascii
+PASS phone_egyptian_arabic_indic
+PASS phone_egyptian_persian
+PASS phone_diacritic_inside_number
+PASS phone_tatweel_inside_number
+PASS phone_devanagari_known_gap
+PASS phone_intl_00_arabic_indic
+PASS phone_plus_arabic_indic
+PASS phone_parentheses_known_gap
+PASS phone_scammer_and_victim_both_redacted
+PASS jwt_token
+PASS token_labeled_english
+PASS token_labeled_underscore
+PASS token_labeled_arabic
+PASS password_labeled_english
+PASS password_labeled_arabic
+PASS session_labeled_english
+PASS session_labeled_arabic
+PASS secret_api_key_underscore
+PASS secret_client_secret
+PASS id_labeled_english
+PASS id_labeled_arabic_indic
+PASS id_national_english
+PASS account_iban_english
+PASS account_arabic_indic
+PASS card_labeled_english
+PASS card_labeled_overlaps_phone
+PASS address_labeled_english
+PASS address_labeled_arabic
+PASS multi_category_single_input
+PASS overlap_no_placeholder_priority
+PASS adjacent_phone_matches_stay_separate
+PASS emoji_around_phone
+PASS nbsp_separator_token
+PASS diacritics_outside_number_preserved
+PASS no_pii_input
+PASS long_input_without_pii
+PASS long_email_input
+PASS token_astral_inside_value
+PASS token_value_exact_utf16_max
+PASS address_to_end_of_line
+PASS address_long_tail_fully_redacted
+PASS address_astral_to_end_of_line
+PASS diacritic_after_guarded_value
+PASS tatweel_after_guarded_value
+PASS emoji_before_phone_offsets
+PASS token_followed_by_nbsp
+PASS id_followed_by_comma
+PASS id_followed_by_arabic_comma
+PASS national_id_arabic_label
+PASS national_id_short_arabic_label
+PASS national_id_arabic_label_nbsp
+PASS national_id_with_punctuation
+PASS national_id_overlaps_phone
+
+=== Shared PII Integration Summary ===
+Total: 56
+Passed: 56
+Failed: 0
+SHARED PII INTEGRATION PASS
+=== VERIFY CHANGES ===
+ ai/rasid_ai/logging_policy.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+ M ai/rasid_ai/logging_policy.py
+?? ai/rasid_ai/shared_pii.py
+?? ai/tests/test_shared_pii.py

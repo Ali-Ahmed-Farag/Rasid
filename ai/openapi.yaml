@@ -4,7 +4,9 @@ info:
   version: 1.0.0
   description: |
     Current single-language contract prepared under DS-T-001.
-    Backend review and contract freeze remain pending.
+    Backend 1 and Backend 2 approved the 1.0.0 baseline.
+    The current contract is frozen; subsequent changes require CHG.
+    This approval does not resolve X-12 or activate the bilingual draft.
     B1 decisions remain provisional pending X-12.
     Bilingual output belongs to a separate 1.1.0-draft.
     The ai/ repository path remains provisional pending TD-AI-02.

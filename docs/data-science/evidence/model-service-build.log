@@ -1,0 +1,980 @@
+=== REVIEW CURRENT CHANGES ===
+?? ai/rasid_ai/bge_m3_adapter.py
+?? ai/rasid_ai/onnx_graph_security.py
+?? ai/tests/test_bge_m3_adapter.py
+=== PREPARE MODEL RUNTIME DEPENDENCIES ===
+=== RESOLVE CLEAN DEPENDENCIES ===
+Unable to find image 'python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34' locally
+docker.io/library/python@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34: Pulling from library/python
+Digest: sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+Status: Downloaded newer image for python@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+Collecting annotated-doc==0.0.7 (from -r requirements-runtime.lock.txt (line 1))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting annotated-types==0.8.0 (from -r requirements-runtime.lock.txt (line 2))
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting anyio==4.16.0 (from -r requirements-runtime.lock.txt (line 3))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting attrs==26.1.0 (from -r requirements-runtime.lock.txt (line 4))
+  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting click==8.5.1 (from -r requirements-runtime.lock.txt (line 5))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting fastapi==0.168.1 (from -r requirements-runtime.lock.txt (line 6))
+  Downloading fastapi-0.168.1-py3-none-any.whl.metadata (27 kB)
+Collecting h11==0.16.0 (from -r requirements-runtime.lock.txt (line 7))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting idna==3.22 (from -r requirements-runtime.lock.txt (line 8))
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting jsonschema==4.26.0 (from -r requirements-runtime.lock.txt (line 9))
+  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting jsonschema-specifications==2025.9.1 (from -r requirements-runtime.lock.txt (line 10))
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+Collecting opentelemetry-api==1.46.1 (from -r requirements-runtime.lock.txt (line 11))
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+Collecting pillow==13.0.0 (from -r requirements-runtime.lock.txt (line 12))
+  Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pydantic==2.14.4 (from -r requirements-runtime.lock.txt (line 13))
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 38.6 MB/s eta 0:00:00
+Collecting pydantic_core==2.50.5 (from -r requirements-runtime.lock.txt (line 14))
+  Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting python-multipart==0.0.37 (from -r requirements-runtime.lock.txt (line 15))
+  Downloading python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)
+Collecting PyYAML==6.0.5 (from -r requirements-runtime.lock.txt (line 16))
+  Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting referencing==0.37.0 (from -r requirements-runtime.lock.txt (line 17))
+  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+Collecting rpds-py==2026.9.1 (from -r requirements-runtime.lock.txt (line 18))
+  Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+Collecting starlette==1.10.0 (from -r requirements-runtime.lock.txt (line 19))
+  Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements-runtime.lock.txt (line 20))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements-runtime.lock.txt (line 21))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting uvicorn==0.58.0 (from -r requirements-runtime.lock.txt (line 22))
+  Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting numpy==2.4.6 (from -r requirements-model-runtime.in (line 3))
+  Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting onnx==1.24.0 (from -r requirements-model-runtime.in (line 4))
+  Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+Collecting onnxruntime==1.32.0 (from -r requirements-model-runtime.in (line 5))
+  Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+Collecting tokenizers==0.22.2 (from -r requirements-model-runtime.in (line 6))
+  Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+Collecting huggingface-hub==1.33.0 (from -r requirements-model-runtime.in (line 7))
+  Downloading huggingface_hub-1.33.0-py3-none-any.whl.metadata (16 kB)
+Collecting protobuf>=6.31.1 (from onnx==1.24.0->-r requirements-model-runtime.in (line 4))
+  Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+Collecting ml_dtypes>=0.5.4 (from onnx==1.24.0->-r requirements-model-runtime.in (line 4))
+  Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+Collecting flatbuffers (from onnxruntime==1.32.0->-r requirements-model-runtime.in (line 5))
+  Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+Requirement already satisfied: packaging in /usr/local/lib/python3.11/site-packages (from onnxruntime==1.32.0->-r requirements-model-runtime.in (line 5)) (26.4)
+Collecting filelock>=3.10.0 (from huggingface-hub==1.33.0->-r requirements-model-runtime.in (line 7))
+  Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting fsspec>=2023.5.0 (from huggingface-hub==1.33.0->-r requirements-model-runtime.in (line 7))
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface-hub==1.33.0->-r requirements-model-runtime.in (line 7))
+  Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.33.0->-r requirements-model-runtime.in (line 7))
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting tqdm>=4.42.1 (from huggingface-hub==1.33.0->-r requirements-model-runtime.in (line 7))
+  Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.2/57.2 kB 133.9 MB/s eta 0:00:00
+Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.33.0->-r requirements-model-runtime.in (line 7))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.33.0->-r requirements-model-runtime.in (line 7))
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 190.7 MB/s eta 0:00:00
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 67.5/67.5 kB 155.1 MB/s eta 0:00:00
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 187.0 MB/s eta 0:00:00
+Downloading fastapi-0.168.1-py3-none-any.whl (164 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 164.3/164.3 kB 202.1 MB/s eta 0:00:00
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 70.7/70.7 kB 153.8 MB/s eta 0:00:00
+Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.6/90.6 kB 175.9 MB/s eta 0:00:00
+Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 65.4/65.4 kB 135.7 MB/s eta 0:00:00
+Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 207.0 MB/s eta 0:00:00
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 237.8 MB/s eta 0:00:00
+Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 215.2 MB/s eta 0:00:00
+Downloading python_multipart-0.0.37-py3-none-any.whl (33 kB)
+Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.8/828.8 kB 219.3 MB/s eta 0:00:00
+Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 375.4/375.4 kB 276.5 MB/s eta 0:00:00
+Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.6/80.6 kB 256.5 MB/s eta 0:00:00
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 160.6 MB/s eta 0:00:00
+Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.6/89.6 kB 252.4 MB/s eta 0:00:00
+Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 249.5 MB/s eta 0:00:00
+Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (4.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 49.1 MB/s eta 0:00:00
+Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl (27.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 274.8 MB/s eta 0:00:00
+Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 278.2 MB/s eta 0:00:00
+Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 251.8 MB/s eta 0:00:00
+Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 251.0/251.0 kB 269.0 MB/s eta 0:00:00
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 162.1 MB/s eta 0:00:00
+Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 275.0 MB/s eta 0:00:00
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 235.0 MB/s eta 0:00:00
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 215.7 MB/s eta 0:00:00
+Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (467 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 467.2/467.2 kB 301.4 MB/s eta 0:00:00
+Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 360.7/360.7 kB 242.2 MB/s eta 0:00:00
+Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.3/80.3 kB 182.7 MB/s eta 0:00:00
+Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 213.4 MB/s eta 0:00:00
+Installing collected packages: flatbuffers, typing_extensions, tqdm, rpds-py, PyYAML, python-multipart, protobuf, pillow, numpy, idna, hf-xet, h11, fsspec, filelock, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, referencing, pydantic_core, opentelemetry-api, onnxruntime, ml_dtypes, httpcore, anyio, starlette, pydantic, onnx, jsonschema-specifications, httpx, jsonschema, huggingface-hub, fastapi, tokenizers
+Successfully installed PyYAML-6.0.5 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.1 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.33.0 idna-3.22 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 ml_dtypes-0.7.0 numpy-2.4.6 onnx-1.24.0 onnxruntime-1.32.0 opentelemetry-api-1.46.1 pillow-13.0.0 protobuf-7.37.1 pydantic-2.14.4 pydantic_core-2.50.5 python-multipart-0.0.37 referencing-0.37.0 rpds-py-2026.9.1 starlette-1.10.0 tokenizers-0.22.2 tqdm-4.70.2 typing-inspection-0.4.5 typing_extensions-4.16.0 uvicorn-0.58.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+No broken requirements found.
+=== REVIEW RESOLVED LOCK ===
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.11.20
+click==8.5.1
+fastapi==0.168.1
+filelock==4.7.0
+flatbuffers==26.12.11
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore==1.0.9
+httpx==0.29.0
+huggingface_hub==1.33.0
+idna==3.22
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+ml_dtypes==0.7.0
+numpy==2.4.6
+onnx==1.24.0
+onnxruntime==1.32.0
+opentelemetry-api==1.46.1
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-multipart==0.0.37
+PyYAML==6.0.5
+referencing==0.37.0
+rpds-py==2026.9.1
+starlette==1.10.0
+tokenizers==0.22.2
+tqdm==4.70.2
+typing_extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.58.0
+=== CREATE COMBINED MODEL SERVICE IMAGE ===
+PASS: Combined Dockerfile created
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    HOME=/tmp \
+    HF_HOME=/models \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    TESSDATA_PREFIX=/models/ocr/tessdata \
+    OMP_THREAD_LIMIT=1 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    TOKENIZERS_PARALLELISM=false
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        tesseract-ocr=5.5.0-1+b1 \
+        tesseract-ocr-eng=1:4.1.0-2 \
+        tesseract-ocr-osd=1:4.1.0-2 \
+    && find /usr/share/tesseract-ocr \
+        -type f -name '*.traineddata' -delete \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-model-runtime.lock.txt ./
+
+RUN python -m pip install --no-cache-dir --only-binary=:all: \
+        -r requirements-model-runtime.lock.txt \
+    && python -m pip check
+
+COPY rasid_ai/ ./rasid_ai/
+COPY prompts/ ./prompts/
+COPY openapi.yaml ./
+COPY drafts/1.1.0-draft/openapi.yaml ./drafts/1.1.0-draft/
+
+USER 10001:10001
+
+EXPOSE 8000
+
+CMD ["python", "-B", "-m", "rasid_ai"]
+=== BUILD COMBINED IMAGE ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.model-service
+#1 transferring dockerfile: 1.18kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 174B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 16.49kB 0.0s done
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#5 DONE 0.0s
+
+#6 [2/9] WORKDIR /app
+#6 CACHED
+
+#7 [3/9] RUN apt-get update     && apt-get install -y --no-install-recommends         tesseract-ocr=5.5.0-1+b1         tesseract-ocr-eng=1:4.1.0-2         tesseract-ocr-osd=1:4.1.0-2     && find /usr/share/tesseract-ocr         -type f -name '*.traineddata' -delete     && rm -rf /var/lib/apt/lists/*
+#7 0.390 Hit:1 http://deb.debian.org/debian trixie InRelease
+#7 0.390 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#7 0.393 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#7 0.418 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+#7 0.507 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#7 0.507 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [322 kB]
+#7 1.715 Fetched 10.1 MB in 1s (7431 kB/s)
+#7 1.715 Reading package lists...
+#7 2.709 Reading package lists...
+#7 3.625 Building dependency tree...
+#7 3.902 Reading state information...
+#7 4.317 The following additional packages will be installed:
+#7 4.318   fontconfig fontconfig-config fonts-dejavu-core fonts-dejavu-mono
+#7 4.319   libarchive13t64 libatomic1 libbrotli1 libcairo2 libcom-err2 libcurl4t64
+#7 4.319   libdatrie1 libdeflate0 libexpat1 libfontconfig1 libfreetype6 libfribidi0
+#7 4.319   libgif7 libglib2.0-0t64 libgnutls30t64 libgomp1 libgraphite2-3
+#7 4.319   libgssapi-krb5-2 libharfbuzz0b libicu76 libidn2-0 libjbig0 libjpeg62-turbo
+#7 4.319   libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libleptonica6
+#7 4.319   liblerc4 libnghttp2-14 libnghttp3-9 libopenjp2-7 libp11-kit0 libpango-1.0-0
+#7 4.319   libpangocairo-1.0-0 libpangoft2-1.0-0 libpixman-1-0 libpng16-16t64
+#7 4.321   libpsl5t64 librtmp1 libsasl2-2 libsasl2-modules-db libsharpyuv0 libssh2-1t64
+#7 4.321   libtasn1-6 libtesseract5 libthai-data libthai0 libtiff6 libunistring5
+#7 4.321   libwebp7 libwebpmux3 libx11-6 libx11-data libxau6 libxcb-render0 libxcb-shm0
+#7 4.322   libxcb1 libxdmcp6 libxext6 libxml2 libxrender1
+#7 4.326 Suggested packages:
+#7 4.326   lrzip low-memory-monitor gnutls-bin krb5-doc krb5-user
+#7 4.326 Recommended packages:
+#7 4.326   libglib2.0-data shared-mime-info xdg-user-dirs krb5-locales libldap-common
+#7 4.326   publicsuffix libsasl2-modules
+#7 4.783 The following NEW packages will be installed:
+#7 4.784   fontconfig fontconfig-config fonts-dejavu-core fonts-dejavu-mono
+#7 4.784   libarchive13t64 libatomic1 libbrotli1 libcairo2 libcom-err2 libcurl4t64
+#7 4.784   libdatrie1 libdeflate0 libexpat1 libfontconfig1 libfreetype6 libfribidi0
+#7 4.784   libgif7 libglib2.0-0t64 libgnutls30t64 libgomp1 libgraphite2-3
+#7 4.785   libgssapi-krb5-2 libharfbuzz0b libicu76 libidn2-0 libjbig0 libjpeg62-turbo
+#7 4.785   libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libleptonica6
+#7 4.785   liblerc4 libnghttp2-14 libnghttp3-9 libopenjp2-7 libp11-kit0 libpango-1.0-0
+#7 4.785   libpangocairo-1.0-0 libpangoft2-1.0-0 libpixman-1-0 libpng16-16t64
+#7 4.786   libpsl5t64 librtmp1 libsasl2-2 libsasl2-modules-db libsharpyuv0 libssh2-1t64
+#7 4.786   libtasn1-6 libtesseract5 libthai-data libthai0 libtiff6 libunistring5
+#7 4.786   libwebp7 libwebpmux3 libx11-6 libx11-data libxau6 libxcb-render0 libxcb-shm0
+#7 4.787   libxcb1 libxdmcp6 libxext6 libxml2 libxrender1 tesseract-ocr
+#7 4.787   tesseract-ocr-eng tesseract-ocr-osd
+#7 4.841 0 upgraded, 70 newly installed, 0 to remove and 8 not upgraded.
+#7 4.841 Need to get 33.1 MB of archives.
+#7 4.841 After this operation, 105 MB of additional disk space will be used.
+#7 4.841 Get:1 http://deb.debian.org/debian trixie/main amd64 libexpat1 amd64 2.9.0-1~deb13u1 [126 kB]
+#7 4.844 Get:2 http://deb.debian.org/debian trixie/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
+#7 4.850 Get:3 http://deb.debian.org/debian trixie/main amd64 libpng16-16t64 amd64 1.6.48-1+deb13u6 [283 kB]
+#7 4.853 Get:4 http://deb.debian.org/debian trixie/main amd64 libfreetype6 amd64 2.13.3+dfsg-1+deb13u2 [452 kB]
+#7 4.857 Get:5 http://deb.debian.org/debian trixie/main amd64 fonts-dejavu-mono all 2.37-8 [489 kB]
+#7 4.861 Get:6 http://deb.debian.org/debian trixie/main amd64 fonts-dejavu-core all 2.37-8 [840 kB]
+#7 4.869 Get:7 http://deb.debian.org/debian trixie/main amd64 fontconfig-config amd64 2.15.0-2.3 [318 kB]
+#7 4.872 Get:8 http://deb.debian.org/debian trixie/main amd64 libfontconfig1 amd64 2.15.0-2.3 [392 kB]
+#7 4.875 Get:9 http://deb.debian.org/debian trixie/main amd64 fontconfig amd64 2.15.0-2.3 [463 kB]
+#7 4.879 Get:10 http://deb.debian.org/debian trixie/main amd64 libxml2 amd64 2.12.7+dfsg+really2.9.14-2.1+deb13u3 [700 kB]
+#7 4.884 Get:11 http://deb.debian.org/debian trixie/main amd64 libarchive13t64 amd64 3.7.4-4+deb13u1 [350 kB]
+#7 4.888 Get:12 http://deb.debian.org/debian trixie/main amd64 libatomic1 amd64 14.2.0-19 [9308 B]
+#7 4.889 Get:13 http://deb.debian.org/debian trixie/main amd64 libpixman-1-0 amd64 0.44.0-3 [248 kB]
+#7 4.891 Get:14 http://deb.debian.org/debian trixie/main amd64 libxau6 amd64 1:1.0.11-1 [20.4 kB]
+#7 4.893 Get:15 http://deb.debian.org/debian trixie/main amd64 libxdmcp6 amd64 1:1.1.5-1 [27.8 kB]
+#7 4.894 Get:16 http://deb.debian.org/debian trixie/main amd64 libxcb1 amd64 1.17.0-2+b1 [144 kB]
+#7 4.894 Get:17 http://deb.debian.org/debian trixie/main amd64 libx11-data all 2:1.8.12-1 [343 kB]
+#7 4.897 Get:18 http://deb.debian.org/debian trixie/main amd64 libx11-6 amd64 2:1.8.12-1 [815 kB]
+#7 4.902 Get:19 http://deb.debian.org/debian trixie/main amd64 libxcb-render0 amd64 1.17.0-2+b1 [115 kB]
+#7 4.904 Get:20 http://deb.debian.org/debian trixie/main amd64 libxcb-shm0 amd64 1.17.0-2+b1 [105 kB]
+#7 4.905 Get:21 http://deb.debian.org/debian trixie/main amd64 libxext6 amd64 2:1.3.4-1+b3 [50.4 kB]
+#7 4.907 Get:22 http://deb.debian.org/debian trixie/main amd64 libxrender1 amd64 1:0.9.12-1 [27.9 kB]
+#7 4.908 Get:23 http://deb.debian.org/debian trixie/main amd64 libcairo2 amd64 1.18.4-1+b1 [538 kB]
+#7 4.911 Get:24 http://deb.debian.org/debian trixie/main amd64 libcom-err2 amd64 1.47.2-3+b12 [25.0 kB]
+#7 4.912 Get:25 http://deb.debian.org/debian-security trixie-security/main amd64 libkrb5support0 amd64 1.21.3-5+deb13u2 [34.0 kB]
+#7 4.913 Get:26 http://deb.debian.org/debian-security trixie-security/main amd64 libk5crypto3 amd64 1.21.3-5+deb13u2 [82.0 kB]
+#7 4.914 Get:27 http://deb.debian.org/debian trixie/main amd64 libkeyutils1 amd64 1.6.3-6 [9456 B]
+#7 4.914 Get:28 http://deb.debian.org/debian-security trixie-security/main amd64 libkrb5-3 amd64 1.21.3-5+deb13u2 [328 kB]
+#7 4.917 Get:29 http://deb.debian.org/debian-security trixie-security/main amd64 libgssapi-krb5-2 amd64 1.21.3-5+deb13u2 [139 kB]
+#7 4.919 Get:30 http://deb.debian.org/debian trixie/main amd64 libunistring5 amd64 1.3-2 [477 kB]
+#7 4.923 Get:31 http://deb.debian.org/debian trixie/main amd64 libidn2-0 amd64 2.3.8-2 [109 kB]
+#7 4.924 Get:32 http://deb.debian.org/debian trixie/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9 [19.8 kB]
+#7 4.925 Get:33 http://deb.debian.org/debian trixie/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9 [57.5 kB]
+#7 4.926 Get:34 http://deb.debian.org/debian trixie/main amd64 libldap2 amd64 2.6.10+dfsg-1 [194 kB]
+#7 4.928 Get:35 http://deb.debian.org/debian trixie/main amd64 libnghttp2-14 amd64 1.64.0-1.1+deb13u2 [75.4 kB]
+#7 4.929 Get:36 http://deb.debian.org/debian trixie/main amd64 libnghttp3-9 amd64 1.8.0-1 [67.7 kB]
+#7 4.930 Get:37 http://deb.debian.org/debian trixie/main amd64 libpsl5t64 amd64 0.21.2-1.1+b1 [57.2 kB]
+#7 4.931 Get:38 http://deb.debian.org/debian trixie/main amd64 libp11-kit0 amd64 0.25.5-3 [425 kB]
+#7 4.935 Get:39 http://deb.debian.org/debian trixie/main amd64 libtasn1-6 amd64 4.20.0-2+deb13u1 [50.1 kB]
+#7 4.936 Get:40 http://deb.debian.org/debian trixie/main amd64 libgnutls30t64 amd64 3.8.9-3+deb13u4 [1469 kB]
+#7 4.947 Get:41 http://deb.debian.org/debian trixie/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b5 [58.8 kB]
+#7 4.948 Get:42 http://deb.debian.org/debian trixie/main amd64 libssh2-1t64 amd64 1.11.1-1+deb13u2 [245 kB]
+#7 4.951 Get:43 http://deb.debian.org/debian trixie/main amd64 libcurl4t64 amd64 8.14.1-2+deb13u7 [392 kB]
+#7 4.955 Get:44 http://deb.debian.org/debian trixie/main amd64 libdatrie1 amd64 0.2.13-3+b1 [38.1 kB]
+#7 4.956 Get:45 http://deb.debian.org/debian trixie/main amd64 libdeflate0 amd64 1.23-2 [47.3 kB]
+#7 4.957 Get:46 http://deb.debian.org/debian trixie/main amd64 libfribidi0 amd64 1.0.16-1 [26.5 kB]
+#7 4.958 Get:47 http://deb.debian.org/debian trixie/main amd64 libgif7 amd64 5.2.2-1+deb13u1 [44.1 kB]
+#7 4.958 Get:48 http://deb.debian.org/debian trixie/main amd64 libglib2.0-0t64 amd64 2.84.4-3~deb13u5 [1521 kB]
+#7 4.968 Get:49 http://deb.debian.org/debian trixie/main amd64 libgomp1 amd64 14.2.0-19 [137 kB]
+#7 4.970 Get:50 http://deb.debian.org/debian trixie/main amd64 libgraphite2-3 amd64 1.3.14-2+deb13u1 [75.2 kB]
+#7 4.971 Get:51 http://deb.debian.org/debian trixie/main amd64 libharfbuzz0b amd64 10.2.0-1+deb13u1 [479 kB]
+#7 4.975 Get:52 http://deb.debian.org/debian trixie/main amd64 libicu76 amd64 76.1-4 [9722 kB]
+#7 5.035 Get:53 http://deb.debian.org/debian trixie/main amd64 libjbig0 amd64 2.1-6.1+b2 [32.1 kB]
+#7 5.039 Get:54 http://deb.debian.org/debian trixie/main amd64 libjpeg62-turbo amd64 1:2.1.5-4 [168 kB]
+#7 5.039 Get:55 http://deb.debian.org/debian trixie/main amd64 libopenjp2-7 amd64 2.5.3-2.1~deb13u2 [205 kB]
+#7 5.041 Get:56 http://deb.debian.org/debian trixie/main amd64 liblerc4 amd64 4.0.0+ds-5 [183 kB]
+#7 5.042 Get:57 http://deb.debian.org/debian trixie/main amd64 libsharpyuv0 amd64 1.5.0-0.1 [116 kB]
+#7 5.044 Get:58 http://deb.debian.org/debian trixie/main amd64 libwebp7 amd64 1.5.0-0.1 [318 kB]
+#7 5.046 Get:59 http://deb.debian.org/debian trixie/main amd64 libtiff6 amd64 4.7.0-3+deb13u3 [345 kB]
+#7 5.050 Get:60 http://deb.debian.org/debian trixie/main amd64 libwebpmux3 amd64 1.5.0-0.1 [126 kB]
+#7 5.051 Get:61 http://deb.debian.org/debian trixie/main amd64 libleptonica6 amd64 1.84.1-4 [1066 kB]
+#7 5.059 Get:62 http://deb.debian.org/debian trixie/main amd64 libthai-data all 0.1.29-2 [168 kB]
+#7 5.061 Get:63 http://deb.debian.org/debian trixie/main amd64 libthai0 amd64 0.1.29-2+b1 [49.4 kB]
+#7 5.061 Get:64 http://deb.debian.org/debian trixie/main amd64 libpango-1.0-0 amd64 1.56.3-1 [226 kB]
+#7 5.063 Get:65 http://deb.debian.org/debian trixie/main amd64 libpangoft2-1.0-0 amd64 1.56.3-1 [55.6 kB]
+#7 5.064 Get:66 http://deb.debian.org/debian trixie/main amd64 libpangocairo-1.0-0 amd64 1.56.3-1 [35.7 kB]
+#7 5.065 Get:67 http://deb.debian.org/debian trixie/main amd64 libtesseract5 amd64 5.5.0-1+b1 [1417 kB]
+#7 5.074 Get:68 http://deb.debian.org/debian trixie/main amd64 tesseract-ocr-eng all 1:4.1.0-2 [1594 kB]
+#7 5.085 Get:69 http://deb.debian.org/debian trixie/main amd64 tesseract-ocr-osd all 1:4.1.0-2 [2992 kB]
+#7 5.105 Get:70 http://deb.debian.org/debian trixie/main amd64 tesseract-ocr amd64 5.5.0-1+b1 [439 kB]
+#7 5.340 debconf: unable to initialize frontend: Dialog
+#7 5.340 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#7 5.340 debconf: falling back to frontend: Readline
+#7 5.340 debconf: unable to initialize frontend: Readline
+#7 5.340 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 70.)
+#7 5.340 debconf: falling back to frontend: Teletype
+#7 5.350 debconf: unable to initialize frontend: Teletype
+#7 5.350 debconf: (This frontend requires a controlling tty.)
+#7 5.350 debconf: falling back to frontend: Noninteractive
+#7 8.022 Preconfiguring packages ...
+#7 8.113 Fetched 33.1 MB in 0s (113 MB/s)
+#7 8.150 Selecting previously unselected package libexpat1:amd64.
+#7 8.150 (Reading database ...
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#7 8.164 Preparing to unpack .../00-libexpat1_2.9.0-1~deb13u1_amd64.deb ...
+#7 8.172 Unpacking libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#7 8.220 Selecting previously unselected package libbrotli1:amd64.
+#7 8.221 Preparing to unpack .../01-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
+#7 8.226 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#7 8.285 Selecting previously unselected package libpng16-16t64:amd64.
+#7 8.287 Preparing to unpack .../02-libpng16-16t64_1.6.48-1+deb13u6_amd64.deb ...
+#7 8.292 Unpacking libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+#7 8.341 Selecting previously unselected package libfreetype6:amd64.
+#7 8.343 Preparing to unpack .../03-libfreetype6_2.13.3+dfsg-1+deb13u2_amd64.deb ...
+#7 8.347 Unpacking libfreetype6:amd64 (2.13.3+dfsg-1+deb13u2) ...
+#7 8.405 Selecting previously unselected package fonts-dejavu-mono.
+#7 8.408 Preparing to unpack .../04-fonts-dejavu-mono_2.37-8_all.deb ...
+#7 8.412 Unpacking fonts-dejavu-mono (2.37-8) ...
+#7 8.485 Selecting previously unselected package fonts-dejavu-core.
+#7 8.486 Preparing to unpack .../05-fonts-dejavu-core_2.37-8_all.deb ...
+#7 8.514 Unpacking fonts-dejavu-core (2.37-8) ...
+#7 8.610 Selecting previously unselected package fontconfig-config.
+#7 8.612 Preparing to unpack .../06-fontconfig-config_2.15.0-2.3_amd64.deb ...
+#7 8.615 Unpacking fontconfig-config (2.15.0-2.3) ...
+#7 8.668 Selecting previously unselected package libfontconfig1:amd64.
+#7 8.669 Preparing to unpack .../07-libfontconfig1_2.15.0-2.3_amd64.deb ...
+#7 8.673 Unpacking libfontconfig1:amd64 (2.15.0-2.3) ...
+#7 8.724 Selecting previously unselected package fontconfig.
+#7 8.726 Preparing to unpack .../08-fontconfig_2.15.0-2.3_amd64.deb ...
+#7 8.731 Unpacking fontconfig (2.15.0-2.3) ...
+#7 8.790 Selecting previously unselected package libxml2:amd64.
+#7 8.790 Preparing to unpack .../09-libxml2_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb ...
+#7 8.794 Unpacking libxml2:amd64 (2.12.7+dfsg+really2.9.14-2.1+deb13u3) ...
+#7 8.874 Selecting previously unselected package libarchive13t64:amd64.
+#7 8.874 Preparing to unpack .../10-libarchive13t64_3.7.4-4+deb13u1_amd64.deb ...
+#7 8.878 Unpacking libarchive13t64:amd64 (3.7.4-4+deb13u1) ...
+#7 8.936 Selecting previously unselected package libatomic1:amd64.
+#7 8.938 Preparing to unpack .../11-libatomic1_14.2.0-19_amd64.deb ...
+#7 8.942 Unpacking libatomic1:amd64 (14.2.0-19) ...
+#7 8.983 Selecting previously unselected package libpixman-1-0:amd64.
+#7 8.984 Preparing to unpack .../12-libpixman-1-0_0.44.0-3_amd64.deb ...
+#7 8.989 Unpacking libpixman-1-0:amd64 (0.44.0-3) ...
+#7 9.043 Selecting previously unselected package libxau6:amd64.
+#7 9.043 Preparing to unpack .../13-libxau6_1%3a1.0.11-1_amd64.deb ...
+#7 9.047 Unpacking libxau6:amd64 (1:1.0.11-1) ...
+#7 9.085 Selecting previously unselected package libxdmcp6:amd64.
+#7 9.087 Preparing to unpack .../14-libxdmcp6_1%3a1.1.5-1_amd64.deb ...
+#7 9.091 Unpacking libxdmcp6:amd64 (1:1.1.5-1) ...
+#7 9.127 Selecting previously unselected package libxcb1:amd64.
+#7 9.130 Preparing to unpack .../15-libxcb1_1.17.0-2+b1_amd64.deb ...
+#7 9.134 Unpacking libxcb1:amd64 (1.17.0-2+b1) ...
+#7 9.169 Selecting previously unselected package libx11-data.
+#7 9.170 Preparing to unpack .../16-libx11-data_2%3a1.8.12-1_all.deb ...
+#7 9.174 Unpacking libx11-data (2:1.8.12-1) ...
+#7 9.250 Selecting previously unselected package libx11-6:amd64.
+#7 9.252 Preparing to unpack .../17-libx11-6_2%3a1.8.12-1_amd64.deb ...
+#7 9.255 Unpacking libx11-6:amd64 (2:1.8.12-1) ...
+#7 9.332 Selecting previously unselected package libxcb-render0:amd64.
+#7 9.332 Preparing to unpack .../18-libxcb-render0_1.17.0-2+b1_amd64.deb ...
+#7 9.335 Unpacking libxcb-render0:amd64 (1.17.0-2+b1) ...
+#7 9.379 Selecting previously unselected package libxcb-shm0:amd64.
+#7 9.379 Preparing to unpack .../19-libxcb-shm0_1.17.0-2+b1_amd64.deb ...
+#7 9.384 Unpacking libxcb-shm0:amd64 (1.17.0-2+b1) ...
+#7 9.425 Selecting previously unselected package libxext6:amd64.
+#7 9.427 Preparing to unpack .../20-libxext6_2%3a1.3.4-1+b3_amd64.deb ...
+#7 9.433 Unpacking libxext6:amd64 (2:1.3.4-1+b3) ...
+#7 9.471 Selecting previously unselected package libxrender1:amd64.
+#7 9.473 Preparing to unpack .../21-libxrender1_1%3a0.9.12-1_amd64.deb ...
+#7 9.476 Unpacking libxrender1:amd64 (1:0.9.12-1) ...
+#7 9.521 Selecting previously unselected package libcairo2:amd64.
+#7 9.524 Preparing to unpack .../22-libcairo2_1.18.4-1+b1_amd64.deb ...
+#7 9.529 Unpacking libcairo2:amd64 (1.18.4-1+b1) ...
+#7 9.600 Selecting previously unselected package libcom-err2:amd64.
+#7 9.602 Preparing to unpack .../23-libcom-err2_1.47.2-3+b12_amd64.deb ...
+#7 9.606 Unpacking libcom-err2:amd64 (1.47.2-3+b12) ...
+#7 9.647 Selecting previously unselected package libkrb5support0:amd64.
+#7 9.648 Preparing to unpack .../24-libkrb5support0_1.21.3-5+deb13u2_amd64.deb ...
+#7 9.651 Unpacking libkrb5support0:amd64 (1.21.3-5+deb13u2) ...
+#7 9.694 Selecting previously unselected package libk5crypto3:amd64.
+#7 9.696 Preparing to unpack .../25-libk5crypto3_1.21.3-5+deb13u2_amd64.deb ...
+#7 9.700 Unpacking libk5crypto3:amd64 (1.21.3-5+deb13u2) ...
+#7 9.753 Selecting previously unselected package libkeyutils1:amd64.
+#7 9.755 Preparing to unpack .../26-libkeyutils1_1.6.3-6_amd64.deb ...
+#7 9.759 Unpacking libkeyutils1:amd64 (1.6.3-6) ...
+#7 9.802 Selecting previously unselected package libkrb5-3:amd64.
+#7 9.803 Preparing to unpack .../27-libkrb5-3_1.21.3-5+deb13u2_amd64.deb ...
+#7 9.808 Unpacking libkrb5-3:amd64 (1.21.3-5+deb13u2) ...
+#7 9.871 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#7 9.874 Preparing to unpack .../28-libgssapi-krb5-2_1.21.3-5+deb13u2_amd64.deb ...
+#7 9.878 Unpacking libgssapi-krb5-2:amd64 (1.21.3-5+deb13u2) ...
+#7 9.924 Selecting previously unselected package libunistring5:amd64.
+#7 9.926 Preparing to unpack .../29-libunistring5_1.3-2_amd64.deb ...
+#7 9.930 Unpacking libunistring5:amd64 (1.3-2) ...
+#7 10.00 Selecting previously unselected package libidn2-0:amd64.
+#7 10.01 Preparing to unpack .../30-libidn2-0_2.3.8-2_amd64.deb ...
+#7 10.01 Unpacking libidn2-0:amd64 (2.3.8-2) ...
+#7 10.05 Selecting previously unselected package libsasl2-modules-db:amd64.
+#7 10.05 Preparing to unpack .../31-libsasl2-modules-db_2.1.28+dfsg1-9_amd64.deb ...
+#7 10.06 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#7 10.09 Selecting previously unselected package libsasl2-2:amd64.
+#7 10.10 Preparing to unpack .../32-libsasl2-2_2.1.28+dfsg1-9_amd64.deb ...
+#7 10.10 Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#7 10.14 Selecting previously unselected package libldap2:amd64.
+#7 10.14 Preparing to unpack .../33-libldap2_2.6.10+dfsg-1_amd64.deb ...
+#7 10.15 Unpacking libldap2:amd64 (2.6.10+dfsg-1) ...
+#7 10.20 Selecting previously unselected package libnghttp2-14:amd64.
+#7 10.20 Preparing to unpack .../34-libnghttp2-14_1.64.0-1.1+deb13u2_amd64.deb ...
+#7 10.20 Unpacking libnghttp2-14:amd64 (1.64.0-1.1+deb13u2) ...
+#7 10.25 Selecting previously unselected package libnghttp3-9:amd64.
+#7 10.25 Preparing to unpack .../35-libnghttp3-9_1.8.0-1_amd64.deb ...
+#7 10.26 Unpacking libnghttp3-9:amd64 (1.8.0-1) ...
+#7 10.30 Selecting previously unselected package libpsl5t64:amd64.
+#7 10.30 Preparing to unpack .../36-libpsl5t64_0.21.2-1.1+b1_amd64.deb ...
+#7 10.31 Unpacking libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#7 10.35 Selecting previously unselected package libp11-kit0:amd64.
+#7 10.35 Preparing to unpack .../37-libp11-kit0_0.25.5-3_amd64.deb ...
+#7 10.35 Unpacking libp11-kit0:amd64 (0.25.5-3) ...
+#7 10.42 Selecting previously unselected package libtasn1-6:amd64.
+#7 10.42 Preparing to unpack .../38-libtasn1-6_4.20.0-2+deb13u1_amd64.deb ...
+#7 10.42 Unpacking libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#7 10.47 Selecting previously unselected package libgnutls30t64:amd64.
+#7 10.47 Preparing to unpack .../39-libgnutls30t64_3.8.9-3+deb13u4_amd64.deb ...
+#7 10.47 Unpacking libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#7 10.58 Selecting previously unselected package librtmp1:amd64.
+#7 10.58 Preparing to unpack .../40-librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb ...
+#7 10.58 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#7 10.63 Selecting previously unselected package libssh2-1t64:amd64.
+#7 10.63 Preparing to unpack .../41-libssh2-1t64_1.11.1-1+deb13u2_amd64.deb ...
+#7 10.63 Unpacking libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#7 10.68 Selecting previously unselected package libcurl4t64:amd64.
+#7 10.68 Preparing to unpack .../42-libcurl4t64_8.14.1-2+deb13u7_amd64.deb ...
+#7 10.68 Unpacking libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#7 10.75 Selecting previously unselected package libdatrie1:amd64.
+#7 10.75 Preparing to unpack .../43-libdatrie1_0.2.13-3+b1_amd64.deb ...
+#7 10.76 Unpacking libdatrie1:amd64 (0.2.13-3+b1) ...
+#7 10.80 Selecting previously unselected package libdeflate0:amd64.
+#7 10.80 Preparing to unpack .../44-libdeflate0_1.23-2_amd64.deb ...
+#7 10.80 Unpacking libdeflate0:amd64 (1.23-2) ...
+#7 10.84 Selecting previously unselected package libfribidi0:amd64.
+#7 10.84 Preparing to unpack .../45-libfribidi0_1.0.16-1_amd64.deb ...
+#7 10.84 Unpacking libfribidi0:amd64 (1.0.16-1) ...
+#7 10.88 Selecting previously unselected package libgif7:amd64.
+#7 10.89 Preparing to unpack .../46-libgif7_5.2.2-1+deb13u1_amd64.deb ...
+#7 10.89 Unpacking libgif7:amd64 (5.2.2-1+deb13u1) ...
+#7 10.94 Selecting previously unselected package libglib2.0-0t64:amd64.
+#7 10.94 Preparing to unpack .../47-libglib2.0-0t64_2.84.4-3~deb13u5_amd64.deb ...
+#7 10.96 Unpacking libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+#7 11.08 Selecting previously unselected package libgomp1:amd64.
+#7 11.09 Preparing to unpack .../48-libgomp1_14.2.0-19_amd64.deb ...
+#7 11.09 Unpacking libgomp1:amd64 (14.2.0-19) ...
+#7 11.13 Selecting previously unselected package libgraphite2-3:amd64.
+#7 11.14 Preparing to unpack .../49-libgraphite2-3_1.3.14-2+deb13u1_amd64.deb ...
+#7 11.14 Unpacking libgraphite2-3:amd64 (1.3.14-2+deb13u1) ...
+#7 11.18 Selecting previously unselected package libharfbuzz0b:amd64.
+#7 11.18 Preparing to unpack .../50-libharfbuzz0b_10.2.0-1+deb13u1_amd64.deb ...
+#7 11.19 Unpacking libharfbuzz0b:amd64 (10.2.0-1+deb13u1) ...
+#7 11.26 Selecting previously unselected package libicu76:amd64.
+#7 11.26 Preparing to unpack .../51-libicu76_76.1-4_amd64.deb ...
+#7 11.26 Unpacking libicu76:amd64 (76.1-4) ...
+#7 11.94 Selecting previously unselected package libjbig0:amd64.
+#7 11.94 Preparing to unpack .../52-libjbig0_2.1-6.1+b2_amd64.deb ...
+#7 11.95 Unpacking libjbig0:amd64 (2.1-6.1+b2) ...
+#7 11.99 Selecting previously unselected package libjpeg62-turbo:amd64.
+#7 12.00 Preparing to unpack .../53-libjpeg62-turbo_1%3a2.1.5-4_amd64.deb ...
+#7 12.00 Unpacking libjpeg62-turbo:amd64 (1:2.1.5-4) ...
+#7 12.05 Selecting previously unselected package libopenjp2-7:amd64.
+#7 12.05 Preparing to unpack .../54-libopenjp2-7_2.5.3-2.1~deb13u2_amd64.deb ...
+#7 12.05 Unpacking libopenjp2-7:amd64 (2.5.3-2.1~deb13u2) ...
+#7 12.10 Selecting previously unselected package liblerc4:amd64.
+#7 12.10 Preparing to unpack .../55-liblerc4_4.0.0+ds-5_amd64.deb ...
+#7 12.11 Unpacking liblerc4:amd64 (4.0.0+ds-5) ...
+#7 12.16 Selecting previously unselected package libsharpyuv0:amd64.
+#7 12.16 Preparing to unpack .../56-libsharpyuv0_1.5.0-0.1_amd64.deb ...
+#7 12.16 Unpacking libsharpyuv0:amd64 (1.5.0-0.1) ...
+#7 12.21 Selecting previously unselected package libwebp7:amd64.
+#7 12.21 Preparing to unpack .../57-libwebp7_1.5.0-0.1_amd64.deb ...
+#7 12.21 Unpacking libwebp7:amd64 (1.5.0-0.1) ...
+#7 12.27 Selecting previously unselected package libtiff6:amd64.
+#7 12.27 Preparing to unpack .../58-libtiff6_4.7.0-3+deb13u3_amd64.deb ...
+#7 12.27 Unpacking libtiff6:amd64 (4.7.0-3+deb13u3) ...
+#7 12.32 Selecting previously unselected package libwebpmux3:amd64.
+#7 12.33 Preparing to unpack .../59-libwebpmux3_1.5.0-0.1_amd64.deb ...
+#7 12.33 Unpacking libwebpmux3:amd64 (1.5.0-0.1) ...
+#7 12.37 Selecting previously unselected package libleptonica6:amd64.
+#7 12.37 Preparing to unpack .../60-libleptonica6_1.84.1-4_amd64.deb ...
+#7 12.38 Unpacking libleptonica6:amd64 (1.84.1-4) ...
+#7 12.48 Selecting previously unselected package libthai-data.
+#7 12.48 Preparing to unpack .../61-libthai-data_0.1.29-2_all.deb ...
+#7 12.48 Unpacking libthai-data (0.1.29-2) ...
+#7 12.53 Selecting previously unselected package libthai0:amd64.
+#7 12.53 Preparing to unpack .../62-libthai0_0.1.29-2+b1_amd64.deb ...
+#7 12.54 Unpacking libthai0:amd64 (0.1.29-2+b1) ...
+#7 12.58 Selecting previously unselected package libpango-1.0-0:amd64.
+#7 12.58 Preparing to unpack .../63-libpango-1.0-0_1.56.3-1_amd64.deb ...
+#7 12.58 Unpacking libpango-1.0-0:amd64 (1.56.3-1) ...
+#7 12.64 Selecting previously unselected package libpangoft2-1.0-0:amd64.
+#7 12.64 Preparing to unpack .../64-libpangoft2-1.0-0_1.56.3-1_amd64.deb ...
+#7 12.64 Unpacking libpangoft2-1.0-0:amd64 (1.56.3-1) ...
+#7 12.68 Selecting previously unselected package libpangocairo-1.0-0:amd64.
+#7 12.68 Preparing to unpack .../65-libpangocairo-1.0-0_1.56.3-1_amd64.deb ...
+#7 12.69 Unpacking libpangocairo-1.0-0:amd64 (1.56.3-1) ...
+#7 12.72 Selecting previously unselected package libtesseract5:amd64.
+#7 12.72 Preparing to unpack .../66-libtesseract5_5.5.0-1+b1_amd64.deb ...
+#7 12.73 Unpacking libtesseract5:amd64 (5.5.0-1+b1) ...
+#7 12.86 Selecting previously unselected package tesseract-ocr-eng.
+#7 12.86 Preparing to unpack .../67-tesseract-ocr-eng_1%3a4.1.0-2_all.deb ...
+#7 12.86 Unpacking tesseract-ocr-eng (1:4.1.0-2) ...
+#7 12.99 Selecting previously unselected package tesseract-ocr-osd.
+#7 13.00 Preparing to unpack .../68-tesseract-ocr-osd_1%3a4.1.0-2_all.deb ...
+#7 13.00 Unpacking tesseract-ocr-osd (1:4.1.0-2) ...
+#7 13.25 Selecting previously unselected package tesseract-ocr.
+#7 13.25 Preparing to unpack .../69-tesseract-ocr_5.5.0-1+b1_amd64.deb ...
+#7 13.26 Unpacking tesseract-ocr (5.5.0-1+b1) ...
+#7 13.34 Setting up libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#7 13.35 Setting up libgraphite2-3:amd64 (1.3.14-2+deb13u1) ...
+#7 13.36 Setting up libpixman-1-0:amd64 (0.44.0-3) ...
+#7 13.38 Setting up libsharpyuv0:amd64 (1.5.0-0.1) ...
+#7 13.39 Setting up libxau6:amd64 (1:1.0.11-1) ...
+#7 13.40 Setting up libxdmcp6:amd64 (1:1.1.5-1) ...
+#7 13.41 Setting up libkeyutils1:amd64 (1.6.3-6) ...
+#7 13.42 Setting up libxcb1:amd64 (1.17.0-2+b1) ...
+#7 13.43 Setting up liblerc4:amd64 (4.0.0+ds-5) ...
+#7 13.44 Setting up libdatrie1:amd64 (0.2.13-3+b1) ...
+#7 13.45 Setting up libxcb-render0:amd64 (1.17.0-2+b1) ...
+#7 13.46 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#7 13.47 Setting up libnghttp2-14:amd64 (1.64.0-1.1+deb13u2) ...
+#7 13.48 Setting up libdeflate0:amd64 (1.23-2) ...
+#7 13.50 Setting up tesseract-ocr-eng (1:4.1.0-2) ...
+#7 13.51 Setting up libxcb-shm0:amd64 (1.17.0-2+b1) ...
+#7 13.52 Setting up libcom-err2:amd64 (1.47.2-3+b12) ...
+#7 13.53 Setting up libgomp1:amd64 (14.2.0-19) ...
+#7 13.54 Setting up libjbig0:amd64 (2.1-6.1+b2) ...
+#7 13.55 Setting up libkrb5support0:amd64 (1.21.3-5+deb13u2) ...
+#7 13.56 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#7 13.57 Setting up libjpeg62-turbo:amd64 (1:2.1.5-4) ...
+#7 13.58 Setting up libx11-data (2:1.8.12-1) ...
+#7 13.59 Setting up libfribidi0:amd64 (1.0.16-1) ...
+#7 13.60 Setting up libp11-kit0:amd64 (0.25.5-3) ...
+#7 13.62 Setting up libunistring5:amd64 (1.3-2) ...
+#7 13.63 Setting up fonts-dejavu-mono (2.37-8) ...
+#7 13.65 Setting up libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+#7 13.66 Setting up libatomic1:amd64 (14.2.0-19) ...
+#7 13.67 Setting up fonts-dejavu-core (2.37-8) ...
+#7 13.73 Setting up libk5crypto3:amd64 (1.21.3-5+deb13u2) ...
+#7 13.74 Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#7 13.75 Setting up libnghttp3-9:amd64 (1.8.0-1) ...
+#7 13.77 Setting up libwebp7:amd64 (1.5.0-0.1) ...
+#7 13.78 Setting up libgif7:amd64 (5.2.2-1+deb13u1) ...
+#7 13.79 Setting up libtiff6:amd64 (4.7.0-3+deb13u3) ...
+#7 13.80 Setting up libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#7 13.81 Setting up libopenjp2-7:amd64 (2.5.3-2.1~deb13u2) ...
+#7 13.82 Setting up libx11-6:amd64 (2:1.8.12-1) ...
+#7 13.83 Setting up libthai-data (0.1.29-2) ...
+#7 13.84 Setting up libkrb5-3:amd64 (1.21.3-5+deb13u2) ...
+#7 13.85 Setting up libicu76:amd64 (76.1-4) ...
+#7 13.87 Setting up tesseract-ocr-osd (1:4.1.0-2) ...
+#7 13.88 Setting up libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#7 13.90 Setting up libwebpmux3:amd64 (1.5.0-0.1) ...
+#7 13.91 Setting up libxml2:amd64 (2.12.7+dfsg+really2.9.14-2.1+deb13u3) ...
+#7 13.92 Setting up libldap2:amd64 (2.6.10+dfsg-1) ...
+#7 13.93 Setting up libxrender1:amd64 (1:0.9.12-1) ...
+#7 13.94 Setting up fontconfig-config (2.15.0-2.3) ...
+#7 14.05 debconf: unable to initialize frontend: Dialog
+#7 14.05 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#7 14.05 debconf: falling back to frontend: Readline
+#7 14.05 debconf: unable to initialize frontend: Readline
+#7 14.05 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#7 14.05 debconf: falling back to frontend: Teletype
+#7 14.06 debconf: unable to initialize frontend: Teletype
+#7 14.06 debconf: (This frontend requires a controlling tty.)
+#7 14.06 debconf: falling back to frontend: Noninteractive
+#7 14.12 Setting up libxext6:amd64 (2:1.3.4-1+b3) ...
+#7 14.13 Setting up libleptonica6:amd64 (1.84.1-4) ...
+#7 14.14 Setting up libidn2-0:amd64 (2.3.8-2) ...
+#7 14.15 Setting up libthai0:amd64 (0.1.29-2+b1) ...
+#7 14.16 Setting up libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+#7 14.18 No schema files found: doing nothing.
+#7 14.19 Setting up libfreetype6:amd64 (2.13.3+dfsg-1+deb13u2) ...
+#7 14.20 Setting up libgssapi-krb5-2:amd64 (1.21.3-5+deb13u2) ...
+#7 14.21 Setting up libharfbuzz0b:amd64 (10.2.0-1+deb13u1) ...
+#7 14.22 Setting up libfontconfig1:amd64 (2.15.0-2.3) ...
+#7 14.24 Setting up libarchive13t64:amd64 (3.7.4-4+deb13u1) ...
+#7 14.25 Setting up libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#7 14.26 Setting up fontconfig (2.15.0-2.3) ...
+#7 14.27 Regenerating fonts cache... done.
+#7 16.30 Setting up libpango-1.0-0:amd64 (1.56.3-1) ...
+#7 16.31 Setting up libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#7 16.32 Setting up libcairo2:amd64 (1.18.4-1+b1) ...
+#7 16.34 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#7 16.35 Setting up libpangoft2-1.0-0:amd64 (1.56.3-1) ...
+#7 16.36 Setting up libpangocairo-1.0-0:amd64 (1.56.3-1) ...
+#7 16.37 Setting up libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#7 16.38 Setting up libtesseract5:amd64 (5.5.0-1+b1) ...
+#7 16.39 Setting up tesseract-ocr (5.5.0-1+b1) ...
+#7 16.41 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+#7 DONE 16.9s
+
+#8 [4/9] COPY requirements-model-runtime.lock.txt ./
+#8 DONE 0.1s
+
+#9 [5/9] RUN python -m pip install --no-cache-dir --only-binary=:all:         -r requirements-model-runtime.lock.txt     && python -m pip check
+#9 2.329 Collecting annotated-doc==0.0.7 (from -r requirements-model-runtime.lock.txt (line 1))
+#9 2.363   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 2.381 Collecting annotated-types==0.8.0 (from -r requirements-model-runtime.lock.txt (line 2))
+#9 2.387   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 2.422 Collecting anyio==4.16.0 (from -r requirements-model-runtime.lock.txt (line 3))
+#9 2.429   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 2.453 Collecting attrs==26.1.0 (from -r requirements-model-runtime.lock.txt (line 4))
+#9 2.460   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#9 2.491 Collecting certifi==2026.11.20 (from -r requirements-model-runtime.lock.txt (line 5))
+#9 2.496   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#9 2.526 Collecting click==8.5.1 (from -r requirements-model-runtime.lock.txt (line 6))
+#9 2.533   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 2.636 Collecting fastapi==0.168.1 (from -r requirements-model-runtime.lock.txt (line 7))
+#9 2.643   Downloading fastapi-0.168.1-py3-none-any.whl.metadata (27 kB)
+#9 2.692 Collecting filelock==4.7.0 (from -r requirements-model-runtime.lock.txt (line 8))
+#9 2.698   Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+#9 2.717 Collecting flatbuffers==26.12.11 (from -r requirements-model-runtime.lock.txt (line 9))
+#9 2.723   Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+#9 2.756 Collecting fsspec==2026.9.0 (from -r requirements-model-runtime.lock.txt (line 10))
+#9 2.762   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#9 2.781 Collecting h11==0.16.0 (from -r requirements-model-runtime.lock.txt (line 11))
+#9 2.792   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 2.872 Collecting hf-xet==1.8.2 (from -r requirements-model-runtime.lock.txt (line 12))
+#9 2.878   Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+#9 2.906 Collecting httpcore==1.0.9 (from -r requirements-model-runtime.lock.txt (line 13))
+#9 2.911   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#9 2.945 Collecting httpx==0.29.0 (from -r requirements-model-runtime.lock.txt (line 14))
+#9 2.951   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#9 3.045 Collecting huggingface_hub==1.33.0 (from -r requirements-model-runtime.lock.txt (line 15))
+#9 3.052   Downloading huggingface_hub-1.33.0-py3-none-any.whl.metadata (16 kB)
+#9 3.077 Collecting idna==3.22 (from -r requirements-model-runtime.lock.txt (line 16))
+#9 3.083   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#9 3.121 Collecting jsonschema==4.26.0 (from -r requirements-model-runtime.lock.txt (line 17))
+#9 3.127   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#9 3.150 Collecting jsonschema-specifications==2025.9.1 (from -r requirements-model-runtime.lock.txt (line 18))
+#9 3.156   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#9 3.204 Collecting ml_dtypes==0.7.0 (from -r requirements-model-runtime.lock.txt (line 19))
+#9 3.210   Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+#9 3.578 Collecting numpy==2.4.6 (from -r requirements-model-runtime.lock.txt (line 20))
+#9 3.585   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#9 3.691 Collecting onnx==1.24.0 (from -r requirements-model-runtime.lock.txt (line 21))
+#9 3.699   Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+#9 3.821 Collecting onnxruntime==1.32.0 (from -r requirements-model-runtime.lock.txt (line 22))
+#9 3.828   Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+#9 3.869 Collecting opentelemetry-api==1.46.1 (from -r requirements-model-runtime.lock.txt (line 23))
+#9 3.875   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+#9 3.879 Requirement already satisfied: packaging==26.4 in /usr/local/lib/python3.11/site-packages (from -r requirements-model-runtime.lock.txt (line 24)) (26.4)
+#9 4.224 Collecting pillow==13.0.0 (from -r requirements-model-runtime.lock.txt (line 25))
+#9 4.230   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#9 4.483 Collecting protobuf==7.37.1 (from -r requirements-model-runtime.lock.txt (line 26))
+#9 4.489   Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+#9 4.676 Collecting pydantic==2.14.4 (from -r requirements-model-runtime.lock.txt (line 27))
+#9 4.682   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 4.689      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 47.2 MB/s eta 0:00:00
+#9 6.089 Collecting pydantic_core==2.50.5 (from -r requirements-model-runtime.lock.txt (line 28))
+#9 6.095   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#9 6.119 Collecting python-multipart==0.0.37 (from -r requirements-model-runtime.lock.txt (line 29))
+#9 6.125   Downloading python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)
+#9 6.191 Collecting PyYAML==6.0.5 (from -r requirements-model-runtime.lock.txt (line 30))
+#9 6.197   Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#9 6.236 Collecting referencing==0.37.0 (from -r requirements-model-runtime.lock.txt (line 31))
+#9 6.242   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#9 6.804 Collecting rpds-py==2026.9.1 (from -r requirements-model-runtime.lock.txt (line 32))
+#9 6.810   Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+#9 6.857 Collecting starlette==1.10.0 (from -r requirements-model-runtime.lock.txt (line 33))
+#9 6.863   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#9 7.069 Collecting tokenizers==0.22.2 (from -r requirements-model-runtime.lock.txt (line 34))
+#9 7.076   Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+#9 7.136 Collecting tqdm==4.70.2 (from -r requirements-model-runtime.lock.txt (line 35))
+#9 7.142   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#9 7.146      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.2/57.2 kB 163.4 MB/s eta 0:00:00
+#9 7.182 Collecting typing_extensions==4.16.0 (from -r requirements-model-runtime.lock.txt (line 36))
+#9 7.189   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 7.207 Collecting typing-inspection==0.4.5 (from -r requirements-model-runtime.lock.txt (line 37))
+#9 7.213   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 7.255 Collecting uvicorn==0.58.0 (from -r requirements-model-runtime.lock.txt (line 38))
+#9 7.261   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#9 7.882 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 7.889 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 7.896 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 7.900    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 277.9 MB/s eta 0:00:00
+#9 7.906 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#9 7.910    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 67.5/67.5 kB 233.1 MB/s eta 0:00:00
+#9 7.916 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#9 7.920    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 240.7 MB/s eta 0:00:00
+#9 7.927 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 7.932    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 125.4 MB/s eta 0:00:00
+#9 7.939 Downloading fastapi-0.168.1-py3-none-any.whl (164 kB)
+#9 7.943    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 164.3/164.3 kB 245.2 MB/s eta 0:00:00
+#9 7.950 Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+#9 7.955    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 251.0/251.0 kB 269.9 MB/s eta 0:00:00
+#9 7.961 Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+#9 7.967 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#9 7.971    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 299.6 MB/s eta 0:00:00
+#9 7.977 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 7.983 Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+#9 8.008    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 216.5 MB/s eta 0:00:00
+#9 8.014 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#9 8.017    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 213.7 MB/s eta 0:00:00
+#9 8.024 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#9 8.027    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 210.1 MB/s eta 0:00:00
+#9 8.034 Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
+#9 8.041    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 277.6 MB/s eta 0:00:00
+#9 8.047 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#9 8.050    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 70.7/70.7 kB 201.0 MB/s eta 0:00:00
+#9 8.056 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#9 8.059    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.6/90.6 kB 201.8 MB/s eta 0:00:00
+#9 8.066 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#9 8.073 Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (467 kB)
+#9 8.078    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 467.2/467.2 kB 262.3 MB/s eta 0:00:00
+#9 8.085 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+#9 8.173    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 203.5 MB/s eta 0:00:00
+#9 8.189 Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (4.2 MB)
+#9 8.211    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 253.8 MB/s eta 0:00:00
+#9 8.217 Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl (27.8 MB)
+#9 8.325    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 280.2 MB/s eta 0:00:00
+#9 8.332 Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+#9 8.335    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 65.4/65.4 kB 233.9 MB/s eta 0:00:00
+#9 8.342 Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#9 8.373    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 262.1 MB/s eta 0:00:00
+#9 8.380 Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+#9 8.385    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 360.7/360.7 kB 287.1 MB/s eta 0:00:00
+#9 8.392 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 8.397    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 283.3 MB/s eta 0:00:00
+#9 8.405 Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#9 8.416    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 308.4 MB/s eta 0:00:00
+#9 8.422 Downloading python_multipart-0.0.37-py3-none-any.whl (33 kB)
+#9 8.429 Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+#9 8.437    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.8/828.8 kB 275.4 MB/s eta 0:00:00
+#9 8.441 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#9 8.448 Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+#9 8.452    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 375.4/375.4 kB 272.7 MB/s eta 0:00:00
+#9 8.458 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#9 8.462    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.6/80.6 kB 196.3 MB/s eta 0:00:00
+#9 8.469 Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
+#9 8.484    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 288.5 MB/s eta 0:00:00
+#9 8.491 Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+#9 8.494    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.3/80.3 kB 259.4 MB/s eta 0:00:00
+#9 8.500 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 8.503    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 151.7 MB/s eta 0:00:00
+#9 8.510 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 8.516 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#9 8.519    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.6/89.6 kB 261.0 MB/s eta 0:00:00
+#9 9.405 Installing collected packages: flatbuffers, typing_extensions, tqdm, rpds-py, PyYAML, python-multipart, protobuf, pillow, numpy, idna, hf-xet, h11, fsspec, filelock, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, referencing, pydantic_core, opentelemetry-api, onnxruntime, ml_dtypes, httpcore, anyio, starlette, pydantic, onnx, jsonschema-specifications, httpx, jsonschema, huggingface_hub, fastapi, tokenizers
+#9 19.19 Successfully installed PyYAML-6.0.5 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.1 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpx-0.29.0 huggingface_hub-1.33.0 idna-3.22 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 ml_dtypes-0.7.0 numpy-2.4.6 onnx-1.24.0 onnxruntime-1.32.0 opentelemetry-api-1.46.1 pillow-13.0.0 protobuf-7.37.1 pydantic-2.14.4 pydantic_core-2.50.5 python-multipart-0.0.37 referencing-0.37.0 rpds-py-2026.9.1 starlette-1.10.0 tokenizers-0.22.2 tqdm-4.70.2 typing-inspection-0.4.5 typing_extensions-4.16.0 uvicorn-0.58.0
+#9 19.19 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#9 19.30
+#9 19.30 [notice] A new release of pip is available: 24.0 -> 26.3.1
+#9 19.30 [notice] To update, run: pip install --upgrade pip
+#9 22.71 No broken requirements found.
+#9 DONE 24.1s
+
+#10 [6/9] COPY rasid_ai/ ./rasid_ai/
+#10 DONE 0.1s
+
+#11 [7/9] COPY prompts/ ./prompts/
+#11 DONE 0.0s
+
+#12 [8/9] COPY openapi.yaml ./
+#12 DONE 0.0s
+
+#13 [9/9] COPY drafts/1.1.0-draft/openapi.yaml ./drafts/1.1.0-draft/
+#13 DONE 0.0s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 17.2s done
+#14 exporting manifest sha256:10ae821f34236d6924b0768094a0ec87657f0871e7ec627f1b66337fd963130f 0.0s done
+#14 exporting config sha256:3a234ab72f5d3097db2117f2fbbcba578a0929b44303e1789fd18b7ca36035f8 0.0s done
+#14 exporting attestation manifest sha256:b087b354b87ac5aa87d3ed4eabc814900b2ef3186953a4b229cb1c176913e93a 0.0s done
+#14 exporting manifest list sha256:80ade75983405ca4bee326019147627bf4414532c21a136b89233bfda2e28cfe 0.0s done
+#14 naming to docker.io/library/rasid-ai:model-service-candidate done
+#14 unpacking to docker.io/library/rasid-ai:model-service-candidate
+#14 unpacking to docker.io/library/rasid-ai:model-service-candidate 5.2s done
+#14 DONE 22.6s
+=== VERIFY LOCK REPRODUCIBILITY ===
+PASS: Installed dependencies match lock
+=== VERIFY OFFLINE RUNTIME ===
+PASS: Non-root execution
+PASS: Offline environment
+PASS: FastAPI imports
+PASS: ONNX imports
+PASS: Tokenizer compatibility
+PASS: Real adapter imports
+PASS: Model startup imports
+PASS: Vector normalization
+PASS: No bundled OCR weights
+No broken requirements found.
+tesseract 5.5.0
+ leptonica-1.84.1
+  libgif 5.2.2 : libjpeg 6b (libjpeg-turbo 2.1.5) : libpng 1.6.48 : libtiff 4.7.0 : zlib 1.3.1 : libwebp 1.5.0 : libopenjp2 2.5.3
+ Found AVX2
+ Found AVX
+ Found FMA
+ Found SSE4.1
+ Found OpenMP 201511
+ Found libarchive 3.7.4 zlib/1.3.1 liblzma/5.8.1 bz2lib/1.0.8 liblz4/1.10.0 libzstd/1.5.7
+ Found libcurl/8.14.1 OpenSSL/3.5.9 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+PASS: Combined runtime verification
+=== RUN FOCUSED REGRESSION TESTS ===
+test_rejects_gpu (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_gpu) ... ok
+test_rejects_invalid_limits (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_invalid_limits) ... ok
+test_rejects_missing_snapshot (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_missing_snapshot) ... ok
+test_rejects_remote_code (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_code) ... ok
+test_rejects_remote_loading (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_loading) ... ok
+test_absolute_path (test_bge_m3_adapter.GraphSecurityTests.test_absolute_path) ... ok
+test_custom_operator_domain (test_bge_m3_adapter.GraphSecurityTests.test_custom_operator_domain) ... ok
+test_external_symlink (test_bge_m3_adapter.GraphSecurityTests.test_external_symlink) ... ok
+test_missing_external_data (test_bge_m3_adapter.GraphSecurityTests.test_missing_external_data) ... ok
+test_negative_offset (test_bge_m3_adapter.GraphSecurityTests.test_negative_offset) ... ok
+test_out_of_bounds (test_bge_m3_adapter.GraphSecurityTests.test_out_of_bounds) ... ok
+test_path_traversal (test_bge_m3_adapter.GraphSecurityTests.test_path_traversal) ... ok
+test_valid_external_data (test_bge_m3_adapter.GraphSecurityTests.test_valid_external_data) ... ok
+test_infinite_vector (test_bge_m3_adapter.VectorTests.test_infinite_vector) ... ok
+test_invalid_dimension (test_bge_m3_adapter.VectorTests.test_invalid_dimension) ... ok
+test_nan_vector (test_bge_m3_adapter.VectorTests.test_nan_vector) ... ok
+test_normalization (test_bge_m3_adapter.VectorTests.test_normalization) ... ok
+test_zero_vector (test_bge_m3_adapter.VectorTests.test_zero_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.015s
+
+OK
+=== IMAGE SIZE ===
+Image size bytes: 669542860
+=== SAVE ADAPTER EVIDENCE ===
+PASS: Adapter evidence saved
+=== UPDATE PROGRESS ===
+PASS: Progress updated
+=== VERIFY CHANGES ===
+ M docs/data-science/IMPLEMENTATION_PROGRESS.md
+?? ai/Dockerfile.model-service
+?? ai/rasid_ai/bge_m3_adapter.py
+?? ai/rasid_ai/onnx_graph_security.py
+?? ai/requirements-model-runtime.in
+?? ai/requirements-model-runtime.lock.txt
+?? ai/tests/test_bge_m3_adapter.py
+?? docs/data-science/evidence/bge-m3-adapter.log
+=== STAGE CHECKPOINT ===
+ ai/Dockerfile.model-service                   |  42 +++++
+ ai/rasid_ai/bge_m3_adapter.py                 | 228 +++++++++++++++++++++++++
+ ai/rasid_ai/onnx_graph_security.py            | 152 +++++++++++++++++
+ ai/requirements-model-runtime.in              |   7 +
+ ai/requirements-model-runtime.lock.txt        |  38 +++++
+ ai/tests/test_bge_m3_adapter.py               | 236 ++++++++++++++++++++++++++
+ docs/data-science/IMPLEMENTATION_PROGRESS.md  |  35 ++++
+ docs/data-science/evidence/bge-m3-adapter.log |  46 +++++
+ 8 files changed, 784 insertions(+)
+[feat/ds-t-002-model-assets c00d43b] feat(ds): integrate real BGE-M3 adapter and locked model runtime
+ 8 files changed, 784 insertions(+)
+ create mode 100644 ai/Dockerfile.model-service
+ create mode 100644 ai/rasid_ai/bge_m3_adapter.py
+ create mode 100644 ai/rasid_ai/onnx_graph_security.py
+ create mode 100644 ai/requirements-model-runtime.in
+ create mode 100644 ai/requirements-model-runtime.lock.txt
+ create mode 100644 ai/tests/test_bge_m3_adapter.py
+ create mode 100644 docs/data-science/evidence/bge-m3-adapter.log
+To https://github.com/Ali-Ahmed-Farag/Rasid.git
+   4214da9..c00d43b  feat/ds-t-002-model-assets -> feat/ds-t-002-model-assets
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets
+c00d43b feat(ds): integrate real BGE-M3 adapter and locked model runtime
+4214da9 feat(ds): verify real multilingual embeddings and benchmark CPU resources
+cbfb61d feat(ds): verify external bilingual OCR runtime and document embedding candidate
+=== MODEL RUNTIME CHECKPOINT COMPLETE ===

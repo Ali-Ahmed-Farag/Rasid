@@ -1,0 +1,109 @@
+=== CREATE ISOLATED MODEL VOLUME ===
+rasid-ds-ocr-assets-test
+=== INITIALIZE PINNED OCR ASSETS ===
+=== VERIFY PACKAGE INTEGRITY ===
+missing     /usr/share/doc/tesseract-ocr-ara/changelog.Debian.gz
+missing     /usr/share/doc/tesseract-ocr-ara/changelog.gz
+missing     /usr/share/doc/tesseract-ocr-eng/changelog.Debian.gz
+missing     /usr/share/doc/tesseract-ocr-eng/changelog.gz
+=== LICENSE METADATA ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tessdata_fast
+Upstream-Contact: Ray Smith <theraysmith@users.sourceforge.net>
+Source: https://github.com/tesseract-ocr/tessdata_fast/
+
+Files: *
+Copyright: 1988-1995 Hewlett Packard Company.
+           2006-2022 Google Inc.
+License: Apache-2.0
+
+Files: debian/*
+Copyright: 2007-2009 Jeffrey Ratcliffe <Jeffrey.Ratcliffe@gmail.com>
+           2017-2019 Jeff Breidenbach <jab@debian.org>
+           2017-2022 Alexander Pozdnyakov <almipo@mail.ru>
+License: Apache-2.0
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the license at
+ .
+    http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the complete text of the Apache 2.0 license can be
+ found in the file
+ `/usr/share/common-licenses/Apache-2.0`.
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tessdata_fast
+Upstream-Contact: Ray Smith <theraysmith@users.sourceforge.net>
+Source: https://github.com/tesseract-ocr/tessdata_fast/
+
+Files: *
+Copyright: 1988-1995 Hewlett Packard Company.
+           2006-2022 Google Inc.
+License: Apache-2.0
+
+Files: debian/*
+Copyright: 2007-2009 Jeffrey Ratcliffe <Jeffrey.Ratcliffe@gmail.com>
+           2017-2019 Jeff Breidenbach <jab@debian.org>
+           2017-2022 Alexander Pozdnyakov <almipo@mail.ru>
+License: Apache-2.0
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the license at
+ .
+    http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the complete text of the Apache 2.0 license can be
+ found in the file
+ `/usr/share/common-licenses/Apache-2.0`.
+=== VERIFY PINNED CHECKSUMS ===
+PASS: Arabic and English asset integrity
+PASS: Model assets are read-only
+=== VERIFY OFFLINE LANGUAGE LOADING ===
+List of available languages in "/models/ocr/tessdata/" (2):
+ara
+eng
+=== RUN REAL OCR INTEGRATION TESTS ===
+test_animated_images (test_local_ocr.LocalOcrTests.test_animated_images) ... ok
+test_arabic (test_local_ocr.LocalOcrTests.test_arabic) ... ok
+test_dimension_limits (test_local_ocr.LocalOcrTests.test_dimension_limits) ... ok
+test_english (test_local_ocr.LocalOcrTests.test_english) ... ok
+test_invalid_images (test_local_ocr.LocalOcrTests.test_invalid_images) ... ok
+test_mixed_language (test_local_ocr.LocalOcrTests.test_mixed_language) ... ok
+test_multiline (test_local_ocr.LocalOcrTests.test_multiline) ... ok
+test_pipeline_blank_image (test_local_ocr.LocalOcrTests.test_pipeline_blank_image) ... Executing <Task pending name='Task-87' coro=<LocalOcrTests.test_pipeline_blank_image() running at /app/tests/ocr_integration/test_local_ocr.py:188> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.11/asyncio/tasks.py:908, Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.215 seconds
+ok
+test_pipeline_privacy_failure (test_local_ocr.LocalOcrTests.test_pipeline_privacy_failure) ... ok
+test_worker_execution_limits (test_local_ocr.LocalOcrTests.test_worker_execution_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 15.225s
+
+OK
+=== VERIFY VOLUME CONTENTS ===
+total 5.3M
+-r--r--r-- 1 root root 1.4M Dec 25 03:08 ara.traineddata
+-r--r--r-- 1 root root 4.0M Dec 25 03:08 eng.traineddata
+=== FINAL STATUS ===
+?? ai/rasid_ai/fetch_models_cli.py
+?? ai/rasid_ai/model_download.py
+?? ai/rasid_ai/ocr_assets.py
+?? ai/scripts/fetch_models
+?? ai/tests/test_fetch_models_cli.py
+?? ai/tests/test_model_download.py
+?? ai/tests/test_ocr_assets.py

@@ -1,0 +1,112 @@
+=== VERIFY CURRENT CHANGES ===
+ M ai/rasid_ai/app.py
+?? ai/rasid_ai/model_service.py
+?? ai/tests/test_model_lifecycle.py
+=== VERIFY EXISTING MODEL VOLUMES ===
+rasid-ds-bge-m3-candidate
+rasid-ds-ocr-assets-test
+=== BUILD UPDATED MODEL SERVICE ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.model-service
+#1 transferring dockerfile: 1.18kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 174B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 5.85kB 0.0s done
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#5 DONE 0.0s
+
+#6 [2/9] WORKDIR /app
+#6 CACHED
+
+#7 [3/9] RUN apt-get update     && apt-get install -y --no-install-recommends         tesseract-ocr=5.5.0-1+b1         tesseract-ocr-eng=1:4.1.0-2         tesseract-ocr-osd=1:4.1.0-2     && find /usr/share/tesseract-ocr         -type f -name '*.traineddata' -delete     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [4/9] COPY requirements-model-runtime.lock.txt ./
+#8 CACHED
+
+#9 [5/9] RUN python -m pip install --no-cache-dir --only-binary=:all:         -r requirements-model-runtime.lock.txt     && python -m pip check
+#9 CACHED
+
+#10 [6/9] COPY rasid_ai/ ./rasid_ai/
+#10 DONE 0.1s
+
+#11 [7/9] COPY prompts/ ./prompts/
+#11 DONE 0.0s
+
+#12 [8/9] COPY openapi.yaml ./
+#12 DONE 0.0s
+
+#13 [9/9] COPY drafts/1.1.0-draft/openapi.yaml ./drafts/1.1.0-draft/
+#13 DONE 0.0s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 0.2s done
+#14 exporting manifest sha256:a9768d1d0c35db90eb0fbcfc733b3365e6b495791ba3a9e5e6f915bab86389be 0.0s done
+#14 exporting config sha256:55e25e0d723f41a8b81ff21c3f93fa8ab19e1025a6ee91e56e145eb5a69ee961 0.0s done
+#14 exporting attestation manifest sha256:57ad15f08a9d4b807773e473ee8de71625a1b983567d673a4bce1a98a0cf844d 0.0s done
+#14 exporting manifest list sha256:2c2f28c49f433b57944946a7125115d2ced484698b1faca33c3b7c33d4bfd1d0 0.0s done
+#14 naming to docker.io/library/rasid-ai:model-service-candidate done
+#14 unpacking to docker.io/library/rasid-ai:model-service-candidate 0.1s done
+#14 DONE 0.4s
+=== REAL MODEL SERVICE INTEGRATION ===
+PASS: Arabic and English OCR assets found
+=== START REAL APPLICATION ===
+Verified startup seconds: 16.675
+PASS: Real models initialized
+=== HEALTH ENDPOINT ===
+{"timestamp": "2026-12-25T03:54:31.096354+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "26d3078e-14e2-498d-b8f2-430191190362", "endpoint": "/v1/health", "latencyMs": 40.961908000099356}
+{"timestamp": "2026-12-25T03:54:31.100125+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "903197a0-64f4-4258-adad-cbc918e5ef10", "endpoint": "/v1/health", "latencyMs": 2.236299999822222}
+{"timestamp": "2026-12-25T03:54:31.102845+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "9417c7d4-f817-4a22-87cf-181181d2dd83", "endpoint": "/v1/health", "latencyMs": 1.1253269994995208}
+{'status': 'degraded', 'version': '0.1.0-model-candidate', 'activeModel': 'bge-m3'}
+PASS: Health contract
+PASS: Models retained across requests
+=== REAL MULTILINGUAL EMBEDDINGS ===
+PASS: english dimension=1024 latency_ms=178.36
+PASS: arabic dimension=1024 latency_ms=171.96
+PASS: egyptian dimension=1024 latency_ms=197.80
+PASS: mixed dimension=1024 latency_ms=172.94
+PASS: Repeated inference
+=== REAL BILINGUAL OCR ENGINE ===
+PASS: Arabic OCR language available
+PASS: English OCR language available
+=== RESOURCE MEASUREMENTS ===
+Peak process RSS MiB: 1555.64
+memory.current
+1635782656
+memory.peak
+1638318080
+memory.max
+6442450944
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+PASS: Application shutdown cleanup
+=== STARTUP FAILURE TESTS ===
+PASS: Missing manifest rejected
+PASS: Missing OCR assets rejected
+PASS: Actual vector dimension mismatch rejected
+PASS: Model revision mismatch rejected
+PASS: Startup failure tests completed
+=== REAL MODEL SERVICE VERIFIED ===
+=== VERIFY SOURCE CHANGES ===
+ M ai/rasid_ai/app.py
+?? ai/rasid_ai/model_service.py
+?? ai/tests/test_model_lifecycle.py
+=== REAL STARTUP CHECKPOINT COMPLETE ===

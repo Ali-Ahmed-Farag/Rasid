@@ -1,0 +1,101 @@
+=== RUN CPU BENCHMARKS ===
+=== BENCHMARK: 1 CPU ===
+PASS: Candidate integrity verified
+{"event": "startup", "threads": 1, "seconds": 1.953, "peak_rss_mib": 1519.25}
+{"language": "english", "threads": 1, "tokens": 32, "runs": 5, "mean_ms": 371.6, "p50_ms": 352.963, "p95_ms": 431.536, "max_ms": 450.91, "peak_rss_mib": 1519.25}
+{"language": "arabic", "threads": 1, "tokens": 32, "runs": 5, "mean_ms": 355.129, "p50_ms": 354.92, "p95_ms": 358.09, "max_ms": 358.524, "peak_rss_mib": 1519.25}
+{"language": "egyptian", "threads": 1, "tokens": 32, "runs": 5, "mean_ms": 360.942, "p50_ms": 349.33, "p95_ms": 396.307, "max_ms": 407.643, "peak_rss_mib": 1519.25}
+{"language": "mixed", "threads": 1, "tokens": 32, "runs": 5, "mean_ms": 357.98, "p50_ms": 358.054, "p95_ms": 361.469, "max_ms": 361.715, "peak_rss_mib": 1519.25}
+{"language": "english", "threads": 1, "tokens": 128, "runs": 5, "mean_ms": 1234.395, "p50_ms": 1210.377, "p95_ms": 1291.268, "max_ms": 1297.225, "peak_rss_mib": 1527.99}
+{"language": "arabic", "threads": 1, "tokens": 128, "runs": 5, "mean_ms": 1227.195, "p50_ms": 1210.328, "p95_ms": 1286.362, "max_ms": 1304.289, "peak_rss_mib": 1527.99}
+{"language": "egyptian", "threads": 1, "tokens": 128, "runs": 5, "mean_ms": 1221.282, "p50_ms": 1208.737, "p95_ms": 1270.64, "max_ms": 1284.171, "peak_rss_mib": 1528.12}
+{"language": "mixed", "threads": 1, "tokens": 128, "runs": 5, "mean_ms": 1218.546, "p50_ms": 1207.121, "p95_ms": 1254.994, "max_ms": 1265.203, "peak_rss_mib": 1528.12}
+{"language": "english", "threads": 1, "tokens": 256, "runs": 5, "mean_ms": 2462.588, "p50_ms": 2455.097, "p95_ms": 2504.194, "max_ms": 2512.952, "peak_rss_mib": 1539.94}
+{"language": "arabic", "threads": 1, "tokens": 256, "runs": 5, "mean_ms": 2474.288, "p50_ms": 2457.201, "p95_ms": 2517.694, "max_ms": 2518.268, "peak_rss_mib": 1539.94}
+{"language": "egyptian", "threads": 1, "tokens": 256, "runs": 5, "mean_ms": 2459.4, "p50_ms": 2455.171, "p95_ms": 2488.295, "max_ms": 2492.367, "peak_rss_mib": 1540.19}
+{"language": "mixed", "threads": 1, "tokens": 256, "runs": 5, "mean_ms": 2469.821, "p50_ms": 2453.323, "p95_ms": 2508.714, "max_ms": 2510.106, "peak_rss_mib": 1540.19}
+{"language": "english", "threads": 1, "tokens": 512, "runs": 5, "mean_ms": 6579.725, "p50_ms": 6575.176, "p95_ms": 6643.947, "max_ms": 6659.261, "peak_rss_mib": 1563.91}
+{"language": "arabic", "threads": 1, "tokens": 512, "runs": 5, "mean_ms": 6607.031, "p50_ms": 6646.386, "p95_ms": 6666.359, "max_ms": 6670.294, "peak_rss_mib": 1563.91}
+{"language": "egyptian", "threads": 1, "tokens": 512, "runs": 5, "mean_ms": 6711.435, "p50_ms": 6655.874, "p95_ms": 6914.064, "max_ms": 6944.408, "peak_rss_mib": 1564.83}
+{"language": "mixed", "threads": 1, "tokens": 512, "runs": 5, "mean_ms": 6621.058, "p50_ms": 6615.33, "p95_ms": 6666.54, "max_ms": 6670.377, "peak_rss_mib": 1564.83}
+{"event": "summary", "threads": 1, "measured_inferences": 80, "peak_rss_mib": 1564.83}
+memory.current
+1547177984
+memory.peak
+1587249152
+memory.max
+6442450944
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.stat
+usage_usec 264058598
+user_usec 237426051
+system_usec 26632546
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 2663
+nr_throttled 80
+throttled_usec 1712097
+nr_bursts 0
+burst_usec 0
+PASS: CPU benchmark completed
+=== BENCHMARK: 2 CPU ===
+PASS: Candidate integrity verified
+{"event": "startup", "threads": 2, "seconds": 2.0, "peak_rss_mib": 1519.38}
+{"language": "english", "threads": 2, "tokens": 32, "runs": 5, "mean_ms": 324.856, "p50_ms": 325.511, "p95_ms": 329.749, "max_ms": 330.303, "peak_rss_mib": 1519.38}
+{"language": "arabic", "threads": 2, "tokens": 32, "runs": 5, "mean_ms": 323.227, "p50_ms": 325.035, "p95_ms": 326.119, "max_ms": 326.283, "peak_rss_mib": 1519.38}
+{"language": "egyptian", "threads": 2, "tokens": 32, "runs": 5, "mean_ms": 329.308, "p50_ms": 329.656, "p95_ms": 335.944, "max_ms": 337.156, "peak_rss_mib": 1519.38}
+{"language": "mixed", "threads": 2, "tokens": 32, "runs": 5, "mean_ms": 322.278, "p50_ms": 323.26, "p95_ms": 325.731, "max_ms": 326.341, "peak_rss_mib": 1519.38}
+{"language": "english", "threads": 2, "tokens": 128, "runs": 5, "mean_ms": 1143.113, "p50_ms": 1140.159, "p95_ms": 1152.34, "max_ms": 1154.419, "peak_rss_mib": 1527.99}
+{"language": "arabic", "threads": 2, "tokens": 128, "runs": 5, "mean_ms": 1621.15, "p50_ms": 1280.125, "p95_ms": 2676.625, "max_ms": 2949.546, "peak_rss_mib": 1527.99}
+{"language": "egyptian", "threads": 2, "tokens": 128, "runs": 5, "mean_ms": 1203.222, "p50_ms": 1167.63, "p95_ms": 1268.223, "max_ms": 1272.253, "peak_rss_mib": 1527.99}
+{"language": "mixed", "threads": 2, "tokens": 128, "runs": 5, "mean_ms": 1188.837, "p50_ms": 1173.485, "p95_ms": 1252.407, "max_ms": 1271.916, "peak_rss_mib": 1527.99}
+{"language": "english", "threads": 2, "tokens": 256, "runs": 5, "mean_ms": 2495.541, "p50_ms": 2444.249, "p95_ms": 2652.957, "max_ms": 2684.609, "peak_rss_mib": 1537.49}
+{"language": "arabic", "threads": 2, "tokens": 256, "runs": 5, "mean_ms": 2454.576, "p50_ms": 2412.16, "p95_ms": 2578.471, "max_ms": 2596.288, "peak_rss_mib": 1537.49}
+{"language": "egyptian", "threads": 2, "tokens": 256, "runs": 5, "mean_ms": 2417.544, "p50_ms": 2397.752, "p95_ms": 2491.069, "max_ms": 2512.755, "peak_rss_mib": 1537.74}
+{"language": "mixed", "threads": 2, "tokens": 256, "runs": 5, "mean_ms": 2431.292, "p50_ms": 2410.701, "p95_ms": 2509.568, "max_ms": 2526.891, "peak_rss_mib": 1537.74}
+{"language": "english", "threads": 2, "tokens": 512, "runs": 5, "mean_ms": 6341.28, "p50_ms": 6349.97, "p95_ms": 6424.099, "max_ms": 6426.025, "peak_rss_mib": 1561.48}
+{"language": "arabic", "threads": 2, "tokens": 512, "runs": 5, "mean_ms": 6251.769, "p50_ms": 6270.297, "p95_ms": 6336.445, "max_ms": 6340.351, "peak_rss_mib": 1561.5}
+{"language": "egyptian", "threads": 2, "tokens": 512, "runs": 5, "mean_ms": 6235.985, "p50_ms": 6251.55, "p95_ms": 6353.354, "max_ms": 6371.967, "peak_rss_mib": 1562.46}
+{"language": "mixed", "threads": 2, "tokens": 512, "runs": 5, "mean_ms": 6198.61, "p50_ms": 6212.362, "p95_ms": 6242.564, "max_ms": 6242.992, "peak_rss_mib": 1562.46}
+{"event": "summary", "threads": 2, "measured_inferences": 80, "peak_rss_mib": 1562.46}
+memory.current
+1548324864
+memory.peak
+1589764096
+memory.max
+6442450944
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.stat
+usage_usec 489216140
+user_usec 446643323
+system_usec 42572816
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 2586
+nr_throttled 193
+throttled_usec 181724
+nr_bursts 0
+burst_usec 0
+PASS: CPU benchmark completed
+=== VERIFY HOST RESOURCES ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       762Mi       3.6Gi       1.1Mi       3.7Gi       7.0Gi
+Swap:             0B          0B          0B
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/disk/by-id/google-home-part1  4.8G  157M  4.4G   4% /home
+/dev/sda1                          119G   95G   25G  80% /var/lib/docker
+=== VERIFY SOURCE CHANGES ===
+?? ai/scripts/benchmark_bge_m3.py
+=== BGE-M3 BENCHMARK COMPLETE ===

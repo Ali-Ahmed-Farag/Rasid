@@ -1,0 +1,58 @@
+=== REAL BGE-M3 OFFLINE INFERENCE ===
+=== VERIFY MODEL INTEGRITY ===
+PASS: Model integrity verified
+=== LOAD TOKENIZER ===
+PASS: Tokenizer loaded
+=== LOAD REAL ONNX MODEL ===
+PASS: Real BGE-M3 loaded
+Startup seconds: 1.955
+Peak RSS MiB: 1517.50
+Input: input_ids ['batch_size', 'sequence_length'] tensor(int64)
+Input: attention_mask ['batch_size', 'sequence_length'] tensor(int64)
+Output: token_embeddings ['batch_size', 'sequence_length', 1024] tensor(float)
+Output: sentence_embedding ['batch_size', 1024] tensor(float)
+=== MULTILINGUAL EMBEDDING TESTS ===
+{"sample": "english", "dimension": 1024, "finite": true, "norm": 1.0, "tokens": 9, "latency_ms": 147.159, "cls_sentence_cosine": 1.0, "peak_rss_mib": 1517.5}
+{"sample": "arabic", "dimension": 1024, "finite": true, "norm": 1.0, "tokens": 8, "latency_ms": 136.073, "cls_sentence_cosine": 1.0, "peak_rss_mib": 1517.5}
+{"sample": "egyptian", "dimension": 1024, "finite": true, "norm": 1.0, "tokens": 11, "latency_ms": 143.373, "cls_sentence_cosine": 1.0, "peak_rss_mib": 1517.5}
+{"sample": "mixed", "dimension": 1024, "finite": true, "norm": 1.0, "tokens": 10, "latency_ms": 138.231, "cls_sentence_cosine": 1.0, "peak_rss_mib": 1517.5}
+{"sample": "unrelated", "dimension": 1024, "finite": true, "norm": 1.0, "tokens": 10, "latency_ms": 143.83, "cls_sentence_cosine": 1.0, "peak_rss_mib": 1517.5}
+PASS: All multilingual vectors validated
+=== COSINE SIMILARITY ===
+english vs arabic: 0.911873
+english vs egyptian: 0.825543
+english vs mixed: 0.928623
+arabic vs egyptian: 0.860519
+english vs unrelated: 0.543560
+arabic vs unrelated: 0.506562
+=== REPEATED INFERENCE ===
+PASS: Repeated inference consistent
+=== RESOURCE MEASUREMENTS ===
+Startup seconds: 1.955
+Peak RSS MiB: 1517.50
+Mean latency ms: 141.733
+Median latency ms: 143.373
+Maximum latency ms: 147.159
+memory.current
+1538174976
+memory.peak
+1538174976
+memory.max
+6442450944
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+=== REAL EMBEDDING VERIFICATION COMPLETE ===
+=== HOST RESOURCES ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       1.1Gi       2.0Gi       1.1Mi       4.9Gi       6.6Gi
+Swap:             0B          0B          0B
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/disk/by-id/google-home-part1  4.8G  157M  4.4G   4% /home
+/dev/sda1                          119G   95G   25G  80% /var/lib/docker
+=== FINAL GIT STATUS ===
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets

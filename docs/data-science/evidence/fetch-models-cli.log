@@ -1,0 +1,347 @@
+=== CREATE FETCH MODELS CLI ===
+=== CREATE CLI ENTRYPOINT ===
+=== CREATE CLI TESTS ===
+=== BUILD TEST IMAGE ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.test
+#1 transferring dockerfile: 778B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 174B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 22.25kB 0.0s done
+#4 DONE 0.1s
+
+#5 [ 1/12] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.1s done
+#5 DONE 0.1s
+
+#6 [ 3/12] COPY requirements-test.lock.txt ./
+#6 CACHED
+
+#7 [ 2/12] WORKDIR /app
+#7 CACHED
+
+#8 [ 4/12] RUN python -m pip install --no-cache-dir -r requirements-test.lock.txt     && python -m pip check
+#8 CACHED
+
+#9 [ 5/12] COPY rasid_ai/ ./rasid_ai/
+#9 DONE 0.0s
+
+#10 [ 6/12] COPY tests/ ./tests/
+#10 DONE 0.0s
+
+#11 [ 7/12] COPY scripts/ ./scripts/
+#11 DONE 0.0s
+
+#12 [ 8/12] COPY prompts/ ./prompts/
+#12 DONE 0.0s
+
+#13 [ 9/12] COPY stub-responses/ ./stub-responses/
+#13 DONE 0.0s
+
+#14 [10/12] COPY drafts/ ./drafts/
+#14 DONE 0.0s
+
+#15 [11/12] COPY contracts/ ./contracts/
+#15 DONE 0.0s
+
+#16 [12/12] COPY openapi.yaml ./
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.3s done
+#17 exporting manifest sha256:bcbc256b24e9b157ab3a13d10132230bdbf740802c02dd88a6d5d08102430b61 0.0s done
+#17 exporting config sha256:a69206ed3b9e0630e1db50910bcc7b3c76bd498471758ad70749863123b8390a 0.0s done
+#17 exporting attestation manifest sha256:de47b8774666a7318e4e7b4519c260b7fc49265d433ea2f9a66669f14e1a0a06 0.0s done
+#17 exporting manifest list sha256:403cf163aa684746d33b6691af2ce8c24ad547074c168004d0f4ca451683fdce 0.0s done
+#17 naming to docker.io/library/rasid-ai-test:fetch-models done
+#17 unpacking to docker.io/library/rasid-ai-test:fetch-models
+#17 unpacking to docker.io/library/rasid-ai-test:fetch-models 0.2s done
+#17 DONE 0.6s
+=== RUN CLI TESTS ===
+test_checksum_failure_cleans_staging (test_fetch_models_cli.FetchModelsCliTests.test_checksum_failure_cleans_staging) ... ok
+test_download_publishes_verified_snapshot (test_fetch_models_cli.FetchModelsCliTests.test_download_publishes_verified_snapshot) ... ok
+test_duplicate_json_keys_are_rejected (test_fetch_models_cli.FetchModelsCliTests.test_duplicate_json_keys_are_rejected) ... ok
+test_existing_verified_snapshot_is_reused (test_fetch_models_cli.FetchModelsCliTests.test_existing_verified_snapshot_is_reused) ... ok
+test_invalid_checksum_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_checksum_prevents_download) ... ok
+test_invalid_revision_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_revision_prevents_download) ... ok
+test_missing_manifest_is_rejected (test_fetch_models_cli.FetchModelsCliTests.test_missing_manifest_is_rejected) ... ok
+test_unsafe_filename_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_unsafe_filename_prevents_download) ... ok
+test_validation_only_does_not_download (test_fetch_models_cli.FetchModelsCliTests.test_validation_only_does_not_download) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.025s
+
+OK
+=== VERIFY CLI ENTRYPOINT ===
+usage: fetch_models_cli.py [-h] --config CONFIG --manifest MANIFEST --root
+                           ROOT (--validate-only | --download)
+
+Acquire pinned embedding model assets.
+
+options:
+  -h, --help           show this help message and exit
+  --config CONFIG
+  --manifest MANIFEST
+  --root ROOT
+  --validate-only
+  --download
+=== RUN MODEL REGRESSION ===
+test_corrupt_snapshot_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_corrupt_snapshot_is_not_published) ... ok
+test_download_failure_cleans_staging (test_model_acquisition.ModelAcquisitionTests.test_download_failure_cleans_staging) ... ok
+test_existing_corrupt_snapshot_is_not_overwritten (test_model_acquisition.ModelAcquisitionTests.test_existing_corrupt_snapshot_is_not_overwritten) ... ok
+test_existing_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_existing_extra_file_is_rejected) ... ok
+test_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_extra_file_is_rejected) ... ok
+test_invalid_storage_directory_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_invalid_storage_directory_is_rejected) ... ok
+test_missing_file_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_missing_file_is_not_published) ... ok
+test_symbolic_link_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_symbolic_link_is_rejected) ... ok
+test_valid_snapshot_is_published (test_model_acquisition.ModelAcquisitionTests.test_valid_snapshot_is_published) ... ok
+test_verified_snapshot_is_reused (test_model_acquisition.ModelAcquisitionTests.test_verified_snapshot_is_reused) ... ok
+test_input_metadata_is_not_modified (test_model_assets.ModelAssetTests.test_input_metadata_is_not_modified) ... ok
+test_invalid_document_types (test_model_assets.ModelAssetTests.test_invalid_document_types) ... ok
+test_invalid_license_metadata (test_model_assets.ModelAssetTests.test_invalid_license_metadata) ... ok
+test_invalid_model_identifiers (test_model_assets.ModelAssetTests.test_invalid_model_identifiers) ... ok
+test_invalid_model_slugs (test_model_assets.ModelAssetTests.test_invalid_model_slugs) ... ok
+test_missing_fields (test_model_assets.ModelAssetTests.test_missing_fields) ... ok
+test_shared_configuration_mismatch (test_model_assets.ModelAssetTests.test_shared_configuration_mismatch) ... ok
+test_unknown_fields (test_model_assets.ModelAssetTests.test_unknown_fields) ... ok
+test_unpinned_revisions (test_model_assets.ModelAssetTests.test_unpinned_revisions) ... ok
+test_valid_metadata (test_model_assets.ModelAssetTests.test_valid_metadata) ... ok
+test_downloaded_file_is_materialized (test_model_download.ModelDownloadTests.test_downloaded_file_is_materialized) ... ok
+test_duplicate_files_are_rejected (test_model_download.ModelDownloadTests.test_duplicate_files_are_rejected) ... ok
+test_empty_file_list_is_rejected (test_model_download.ModelDownloadTests.test_empty_file_list_is_rejected) ... ok
+test_exact_pinned_download_arguments (test_model_download.ModelDownloadTests.test_exact_pinned_download_arguments) ... ok
+test_invalid_model_identity_rejected (test_model_download.ModelDownloadTests.test_invalid_model_identity_rejected) ... ok
+test_missing_downloaded_file_rejected (test_model_download.ModelDownloadTests.test_missing_downloaded_file_rejected) ... ok
+test_nested_files (test_model_download.ModelDownloadTests.test_nested_files) ... ok
+test_nonempty_destination_rejected (test_model_download.ModelDownloadTests.test_nonempty_destination_rejected) ... ok
+test_only_declared_files_are_requested (test_model_download.ModelDownloadTests.test_only_declared_files_are_requested) ... ok
+test_provider_error_is_sanitized (test_model_download.ModelDownloadTests.test_provider_error_is_sanitized) ... ok
+test_unpinned_revision_rejected (test_model_download.ModelDownloadTests.test_unpinned_revision_rejected) ... ok
+test_unsafe_paths_rejected_before_download (test_model_download.ModelDownloadTests.test_unsafe_paths_rejected_before_download) ... ok
+test_dataset_version_constraints_are_independent (test_model_quality_contract.ModelQualityContractTests.test_dataset_version_constraints_are_independent) ... ok
+test_duplicate_classes (test_model_quality_contract.ModelQualityContractTests.test_duplicate_classes) ... ok
+test_egy_report (test_model_quality_contract.ModelQualityContractTests.test_egy_report) ... ok
+test_invalid_aggregate_metrics (test_model_quality_contract.ModelQualityContractTests.test_invalid_aggregate_metrics) ... ok
+test_invalid_calibration (test_model_quality_contract.ModelQualityContractTests.test_invalid_calibration) ... ok
+test_invalid_class_metrics (test_model_quality_contract.ModelQualityContractTests.test_invalid_class_metrics) ... ok
+test_invalid_dataset_version_characters (test_model_quality_contract.ModelQualityContractTests.test_invalid_dataset_version_characters) ... ok
+test_invalid_dataset_version_length (test_model_quality_contract.ModelQualityContractTests.test_invalid_dataset_version_length) ... ok
+test_invalid_dataset_version_types (test_model_quality_contract.ModelQualityContractTests.test_invalid_dataset_version_types) ... ok
+test_invalid_matrix_cell (test_model_quality_contract.ModelQualityContractTests.test_invalid_matrix_cell) ... ok
+test_invalid_matrix_dimensions (test_model_quality_contract.ModelQualityContractTests.test_invalid_matrix_dimensions) ... ok
+test_invalid_matrix_labels (test_model_quality_contract.ModelQualityContractTests.test_invalid_matrix_labels) ... ok
+test_invalid_model_version (test_model_quality_contract.ModelQualityContractTests.test_invalid_model_version) ... ok
+test_invalid_schema_version (test_model_quality_contract.ModelQualityContractTests.test_invalid_schema_version) ... ok
+test_invalid_support (test_model_quality_contract.ModelQualityContractTests.test_invalid_support) ... ok
+test_invalid_test_set_name (test_model_quality_contract.ModelQualityContractTests.test_invalid_test_set_name) ... ok
+test_invalid_timestamp (test_model_quality_contract.ModelQualityContractTests.test_invalid_timestamp) ... ok
+test_invalid_unsure_metrics (test_model_quality_contract.ModelQualityContractTests.test_invalid_unsure_metrics) ... ok
+test_missing_class (test_model_quality_contract.ModelQualityContractTests.test_missing_class) ... ok
+test_missing_required_fields (test_model_quality_contract.ModelQualityContractTests.test_missing_required_fields) ... ok
+test_open_report (test_model_quality_contract.ModelQualityContractTests.test_open_report) ... ok
+test_optional_calibration (test_model_quality_contract.ModelQualityContractTests.test_optional_calibration) ... ok
+test_optional_verdict (test_model_quality_contract.ModelQualityContractTests.test_optional_verdict) ... ok
+test_required_category_and_unsure (test_model_quality_contract.ModelQualityContractTests.test_required_category_and_unsure) ... ok
+test_schema_is_valid (test_model_quality_contract.ModelQualityContractTests.test_schema_is_valid) ... ok
+test_unknown_category (test_model_quality_contract.ModelQualityContractTests.test_unknown_category) ... ok
+test_unknown_nested_field (test_model_quality_contract.ModelQualityContractTests.test_unknown_nested_field) ... ok
+test_unknown_root_field (test_model_quality_contract.ModelQualityContractTests.test_unknown_root_field) ... ok
+test_unsure_is_not_risk_label (test_model_quality_contract.ModelQualityContractTests.test_unsure_is_not_risk_label) ... ok
+test_valid_calibration (test_model_quality_contract.ModelQualityContractTests.test_valid_calibration) ... ok
+test_valid_dataset_version (test_model_quality_contract.ModelQualityContractTests.test_valid_dataset_version) ... ok
+
+----------------------------------------------------------------------
+Ran 63 tests in 0.175s
+
+OK
+=== INSPECT OCR WORKER ===
+"""Decode images and execute local OCR inside a restricted worker."""
+
+import os
+import subprocess
+
+from io import BytesIO
+
+from rasid_ai.image_validation import decode_image
+from rasid_ai.errors import ServiceError
+
+
+def recognize_image(data, *, media_type, limits):
+    with decode_image(
+        data, media_type=media_type, limits=limits
+    ) as image:
+        with BytesIO() as buffer:
+            image.save(buffer, format="PNG")
+            payload = buffer.getvalue()
+
+    result = subprocess.run(
+        ["tesseract", "stdin", "stdout",
+         "-l", "eng+ara", "--oem", "1", "--psm", "3"],
+        input=payload,
+        stdout=None,
+        stderr=subprocess.DEVNULL,
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+        check=False,
+    )
+
+    if result.returncode != 0:
+        raise ServiceError("internal_error")
+"""Run trusted local OCR worker commands with bounded output and cleanup."""
+
+import asyncio
+import math
+import os
+import signal
+
+from rasid_ai.errors import ServiceError
+
+
+async def run_ocr_process(
+    command,
+    *,
+    payload: bytes,
+    timeout_seconds: float,
+    max_output_bytes: int,
+) -> bytes:
+    """Run an application-owned command, never arguments supplied by a user.
+
+    The child starts a new process group on Linux. Timeout, cancellation
+    and output overflow kill the group and reap the direct child.
+    Memory and CPU limits must also be applied inside the worker.
+    """
+    if (
+        type(command) not in (list, tuple)
+        or not command
+        or any(type(part) is not str or not part for part in command)
+        or type(payload) is not bytes
+        or type(timeout_seconds) not in (int, float)
+        or not math.isfinite(timeout_seconds)
+        or timeout_seconds <= 0
+        or type(max_output_bytes) is not int
+        or max_output_bytes <= 0
+    ):
+        raise ServiceError("internal_error")
+
+    process = None
+    spawn_task = None
+    tasks = []
+    output = None
+    error_code = None
+
+    async def send_input():
+        try:
+            process.stdin.write(payload)
+            await process.stdin.drain()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            process.stdin.close()
+            try:
+                await process.stdin.wait_closed()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    async def read_output():
+        result = bytearray()
+        while True:
+            chunk = await process.stdout.read(
+                min(65536, max_output_bytes + 1 - len(result))
+            )
+            if not chunk:
+                return bytes(result)
+            result.extend(chunk)
+            if len(result) > max_output_bytes:
+                raise ValueError("Worker output limit exceeded.")
+
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            spawn_task = asyncio.create_task(
+                asyncio.create_subprocess_exec(
+                    *command,
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.DEVNULL,
+                    start_new_session=True,
+                    limit=min(max_output_bytes + 1, 65536),
+                )
+            )
+            # Preserve the process handle if cancellation occurs during spawn.
+            process = await asyncio.shield(spawn_task)
+            tasks = [
+                asyncio.create_task(send_input()),
+                asyncio.create_task(read_output()),
+                asyncio.create_task(process.wait()),
+            ]
+            results = await asyncio.gather(*tasks)
+            if results[2] != 0:
+                error_code = {
+                    10: "file_too_large",
+                    11: "unsupported_media_type",
+                    12: "image_unsupported",
+                }.get(results[2], "internal_error")
+            else:
+                output = results[1]
+    except TimeoutError:
+        error_code = "ai_timeout"
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        error_code = "internal_error"
+    finally:
+        if process is None and spawn_task is not None:
+            try:
+                process = await asyncio.shield(spawn_task)
+            except Exception:
+                pass
+
+        if process is not None:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        if process is not None:
+            while await process.stdout.read(65536):
+                pass
+            await process.wait()
+
+    if error_code is not None:
+        raise ServiceError(error_code) from None
+    return output
+ARG OCR_TEST_BASE=rasid-ai-test:local-ocr
+FROM ${OCR_TEST_BASE}
+
+USER 0
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        tesseract-ocr=5.5.0-1+b1 \
+        tesseract-ocr-ara=1:4.1.0-2 \
+        tesseract-ocr-eng=1:4.1.0-2 \
+        fonts-dejavu-core=2.37-8 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV OMP_THREAD_LIMIT=1
+
+USER 10001:10001
+=== VERIFY CHANGES ===
+?? ai/rasid_ai/fetch_models_cli.py
+?? ai/rasid_ai/model_download.py
+?? ai/scripts/fetch_models
+?? ai/tests/test_fetch_models_cli.py
+?? ai/tests/test_model_download.py

@@ -60,6 +60,7 @@ def create_app(
     request_logger: logging.Logger | None = None,
     trace_id_resolver: Callable[[str | None], UUID] | None = None,
     request_counters: RequestCounters | None = None,
+    initialized_models_loader: Callable | None = None,
 ) -> FastAPI:
     """Build the service using an explicit model/runtime loader.
 
@@ -70,11 +71,25 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         config = load_embeddings_config(config_path)
-        runtime = runtime_loader(config)
+        initialized_models = None
+
+        if initialized_models_loader is not None:
+            initialized_models = initialized_models_loader(config)
+            runtime = initialized_models.runtime
+        else:
+            runtime = runtime_loader(config)
+
         verify_vector_size(config, runtime.actual_vector_size)
+
         app.state.embeddings_config = config
         app.state.runtime = runtime
-        yield
+        app.state.initialized_models = initialized_models
+
+        try:
+            yield
+        finally:
+            app.state.initialized_models = None
+            app.state.runtime = None
 
     app = FastAPI(
         title="Rasid AI Service",
