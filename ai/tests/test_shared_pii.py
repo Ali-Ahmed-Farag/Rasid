@@ -185,3 +185,77 @@ class SharedPiiTests(unittest.TestCase):
                         "synthetic@example.com",
                         result,
                     )
+
+
+    def test_interim_unicode_policy_with_real_shared_pii(self):
+        instance = SharedPii(CONTRACTS / "patterns.json")
+
+        marks = (
+            0x00AD, 0x061C,
+            *range(0x200B, 0x2010),
+            *range(0x202A, 0x202F),
+            *range(0x2060, 0x2065),
+            *range(0x2066, 0x206A),
+            0xFEFF,
+        )
+
+        self.assertEqual(len(marks), 22)
+
+        email = "synthetic@example.com"
+
+        for prefix in ("Contact ", "تواصل عبر ", "تواصل Contact "):
+            clean = prefix + email
+
+            self.assertEqual(
+                instance.scrub(clean),
+                prefix + "[EMAIL]",
+            )
+
+            for codepoint in marks:
+                mark = chr(codepoint)
+
+                for position in range(len(clean) + 1):
+                    affected = (
+                        clean[:position] + mark + clean[position:]
+                    )
+
+                    with self.subTest(
+                        codepoint=hex(codepoint),
+                        position=position,
+                    ):
+                        with self.assertRaises(ServiceError) as error:
+                            instance.scrub(affected)
+
+                        self.assertEqual(
+                            error.exception.code,
+                            "pii_scrub_failed",
+                        )
+                        self.assertNotIn(
+                            email, str(error.exception)
+                        )
+
+    def test_interim_unicode_policy_rejects_non_pii_text(self):
+        instance = SharedPii(CONTRACTS / "patterns.json")
+
+        for sample in (
+            "Ordinary message",
+            "رسالة عادية",
+            "رسالة Rasid عادية",
+        ):
+            self.assertEqual(instance.scrub(sample), sample)
+
+            for codepoint in (
+                0x00AD, 0x061C,
+                *range(0x200B, 0x2010),
+                *range(0x202A, 0x202F),
+                *range(0x2060, 0x2065),
+                *range(0x2066, 0x206A),
+                0xFEFF,
+            ):
+                with self.assertRaises(ServiceError) as error:
+                    instance.scrub(sample + chr(codepoint))
+
+                self.assertEqual(
+                    error.exception.code,
+                    "pii_scrub_failed",
+                )

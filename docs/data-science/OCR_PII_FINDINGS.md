@@ -86,3 +86,28 @@ Python/.NET parity and production acceptance remain pending.
 
 H-01 and DS-T-014 must remain open until the shared solution is
 merged and parity succeeds.
+
+## Interim policy verification with shared PII v1.1.0
+
+All 12 shared PII integration test methods passed.
+
+The verification used the actual DE Python implementation,
+not a mocked scrubber.
+
+Coverage:
+
+- Existing shared contract cases remain compatible.
+- Unmarked English, Arabic and mixed-language email samples
+  are successfully redacted.
+- All 22 Backend-listed Unicode marks are rejected at every
+  insertion position in the multilingual email samples.
+- Marked non-PII samples are rejected under the interim policy.
+- Privacy errors do not expose the synthetic email value.
+- Existing initialization and logging regressions pass.
+
+The interim policy deliberately rejects affected non-PII text.
+This availability limitation remains until the approved shared
+normalization policy is integrated.
+
+These results do not establish complete PII detection,
+Python/.NET parity or final H-01 acceptance.

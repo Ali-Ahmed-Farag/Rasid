@@ -1,0 +1,17 @@
+test_all_shared_cases (test_shared_pii.SharedPiiTests.test_all_shared_cases) ... ok
+test_interim_unicode_policy_rejects_non_pii_text (test_shared_pii.SharedPiiTests.test_interim_unicode_policy_rejects_non_pii_text) ... ok
+test_interim_unicode_policy_with_real_shared_pii (test_shared_pii.SharedPiiTests.test_interim_unicode_policy_with_real_shared_pii) ... ok
+test_invalid_json_fails_closed (test_shared_pii.SharedPiiTests.test_invalid_json_fails_closed) ... ok
+test_missing_file_fails_closed (test_shared_pii.SharedPiiTests.test_missing_file_fails_closed) ... ok
+test_missing_library_fails_closed (test_shared_pii.SharedPiiTests.test_missing_library_fails_closed) ... ok
+test_multilingual_scrubbing (test_shared_pii.SharedPiiTests.test_multilingual_scrubbing) ... ok
+test_runtime_initializes_validated_shared_pii (test_shared_pii.SharedPiiTests.test_runtime_initializes_validated_shared_pii) ... ok
+test_scrubber_failure_is_sanitized (test_shared_pii.SharedPiiTests.test_scrubber_failure_is_sanitized) ... ok
+test_successful_initialization_logs_version (test_shared_pii.SharedPiiTests.test_successful_initialization_logs_version) ... ok
+test_unapproved_version_metadata_is_excluded (test_shared_pii.SharedPiiTests.test_unapproved_version_metadata_is_excluded) ... ok
+test_version_drift_fails_closed (test_shared_pii.SharedPiiTests.test_version_drift_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.572s
+
+OK

@@ -3337,7 +3337,7 @@ Completed:
 
 - Corrected multilingual OCR experiments and fallback evaluation.
 - Retained the baseline OCR configuration as the proposed choice.
-- Added interim protection for all 23 Backend-listed Unicode marks.
+- Added interim protection for all 22 Backend-listed Unicode marks.
 - Verified 45 targeted privacy test methods.
 - Verified 68 additional component regression test methods.
 - PR #145: all four CI checks passed at commit 92ce44d.
