@@ -3328,3 +3328,37 @@ shared configuration and Backend Compose integration.
 - Report: `DS-T-014_OCR_EVALUATION_REPORT.md`.
 - Earlier evaluation checkpoint: `ea6a7fe`.
 - Formal task closure remains pending.
+
+### DS-T-014 — Interim Unicode Privacy Checkpoint
+
+Status: In Progress — cross-track acceptance pending.
+
+Completed:
+
+- Corrected multilingual OCR experiments and fallback evaluation.
+- Retained the baseline OCR configuration as the proposed choice.
+- Added interim protection for all 23 Backend-listed Unicode marks.
+- Verified 45 targeted privacy test methods.
+- Verified 68 additional component regression test methods.
+- PR #145: all four CI checks passed at commit 92ce44d.
+
+Implementation commits:
+
+- 1273d41: corrected OCR experiment isolation.
+- 04d9a5b: initial OCR privacy restriction.
+- 92ce44d: extended Unicode privacy protection.
+
+Remaining acceptance requirements:
+
+- DE approval and shared patternsVersion 1.2.0 delivery.
+- BD-95 / CHG and X-13 authorization.
+- Python/.NET parity and DS integration of the approved policy.
+- Representative OCR quality evaluation.
+- Target Compose/VPS resource and integration validation.
+- Final H-01 and H-06 acceptance.
+
+The interim restriction does not establish complete PII detection
+or production privacy compliance. Existing component regressions
+do not prove Unicode-specific enforcement at every external boundary.
+
+DS-T-014 and H-01 remain open.
