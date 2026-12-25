@@ -75,4 +75,8 @@ class RequestMetadataFormatter(logging.Formatter):
         ):
             metadata["latencyMs"] = latency
 
+        patterns_version = getattr(record, "patterns_version", None)
+        if type(patterns_version) is str and patterns_version == "1.1.0":
+            metadata["patternsVersion"] = patterns_version
+
         return json.dumps(metadata, ensure_ascii=True, allow_nan=False)

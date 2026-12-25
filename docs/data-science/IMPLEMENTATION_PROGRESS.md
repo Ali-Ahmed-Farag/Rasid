@@ -2605,3 +2605,41 @@ Evidence: docs/data-science/evidence/runtime-observability.log.
 
 Remaining: production dependency logging, agent/provider
 observability, patternsVersion integration and OQ-33 alert decisions.
+
+## 2026-12-25 Shared PII initialization checkpoint
+
+Related tasks: DS-T-003 and DS-T-004.
+Status: In progress.
+
+Implemented:
+
+- Shared DE Python reference implementation adapter.
+- Explicit patterns version 1.1.0 validation.
+- Fail-closed initialization and scrubber error handling.
+- Safe patternsVersion startup metadata.
+- Optional initialization in both offline runtime modes.
+- Read-only shared DE test mount in the DS CI runner.
+
+Verified:
+
+- 56 of 56 shared contract cases.
+- 26 focused test methods during initial adapter verification.
+- 17 focused test methods during runtime integration verification.
+- Arabic, English and mixed-language synthetic inputs.
+
+These scoped runs overlap and are not additive unique test counts.
+
+Evidence:
+
+- docs/data-science/evidence/shared-pii-integration.log
+- docs/data-science/evidence/shared-pii-runtime.log
+
+Remaining:
+
+- End-to-end analysis pipeline scrubber wiring.
+- Agent and provider operational counters.
+- Production dependency and deployment verification.
+- TD-AI-02, H-01 and OQ-33 decision requirements.
+
+Shared case conformance does not establish complete PII detection.
+External processing remains unauthorized by this checkpoint.

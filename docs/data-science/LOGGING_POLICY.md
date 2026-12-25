@@ -121,3 +121,25 @@ The counters remain process-local and reset on restart.
 Production dependency logging, agent/provider observability,
 patternsVersion integration and pending alert decisions remain
 outstanding. This evidence does not establish production readiness.
+
+## Shared PII initialization and version metadata
+
+The offline runtime now initializes the shared DE PII reference
+implementation when RASID_PII_PATTERNS_PATH is configured.
+
+The expected patterns version is pinned to 1.1.0.
+The actual validated version is logged only after successful loading.
+Missing libraries, invalid files and version drift reject initialization.
+
+Initialization failures emit the established pii_scrub_failed code.
+File contents, regex definitions, paths and raw exceptions are excluded.
+
+An unconfigured offline runtime remains available for integration testing.
+This does not authorize external processing without a scrubber.
+
+The DE test mount is read-only and does not establish the production
+deployment layout under TD-AI-02.
+
+The earlier invalid-header TBD is superseded by PR #59.
+The offline runtime entrypoint is implemented.
+Production dependency integration remains outstanding.
