@@ -2643,3 +2643,46 @@ Remaining:
 
 Shared case conformance does not establish complete PII detection.
 External processing remains unauthorized by this checkpoint.
+
+## 2026-12-25 Component observability checkpoint
+
+Task: DS-T-003.
+Status: In progress.
+
+Implemented:
+
+- Thread-safe aggregate agent and provider counters.
+- Request-scoped counter binding with ContextVar.
+- Independent counters per runtime application.
+- Orchestrator instrumentation for final agent outcomes.
+- LLM adapter instrumentation after privacy and budget gates.
+- Separate accounting for retry attempts.
+- Preservation of cancellation and fatal error propagation.
+- Multilingual offline runtime verification.
+
+Verification:
+
+- Component counters and instrumentation: 19/19.
+- Orchestrator: 8/8.
+- Agent runner: 9/9.
+- LLM adapter: 14/14.
+- LLM retries: 7/7.
+- Runtime counters: 5/5.
+- Total focused test methods: 62/62.
+- Full Linux CI, shared PII and local OCR checks passed.
+
+Evidence:
+
+- docs/data-science/evidence/component-counters.log
+- docs/data-science/evidence/component-instrumentation.log
+- docs/data-science/evidence/observability-full-ci.log
+
+Remaining closure requirements:
+
+- Production runtime dependency integration.
+- Production operational verification.
+- OQ-33 monitoring and alert decisions.
+- Outstanding DS-T-002 dependencies.
+
+No external provider, production deployment or H-01 approval
+is claimed by this checkpoint.
