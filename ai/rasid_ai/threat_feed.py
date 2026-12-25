@@ -7,6 +7,7 @@ from collections import deque
 from typing import Protocol
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.link_selection import normalize_feed_url
 from rasid_ai.llm_adapter import (
     ProviderRateLimited, ProviderUnavailable, RateLimitedServiceError,
@@ -68,6 +69,7 @@ async def lookup_threat_sources(
     if client is None:
         raise ServiceError("ai_unavailable")
 
+    reject_invisible_marks(url)
     indicator = normalize_feed_url(url)
     error_code = None
     retry_after = None

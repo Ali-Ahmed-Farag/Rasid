@@ -1,6 +1,7 @@
 """Coordinate URL-only analysis without forwarding fetched page bodies."""
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.link_checker import LinkAnalysis
 from rasid_ai.link_selection import select_links
 from rasid_ai.orchestrator import run_agent_pipeline
@@ -30,6 +31,8 @@ async def run_link_pipeline(
         or not callable(writer_agent)
     ):
         raise ServiceError("internal_error")
+
+    reject_invisible_marks(input_url)
 
     selected = select_links(
         input_url=input_url,

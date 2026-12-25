@@ -111,3 +111,44 @@ normalization policy is integrated.
 
 These results do not establish complete PII detection,
 Python/.NET parity or final H-01 acceptance.
+
+## Interim external processing boundary verification
+
+Status: Implemented and locally verified.
+
+Added defensive Unicode guards before:
+
+- Text pipeline agent execution.
+- Link pipeline agent execution.
+- Threat Feed provider lookup.
+
+Added five dedicated boundary test methods covering:
+
+- Fact Check provider invocation.
+- Embedding and retrieval invocation.
+- Threat Feed provider invocation.
+- Text pipeline agent invocation.
+- Link pipeline agent invocation.
+
+All 22 Backend-listed Unicode code points are covered.
+English, Arabic and mixed-language text samples are included.
+
+Results:
+
+- Dedicated boundary tests: 5 passed.
+- Existing regression tests: 55 passed.
+- Total test methods: 60 passed.
+- External calls for tested affected inputs: zero.
+- Token budget consumption for tested rejected pipelines: zero.
+
+Tests used offline injected provider substitutes.
+No external provider credentials or network access were required.
+
+The interim policy is intentionally restrictive and does not
+implement the proposed shared detection-only normalization.
+
+Encoded URL representations and other transformations are not
+established as covered by these literal Unicode tests.
+
+Production provider enforcement, shared PII v1.2.0 integration,
+Python/.NET parity and formal H-01 acceptance remain pending.
