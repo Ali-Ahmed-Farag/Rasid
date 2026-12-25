@@ -2,8 +2,11 @@
 
 ## Review status
 
-Prepared for Backend 2 review. Approval has not been received.
-DS-T-001 remains in progress.
+Backend 1 and Backend 2 approved the current contract baseline
+through a unified Backend Lead review on 2026-12-25.
+Reviewed revision: ec88129c57c0a69a039f7c808938448930739172.
+The current 1.0.0 baseline is frozen; subsequent changes require CHG.
+See the final acceptance record below.
 B1 decisions remain provisional pending X-12.
 
 ## Deliverables
@@ -29,13 +32,13 @@ These entries record existing uncertainty. They introduce no new policy.
 | Repository layout | ai/ is provisional | TD-AI-02 remains pending |
 | B1 decisions | Preserve provisional status | X-12 team decision |
 | Bilingual activation | 1.0.0 stays current; draft is inactive | Measurement and team approval, C-DS-55 through C-DS-63 |
-| Invalid X-Request-Id | Valid GUID and absent-header behavior documented | Backend 2 review of invalid-header behavior |
-| Error details | Optional and unconstrained in the schema | Backend 2 review of payload shape |
+| Invalid X-Request-Id | Valid GUID and absent-header behavior documented | Approved: invalid headers return 400 |
+| Error details | Optional and unconstrained in the schema | Unresolved; accepted as non-blocking by Backend |
 | UserReports title | Fixed generic title required | Confirm exact shared copy without inventing it |
 | Unavailable activeModel | Actual modelSlug required when available | Agree startup/degraded representation |
 | Image policy | Provisional limits documented | H-06 remains PROPOSED_PENDING_APPROVAL |
 | Providers and models | None selected by these artifacts | Preserve existing decision dependencies |
-| Contract freeze | Draft prepared with current version 1.0.0 | Required review and Phase 0 freeze |
+| Contract freeze | Draft prepared with current version 1.0.0 | Backend-approved baseline freeze; changes require CHG |
 
 ## Compatibility findings
 
@@ -235,3 +238,42 @@ This manual run contributes reproducible evidence for DS-T-020.
 Automated Python CI wiring and other DS-T-020 deliverables remain.
 No task-register status changes are made by this documentation update.
 DS-T-023 and DS-T-011 have not started.
+
+
+## 2026-12-25 Final contract acceptance
+
+- Reviewed main revision: ec88129c57c0a69a039f7c808938448930739172.
+- Backend 1 and Backend 2: approved through unified Backend Lead review.
+- Approved artifacts: ai/openapi.yaml (1.0.0) and current stub-responses.
+- Invalid X-Request-Id behavior: HTTP 400 accepted.
+- No Backend implementation changes requested.
+- Current contract baseline frozen; subsequent changes require CHG.
+
+### Accepted residual decisions
+
+The following remain unresolved but do not block Backend acceptance:
+
+- Optional error.details payload shape.
+- Exact fixed UserReports title.
+- Unavailable activeModel representation.
+
+### Approval boundaries
+
+- B1 decisions remain provisional pending X-12.
+- The bilingual 1.1.0-draft remains pending measurements and approval.
+- DS-T-019 retains separate integration acceptance requirements.
+- No independent UX approval is claimed.
+- No production model, provider or privacy approval is inferred.
+
+### Verification and closure
+
+The reviewed main revision passed Backend, Data Engineering and
+Data Science CI following PRs #132 and #127.
+
+The closure change updates contract description and acceptance
+documentation without changing the API schema or fictional fixtures.
+
+Earlier dated pending-review statements are historical and are
+superseded by this acceptance record.
+
+DS-T-001 closure is subject to successful closure verification and merge.
