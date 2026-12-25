@@ -329,3 +329,29 @@ baseline traineddata checksums.
 These results do not establish representative production accuracy.
 Runtime fallback deadlines and memory impact remain unvalidated.
 The proposed decision is not formal H-06 approval.
+
+## Post-privacy-change runtime regression
+
+All 10 real OCR integration test methods passed.
+
+- Runtime: 15.406 seconds.
+- Container memory peak: 102498304 bytes (97.75 MiB).
+- Container memory limit: 1073741824 bytes (1024 MiB).
+- OOM events: zero.
+- Arabic and English baseline asset SHA-256 checks: passed.
+- English, Arabic and mixed-language OCR regressions: passed.
+
+The tests used the existing model-service container image with
+the updated branch source mounted read-only.
+
+Execution was isolated from external networks and providers.
+
+This evidence establishes local OCR regression compatibility,
+not production Compose/VPS acceptance or comprehensive Unicode
+privacy enforcement across every external processing boundary.
+
+The mixed-language OCR test validates extraction, not successful
+end-to-end analysis of text containing blocked Unicode marks.
+
+No matching Compose file was found in the inspected origin/main
+reference. Target deployment acceptance remains pending.
