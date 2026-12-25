@@ -3104,3 +3104,39 @@ Status: In progress.
 The model, token limit and CPU settings remain provisional.
 
 DS-T-002 is not Complete.
+
+
+## DS-T-002 — Real model lifecycle checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Real model application factory implemented.
+- Initialized models retained during application lifespan.
+- Model references cleared during application shutdown.
+- Existing application factory compatibility preserved.
+- Forty-three focused lifecycle and regression tests passed.
+- Real BGE-M3 and bilingual OCR assets initialized together.
+- Actual embedding dimension verified as 1024.
+- English inference: 178.36 ms.
+- Arabic inference: 171.96 ms.
+- Egyptian Arabic inference: 197.80 ms.
+- Mixed-language inference: 172.94 ms.
+- Peak process RSS: 1555.64 MiB.
+- Peak container memory: 1638318080 bytes.
+- No OOM events recorded.
+- Repeated inference consistency verified.
+- Four real startup rejection scenarios passed.
+- Offline, non-root and read-only execution verified.
+
+### Limitations
+
+- Candidate application tested through internal ASGI transport.
+- OCR language discovery is not an OCR accuracy measurement.
+- Production analysis routes are not wired to this model factory.
+- Candidate configuration is not the approved shared configuration.
+- Dependency security review remains pending.
+- Model initialization CLI and Compose integration remain pending.
+
+DS-T-002 is not Complete.
