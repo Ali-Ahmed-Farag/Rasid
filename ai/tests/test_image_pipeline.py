@@ -133,6 +133,42 @@ class ImagePipelineTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIs(caught.exception, error)
 
+    async def test_bidi_ocr_fails_closed_before_analysis(self):
+        samples = (
+            "Contact synthetic\u200e@example.com",
+            "Contact synthetic\u200f@example.com",
+            "تواصل عبر synthetic\u200e@example.com",
+            "تواصل عبر synthetic\u200f@example.com",
+            "اتصل على 010\u200e00000000",
+            "اتصل على 010\u200f00000000",
+            "Rasid \u200eاختبار",
+            "Rasid \u200fاختبار",
+        )
+
+        for sample in samples:
+            with self.subTest():
+                self.ocr.return_value = sample
+
+                with self.assertRaises(ServiceError) as caught:
+                    await self.execute()
+
+                self.assertEqual(
+                    caught.exception.code, "pii_scrub_failed"
+                )
+                self.assertNotIn(sample, str(caught.exception))
+                self.analyze.assert_not_awaited()
+                self.assertEqual(self.budget.charged, 0)
+
+    async def test_short_bidi_ocr_remains_local(self):
+        self.ocr.return_value = "a\u200eب"
+
+        result = await self.execute()
+
+        self.assertEqual(result.response["verdict"], "Unsure")
+        self.assertEqual(result.response["ocrText"], "")
+        self.analyze.assert_not_awaited()
+        self.assertEqual(self.budget.charged, 0)
+
     async def test_cancellation_during_ocr_is_preserved(self):
         self.ocr.side_effect = asyncio.CancelledError()
 

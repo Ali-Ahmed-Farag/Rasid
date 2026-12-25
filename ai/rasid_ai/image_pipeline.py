@@ -77,6 +77,11 @@ async def run_image_pipeline(
     if response is not None:
         return ImagePipelineResult(response, None)
 
+    # Interim H-01 restriction pending shared BD-92 normalization approval.
+    # Never forward affected OCR content to the analysis pipeline.
+    if "\u200e" in text or "\u200f" in text:
+        raise ServiceError("pii_scrub_failed")
+
     remaining = deadline - loop.time()
     error_code = None
     pipeline = None

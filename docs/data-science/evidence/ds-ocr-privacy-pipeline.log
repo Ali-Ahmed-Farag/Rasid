@@ -1,0 +1,15 @@
+test_bidi_ocr_fails_closed_before_analysis (test_image_pipeline.ImagePipelineTests.test_bidi_ocr_fails_closed_before_analysis) ... ok
+test_cancellation_during_ocr_is_preserved (test_image_pipeline.ImagePipelineTests.test_cancellation_during_ocr_is_preserved) ... ok
+test_exactly_five_characters_trigger_analysis (test_image_pipeline.ImagePipelineTests.test_exactly_five_characters_trigger_analysis) ... ok
+test_failed_writer_produces_no_fallback_response (test_image_pipeline.ImagePipelineTests.test_failed_writer_produces_no_fallback_response) ... ok
+test_full_text_is_analyzed_but_returned_ocr_is_capped (test_image_pipeline.ImagePipelineTests.test_full_text_is_analyzed_but_returned_ocr_is_capped) ... ok
+test_ocr_failure_is_sanitized_and_stops_analysis (test_image_pipeline.ImagePipelineTests.test_ocr_failure_is_sanitized_and_stops_analysis) ... ok
+test_ocr_timeout_cancels_and_stops_analysis (test_image_pipeline.ImagePipelineTests.test_ocr_timeout_cancels_and_stops_analysis) ... ok
+test_privacy_error_from_analysis_propagates (test_image_pipeline.ImagePipelineTests.test_privacy_error_from_analysis_propagates) ... ok
+test_short_bidi_ocr_remains_local (test_image_pipeline.ImagePipelineTests.test_short_bidi_ocr_remains_local) ... ok
+test_short_ocr_bypasses_all_analysis (test_image_pipeline.ImagePipelineTests.test_short_ocr_bypasses_all_analysis) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.883s
+
+OK

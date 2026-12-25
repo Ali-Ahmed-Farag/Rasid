@@ -30,3 +30,22 @@ The shared BD-92 normalization does not remove these marks.
 
 No shared PII contract changes have been made.
 Production acceptance remains pending.
+
+## Interim DS fail-closed protection
+
+The image pipeline rejects readable OCR containing U+200E or U+200F
+before invoking text analysis, using the existing pii_scrub_failed
+error code and HTTP 422 mapping.
+
+Short OCR responses remain local and bypass analysis.
+
+Synthetic English, Arabic, Egyptian Arabic and mixed-language
+regressions verify that affected readable content does not reach
+the injected analysis callback and consumes no analysis tokens.
+
+This restriction may reject otherwise legitimate multilingual OCR.
+It does not modify BD-92, remove Unicode marks, establish complete
+PII detection, or prove Python/.NET parity.
+
+The shared normalization policy and production H-01 acceptance
+remain pending cross-track approval.

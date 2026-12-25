@@ -208,6 +208,46 @@ class H06HttpBoundaryTests(unittest.TestCase):
                     analyze.await_args.args, (text,)
                 )
 
+    def test_bidi_ocr_returns_safe_422(self):
+        for text in (
+            "Contact synthetic\u200e@example.com",
+            "تواصل عبر synthetic\u200f@example.com",
+            "Rasid \u200fاختبار",
+        ):
+            with self.subTest():
+                ocr = AsyncMock(return_value=text)
+                analyze = AsyncMock()
+                budget = ScanTokenBudget(100)
+
+                async def executor(upload):
+                    result = await run_image_pipeline(
+                        upload.data,
+                        ocr=ocr,
+                        analyze_text=analyze,
+                        contract=self.contract,
+                        budget=budget,
+                        timeout_seconds=5,
+                    )
+                    return result.response
+
+                with TestClient(self.make_app(executor)) as client:
+                    response = client.post(
+                        ROUTE,
+                        files={
+                            "file": (
+                                "test.png", self.data, "image/png"
+                            )
+                        },
+                        headers=HEADERS,
+                    )
+
+                self.assert_error(
+                    response, 422, "pii_scrub_failed"
+                )
+                self.assertNotIn(text, response.text)
+                analyze.assert_not_awaited()
+                self.assertEqual(budget.charged, 0)
+
     def test_engine_failure_is_not_short_success(self):
         ocr = AsyncMock(
             side_effect=ServiceError("internal_error")
