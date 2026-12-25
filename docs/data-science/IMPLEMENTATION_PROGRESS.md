@@ -2492,3 +2492,70 @@ Pull request and Backend acceptance pending.
 The offline runtime is ready for synthetic Backend integration
 testing. This does not establish production readiness or close
 the outstanding Data Science implementation tasks.
+
+### DS-T-017 - Draft Model Quality Report Contract
+
+- Status: In progress.
+- Checkpoint: Draft schema and synthetic examples implemented.
+- Branch: feat/ds-t-017-model-quality-schema
+- Contract approval: H-07 pending.
+
+#### Implemented
+
+- JSON Schema Draft 2020-12 with reportSchemaVersion 1.
+- Separate synthetic examples for open and egy test sets.
+- Required category and Unsure metrics.
+- Optional verdict and calibration metrics.
+- Version, timestamp, numeric and class constraints.
+- Confusion matrix structure and unique class validation.
+- Contract documentation and locked Docker test integration.
+- No changes to the active inference API contract.
+
+#### Verification
+
+- Main test suite: 666 passed.
+- New model quality contract tests: 26 passed.
+- OCR integration suite: 10 passed.
+- Total automated tests: 676 passed.
+- Shared PII integration: PASS.
+- Full CI runner: PASS.
+
+#### Remaining Work
+
+- Backend review and formal H-07 approval.
+- Semantic metric validation and abstention denominator rules.
+- Metrics computation and evaluation harness.
+- Arabic, English and mixed-language evaluation.
+- Dataset version checks and leakage prevention.
+- Reproducible evaluation using approved test sets.
+- Real model quality reports and publication integration.
+
+The example reports contain synthetic values only.
+They do not establish measured model quality or approved thresholds.
+DS-T-017 remains in progress.
+
+#### Backend Review Follow-up - 2026-12-25
+
+- Integrated main after the merge of PR #132.
+- Preserved runtime and bilingual implementation records.
+- Resolved the documentation conflict.
+- Restricted datasetVersion to 1-64 ASCII characters.
+- Applied the Backend-requested version pattern.
+- Explicitly rejected whitespace and trailing newlines.
+- Preserved all other version field constraints.
+- Updated both synthetic example reports.
+- Added five dataset version regression test methods.
+
+Verification:
+
+- Main test suite: 891 passed in 45.408 seconds.
+- Model quality contract tests: 31 passed within the main suite.
+- OCR integration: 10 passed in 15.529 seconds.
+- Total automated tests: 901 passed.
+- Offline failure-detection checks: 3/3 passed.
+- Shared PII integration: PASS.
+- Full local CI: PASS.
+
+GitHub CI and final Backend review remain pending.
+Formal H-07 approval remains pending.
+DS-T-017 remains In progress.
