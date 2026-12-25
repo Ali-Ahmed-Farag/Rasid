@@ -1,0 +1,27 @@
+=== BEFORE AND AFTER ===
+=== RUNTIME OS AUDIT ===
+Total: 106 (HIGH: 105, CRITICAL: 1)
+=== INITIALIZER OS AUDIT ===
+Total: 64 (HIGH: 64, CRITICAL: 0)
+=== RESCAN: rasid-ai:model-service-candidate ===
+Total: 95 (HIGH: 94, CRITICAL: 1)
+=== RESCAN: rasid-models-init:candidate ===
+Total: 53 (HIGH: 53, CRITICAL: 0)
+=== CRITICAL AND FIXABLE FINDINGS ===
+2026-12-25T05:02:54Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-25T05:02:54Z	INFO	Detected OS	family="debian" version="13.8"
+2026-12-25T05:02:54Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=157
+2026-12-25T05:02:54Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.69/guide/scanner/vulnerability#severity-selection for details.
+
+📣 [34mNotices:[0m
+  - Version 0.77.0 of Trivy is now available, current version is 0.69.3
+
+To suppress version checks, run Trivy scans with the --skip-version-check flag
+
+Total findings: 95
+CRITICAL CVE-2026-6653 libxml2 Installed: 2.12.7+dfsg+really2.9.14-2.1+deb13u3 Fixed: Unavailable
+Fixable: 0
+Without fix: 95
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets
+ M ai/Dockerfile.model-service
+ M ai/Dockerfile.models-init

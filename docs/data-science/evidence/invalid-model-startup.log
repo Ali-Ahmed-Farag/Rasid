@@ -1,0 +1,24 @@
+INFO:     Started server process [7]
+INFO:     Waiting for application startup.
+ERROR:    Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/routing.py", line 265, in merged_lifespan
+    async with nested_context(app) as maybe_nested_state:
+  File "/usr/local/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/app/rasid_ai/app.py", line 77, in lifespan
+    initialized_models = initialized_models_loader(config)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/rasid_ai/model_service.py", line 51, in load_models
+    return initialize_models(
+           ^^^^^^^^^^^^^^^^^^
+  File "/app/rasid_ai/model_startup.py", line 85, in initialize_models
+    raise ModelStartupError(
+rasid_ai.model_startup.ModelStartupError: Model dependency initialization failed.
+
+ERROR:    Application startup failed. Exiting.

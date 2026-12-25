@@ -2726,3 +2726,587 @@ or an explicitly approved written exception is recorded.
 
 The deferred production verification requirements remain
 tracked under DS-T-019.
+
+## DS-T-002 — Model asset acquisition checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented components
+
+- `model_assets.py`: pinned model metadata validation,
+  identifier validation, license metadata validation and
+  compatibility with the shared embedding configuration.
+- `asset_integrity.py`: streaming SHA-256 verification,
+  required file validation and unsafe path rejection.
+- `model_acquisition.py`: staged acquisition, verified
+  snapshot reuse, strict file inventory, failure cleanup
+  and publication after integrity verification.
+
+### Verification evidence
+
+- 10 model metadata test methods passed.
+- 12 asset integrity test methods passed.
+- 10 model acquisition test methods passed.
+- 11 embedding configuration regression methods passed.
+- 31 model quality contract regression methods passed.
+- All focused tests executed in Linux containers.
+- Test execution used disabled container networking.
+- No real model weights were downloaded.
+
+Evidence files:
+
+- `evidence/model-assets-validation.log`
+- `evidence/model-asset-integrity.log`
+- `evidence/model-acquisition.log`
+
+### Implementation constraints
+
+The asset metadata format and snapshot directory naming
+are internal DS implementation choices, not approved
+shared DE contracts.
+
+The current implementation assumes trusted checksums,
+validated metadata and exclusive management of the asset
+directory. Concurrent mutation protection is not established.
+
+License metadata validation does not establish legal
+license approval or model provenance.
+
+The current revision comparison assumes that the shared
+configuration version contains a full commit SHA.
+This assumption requires DE confirmation.
+
+### Remaining work
+
+- Confirm DE model identity, revision, license and config.
+- Implement the real pinned download adapter and CLI.
+- Verify Arabic and English OCR assets.
+- Implement the offline embedding loader.
+- Verify the actual loaded model vector dimension.
+- Integrate production startup and dependency checks.
+- Verify read-only asset mounting and offline operation.
+- Measure CPU, RAM, storage and startup requirements.
+- Complete security tests and full CI.
+- Coordinate shared asset layout and Compose integration.
+
+Arabic, English and mixed-language support remain required
+for subsequent model integration and evaluation.
+
+DS-T-002 remains In progress. DS-T-003 official closure
+remains dependent on DS-T-002 completion or an approved
+written exception.
+
+## DS-T-002 — Download CLI and bilingual OCR checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Pinned model download adapter with explicit file inventory.
+- Embedding asset CLI with validation-only and download modes.
+- Arabic and English OCR asset integrity verification.
+- Pinned OCR package initialization and checksum verification.
+- Idempotent initialization and corruption rejection.
+
+### Verification
+
+- 12 pinned download adapter tests passed.
+- 9 fetch models CLI tests passed.
+- 11 OCR asset verification tests passed.
+- 10 OCR initialization unit tests passed.
+- 10 real OCR integration tests passed with read-only
+  model volume and disabled networking.
+- Arabic, English and mixed-language OCR verified
+  using synthetic integration fixtures.
+- Corrupted OCR assets rejected without overwrite.
+
+### OCR asset provenance
+
+- Source: Debian trixie packages.
+- Tesseract engine: 5.5.0-1+b1.
+- Arabic package: 1:4.1.0-2.
+- English package: 1:4.1.0-2.
+- SHA-256 digests recorded in ocr_initialization.py.
+- Package copyright documents preserved in
+  evidence/ocr-package-licenses.txt.
+- Combined language asset size: approximately 5.3 MiB.
+
+### Remaining work
+
+- Review OCR license terms and provenance evidence.
+- Integrate OCR initialization with fetch_models.
+- Separate initialization and production runtime images.
+- Remove bundled OCR weights from the production image.
+- Confirm the shared model volume layout with DE and Backend.
+- Confirm the approved embedding model and pinned revision.
+- Lock and verify actual model download dependencies.
+- Implement and test offline embedding loading.
+- Verify actual embedding vector dimensions.
+- Complete production startup integration and measurements.
+
+Current asset paths and manifests are internal DS choices.
+Concurrent mutation protection is not established.
+Real OCR integration does not establish representative
+Arabic or English recognition accuracy.
+
+DS-T-002 remains In progress.
+
+
+## DS-T-002 — Offline embedding loader checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Dependency-injected offline embedding loader.
+- Model identity and asset integrity verification.
+- Explicit CPU, local-only and disabled remote-code options.
+- Arabic, English and mixed-language startup probes.
+- Startup and runtime vector dimension validation.
+- Rejection of non-finite and zero vectors.
+- Sanitized initialization and encoding errors.
+
+### Verification
+
+- 15 new embedding loader tests passed.
+- 11 embedding configuration regression tests passed.
+- 63 model regression tests passed.
+- 12 asset integrity regression tests passed.
+- Total focused verification: 101 passing test methods.
+- All test containers executed with networking disabled.
+
+### Limitations
+
+- Encoder and model factory are synthetic test doubles.
+- Real model loading and multilingual embedding quality
+  have not been established.
+- Offline and remote-code options require verification
+  against the actual model library.
+- Approved model identity, revision, license and preprocessing
+  remain dependent on DE coordination.
+- Production startup and retrieval integration remain pending.
+- User-content processing requires the approved PII gate.
+
+DS-T-002 remains In progress.
+
+
+## DS-T-002 — Model startup integration checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Model manifest and snapshot validation during startup.
+- Verified Arabic and English OCR asset initialization.
+- Explicit OCR readiness probe.
+- Offline embedding initialization and vector validation.
+- RuntimeState integration with the existing service factory.
+- Health response reports the verified model slug.
+- Uninitialized external dependencies remain unavailable.
+- Invalid model assets and dimensions reject startup.
+
+### Verification
+
+- 11 model startup integration tests passed.
+- 26 embedding regression tests passed.
+- 6 service factory regression tests passed.
+- 9 existing runtime regression tests passed.
+- Production mode remains disabled.
+- 100 new unit test methods implemented and passed
+  across the model asset implementation phase.
+
+### Limitations
+
+- Startup tests use synthetic embedding and OCR probes.
+- Real embedding model loading remains pending.
+- Initialized models are not yet retained by the HTTP
+  application lifespan or connected to analysis executors.
+- Production dependency readiness is not established.
+- OCR asset separation from the runtime image remains pending.
+- Shared volume paths require DE and Backend coordination.
+
+DS-T-002 remains In progress.
+
+
+## DS-T-002 — External OCR runtime checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Separate experimental runtime Dockerfile.
+- OCR weights removed during the installation layer.
+- Arabic and English assets loaded from an external volume.
+- Read-only model volume and non-root runtime execution.
+- Offline OCR execution without bundled language weights.
+
+### Verification
+
+- 10 real OCR integration tests passed.
+- Arabic, English and mixed-language fixtures passed.
+- Missing and corrupted model assets rejected.
+- Model integrity preserved after OCR execution.
+- Runtime image size: approximately 378 MB.
+- OCR asset storage: approximately 5.4 MB.
+- Integration suite duration: 16.029 seconds.
+- Container limits: 512 MiB RAM and one CPU.
+- Networking disabled.
+- Package copyright evidence identifies Apache-2.0.
+- Full Apache-2.0 license text preserved.
+
+### Limitations
+
+- The original runtime Dockerfile remains unchanged.
+- Measurements are integration-test results, not production
+  capacity or representative OCR accuracy benchmarks.
+- Compose wiring and final volume layout remain pending.
+
+## DS-T-002 — DE embedding candidate coordination
+
+Date: 2026-12-25.
+
+Candidate details communicated by Data Engineering:
+
+- Model ID: BAAI/bge-m3.
+- Revision: 5617a9f61b028005a4858fdac845db406aefb181.
+- Model slug: bge-m3.
+- Vector size: 1024.
+- Retrieval mode: dense.
+- Similarity: cosine.
+- Reported license: MIT.
+- Query prefix: none.
+- Passage prefix: none.
+
+The candidate is not the final approved embedding model.
+
+DE-T-063 remains TODO.
+
+The proposed shared configuration path is
+config/embeddings.json, pending TD-AI-02 resolution.
+
+Data Engineering owns shared configuration and candidate
+license/revision verification.
+
+Data Science owns model acquisition and offline loading.
+
+Backend 2 owns Compose wiring and read-only volume mounts.
+
+DS may proceed with isolated candidate integration and
+measurements without publishing an approved shared config.
+
+Final preprocessing, normalization and truncation parity
+must be coordinated before retrieval integration.
+
+DS-T-002 remains In progress.
+
+
+## DS-T-002 — Real multilingual embedding checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Candidate acquisition
+
+- Pinned BAAI/bge-m3 revision verified.
+- MIT license metadata verified.
+- Thirteen candidate files acquired.
+- Published LFS SHA-256 checks verified where available.
+- Local integrity manifest generated.
+- Offline file integrity and inventory verified.
+- Candidate assets stored outside Git in a Docker volume.
+
+### Real embedding verification
+
+- ONNX CPU execution.
+- English, Arabic, Egyptian Arabic and mixed-language inputs.
+- Actual vector dimension: 1024.
+- Finite, nonzero and L2-normalized vectors.
+- CLS and sentence output agreement on tested samples.
+- Repeated inference consistency verified.
+- Initial model startup: 1.955 seconds.
+- Initial mean inference latency: 141.733 ms.
+- Initial peak process RSS: 1517.50 MiB.
+
+### Compatibility
+
+- Tokenizers 1.0.1 did not expose the required API.
+- Tokenizers 0.22.2 passed six multilingual tokenization tests.
+- Hugging Face Hub resolved to 1.33.0.
+- Final dependency cleanup and security review remain pending.
+
+### Resource benchmark
+
+- One-CPU and two-CPU configurations.
+- Four language groups.
+- Four token lengths: 32, 128, 256 and 512.
+- 160 measured inferences and 32 warm-up inferences.
+- Detailed results preserved in evidence/bge-m3-cpu-benchmark.md.
+- Reproducible benchmark script added.
+
+### Remaining work
+
+- Integrate the real ONNX adapter into rasid-ai.
+- Integrate acquisition with the official model initialization CLI.
+- Establish clean, reproducible runtime dependencies.
+- Complete dependency and model-loading security verification.
+- Retain initialized models through the service lifecycle.
+- Verify startup failure behavior using real assets.
+- Complete DE preprocessing and embedding parity checks.
+- Resolve shared configuration and Compose wiring.
+- Run final integration and regression tests.
+
+The candidate remains provisional.
+
+DS-T-002 is not Complete.
+
+
+## DS-T-002 — Real adapter integration checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Real BGE-M3 ONNX CPU adapter implemented.
+- CLS pooling and L2 normalization implemented.
+- External tensor paths and ranges validated.
+- Remote model loading and remote code rejected.
+- Eighteen focused adapter tests passed.
+- Real multilingual adapter integration passed.
+- Verified initialization completed in 17.98 seconds.
+- Arabic, English, Egyptian Arabic and mixed inputs verified.
+- Actual vector dimension confirmed as 1024.
+- Repeated inference consistency verified.
+- Combined model runtime image built.
+- Runtime dependency lock reproduced successfully.
+- Non-root offline runtime verification passed.
+
+### Remaining work
+
+- Integrate the initialized models with the service lifecycle.
+- Verify real embedding and OCR startup together.
+- Integrate official model initialization commands.
+- Complete dependency security review.
+- Complete failure-path and full regression verification.
+- Confirm DE parity and shared configuration approval.
+- Complete Backend Compose coordination.
+
+The model, token limit and CPU settings remain provisional.
+
+DS-T-002 is not Complete.
+
+
+## DS-T-002 — Real model lifecycle checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Real model application factory implemented.
+- Initialized models retained during application lifespan.
+- Model references cleared during application shutdown.
+- Existing application factory compatibility preserved.
+- Forty-three focused lifecycle and regression tests passed.
+- Real BGE-M3 and bilingual OCR assets initialized together.
+- Actual embedding dimension verified as 1024.
+- English inference: 178.36 ms.
+- Arabic inference: 171.96 ms.
+- Egyptian Arabic inference: 197.80 ms.
+- Mixed-language inference: 172.94 ms.
+- Peak process RSS: 1555.64 MiB.
+- Peak container memory: 1638318080 bytes.
+- No OOM events recorded.
+- Repeated inference consistency verified.
+- Four real startup rejection scenarios passed.
+- Offline, non-root and read-only execution verified.
+
+### Limitations
+
+- Candidate application tested through internal ASGI transport.
+- OCR language discovery is not an OCR accuracy measurement.
+- Production analysis routes are not wired to this model factory.
+- Candidate configuration is not the approved shared configuration.
+- Dependency security review remains pending.
+- Model initialization CLI and Compose integration remain pending.
+
+DS-T-002 is not Complete.
+
+
+## DS-T-002 — Unified model initialization checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Unified fetch_models CLI implemented.
+- Existing metadata and download modes preserved.
+- Offline verification mode added.
+- Optional bilingual OCR initialization added.
+- Dedicated non-root initialization image built.
+- Thirty-nine focused tests passed.
+- Fresh pinned BGE-M3 acquisition completed.
+- All thirteen embedding files verified.
+- Arabic and English OCR assets verified.
+- Offline idempotent initialization passed.
+- Read-only runtime asset verification passed.
+- Runtime asset modification attempts rejected.
+- Total model assets: 2295327473 bytes.
+- Initialization image: 553175681 bytes.
+- No Hugging Face authentication token required.
+
+### Remaining requirements
+
+- Real HTTP service startup verification.
+- Dependency and asset security review.
+- Full regression testing.
+- DE shared model configuration approval.
+- Backend Compose integration.
+- Final handoff and acceptance.
+
+The candidate manifest is not an approved shared configuration.
+DS-T-002 remains In progress.
+
+
+## DS-T-002 — Real HTTP startup checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Explicit candidate Uvicorn application factory implemented.
+- Real HTTP service startup verified.
+- Readiness wait: 19.064 seconds.
+- Twenty HTTP health requests passed.
+- Request ID propagation verified.
+- Active model: bge-m3.
+- Health status: degraded.
+- Median health latency: 2.344 ms.
+- Maximum health latency: 13.428 ms.
+- Peak container memory: 2346807296 bytes.
+- No OOM events recorded.
+- No external network traffic recorded.
+- Documentation endpoints disabled.
+- Graceful application shutdown verified.
+- SIGTERM exit code 143 accepted after shutdown log verification.
+- Invalid vector dimension rejected during real service startup.
+
+### Limitations
+
+- Candidate entrypoint exposes health functionality only.
+- HTTP verification uses container-local loopback.
+- Analysis routes are not wired to the real model factory.
+- Production concurrency and capacity remain unverified.
+- DE approval and Backend Compose integration remain pending.
+- Dependency security review remains pending.
+
+DS-T-002 remains In progress.
+
+### DS-T-002 — Dependency Security Assessment
+
+- Scanner: pip-audit 2.10.1.
+- Finding: CVE-2026-137940 in Pillow 13.0.0.
+- No fixed version was reported by the scanner.
+- No newer Pillow release was available during inspection.
+- No direct ImageMath usage was found in reviewed application code.
+- Image admission restricts formats to JPEG, PNG and WebP.
+- Signature checks and decoder format restrictions are enforced.
+- Images are converted to RGB before local bilingual OCR.
+- Added explicit TIFF rejection coverage for eight scenarios.
+- All 16 image validation test methods passed.
+- Preliminary assessment: no reachable vulnerable operation identified
+  in the reviewed image-processing paths.
+- The vulnerability remains unresolved at dependency level.
+- No scanner finding was suppressed.
+- Residual risk acceptance and upstream remediation remain pending.
+- OS package auditing and full regression remain pending.
+
+### DS-T-002 - Final Model and Security Verification
+
+- Real BGE-M3 inference verified offline.
+- English, Arabic, Egyptian Arabic and mixed-language inputs passed.
+- Embedding dimension: 1024.
+- Startup: 19.307 seconds before OS remediation.
+- Peak RSS: 1552.16 MiB before OS remediation.
+- Main CI: 1075 tests, 1062 passed, 13 skipped.
+- Real OCR integration: 10/10 passed before OS remediation.
+- Shared PII contract cases: 56/56 passed.
+- Asset integrity and concurrent initialization hardened.
+- Oversized and invalid embedding inputs rejected.
+- Runtime OS findings reduced from 106 to 95.
+- Initializer OS findings reduced from 64 to 53.
+- Runtime scan reports no available fixes for remaining findings.
+- CVE-2026-6653 in libxml2 remains unresolved.
+- CVE-2026-137940 in Pillow remains unresolved.
+- Post-remediation model and focused security checks passed.
+- OS package upgrades are repository-time dependent.
+- Security findings have not been suppressed.
+- Residual security risks require review and explicit acceptance.
+- Shared embedding configuration and Backend Compose approval remain pending.
+- Production service integration and final acceptance remain pending.
+
+Status: In progress - candidate implementation verified; closure pending.
+
+### DS-T-002 - Secret Scan False Positive Review
+
+- Gitleaks reported three generic-api-key findings.
+- All three values were independently verified as SHA-256 file checksums.
+- Findings correspond to pinned tokenizer assets.
+- Exact finding fingerprints are recorded in .gitleaksignore.
+- No global rule or file-level exclusion was introduced.
+- Shared security configuration changes require reviewer approval.
+- CI confirmation remains pending.
+
+### DS-T-002 - Unified Local Model Runtime
+
+- Local model startup integrated with the HTTP application lifecycle.
+- Existing offline runtime modes preserved.
+- Added local-model-integration and local-model-bilingual-draft modes.
+- All four established HTTP routes remain registered.
+- Real BGE-M3 multilingual inference verified.
+- Startup failure and vector mismatch regression tests added.
+- Model references cleared on application shutdown.
+- Real OCR regression executed against the updated model runtime image.
+- Secret scan passed after verified checksum fingerprint exclusions.
+- Health remains degraded while external dependencies are unavailable.
+- Bilingual contract approved for integration, not primary activation.
+- External providers and production retrieval remain disabled.
+- Shared configuration, Compose integration and security acceptance pending.
+
+Status: In progress - local runtime integration implemented.
+
+### DS-T-002 - Backend Review and Resource Handoff
+
+Backend review permits merging PR #144 with passing CI using
+Create a merge commit. Exact Gitleaks exceptions are approved.
+
+Combined resource verification:
+
+- 24/24 workload pairs completed.
+- Memory limit: 3072 MiB.
+- Peak memory: 1766.59 MiB.
+- Memory headroom: 1305.41 MiB.
+- Startup: 12.732 seconds.
+- Maximum combined latency: 6826.27 ms.
+- OOM events and kills: zero.
+- OCR exact matches: 18/24.
+- Initial Arabic empty-output failure reproduced independently.
+- Egyptian Arabic transcription limitations remain documented.
+
+Backend integration instructions are recorded in
+DS-T-002_BACKEND_HANDOFF.md.
+
+Residual security risks are accepted for development and
+integration only, subject to G9 production review.
+
+DS-T-002 remains In progress pending DE approval,
+shared configuration and Backend Compose integration.

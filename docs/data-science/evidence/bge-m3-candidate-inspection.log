@@ -1,0 +1,163 @@
+=== SAVE OCR EVIDENCE ===
+PASS: models-runtime
+PASS: models-runtime-integration
+=== DOCUMENT OCR RUNTIME AND DE COORDINATION ===
+PASS: OCR and DE coordination documented
+=== COMMIT OCR CHECKPOINT ===
+ ai/Dockerfile.models-runtime                       |  39 +
+ docs/data-science/IMPLEMENTATION_PROGRESS.md       |  74 ++
+ .../evidence/models-runtime-integration.log        |  41 ++
+ docs/data-science/evidence/models-runtime.log      | 783 +++++++++++++++++++++
+ docs/data-science/evidence/ocr-apache-2.0.txt      | 202 ++++++
+ 5 files changed, 1139 insertions(+)
+[feat/ds-t-002-model-assets cbfb61d] feat(ds): verify external bilingual OCR runtime and document embedding candidate
+ 5 files changed, 1139 insertions(+)
+ create mode 100644 ai/Dockerfile.models-runtime
+ create mode 100644 docs/data-science/evidence/models-runtime-integration.log
+ create mode 100644 docs/data-science/evidence/models-runtime.log
+ create mode 100644 docs/data-science/evidence/ocr-apache-2.0.txt
+To https://github.com/Ali-Ahmed-Farag/Rasid.git
+   58c7db1..cbfb61d  feat/ds-t-002-model-assets -> feat/ds-t-002-model-assets
+=== VERIFY BGE-M3 PINNED REVISION ===
+Candidate inspection directory: /tmp/rasid-bge-m3.zuI9GX
+=== INSPECT MODEL METADATA ===
+PASS: Model identity verified
+PASS: Pinned revision verified
+PASS: MIT license metadata verified
+
+=== MODEL METADATA ===
+id: BAAI/bge-m3
+sha: 5617a9f61b028005a4858fdac845db406aefb181
+library_name: sentence-transformers
+pipeline_tag: sentence-similarity
+private: False
+gated: False
+license: mit
+
+=== MODEL FILE INVENTORY ===
+{"file": ".gitattributes", "size": 1627, "lfs_sha256": null}
+{"file": "1_Pooling/config.json", "size": 191, "lfs_sha256": null}
+{"file": "README.md", "size": 15822, "lfs_sha256": null}
+{"file": "colbert_linear.pt", "size": 2100674, "lfs_sha256": "19bfbae397c2b7524158c919d0e9b19393c5639d098f0a66932c91ed8f5f9abb"}
+{"file": "config.json", "size": 687, "lfs_sha256": null}
+{"file": "config_sentence_transformers.json", "size": 123, "lfs_sha256": null}
+{"file": "imgs/.DS_Store", "size": 6148, "lfs_sha256": null}
+{"file": "imgs/bm25.jpg", "size": 131849, "lfs_sha256": null}
+{"file": "imgs/long.jpg", "size": 485432, "lfs_sha256": null}
+{"file": "imgs/miracl.jpg", "size": 576482, "lfs_sha256": null}
+{"file": "imgs/mkqa.jpg", "size": 608027, "lfs_sha256": null}
+{"file": "imgs/nqa.jpg", "size": 158358, "lfs_sha256": null}
+{"file": "imgs/others.webp", "size": 20984, "lfs_sha256": null}
+{"file": "long.jpg", "size": 126894, "lfs_sha256": null}
+{"file": "modules.json", "size": 349, "lfs_sha256": null}
+{"file": "onnx/Constant_7_attr__value", "size": 65552, "lfs_sha256": null}
+{"file": "onnx/config.json", "size": 698, "lfs_sha256": null}
+{"file": "onnx/model.onnx", "size": 724923, "lfs_sha256": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b"}
+{"file": "onnx/model.onnx_data", "size": 2266820608, "lfs_sha256": "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4"}
+{"file": "onnx/sentencepiece.bpe.model", "size": 5069051, "lfs_sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"}
+{"file": "onnx/special_tokens_map.json", "size": 964, "lfs_sha256": null}
+{"file": "onnx/tokenizer.json", "size": 17082821, "lfs_sha256": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790"}
+{"file": "onnx/tokenizer_config.json", "size": 1173, "lfs_sha256": null}
+{"file": "pytorch_model.bin", "size": 2271145830, "lfs_sha256": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38"}
+{"file": "sentence_bert_config.json", "size": 54, "lfs_sha256": null}
+{"file": "sentencepiece.bpe.model", "size": 5069051, "lfs_sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"}
+{"file": "sparse_linear.pt", "size": 3516, "lfs_sha256": "45c93804d2142b8f6d7ec6914ae23a1eee9c6a1d27d83d908a20d2afb3595ad9"}
+{"file": "special_tokens_map.json", "size": 964, "lfs_sha256": null}
+{"file": "tokenizer.json", "size": 17098108, "lfs_sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08"}
+{"file": "tokenizer_config.json", "size": 444, "lfs_sha256": null}
+=== FETCH PINNED MODEL CONFIGURATION ===
+{
+    "_name_or_path": "",
+    "architectures": [
+        "XLMRobertaModel"
+    ],
+    "attention_probs_dropout_prob": 0.1,
+    "bos_token_id": 0,
+    "classifier_dropout": null,
+    "eos_token_id": 2,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.1,
+    "hidden_size": 1024,
+    "initializer_range": 0.02,
+    "intermediate_size": 4096,
+    "layer_norm_eps": 1e-05,
+    "max_position_embeddings": 8194,
+    "model_type": "xlm-roberta",
+    "num_attention_heads": 16,
+    "num_hidden_layers": 24,
+    "output_past": true,
+    "pad_token_id": 1,
+    "position_embedding_type": "absolute",
+    "torch_dtype": "float32",
+    "transformers_version": "4.33.0",
+    "type_vocab_size": 1,
+    "use_cache": true,
+    "vocab_size": 250002
+}
+=== FETCH PINNED MODEL CARD ===
+=== INSPECT LICENSE AND MODEL USAGE ===
+4:- sentence-transformers
+7:license: mit
+10:For more details please refer to our github repo: https://github.com/FlagOpen/FlagEmbedding
+12:# BGE-M3 ([paper](https://arxiv.org/pdf/2402.03216.pdf), [code](https://github.com/FlagOpen/FlagEmbedding/tree/master/FlagEmbedding/BGE_M3))
+15:- Multi-Functionality: It can simultaneously perform the three common retrieval functionalities of embedding model: dense retrieval, multi-vector retrieval, and sparse retrieval.
+17:- Multi-Granularity: It is able to process inputs of different granularities, spanning from short sentences to long documents of up to 8192 tokens.
+27:This allows you to obtain token weights (similar to the BM25) without any additional cost when generate dense embeddings.
+29:) and [Milvus](https://github.com/milvus-io/pymilvus/blob/master/examples/hello_hybrid_sparse_dense.py).
+32:Utilizing the re-ranking model (e.g., [bge-reranker](https://github.com/FlagOpen/FlagEmbedding/tree/master/FlagEmbedding/reranker), [bge-reranker-v2](https://github.com/FlagOpen/FlagEmbedding/tree/master/FlagEmbedding/llm_reranker)) after retrieval can further filter the selected text.
+44:/hello_hybrid_sparse_dense.py](https://github.com/milvus-io/pymilvus/blob/master/examples/hello_hybrid_sparse_dense.py).
+46:- 2024/3/2: Release unified fine-tuning [example](https://github.com/FlagOpen/FlagEmbedding/tree/master/examples/unified_finetune) and [data](https://huggingface.co/datasets/Shitao/bge-m3-data)
+47:- 2024/2/6: We release the [MLDR](https://huggingface.co/datasets/Shitao/MLDR) (a long document retrieval dataset covering 13 languages) and [evaluation pipeline](https://github.com/FlagOpen/FlagEmbedding/tree/master/C_MTEB/MLDR).
+57:| [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) | 1024 | 8192 | multilingual; unified fine-tuning (dense, sparse, and colbert) from bge-m3-unsupervised|
+58:| [BAAI/bge-m3-unsupervised](https://huggingface.co/BAAI/bge-m3-unsupervised) | 1024 | 8192 | multilingual; contrastive learning from bge-m3-retromae |
+59:| [BAAI/bge-m3-retromae](https://huggingface.co/BAAI/bge-m3-retromae) | -- | 8192 | multilingual; extend the max_length of [xlm-roberta](https://huggingface.co/FacebookAI/xlm-roberta-large) to 8192 and further pretrained via [retromae](https://github.com/staoxiao/RetroMAE)|
+60:| [BAAI/bge-large-en-v1.5](https://huggingface.co/BAAI/bge-large-en-v1.5) | 1024 | 512 | English model |
+77:- Dense retrieval: map the text into a single embedding, e.g., [DPR](https://arxiv.org/abs/2004.04906), [BGE-v1.5](https://github.com/FlagOpen/FlagEmbedding)
+85:The only difference is that the BGE-M3 model no longer requires adding instructions to the queries.
+88:) and [Milvus](https://github.com/milvus-io/pymilvus/blob/master/examples/hello_hybrid_sparse_dense.py).
+93:You can follow the common in this [example](https://github.com/FlagOpen/FlagEmbedding/tree/master/examples/finetune)
+94:to fine-tune the dense embedding.
+96:If you want to fine-tune all embedding function of m3 (dense, sparse and colbert), you can refer to the [unified_fine-tuning example](https://github.com/FlagOpen/FlagEmbedding/tree/master/examples/unified_finetune)
+107:git clone https://github.com/FlagOpen/FlagEmbedding.git
+108:cd FlagEmbedding
+113:pip install -U FlagEmbedding
+120:- Dense Embedding
+122:from FlagEmbedding import BGEM3FlagModel
+128:sentences_2 = ["BGE M3 is an embedding model supporting dense retrieval, lexical matching and multi-vector interaction.",
+133:                            max_length=8192, # If you don't need such a long length, you can set a smaller value to speed up the encoding process.
+134:                            )['dense_vecs']
+135:embeddings_2 = model.encode(sentences_2)['dense_vecs']
+140:You also can use sentence-transformers and huggingface transformers to generate dense embeddings.
+141:Refer to [baai_general_embedding](https://github.com/FlagOpen/FlagEmbedding/tree/master/FlagEmbedding/baai_general_embedding#usage) for details.
+146:from FlagEmbedding import BGEM3FlagModel
+151:sentences_2 = ["BGE M3 is an embedding model supporting dense retrieval, lexical matching and multi-vector interaction.",
+154:output_1 = model.encode(sentences_1, return_dense=True, return_sparse=True, return_colbert_vecs=False)
+155:output_2 = model.encode(sentences_2, return_dense=True, return_sparse=True, return_colbert_vecs=False)
+174:from FlagEmbedding import BGEM3FlagModel
+179:sentences_2 = ["BGE M3 is an embedding model supporting dense retrieval, lexical matching and multi-vector interaction.",
+182:output_1 = model.encode(sentences_1, return_dense=True, return_sparse=True, return_colbert_vecs=True)
+183:output_2 = model.encode(sentences_2, return_dense=True, return_sparse=True, return_colbert_vecs=True)
+195:from FlagEmbedding import BGEM3FlagModel
+200:sentences_2 = ["BGE M3 is an embedding model supporting dense retrieval, lexical matching and multi-vector interaction.",
+207:                          weights_for_different_modes=[0.4, 0.2, 0.4])) # weights_for_different_modes(w) is used to do weighted sum: w[0]*dense_score + w[1]*sparse_score + w[2]*colbert_score
+212:#   'dense': [0.6259765625, 0.347412109375, 0.349853515625, 0.67822265625],
+213:#   'sparse+dense': [0.482503205537796, 0.23454029858112335, 0.2332356721162796, 0.5122477412223816],
+214:#   'colbert+sparse+dense': [0.6013619303703308, 0.3255828022956848, 0.32089319825172424, 0.6232916116714478]
+223:We provide the evaluation script for [MKQA](https://github.com/FlagOpen/FlagEmbedding/tree/master/C_MTEB/MKQA) and [MLDR](https://github.com/FlagOpen/FlagEmbedding/tree/master/C_MTEB/MLDR)
+246:  Therefore, comparing baselines with `Dense w.o.long`(fine-tuning without long document dataset) is more equitable.
+255:We utilized Pyserini to implement BM25, and the test results can be reproduced by this [script](https://github.com/FlagOpen/FlagEmbedding/tree/master/C_MTEB/MLDR#bm25-baseline).
+297:      archivePrefix={arXiv},
+=== SAVE CANDIDATE INSPECTION LOCATION ===
+=== AVAILABLE RESOURCES ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       755Mi       4.8Gi       1.1Mi       2.5Gi       7.0Gi
+Swap:             0B          0B          0B
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/disk/by-id/google-home-part1  4.8G  157M  4.4G   4% /home
+/dev/sda1                          119G   92G   28G  77% /var/lib/docker
+=== FINAL GIT STATUS ===
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets
+cbfb61d feat(ds): verify external bilingual OCR runtime and document embedding candidate
+58c7db1 feat(ds): integrate verified model initialization with service startup
+c79a8c5 feat(ds): add verified offline embedding loader and vector validation
+=== CANDIDATE INSPECTION COMPLETE ===

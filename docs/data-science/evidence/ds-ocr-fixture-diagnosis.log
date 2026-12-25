@@ -1,0 +1,7 @@
+{"sample": "original_arabic", "expected": "تحقق من حسابك", "recognized": "", "nonempty": false, "exact_match": false}
+{"sample": "original_egyptian", "expected": "اتأكد من حسابك", "recognized": "اتأكد من حسابك", "nonempty": true, "exact_match": true}
+{"sample": "english", "expected": "Rasid local OCR test", "recognized": "Rasid local OCR test", "nonempty": true, "exact_match": true}
+{"sample": "arabic", "expected": "اختبار قراءة النص العربي", "recognized": "اختبار قراءة النص العربي", "nonempty": true, "exact_match": true}
+{"sample": "egyptian", "expected": "اتأكد من الرسالة قبل ما تفتح الرابط", "recognized": "اتأكد من الرسالة قبل ما تفتح Lal Jl", "nonempty": true, "exact_match": false}
+{"sample": "mixed", "expected": "Rasid اختبار", "recognized": "Rasid اختبار", "nonempty": true, "exact_match": true}
+PASS: Selected OCR benchmark fixtures

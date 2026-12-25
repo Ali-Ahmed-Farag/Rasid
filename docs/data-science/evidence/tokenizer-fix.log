@@ -1,0 +1,135 @@
+=== PREPARE COMPATIBLE DEPENDENCIES ===
+--- /tmp/rasid-embedding-deps.3yeRlS/requirements.lock.txt	2026-12-25 03:20:37.740654998 +0000
++++ /tmp/rasid-embedding-deps.3yeRlS/requirements.compatible.txt	2026-12-25 03:25:17.301770497 +0000
+@@ -16,7 +16,7 @@
+ packaging==26.4
+ protobuf==7.37.1
+ PyYAML==6.0.5
+-tokenizers==1.0.1
++tokenizers==0.22.2
+ tqdm==4.70.2
+ truststore==0.10.5
+ typing_extensions==4.16.0
+=== BUILD COMPATIBLE IMAGE ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.compatible
+#1 transferring dockerfile: 215B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/rasid-ai-embedding:cpu-locked
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/rasid-ai-embedding:cpu-locked@sha256:41b1268f6ddace8f0ddede45a105fd89f5e84e43f4ce2eae511e72a1251209c5
+#4 resolve docker.io/library/rasid-ai-embedding:cpu-locked@sha256:41b1268f6ddace8f0ddede45a105fd89f5e84e43f4ce2eae511e72a1251209c5 0.0s done
+#4 DONE 0.1s
+
+#5 [2/2] RUN python -m pip install     --no-cache-dir     --only-binary=:all:     "tokenizers==0.22.2"     && python -m pip check
+#5 2.647 Collecting tokenizers==0.22.2
+#5 2.678   Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+#5 2.790 Collecting huggingface-hub<2.0,>=0.16.4 (from tokenizers==0.22.2)
+#5 2.795   Downloading huggingface_hub-1.33.0-py3-none-any.whl.metadata (16 kB)
+#5 2.926 Requirement already satisfied: click<9.0.0,>=8.4.2 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (8.5.1)
+#5 2.928 Requirement already satisfied: filelock>=3.10.0 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (4.7.0)
+#5 2.931 Requirement already satisfied: fsspec>=2023.5.0 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (2026.9.0)
+#5 2.935 Requirement already satisfied: hf-xet<2.0.0,>=1.6.0 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (1.8.2)
+#5 2.966 Collecting httpx<1,>=0.23.0 (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2)
+#5 2.971   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#5 2.975 Requirement already satisfied: packaging>=20.9 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (26.4)
+#5 2.977 Requirement already satisfied: pyyaml>=5.1 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (6.0.5)
+#5 2.982 Requirement already satisfied: tqdm>=4.42.1 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (4.70.2)
+#5 2.984 Requirement already satisfied: typing-extensions>=4.1.0 in /usr/local/lib/python3.11/site-packages (from huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (4.16.0)
+#5 3.070 Requirement already satisfied: anyio in /usr/local/lib/python3.11/site-packages (from httpx<1,>=0.23.0->huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (4.16.0)
+#5 3.098 Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2)
+#5 3.104   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#5 3.133 Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2)
+#5 3.138   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#5 3.144 Requirement already satisfied: idna in /usr/local/lib/python3.11/site-packages (from httpx<1,>=0.23.0->huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (3.22)
+#5 3.152 Requirement already satisfied: h11>=0.16 in /usr/local/lib/python3.11/site-packages (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub<2.0,>=0.16.4->tokenizers==0.22.2) (0.16.0)
+#5 3.194 Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
+#5 3.213    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 218.3 MB/s eta 0:00:00
+#5 3.219 Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
+#5 3.226    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 265.0 MB/s eta 0:00:00
+#5 3.232 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#5 3.235    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 216.6 MB/s eta 0:00:00
+#5 3.240 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#5 3.243    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 252.8 MB/s eta 0:00:00
+#5 3.249 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#5 3.252    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 274.8 MB/s eta 0:00:00
+#5 3.642 Installing collected packages: certifi, httpcore, httpx, huggingface-hub, tokenizers
+#5 3.820   Attempting uninstall: huggingface-hub
+#5 3.838     Found existing installation: huggingface_hub 2.8.0
+#5 3.861     Uninstalling huggingface_hub-2.8.0:
+#5 3.938       Successfully uninstalled huggingface_hub-2.8.0
+#5 4.535   Attempting uninstall: tokenizers
+#5 4.545     Found existing installation: tokenizers 1.0.1
+#5 4.549     Uninstalling tokenizers-1.0.1:
+#5 4.560       Successfully uninstalled tokenizers-1.0.1
+#5 4.666 Successfully installed certifi-2026.11.20 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.33.0 tokenizers-0.22.2
+#5 4.667 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#5 4.769
+#5 4.769 [notice] A new release of pip is available: 24.0 -> 26.3.1
+#5 4.769 [notice] To update, run: pip install --upgrade pip
+#5 7.086 No broken requirements found.
+#5 DONE 7.3s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 1.1s done
+#6 exporting manifest sha256:013bc4bc02a7039c9da1935ec5ec285560ad1df9c15912ca0a9d0a9c5db7641c 0.0s done
+#6 exporting config sha256:2f8a38a5df372922d441d3af31fc8f1fcb3a4c226d07e7756facc37b80a12c9b 0.0s done
+#6 exporting attestation manifest sha256:053188552ca3b2d868f51e930ab505881db359b18b147ce57876f28f8a94c132 0.0s done
+#6 exporting manifest list sha256:e2e827dc2a595b040c45e1c7e03913891dc4925d831bdcd3108ccffdc5e8d517 0.0s done
+#6 naming to docker.io/library/rasid-ai-embedding:cpu-compatible done
+#6 unpacking to docker.io/library/rasid-ai-embedding:cpu-compatible
+#6 unpacking to docker.io/library/rasid-ai-embedding:cpu-compatible 0.5s done
+#6 DONE 1.7s
+=== VERIFY REAL MULTILINGUAL TOKENIZATION ===
+[0;93m2026-12-25 03:25:27.494791488 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+Tokenizers: 0.22.2
+NumPy: 2.4.6
+ONNX Runtime: 1.32.0
+PASS: english, tokens=9
+PASS: arabic, tokens=8
+PASS: egyptian, tokens=11
+PASS: mixed, tokens=10
+PASS: long_english, tokens=512
+PASS: long_arabic, tokens=512
+PASS: Tokenizer API compatibility
+PASS: Arabic and English tokenization
+PASS: Mixed-language tokenization
+PASS: Token truncation
+PASS: Special tokens
+=== CAPTURE ACTUAL DEPENDENCIES ===
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+filelock==4.7.0
+flatbuffers==26.12.11
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore==1.0.9
+httpcore2==2.18.2
+httpx==0.29.0
+httpx2==2.18.2
+huggingface_hub==1.33.0
+idna==3.22
+ml_dtypes==0.7.0
+numpy==2.4.6
+onnx==1.24.0
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.37.1
+PyYAML==6.0.5
+tokenizers==0.22.2
+tqdm==4.70.2
+truststore==0.10.5
+typing_extensions==4.16.0
+=== FINAL STATUS ===
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets
+=== TOKENIZER COMPATIBILITY COMPLETE ===

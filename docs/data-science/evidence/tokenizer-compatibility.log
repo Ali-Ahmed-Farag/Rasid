@@ -1,0 +1,14 @@
+Tokenizer version: 1.0.1
+
+=== AVAILABLE TOKENIZER API ===
+padding
+truncation
+
+=== CURRENT CONFIGURATION ===
+Padding: None
+Truncation:Traceback (most recent call last):
+  File "<stdin>", line 52, in <module>
+AttributeError: 'tokenizers.Tokenizer' object has no attribute 'encode'
+ None
+
+=== MULTILINGUAL TOKENIZATION ===

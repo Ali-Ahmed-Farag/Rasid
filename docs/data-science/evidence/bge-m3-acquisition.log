@@ -1,0 +1,212 @@
+=== REBUILD LOCKED CPU ENVIRONMENT ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.locked
+#1 transferring dockerfile: 485B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#4 DONE 0.0s
+
+#5 [2/4] WORKDIR /workspace
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 411B done
+#6 DONE 0.0s
+
+#7 [3/4] COPY requirements.lock.txt ./
+#7 DONE 0.0s
+
+#8 [4/4] RUN python -m pip install     --only-binary=:all:     -r requirements.lock.txt     && python -m pip check
+#8 2.308 Collecting anyio==4.16.0 (from -r requirements.lock.txt (line 1))
+#8 2.337   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#8 2.365 Collecting click==8.5.1 (from -r requirements.lock.txt (line 2))
+#8 2.371   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 2.423 Collecting filelock==4.7.0 (from -r requirements.lock.txt (line 3))
+#8 2.429   Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+#8 2.448 Collecting flatbuffers==26.12.11 (from -r requirements.lock.txt (line 4))
+#8 2.454   Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+#8 2.498 Collecting fsspec==2026.9.0 (from -r requirements.lock.txt (line 5))
+#8 2.504   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#8 2.523 Collecting h11==0.16.0 (from -r requirements.lock.txt (line 6))
+#8 2.529   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#8 2.606 Collecting hf-xet==1.8.2 (from -r requirements.lock.txt (line 7))
+#8 2.612   Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+#8 2.634 Collecting httpcore2==2.18.2 (from -r requirements.lock.txt (line 8))
+#8 2.641   Downloading httpcore2-2.18.2-py3-none-any.whl.metadata (31 kB)
+#8 2.666 Collecting httpx2==2.18.2 (from -r requirements.lock.txt (line 9))
+#8 2.672   Downloading httpx2-2.18.2-py3-none-any.whl.metadata (11 kB)
+#8 2.771 Collecting huggingface_hub==2.8.0 (from -r requirements.lock.txt (line 10))
+#8 2.777   Downloading huggingface_hub-2.8.0-py3-none-any.whl.metadata (16 kB)
+#8 2.803 Collecting idna==3.22 (from -r requirements.lock.txt (line 11))
+#8 2.809   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 2.862 Collecting ml_dtypes==0.7.0 (from -r requirements.lock.txt (line 12))
+#8 2.868   Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+#8 3.248 Collecting numpy==2.4.6 (from -r requirements.lock.txt (line 13))
+#8 3.255   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#8 3.360 Collecting onnx==1.24.0 (from -r requirements.lock.txt (line 14))
+#8 3.367   Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+#8 3.469 Collecting onnxruntime==1.32.0 (from -r requirements.lock.txt (line 15))
+#8 3.475   Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+#8 3.479 Requirement already satisfied: packaging==26.4 in /usr/local/lib/python3.11/site-packages (from -r requirements.lock.txt (line 16)) (26.4)
+#8 3.735 Collecting protobuf==7.37.1 (from -r requirements.lock.txt (line 17))
+#8 3.741   Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+#8 3.806 Collecting PyYAML==6.0.5 (from -r requirements.lock.txt (line 18))
+#8 3.812   Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#8 4.079 Collecting tokenizers==1.0.1 (from -r requirements.lock.txt (line 19))
+#8 4.085   Downloading tokenizers-1.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.9 kB)
+#8 4.139 Collecting tqdm==4.70.2 (from -r requirements.lock.txt (line 20))
+#8 4.145   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#8 4.150      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.2/57.2 kB 189.8 MB/s eta 0:00:00
+#8 4.175 Collecting truststore==0.10.5 (from -r requirements.lock.txt (line 21))
+#8 4.181   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+#8 4.207 Collecting typing_extensions==4.16.0 (from -r requirements.lock.txt (line 22))
+#8 4.213   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 4.573 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#8 4.579    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 153.1 MB/s eta 0:00:00
+#8 4.585 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 4.589    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 300.7 MB/s eta 0:00:00
+#8 4.596 Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+#8 4.601    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 251.0/251.0 kB 174.5 MB/s eta 0:00:00
+#8 4.607 Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+#8 4.613 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#8 4.618    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 254.4 MB/s eta 0:00:00
+#8 4.624 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#8 4.631 Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+#8 4.656    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 210.4 MB/s eta 0:00:00
+#8 4.662 Downloading httpcore2-2.18.2-py3-none-any.whl (87 kB)
+#8 4.665    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 87.4/87.4 kB 240.9 MB/s eta 0:00:00
+#8 4.672 Downloading httpx2-2.18.2-py3-none-any.whl (100 kB)
+#8 4.676    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.3/100.3 kB 260.1 MB/s eta 0:00:00
+#8 4.682 Downloading huggingface_hub-2.8.0-py3-none-any.whl (874 kB)
+#8 4.689    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.9/874.9 kB 327.1 MB/s eta 0:00:00
+#8 4.695 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 4.698    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 70.7/70.7 kB 267.6 MB/s eta 0:00:00
+#8 4.706 Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (467 kB)
+#8 4.711    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 467.2/467.2 kB 236.6 MB/s eta 0:00:00
+#8 4.718 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+#8 4.799    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 199.2 MB/s eta 0:00:00
+#8 4.808 Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (4.2 MB)
+#8 4.828    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 250.0 MB/s eta 0:00:00
+#8 4.834 Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl (27.8 MB)
+#8 4.956    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 257.6 MB/s eta 0:00:00
+#8 4.963 Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+#8 4.968    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 360.7/360.7 kB 285.4 MB/s eta 0:00:00
+#8 4.974 Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+#8 4.981    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.8/828.8 kB 337.3 MB/s eta 0:00:00
+#8 4.986 Downloading tokenizers-1.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.9 MB)
+#8 4.996    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 312.7 MB/s eta 0:00:00
+#8 5.002 Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+#8 5.006    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.3/80.3 kB 227.9 MB/s eta 0:00:00
+#8 5.012 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+#8 5.018 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 5.021    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 223.7 MB/s eta 0:00:00
+#8 5.575 Installing collected packages: flatbuffers, typing_extensions, truststore, tqdm, PyYAML, protobuf, numpy, idna, hf-xet, h11, fsspec, filelock, click, onnxruntime, ml_dtypes, httpcore2, anyio, onnx, httpx2, huggingface_hub, tokenizers
+#8 13.32 Successfully installed PyYAML-6.0.5 anyio-4.16.0 click-8.5.1 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore2-2.18.2 httpx2-2.18.2 huggingface_hub-2.8.0 idna-3.22 ml_dtypes-0.7.0 numpy-2.4.6 onnx-1.24.0 onnxruntime-1.32.0 protobuf-7.37.1 tokenizers-1.0.1 tqdm-4.70.2 truststore-0.10.5 typing_extensions-4.16.0
+#8 13.32 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#8 13.43
+#8 13.43 [notice] A new release of pip is available: 24.0 -> 26.3.1
+#8 13.43 [notice] To update, run: pip install --upgrade pip
+#8 16.16 No broken requirements found.
+#8 DONE 17.5s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 14.1s done
+#9 exporting manifest sha256:e5cafed07325b707a8e0ef23f5026a6bda816358d6f7a44606f86694dbe84c9d 0.0s done
+#9 exporting config sha256:32bafdf55fac7cf0c70031aadbb2ca9816e33e94b63287c16148cecba93169f5 0.0s done
+#9 exporting attestation manifest sha256:cc8a8b33cc40e543648af8ec3f4fea1cda43e9c1b5a40783a7ab1abc8be442fe 0.0s done
+#9 exporting manifest list sha256:41b1268f6ddace8f0ddede45a105fd89f5e84e43f4ce2eae511e72a1251209c5 0.0s done
+#9 naming to docker.io/library/rasid-ai-embedding:cpu-locked done
+#9 unpacking to docker.io/library/rasid-ai-embedding:cpu-locked
+#9 unpacking to docker.io/library/rasid-ai-embedding:cpu-locked 3.8s done
+#9 DONE 18.0s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - SecretsUsedInArgOrEnv: Do not use ARG or ENV instructions for sensitive data (ENV "HF_HUB_DISABLE_IMPLICIT_TOKEN") (line 3)
+=== VERIFY LOCKED DEPENDENCIES ===
+PASS: Dependency versions reproduced
+=== CREATE CANDIDATE MODEL VOLUME ===
+rasid-ds-bge-m3-candidate
+=== DOWNLOAD PINNED ONNX MODEL FILES ===
+Downloading: onnx/Constant_7_attr__value
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+PASS: Size verified; local SHA-256 recorded
+Verified: onnx/Constant_7_attr__value (65,552 bytes)
+Downloading: onnx/config.json
+PASS: Size verified; local SHA-256 recorded
+Verified: onnx/config.json (698 bytes)
+Downloading: onnx/model.onnx
+PASS: Published SHA-256 verified
+Verified: onnx/model.onnx (724,923 bytes)
+Downloading: onnx/model.onnx_data
+PASS: Published SHA-256 verified
+Verified: onnx/model.onnx_data (2,266,820,608 bytes)
+Downloading: onnx/sentencepiece.bpe.model
+PASS: Published SHA-256 verified
+Verified: onnx/sentencepiece.bpe.model (5,069,051 bytes)
+Downloading: onnx/special_tokens_map.json
+PASS: Size verified; local SHA-256 recorded
+Verified: onnx/special_tokens_map.json (964 bytes)
+Downloading: onnx/tokenizer.json
+PASS: Published SHA-256 verified
+Verified: onnx/tokenizer.json (17,082,821 bytes)
+Downloading: onnx/tokenizer_config.json
+PASS: Size verified; local SHA-256 recorded
+Verified: onnx/tokenizer_config.json (1,173 bytes)
+Downloading: 1_Pooling/config.json
+PASS: Size verified; local SHA-256 recorded
+Verified: 1_Pooling/config.json (191 bytes)
+Downloading: modules.json
+PASS: Size verified; local SHA-256 recorded
+Verified: modules.json (349 bytes)
+Downloading: sentence_bert_config.json
+PASS: Size verified; local SHA-256 recorded
+Verified: sentence_bert_config.json (54 bytes)
+Downloading: config_sentence_transformers.json
+PASS: Size verified; local SHA-256 recorded
+Verified: config_sentence_transformers.json (123 bytes)
+Downloading: README.md
+PASS: Size verified; local SHA-256 recorded
+Verified: README.md (15,822 bytes)
+PASS: Candidate model snapshot published
+PASS: Local integrity manifest created
+Verified files: 13
+=== VERIFY MODEL OFFLINE ===
+PASS: All candidate file hashes verified
+PASS: Exact file inventory verified
+External data files: ['model.onnx_data']
+PASS: Inspected external data references verified
+
+=== ONNX INPUTS ===
+input_ids
+attention_mask
+
+=== ONNX OUTPUTS ===
+token_embeddings
+sentence_embedding
+
+=== ONNX OPSETS ===
+ai.onnx 11
+PASS: Offline graph inspection complete
+=== MEASURE MODEL STORAGE ===
+2.2G	/models
+=== VERIFY AVAILABLE RESOURCES ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       818Mi       2.5Gi       1.1Mi       4.7Gi       7.0Gi
+Swap:             0B          0B          0B
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/disk/by-id/google-home-part1  4.8G  157M  4.4G   4% /home
+/dev/sda1                          119G   95G   25G  80% /var/lib/docker
+=== FINAL STATUS ===
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets
+=== REAL MODEL ACQUISITION COMPLETE ===

@@ -9,7 +9,12 @@ from rasid_ai.logging_config import build_logging_config
 
 def main() -> None:
     mode = os.environ.get("RASID_AI_RUNTIME_MODE")
-    if mode not in ("offline-integration", "offline-bilingual-draft"):
+    if mode not in (
+        "offline-integration",
+        "offline-bilingual-draft",
+        "local-model-integration",
+        "local-model-bilingual-draft",
+    ):
         mode = "invalid-runtime-mode"
 
     uvicorn.run(

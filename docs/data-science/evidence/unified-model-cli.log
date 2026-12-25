@@ -1,0 +1,431 @@
+=== SAVE PINNED CANDIDATE MANIFEST ===
+PASS: Pinned candidate manifest saved
+=== EXTEND EXISTING INITIALIZATION CLI ===
+PASS: Unified CLI implemented
+=== CREATE INITIALIZATION DOCKERFILE ===
+=== ADD UNIFIED CLI TESTS ===
+=== BUILD TEST IMAGE ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.test
+#1 transferring dockerfile: 778B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 174B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 771.76kB 0.1s done
+#4 DONE 0.1s
+
+#5 [ 1/12] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.1s done
+#5 DONE 0.1s
+
+#6 [ 2/12] WORKDIR /app
+#6 CACHED
+
+#7 [ 3/12] COPY requirements-test.lock.txt ./
+#7 CACHED
+
+#8 [ 4/12] RUN python -m pip install --no-cache-dir -r requirements-test.lock.txt     && python -m pip check
+#8 CACHED
+
+#9 [ 5/12] COPY rasid_ai/ ./rasid_ai/
+#9 DONE 0.0s
+
+#10 [ 6/12] COPY tests/ ./tests/
+#10 DONE 0.1s
+
+#11 [ 7/12] COPY scripts/ ./scripts/
+#11 DONE 0.0s
+
+#12 [ 8/12] COPY prompts/ ./prompts/
+#12 DONE 0.0s
+
+#13 [ 9/12] COPY stub-responses/ ./stub-responses/
+#13 DONE 0.0s
+
+#14 [10/12] COPY drafts/ ./drafts/
+#14 DONE 0.0s
+
+#15 [11/12] COPY contracts/ ./contracts/
+#15 DONE 0.0s
+
+#16 [12/12] COPY openapi.yaml ./
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.3s done
+#17 exporting manifest sha256:884e35934f77079c88992d2a959ca1315eed28d6be41f0cf060cfb6c8c2990e5 0.0s done
+#17 exporting config sha256:dd730744d9adbca97e98e0ed3898b26ef7db9aee7fea6364547d129e62c46f6c 0.0s done
+#17 exporting attestation manifest sha256:7e49dede22e84e6a2e552edeba2e9518e1f42e6c31db039d0d0a43eb07ad8411 0.0s done
+#17 exporting manifest list sha256:9bad4a59891378e4af15829aa02fda980116a2ec43641bf282cf5f8a21dadc1d 0.0s done
+#17 naming to docker.io/library/rasid-ai-test:model-init done
+#17 unpacking to docker.io/library/rasid-ai-test:model-init
+#17 unpacking to docker.io/library/rasid-ai-test:model-init 0.3s done
+#17 DONE 0.7s
+=== RUN FOCUSED TESTS ===
+test_checksum_failure_cleans_staging (test_fetch_models_cli.FetchModelsCliTests.test_checksum_failure_cleans_staging) ... ok
+test_download_publishes_verified_snapshot (test_fetch_models_cli.FetchModelsCliTests.test_download_publishes_verified_snapshot) ... ok
+test_duplicate_json_keys_are_rejected (test_fetch_models_cli.FetchModelsCliTests.test_duplicate_json_keys_are_rejected) ... ok
+test_existing_verified_snapshot_is_reused (test_fetch_models_cli.FetchModelsCliTests.test_existing_verified_snapshot_is_reused) ... ok
+test_invalid_checksum_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_checksum_prevents_download) ... ok
+test_invalid_revision_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_revision_prevents_download) ... ok
+test_missing_manifest_is_rejected (test_fetch_models_cli.FetchModelsCliTests.test_missing_manifest_is_rejected) ... ok
+test_unsafe_filename_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_unsafe_filename_prevents_download) ... ok
+test_validation_only_does_not_download (test_fetch_models_cli.FetchModelsCliTests.test_validation_only_does_not_download) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.025s
+
+OK
+test_metadata_mode_rejects_ocr_flag (test_unified_model_cli.UnifiedModelCliTests.test_metadata_mode_rejects_ocr_flag) ... ok
+test_ocr_package_failure_prevents_download (test_unified_model_cli.UnifiedModelCliTests.test_ocr_package_failure_prevents_download) ... ok
+test_unified_initialization (test_unified_model_cli.UnifiedModelCliTests.test_unified_initialization) ... ok
+test_verify_both_asset_types (test_unified_model_cli.UnifiedModelCliTests.test_verify_both_asset_types) ... ok
+test_verify_corrupted_snapshot (test_unified_model_cli.UnifiedModelCliTests.test_verify_corrupted_snapshot) ... ok
+test_verify_existing_snapshot (test_unified_model_cli.UnifiedModelCliTests.test_verify_existing_snapshot) ... ok
+test_verify_missing_ocr_assets (test_unified_model_cli.UnifiedModelCliTests.test_verify_missing_ocr_assets) ... ok
+test_verify_missing_snapshot (test_unified_model_cli.UnifiedModelCliTests.test_verify_missing_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.031s
+
+OK
+test_corrupt_snapshot_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_corrupt_snapshot_is_not_published) ... ok
+test_download_failure_cleans_staging (test_model_acquisition.ModelAcquisitionTests.test_download_failure_cleans_staging) ... ok
+test_existing_corrupt_snapshot_is_not_overwritten (test_model_acquisition.ModelAcquisitionTests.test_existing_corrupt_snapshot_is_not_overwritten) ... ok
+test_existing_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_existing_extra_file_is_rejected) ... ok
+test_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_extra_file_is_rejected) ... ok
+test_invalid_storage_directory_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_invalid_storage_directory_is_rejected) ... ok
+test_missing_file_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_missing_file_is_not_published) ... ok
+test_symbolic_link_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_symbolic_link_is_rejected) ... ok
+test_valid_snapshot_is_published (test_model_acquisition.ModelAcquisitionTests.test_valid_snapshot_is_published) ... ok
+test_verified_snapshot_is_reused (test_model_acquisition.ModelAcquisitionTests.test_verified_snapshot_is_reused) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.027s
+
+OK
+test_downloaded_file_is_materialized (test_model_download.ModelDownloadTests.test_downloaded_file_is_materialized) ... ok
+test_duplicate_files_are_rejected (test_model_download.ModelDownloadTests.test_duplicate_files_are_rejected) ... ok
+test_empty_file_list_is_rejected (test_model_download.ModelDownloadTests.test_empty_file_list_is_rejected) ... ok
+test_exact_pinned_download_arguments (test_model_download.ModelDownloadTests.test_exact_pinned_download_arguments) ... ok
+test_invalid_model_identity_rejected (test_model_download.ModelDownloadTests.test_invalid_model_identity_rejected) ... ok
+test_missing_downloaded_file_rejected (test_model_download.ModelDownloadTests.test_missing_downloaded_file_rejected) ... ok
+test_nested_files (test_model_download.ModelDownloadTests.test_nested_files) ... ok
+test_nonempty_destination_rejected (test_model_download.ModelDownloadTests.test_nonempty_destination_rejected) ... ok
+test_only_declared_files_are_requested (test_model_download.ModelDownloadTests.test_only_declared_files_are_requested) ... ok
+test_provider_error_is_sanitized (test_model_download.ModelDownloadTests.test_provider_error_is_sanitized) ... ok
+test_unpinned_revision_rejected (test_model_download.ModelDownloadTests.test_unpinned_revision_rejected) ... ok
+test_unsafe_paths_rejected_before_download (test_model_download.ModelDownloadTests.test_unsafe_paths_rejected_before_download) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.014s
+
+OK
+=== BUILD MODEL INITIALIZATION IMAGE ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.models-init
+#1 transferring dockerfile: 1.06kB done
+#1 WARN: SecretsUsedInArgOrEnv: Do not use ARG or ENV instructions for sensitive data (ENV "HF_HUB_DISABLE_IMPLICIT_TOKEN") (line 3)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 174B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#5 DONE 0.0s
+
+#6 [2/9] WORKDIR /app
+#6 CACHED
+
+#4 [internal] load build context
+#4 transferring context: 6.96kB 0.0s done
+#4 DONE 0.0s
+
+#7 [3/9] RUN apt-get update     && apt-get install -y --no-install-recommends         tesseract-ocr-ara=1:4.1.0-2         tesseract-ocr-eng=1:4.1.0-2     && rm -rf /var/lib/apt/lists/*
+#7 0.323 Hit:1 http://deb.debian.org/debian trixie InRelease
+#7 0.325 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#7 0.328 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#7 0.349 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+#7 0.441 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#7 0.444 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [322 kB]
+#7 1.571 Fetched 10.1 MB in 1s (7906 kB/s)
+#7 1.571 Reading package lists...
+#7 2.545 Reading package lists...
+#7 3.496 Building dependency tree...
+#7 3.751 Reading state information...
+#7 4.164 Recommended packages:
+#7 4.164   tesseract-ocr
+#7 4.225 The following NEW packages will be installed:
+#7 4.225   tesseract-ocr-ara tesseract-ocr-eng
+#7 4.274 0 upgraded, 2 newly installed, 0 to remove and 8 not upgraded.
+#7 4.274 Need to get 2241 kB of archives.
+#7 4.274 After this operation, 5577 kB of additional disk space will be used.
+#7 4.274 Get:1 http://deb.debian.org/debian trixie/main amd64 tesseract-ocr-ara all 1:4.1.0-2 [647 kB]
+#7 4.287 Get:2 http://deb.debian.org/debian trixie/main amd64 tesseract-ocr-eng all 1:4.1.0-2 [1594 kB]
+#7 4.499 debconf: unable to initialize frontend: Dialog
+#7 4.499 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#7 4.499 debconf: falling back to frontend: Readline
+#7 4.500 debconf: unable to initialize frontend: Readline
+#7 4.500 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 2.)
+#7 4.500 debconf: falling back to frontend: Teletype
+#7 4.508 debconf: unable to initialize frontend: Teletype
+#7 4.508 debconf: (This frontend requires a controlling tty.)
+#7 4.508 debconf: falling back to frontend: Noninteractive
+#7 5.477 Fetched 2241 kB in 0s (47.1 MB/s)
+#7 5.502 Selecting previously unselected package tesseract-ocr-ara.
+#7 5.502 (Reading database ...
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#7 5.514 Preparing to unpack .../tesseract-ocr-ara_1%3a4.1.0-2_all.deb ...
+#7 5.518 Unpacking tesseract-ocr-ara (1:4.1.0-2) ...
+#7 5.633 Selecting previously unselected package tesseract-ocr-eng.
+#7 5.637 Preparing to unpack .../tesseract-ocr-eng_1%3a4.1.0-2_all.deb ...
+#7 5.640 Unpacking tesseract-ocr-eng (1:4.1.0-2) ...
+#7 5.798 Setting up tesseract-ocr-eng (1:4.1.0-2) ...
+#7 5.808 Setting up tesseract-ocr-ara (1:4.1.0-2) ...
+#7 DONE 5.9s
+
+#8 [4/9] COPY requirements-model-runtime.lock.txt ./
+#8 DONE 0.1s
+
+#9 [5/9] RUN python -m pip install         --no-cache-dir         --only-binary=:all:         -r requirements-model-runtime.lock.txt     && python -m pip check
+#9 2.321 Collecting annotated-doc==0.0.7 (from -r requirements-model-runtime.lock.txt (line 1))
+#9 2.352   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 2.369 Collecting annotated-types==0.8.0 (from -r requirements-model-runtime.lock.txt (line 2))
+#9 2.374   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 2.409 Collecting anyio==4.16.0 (from -r requirements-model-runtime.lock.txt (line 3))
+#9 2.414   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 2.438 Collecting attrs==26.1.0 (from -r requirements-model-runtime.lock.txt (line 4))
+#9 2.443   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#9 2.473 Collecting certifi==2026.11.20 (from -r requirements-model-runtime.lock.txt (line 5))
+#9 2.478   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#9 2.513 Collecting click==8.5.1 (from -r requirements-model-runtime.lock.txt (line 6))
+#9 2.518   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 2.621 Collecting fastapi==0.168.1 (from -r requirements-model-runtime.lock.txt (line 7))
+#9 2.626   Downloading fastapi-0.168.1-py3-none-any.whl.metadata (27 kB)
+#9 2.675 Collecting filelock==4.7.0 (from -r requirements-model-runtime.lock.txt (line 8))
+#9 2.680   Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+#9 2.701 Collecting flatbuffers==26.12.11 (from -r requirements-model-runtime.lock.txt (line 9))
+#9 2.706   Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+#9 2.739 Collecting fsspec==2026.9.0 (from -r requirements-model-runtime.lock.txt (line 10))
+#9 2.744   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#9 2.764 Collecting h11==0.16.0 (from -r requirements-model-runtime.lock.txt (line 11))
+#9 2.769   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 2.846 Collecting hf-xet==1.8.2 (from -r requirements-model-runtime.lock.txt (line 12))
+#9 2.851   Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+#9 2.880 Collecting httpcore==1.0.9 (from -r requirements-model-runtime.lock.txt (line 13))
+#9 2.885   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#9 2.920 Collecting httpx==0.29.0 (from -r requirements-model-runtime.lock.txt (line 14))
+#9 2.925   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#9 3.027 Collecting huggingface_hub==1.33.0 (from -r requirements-model-runtime.lock.txt (line 15))
+#9 3.032   Downloading huggingface_hub-1.33.0-py3-none-any.whl.metadata (16 kB)
+#9 3.058 Collecting idna==3.22 (from -r requirements-model-runtime.lock.txt (line 16))
+#9 3.063   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#9 3.101 Collecting jsonschema==4.26.0 (from -r requirements-model-runtime.lock.txt (line 17))
+#9 3.106   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#9 3.131 Collecting jsonschema-specifications==2025.9.1 (from -r requirements-model-runtime.lock.txt (line 18))
+#9 3.136   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#9 3.186 Collecting ml_dtypes==0.7.0 (from -r requirements-model-runtime.lock.txt (line 19))
+#9 3.192   Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+#9 3.579 Collecting numpy==2.4.6 (from -r requirements-model-runtime.lock.txt (line 20))
+#9 3.584   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#9 3.687 Collecting onnx==1.24.0 (from -r requirements-model-runtime.lock.txt (line 21))
+#9 3.693   Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+#9 3.799 Collecting onnxruntime==1.32.0 (from -r requirements-model-runtime.lock.txt (line 22))
+#9 3.805   Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+#9 3.842 Collecting opentelemetry-api==1.46.1 (from -r requirements-model-runtime.lock.txt (line 23))
+#9 3.848   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+#9 3.852 Requirement already satisfied: packaging==26.4 in /usr/local/lib/python3.11/site-packages (from -r requirements-model-runtime.lock.txt (line 24)) (26.4)
+#9 4.204 Collecting pillow==13.0.0 (from -r requirements-model-runtime.lock.txt (line 25))
+#9 4.210   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#9 4.461 Collecting protobuf==7.37.1 (from -r requirements-model-runtime.lock.txt (line 26))
+#9 4.467   Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+#9 4.653 Collecting pydantic==2.14.4 (from -r requirements-model-runtime.lock.txt (line 27))
+#9 4.658   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 4.665      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 80.3 MB/s eta 0:00:00
+#9 6.006 Collecting pydantic_core==2.50.5 (from -r requirements-model-runtime.lock.txt (line 28))
+#9 6.012   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#9 6.035 Collecting python-multipart==0.0.37 (from -r requirements-model-runtime.lock.txt (line 29))
+#9 6.040   Downloading python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)
+#9 6.109 Collecting PyYAML==6.0.5 (from -r requirements-model-runtime.lock.txt (line 30))
+#9 6.115   Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#9 6.154 Collecting referencing==0.37.0 (from -r requirements-model-runtime.lock.txt (line 31))
+#9 6.160   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#9 6.728 Collecting rpds-py==2026.9.1 (from -r requirements-model-runtime.lock.txt (line 32))
+#9 6.734   Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+#9 6.783 Collecting starlette==1.10.0 (from -r requirements-model-runtime.lock.txt (line 33))
+#9 6.790   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#9 6.997 Collecting tokenizers==0.22.2 (from -r requirements-model-runtime.lock.txt (line 34))
+#9 7.002   Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+#9 7.058 Collecting tqdm==4.70.2 (from -r requirements-model-runtime.lock.txt (line 35))
+#9 7.064   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#9 7.067      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.2/57.2 kB 214.1 MB/s eta 0:00:00
+#9 7.102 Collecting typing_extensions==4.16.0 (from -r requirements-model-runtime.lock.txt (line 36))
+#9 7.107   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 7.125 Collecting typing-inspection==0.4.5 (from -r requirements-model-runtime.lock.txt (line 37))
+#9 7.130   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 7.173 Collecting uvicorn==0.58.0 (from -r requirements-model-runtime.lock.txt (line 38))
+#9 7.178   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#9 7.813 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 7.818 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 7.823 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 7.827    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 239.4 MB/s eta 0:00:00
+#9 7.832 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#9 7.836    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 67.5/67.5 kB 225.3 MB/s eta 0:00:00
+#9 7.842 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#9 7.846    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 227.9 MB/s eta 0:00:00
+#9 7.851 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 7.855    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 242.8 MB/s eta 0:00:00
+#9 7.861 Downloading fastapi-0.168.1-py3-none-any.whl (164 kB)
+#9 7.864    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 164.3/164.3 kB 256.9 MB/s eta 0:00:00
+#9 7.870 Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+#9 7.875    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 251.0/251.0 kB 281.4 MB/s eta 0:00:00
+#9 7.880 Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+#9 7.885 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#9 7.889    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 277.3 MB/s eta 0:00:00
+#9 7.894 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 7.900 Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+#9 7.921    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 250.1 MB/s eta 0:00:00
+#9 7.927 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#9 7.931    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 190.6 MB/s eta 0:00:00
+#9 7.936 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#9 7.940    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 126.6 MB/s eta 0:00:00
+#9 7.945 Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
+#9 7.952    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 287.6 MB/s eta 0:00:00
+#9 7.957 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#9 7.960    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 70.7/70.7 kB 234.4 MB/s eta 0:00:00
+#9 7.965 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#9 7.969    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.6/90.6 kB 225.6 MB/s eta 0:00:00
+#9 7.974 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#9 7.981 Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (467 kB)
+#9 7.986    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 467.2/467.2 kB 288.8 MB/s eta 0:00:00
+#9 7.992 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+#9 8.065    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 243.8 MB/s eta 0:00:00
+#9 8.072 Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (4.2 MB)
+#9 8.092    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 260.6 MB/s eta 0:00:00
+#9 8.100 Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl (27.8 MB)
+#9 8.219    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 240.3 MB/s eta 0:00:00
+#9 8.224 Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+#9 8.227    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 65.4/65.4 kB 226.4 MB/s eta 0:00:00
+#9 8.234 Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#9 8.265    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 261.1 MB/s eta 0:00:00
+#9 8.270 Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+#9 8.275    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 360.7/360.7 kB 294.6 MB/s eta 0:00:00
+#9 8.280 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 8.285    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 310.6 MB/s eta 0:00:00
+#9 8.291 Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#9 8.305    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 231.7 MB/s eta 0:00:00
+#9 8.310 Downloading python_multipart-0.0.37-py3-none-any.whl (33 kB)
+#9 8.316 Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+#9 8.322    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.8/828.8 kB 303.5 MB/s eta 0:00:00
+#9 8.327 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#9 8.333 Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+#9 8.339    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 375.4/375.4 kB 292.1 MB/s eta 0:00:00
+#9 8.343 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#9 8.346    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.6/80.6 kB 242.8 MB/s eta 0:00:00
+#9 8.352 Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
+#9 8.368    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 251.2 MB/s eta 0:00:00
+#9 8.373 Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+#9 8.376    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.3/80.3 kB 248.6 MB/s eta 0:00:00
+#9 8.382 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 8.385    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 154.4 MB/s eta 0:00:00
+#9 8.390 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 8.396 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#9 8.400    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.6/89.6 kB 197.3 MB/s eta 0:00:00
+#9 9.294 Installing collected packages: flatbuffers, typing_extensions, tqdm, rpds-py, PyYAML, python-multipart, protobuf, pillow, numpy, idna, hf-xet, h11, fsspec, filelock, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, referencing, pydantic_core, opentelemetry-api, onnxruntime, ml_dtypes, httpcore, anyio, starlette, pydantic, onnx, jsonschema-specifications, httpx, jsonschema, huggingface_hub, fastapi, tokenizers
+#9 19.00 Successfully installed PyYAML-6.0.5 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.1 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpx-0.29.0 huggingface_hub-1.33.0 idna-3.22 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 ml_dtypes-0.7.0 numpy-2.4.6 onnx-1.24.0 onnxruntime-1.32.0 opentelemetry-api-1.46.1 pillow-13.0.0 protobuf-7.37.1 pydantic-2.14.4 pydantic_core-2.50.5 python-multipart-0.0.37 referencing-0.37.0 rpds-py-2026.9.1 starlette-1.10.0 tokenizers-0.22.2 tqdm-4.70.2 typing-inspection-0.4.5 typing_extensions-4.16.0 uvicorn-0.58.0
+#9 19.00 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#9 19.11
+#9 19.11 [notice] A new release of pip is available: 24.0 -> 26.3.1
+#9 19.11 [notice] To update, run: pip install --upgrade pip
+#9 22.57 No broken requirements found.
+#9 DONE 23.8s
+
+#10 [6/9] COPY rasid_ai/ ./rasid_ai/
+#10 DONE 0.1s
+
+#11 [7/9] COPY scripts/fetch_models ./scripts/fetch_models
+#11 DONE 0.0s
+
+#12 [8/9] COPY model-assets/ ./model-assets/
+#12 DONE 0.1s
+
+#13 [9/9] RUN mkdir -p /models /cache     && chown 10001:10001 /models /cache     && chmod 0755 /app/scripts/fetch_models
+#13 DONE 0.3s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 14.8s done
+#14 exporting manifest sha256:ec165250da2f80fd2aeb14aa0777dc00db9ce7c6e4ee9e97853b5ee18f0caad5
+#14 exporting manifest sha256:ec165250da2f80fd2aeb14aa0777dc00db9ce7c6e4ee9e97853b5ee18f0caad5 0.0s done
+#14 exporting config sha256:a0a63601789b4e2b2a6bf340da0b9f42d6611ffb732f09ea3b62376558e42a79 0.0s done
+#14 exporting attestation manifest sha256:c5f13b87d0bba22873a4f7e8b8e2a9e60139071c6e73abca53a8af4a78802c6f 0.0s done
+#14 exporting manifest list sha256:110b5ab2cb3afd1728392efad367f8f3ca42afdb43f0a1d164fdf496cf67deb2 0.0s done
+#14 naming to docker.io/library/rasid-models-init:candidate done
+#14 unpacking to docker.io/library/rasid-models-init:candidate
+#14 unpacking to docker.io/library/rasid-models-init:candidate 4.1s done
+#14 DONE 19.0s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - SecretsUsedInArgOrEnv: Do not use ARG or ENV instructions for sensitive data (ENV "HF_HUB_DISABLE_IMPLICIT_TOKEN") (line 3)
+=== VERIFY INITIALIZATION CLI ===
+usage: fetch_models_cli.py [-h] --config CONFIG --manifest MANIFEST --root
+                           ROOT (--validate-only | --download | --verify-only)
+                           [--include-ocr]
+
+Acquire pinned embedding model assets.
+
+options:
+  -h, --help           show this help message and exit
+  --config CONFIG
+  --manifest MANIFEST
+  --root ROOT
+  --validate-only
+  --download
+  --verify-only
+  --include-ocr
+=== VERIFY IMAGE SIZE ===
+Image size bytes: 553175681
+=== VERIFY SOURCE CHANGES ===
+ M ai/rasid_ai/fetch_models_cli.py
+?? ai/Dockerfile.models-init
+?? ai/model-assets/
+?? ai/tests/test_unified_model_cli.py
+=== UNIFIED CLI CHECKPOINT COMPLETE ===

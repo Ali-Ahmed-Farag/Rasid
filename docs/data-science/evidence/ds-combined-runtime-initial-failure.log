@@ -1,0 +1,29 @@
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{"timestamp": "2026-12-25T12:53:31.236404+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-local-model-bilingual-draft", "traceId": "05f7e932-139b-4976-b4c8-ecf7fae82305", "endpoint": "/v1/health", "latencyMs": 7.81526900004792}
+HEALTH: {'status': 'degraded', 'version': '0.1.0-local-model-bilingual-draft', 'activeModel': 'bge-m3'}
+STARTUP_SECONDS: 12.856
+STARTUP_PEAK_MIB: 1510.92
+{"language": "english", "workload": "short", "input_characters": 19, "embedding_ms": 240.09, "ocr_ms": 1458.3, "ocr_exact_match": true, "combined_ms": 1463.55, "memory_current_mib": 1514.54, "memory_peak_mib": 1568.2, "iteration": 1}
+Traceback (most recent call last):
+  File "/benchmark.py", line 235, in <module>
+    main()
+  File "/benchmark.py", line 171, in main
+    result = asyncio.run(
+             ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/benchmark.py", line 117, in run_pair
+    embedding_ms, ocr_result = await asyncio.gather(
+                               ^^^^^^^^^^^^^^^^^^^^^
+  File "/benchmark.py", line 108, in ocr
+    assert result.strip()
+           ^^^^^^^^^^^^^^
+AssertionError

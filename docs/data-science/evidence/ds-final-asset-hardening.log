@@ -1,0 +1,92 @@
+PASS: model_acquisition.py
+PASS: ocr_initialization.py
+PASS: Model path hardening
+test_lock_creates_no_files (test_asset_lock.AssetLockTests.test_lock_creates_no_files) ... ok
+test_lock_released_after_failure (test_asset_lock.AssetLockTests.test_lock_released_after_failure) ... ok
+test_second_writer_rejected (test_asset_lock.AssetLockTests.test_second_writer_rejected) ... ok
+test_corrupt_snapshot_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_corrupt_snapshot_is_not_published) ... ok
+test_download_failure_cleans_staging (test_model_acquisition.ModelAcquisitionTests.test_download_failure_cleans_staging) ... ok
+test_existing_corrupt_snapshot_is_not_overwritten (test_model_acquisition.ModelAcquisitionTests.test_existing_corrupt_snapshot_is_not_overwritten) ... ok
+test_existing_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_existing_extra_file_is_rejected) ... ok
+test_extra_file_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_extra_file_is_rejected) ... ok
+test_invalid_storage_directory_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_invalid_storage_directory_is_rejected) ... ok
+test_missing_file_is_not_published (test_model_acquisition.ModelAcquisitionTests.test_missing_file_is_not_published) ... ok
+test_symbolic_link_is_rejected (test_model_acquisition.ModelAcquisitionTests.test_symbolic_link_is_rejected) ... ok
+test_valid_snapshot_is_published (test_model_acquisition.ModelAcquisitionTests.test_valid_snapshot_is_published) ... ok
+test_verified_snapshot_is_reused (test_model_acquisition.ModelAcquisitionTests.test_verified_snapshot_is_reused) ... ok
+test_existing_assets_do_not_require_source (test_ocr_initialization.OcrInitializationTests.test_existing_assets_do_not_require_source) ... ok
+test_existing_corruption_is_not_overwritten (test_ocr_initialization.OcrInitializationTests.test_existing_corruption_is_not_overwritten) ... ok
+test_initialization_is_idempotent (test_ocr_initialization.OcrInitializationTests.test_initialization_is_idempotent) ... ok
+test_invalid_root_is_rejected (test_ocr_initialization.OcrInitializationTests.test_invalid_root_is_rejected) ... ok
+test_missing_source_asset_is_rejected (test_ocr_initialization.OcrInitializationTests.test_missing_source_asset_is_rejected) ... ok
+test_modified_source_asset_is_rejected (test_ocr_initialization.OcrInitializationTests.test_modified_source_asset_is_rejected) ... ok
+test_pinned_package_versions (test_ocr_initialization.OcrInitializationTests.test_pinned_package_versions) ... ok
+test_symbolic_source_is_rejected (test_ocr_initialization.OcrInitializationTests.test_symbolic_source_is_rejected) ... ok
+test_unexpected_package_version_is_rejected (test_ocr_initialization.OcrInitializationTests.test_unexpected_package_version_is_rejected) ... ok
+test_valid_assets_are_published (test_ocr_initialization.OcrInitializationTests.test_valid_assets_are_published) ... ok
+test_both_language_assets_are_verified (test_ocr_assets.OcrAssetTests.test_both_language_assets_are_verified) ... ok
+test_empty_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_empty_asset_is_rejected) ... ok
+test_extra_language_file_is_rejected (test_ocr_assets.OcrAssetTests.test_extra_language_file_is_rejected) ... ok
+test_incomplete_manifest_is_rejected (test_ocr_assets.OcrAssetTests.test_incomplete_manifest_is_rejected) ... ok
+test_invalid_checksum_is_rejected (test_ocr_assets.OcrAssetTests.test_invalid_checksum_is_rejected) ... ok
+test_missing_arabic_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_missing_arabic_asset_is_rejected) ... ok
+test_missing_english_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_missing_english_asset_is_rejected) ... ok
+test_modified_language_asset_is_rejected (test_ocr_assets.OcrAssetTests.test_modified_language_asset_is_rejected) ... ok
+test_required_languages (test_ocr_assets.OcrAssetTests.test_required_languages) ... ok
+test_symbolic_language_file_is_rejected (test_ocr_assets.OcrAssetTests.test_symbolic_language_file_is_rejected) ... ok
+test_verification_does_not_modify_assets (test_ocr_assets.OcrAssetTests.test_verification_does_not_modify_assets) ... ok
+test_directory_is_not_a_file (test_asset_integrity.AssetIntegrityTests.test_directory_is_not_a_file) ... ok
+test_empty_metadata_rejected (test_asset_integrity.AssetIntegrityTests.test_empty_metadata_rejected) ... ok
+test_invalid_checksums_rejected (test_asset_integrity.AssetIntegrityTests.test_invalid_checksums_rejected) ... ok
+test_missing_file_rejected (test_asset_integrity.AssetIntegrityTests.test_missing_file_rejected) ... ok
+test_modified_file_rejected (test_asset_integrity.AssetIntegrityTests.test_modified_file_rejected) ... ok
+test_nested_file (test_asset_integrity.AssetIntegrityTests.test_nested_file) ... ok
+test_symbolic_link_rejected (test_asset_integrity.AssetIntegrityTests.test_symbolic_link_rejected) ... ok
+test_symbolic_parent_rejected (test_asset_integrity.AssetIntegrityTests.test_symbolic_parent_rejected) ... ok
+test_symbolic_root_rejected (test_asset_integrity.AssetIntegrityTests.test_symbolic_root_rejected) ... ok
+test_unsafe_paths_rejected (test_asset_integrity.AssetIntegrityTests.test_unsafe_paths_rejected) ... ok
+test_valid_file (test_asset_integrity.AssetIntegrityTests.test_valid_file) ... ok
+test_verification_preserves_file (test_asset_integrity.AssetIntegrityTests.test_verification_preserves_file) ... ok
+test_checksum_failure_cleans_staging (test_fetch_models_cli.FetchModelsCliTests.test_checksum_failure_cleans_staging) ... ok
+test_download_publishes_verified_snapshot (test_fetch_models_cli.FetchModelsCliTests.test_download_publishes_verified_snapshot) ... ok
+test_duplicate_json_keys_are_rejected (test_fetch_models_cli.FetchModelsCliTests.test_duplicate_json_keys_are_rejected) ... ok
+test_existing_verified_snapshot_is_reused (test_fetch_models_cli.FetchModelsCliTests.test_existing_verified_snapshot_is_reused) ... ok
+test_invalid_checksum_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_checksum_prevents_download) ... ok
+test_invalid_revision_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_invalid_revision_prevents_download) ... ok
+test_missing_manifest_is_rejected (test_fetch_models_cli.FetchModelsCliTests.test_missing_manifest_is_rejected) ... ok
+test_unsafe_filename_prevents_download (test_fetch_models_cli.FetchModelsCliTests.test_unsafe_filename_prevents_download) ... ok
+test_validation_only_does_not_download (test_fetch_models_cli.FetchModelsCliTests.test_validation_only_does_not_download) ... ok
+test_rejects_gpu (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_gpu) ... ok
+test_rejects_invalid_limits (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_invalid_limits) ... ok
+test_rejects_missing_snapshot (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_missing_snapshot) ... ok
+test_rejects_remote_code (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_code) ... ok
+test_rejects_remote_loading (test_bge_m3_adapter.AdapterPolicyTests.test_rejects_remote_loading) ... ok
+test_absolute_path (test_bge_m3_adapter.GraphSecurityTests.test_absolute_path) ... ok
+test_custom_operator_domain (test_bge_m3_adapter.GraphSecurityTests.test_custom_operator_domain) ... ok
+test_external_symlink (test_bge_m3_adapter.GraphSecurityTests.test_external_symlink) ... ok
+test_missing_external_data (test_bge_m3_adapter.GraphSecurityTests.test_missing_external_data) ... ok
+test_negative_offset (test_bge_m3_adapter.GraphSecurityTests.test_negative_offset) ... ok
+test_out_of_bounds (test_bge_m3_adapter.GraphSecurityTests.test_out_of_bounds) ... ok
+test_path_traversal (test_bge_m3_adapter.GraphSecurityTests.test_path_traversal) ... ok
+test_valid_external_data (test_bge_m3_adapter.GraphSecurityTests.test_valid_external_data) ... ok
+test_infinite_vector (test_bge_m3_adapter.VectorTests.test_infinite_vector) ... ok
+test_invalid_dimension (test_bge_m3_adapter.VectorTests.test_invalid_dimension) ... ok
+test_nan_vector (test_bge_m3_adapter.VectorTests.test_nan_vector) ... ok
+test_normalization (test_bge_m3_adapter.VectorTests.test_normalization) ... ok
+test_zero_vector (test_bge_m3_adapter.VectorTests.test_zero_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 73 tests in 0.099s
+
+OK
+ ai/rasid_ai/bge_m3_adapter.py      |  3 +++
+ ai/rasid_ai/model_acquisition.py   | 42 +++++++++++++++--------------
+ ai/rasid_ai/ocr_initialization.py  | 54 ++++++++++++++++++++------------------
+ ai/rasid_ai/onnx_graph_security.py |  3 +++
+ 4 files changed, 56 insertions(+), 46 deletions(-)
+ M ai/rasid_ai/bge_m3_adapter.py
+ M ai/rasid_ai/model_acquisition.py
+ M ai/rasid_ai/ocr_initialization.py
+ M ai/rasid_ai/onnx_graph_security.py
+?? ai/rasid_ai/asset_lock.py
+?? ai/tests/test_asset_lock.py

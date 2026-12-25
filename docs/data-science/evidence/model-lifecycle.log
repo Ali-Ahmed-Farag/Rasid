@@ -1,0 +1,172 @@
+=== UPDATE APPLICATION LIFECYCLE ===
+PASS: Application lifecycle updated
+=== CREATE REAL MODEL APPLICATION FACTORY ===
+=== CREATE LIFECYCLE TESTS ===
+=== BUILD EXISTING TEST ENVIRONMENT ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.test
+#1 transferring dockerfile: 778B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 174B done
+#3 DONE 0.0s
+
+#4 [ 1/12] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.1s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 767.57kB 0.1s done
+#5 DONE 0.1s
+
+#6 [ 3/12] COPY requirements-test.lock.txt ./
+#6 CACHED
+
+#7 [ 2/12] WORKDIR /app
+#7 CACHED
+
+#8 [ 4/12] RUN python -m pip install --no-cache-dir -r requirements-test.lock.txt     && python -m pip check
+#8 CACHED
+
+#9 [ 5/12] COPY rasid_ai/ ./rasid_ai/
+#9 DONE 0.1s
+
+#10 [ 6/12] COPY tests/ ./tests/
+#10 DONE 0.1s
+
+#11 [ 7/12] COPY scripts/ ./scripts/
+#11 DONE 0.0s
+
+#12 [ 8/12] COPY prompts/ ./prompts/
+#12 DONE 0.0s
+
+#13 [ 9/12] COPY stub-responses/ ./stub-responses/
+#13 DONE 0.0s
+
+#14 [10/12] COPY drafts/ ./drafts/
+#14 DONE 0.0s
+
+#15 [11/12] COPY contracts/ ./contracts/
+#15 DONE 0.0s
+
+#16 [12/12] COPY openapi.yaml ./
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.4s done
+#17 exporting manifest sha256:5c7142b76d03b73c0d7fa88e42b71a4f05e125dba3916b83681b81cb34821d85 0.0s done
+#17 exporting config sha256:874feb87d090be2d6391a37ab014b9d0023e4ba270c7bed519979e10aa641643 0.0s done
+#17 exporting attestation manifest sha256:e3ceb66f56003ba5aea4e0dcbdd58fbce329ed671f634ff89f0bc92bf790f8e8 0.0s done
+#17 exporting manifest list sha256:972320d60767c42009db717b2d9427d8b3219adfcfeed09a895a74bc2709d7a3 0.0s done
+#17 naming to docker.io/library/rasid-ai-test:model-lifecycle done
+#17 unpacking to docker.io/library/rasid-ai-test:model-lifecycle
+#17 unpacking to docker.io/library/rasid-ai-test:model-lifecycle 0.2s done
+#17 DONE 0.8s
+=== RUN LIFECYCLE AND REGRESSION TESTS ===
+=== test_model_lifecycle.py ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_dimension_mismatch_rejects_startup (test_model_lifecycle.ModelLifecycleTests.test_dimension_mismatch_rejects_startup) ... ok
+test_health_reports_actual_model (test_model_lifecycle.ModelLifecycleTests.test_health_reports_actual_model) ... {"timestamp": "2026-12-25T03:53:17.836681+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "496da1d1-f445-422e-8f35-5d144e9c6137", "endpoint": "/v1/health", "latencyMs": 6.644263000453066}
+ok
+test_loader_failure_rejects_startup (test_model_lifecycle.ModelLifecycleTests.test_loader_failure_rejects_startup) ... ok
+test_models_initialized_once (test_model_lifecycle.ModelLifecycleTests.test_models_initialized_once) ... {"timestamp": "2026-12-25T03:53:17.856367+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "ac5d06dd-3510-4c4c-a91f-f281de51407e", "endpoint": "/v1/health", "latencyMs": 3.063068999836105}
+{"timestamp": "2026-12-25T03:53:17.861312+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "074ce47c-1026-4f14-851f-39f557ad6b07", "endpoint": "/v1/health", "latencyMs": 2.15541600027791}
+{"timestamp": "2026-12-25T03:53:17.865996+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "3ecc0f15-3d50-4520-8ba0-0672f799bfe5", "endpoint": "/v1/health", "latencyMs": 1.940334999744664}
+ok
+test_models_released_after_shutdown (test_model_lifecycle.ModelLifecycleTests.test_models_released_after_shutdown) ... ok
+test_models_retained_during_lifespan (test_model_lifecycle.ModelLifecycleTests.test_models_retained_during_lifespan) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.120s
+
+OK
+=== test_model_startup.py ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_corrupted_embedding_refuses_startup (test_model_startup.ModelStartupTests.test_corrupted_embedding_refuses_startup) ... ok
+test_dimension_mismatch_refuses_startup (test_model_startup.ModelStartupTests.test_dimension_mismatch_refuses_startup) ... ok
+test_failed_ocr_probe_refuses_startup (test_model_startup.ModelStartupTests.test_failed_ocr_probe_refuses_startup) ... ok
+test_health_reports_verified_model_slug (test_model_startup.ModelStartupTests.test_health_reports_verified_model_slug) ... {"timestamp": "2026-12-25T03:53:19.767824+00:00", "level": "INFO", "service": "rasid-ai", "version": "synthetic-startup-test", "traceId": "0b0cbfa7-d940-46c4-bf12-f5bff7085363", "endpoint": "/v1/health", "latencyMs": 6.4671820000512525}
+ok
+test_missing_arabic_ocr_refuses_startup (test_model_startup.ModelStartupTests.test_missing_arabic_ocr_refuses_startup) ... ok
+test_missing_english_ocr_refuses_startup (test_model_startup.ModelStartupTests.test_missing_english_ocr_refuses_startup) ... ok
+test_missing_manifest_refuses_startup (test_model_startup.ModelStartupTests.test_missing_manifest_refuses_startup) ... ok
+test_missing_snapshot_refuses_startup (test_model_startup.ModelStartupTests.test_missing_snapshot_refuses_startup) ... ok
+test_startup_failure_is_sanitized (test_model_startup.ModelStartupTests.test_startup_failure_is_sanitized) ... ok
+test_uninitialized_external_dependencies (test_model_startup.ModelStartupTests.test_uninitialized_external_dependencies) ... ok
+test_verified_dependencies_initialize (test_model_startup.ModelStartupTests.test_verified_dependencies_initialize) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.102s
+
+OK
+=== test_app.py ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_dimension_mismatch_refuses_startup (test_app.AppTests.test_dimension_mismatch_refuses_startup) ... ok
+test_health_reflects_last_known_dependency_state (test_app.AppTests.test_health_reflects_last_known_dependency_state) ... {"timestamp": "2026-12-25T03:53:21.649939+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "656bce04-ec07-4631-90b8-7e4522dfbd9b", "endpoint": "/v1/health", "latencyMs": 7.3443580004095566}
+{"timestamp": "2026-12-25T03:53:21.656628+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "80b03b96-91da-44c2-8664-3ae1a34a327f", "endpoint": "/v1/health", "latencyMs": 2.5835019996520714}
+ok
+test_health_without_authentication (test_app.AppTests.test_health_without_authentication) ... {"timestamp": "2026-12-25T03:53:21.669739+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "48928974-3615-4f21-b800-09f76763e2c5", "endpoint": "/v1/health", "latencyMs": 3.4363350005151005}
+ok
+test_missing_configuration_refuses_startup (test_app.AppTests.test_missing_configuration_refuses_startup) ... ok
+test_runtime_documentation_routes_are_disabled (test_app.AppTests.test_runtime_documentation_routes_are_disabled) ... {"timestamp": "2026-12-25T03:53:21.685242+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "a3ce43b1-6ea1-4fec-8cc3-d0240180d65c", "latencyMs": 1.0933969997495296}
+{"timestamp": "2026-12-25T03:53:21.689265+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "a15e4f75-fc6c-481e-a931-57a8c90cce90", "latencyMs": 1.0886270001719822}
+{"timestamp": "2026-12-25T03:53:21.693918+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "876dd1db-47a0-4525-8113-11d239f14e22", "latencyMs": 1.4601789998778258}
+ok
+test_unavailable_dependencies_report_degraded (test_app.AppTests.test_unavailable_dependencies_report_degraded) ... {"timestamp": "2026-12-25T03:53:21.705122+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "76c1a4b9-ea43-4790-a172-4f0195072e61", "endpoint": "/v1/health", "latencyMs": 3.2561939997322042}
+{"timestamp": "2026-12-25T03:53:21.717149+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "56900161-6033-4877-8930-6c2e1041e935", "endpoint": "/v1/health", "latencyMs": 4.4165690005684155}
+{"timestamp": "2026-12-25T03:53:21.727686+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "afe0bb9b-c350-43e7-8cbe-76ba641f1af8", "endpoint": "/v1/health", "latencyMs": 3.084596999542555}
+{"timestamp": "2026-12-25T03:53:21.737866+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "26441150-f1f4-4028-a615-b4ed6863784d", "endpoint": "/v1/health", "latencyMs": 3.187366999554797}
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.162s
+
+OK
+=== test_embedding_loader.py ===
+test_all_language_probes_are_executed (test_embedding_loader.EmbeddingLoaderTests.test_all_language_probes_are_executed) ... ok
+test_arabic_english_and_mixed_input (test_embedding_loader.EmbeddingLoaderTests.test_arabic_english_and_mixed_input) ... ok
+test_corrupted_assets_prevent_model_loading (test_embedding_loader.EmbeddingLoaderTests.test_corrupted_assets_prevent_model_loading) ... ok
+test_dimension_mismatch_rejects_startup (test_embedding_loader.EmbeddingLoaderTests.test_dimension_mismatch_rejects_startup) ... ok
+test_extra_assets_prevent_model_loading (test_embedding_loader.EmbeddingLoaderTests.test_extra_assets_prevent_model_loading) ... ok
+test_factory_failure_is_sanitized (test_embedding_loader.EmbeddingLoaderTests.test_factory_failure_is_sanitized) ... ok
+test_identity_mismatch_prevents_model_loading (test_embedding_loader.EmbeddingLoaderTests.test_identity_mismatch_prevents_model_loading) ... ok
+test_invalid_encoder_is_rejected (test_embedding_loader.EmbeddingLoaderTests.test_invalid_encoder_is_rejected) ... ok
+test_invalid_input_does_not_call_encoder (test_embedding_loader.EmbeddingLoaderTests.test_invalid_input_does_not_call_encoder) ... ok
+test_invalid_vectors_reject_startup (test_embedding_loader.EmbeddingLoaderTests.test_invalid_vectors_reject_startup) ... ok
+test_later_language_probe_failure_rejects_startup (test_embedding_loader.EmbeddingLoaderTests.test_later_language_probe_failure_rejects_startup) ... ok
+test_offline_factory_arguments (test_embedding_loader.EmbeddingLoaderTests.test_offline_factory_arguments) ... ok
+test_runtime_dimension_mismatch_is_rejected (test_embedding_loader.EmbeddingLoaderTests.test_runtime_dimension_mismatch_is_rejected) ... ok
+test_runtime_error_does_not_expose_input (test_embedding_loader.EmbeddingLoaderTests.test_runtime_error_does_not_expose_input) ... ok
+test_verified_model_is_loaded (test_embedding_loader.EmbeddingLoaderTests.test_verified_model_is_loaded) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.024s
+
+OK
+=== test_embeddings_config.py ===
+test_invalid_configuration_fields_fail (test_embeddings_config.EmbeddingsConfigTests.test_invalid_configuration_fields_fail) ... ok
+test_matching_dimensions_pass (test_embeddings_config.EmbeddingsConfigTests.test_matching_dimensions_pass) ... ok
+test_mismatched_and_invalid_dimensions_fail (test_embeddings_config.EmbeddingsConfigTests.test_mismatched_and_invalid_dimensions_fail) ... ok
+test_missing_and_malformed_files_fail (test_embeddings_config.EmbeddingsConfigTests.test_missing_and_malformed_files_fail) ... ok
+test_reads_established_fields_without_changing_file (test_embeddings_config.EmbeddingsConfigTests.test_reads_established_fields_without_changing_file) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+OK
+=== VERIFY SOURCE CHANGES ===
+ ai/rasid_ai/app.py | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+ M ai/rasid_ai/app.py
+?? ai/rasid_ai/model_service.py
+?? ai/tests/test_model_lifecycle.py
+=== LIFECYCLE CHECKPOINT COMPLETE ===

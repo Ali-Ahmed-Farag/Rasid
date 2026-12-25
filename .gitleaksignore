@@ -1,0 +1,5 @@
+# DS-T-002: Verified SHA-256 model asset checksums.
+# Each finding was independently verified against the local model file.
+e913c70a38ffb538a82bb628af084fe7873af449:ai/model-assets/bge-m3-candidate.json:generic-api-key:14
+e913c70a38ffb538a82bb628af084fe7873af449:ai/model-assets/bge-m3-candidate.json:generic-api-key:15
+e913c70a38ffb538a82bb628af084fe7873af449:ai/model-assets/bge-m3-candidate.json:generic-api-key:16
