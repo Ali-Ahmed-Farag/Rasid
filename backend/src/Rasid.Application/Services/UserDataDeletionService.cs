@@ -1,3 +1,5 @@
+using System.Data;
+using System.Data.Common;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Rasid.Application.Common;
@@ -48,23 +50,32 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
 
         var userId = _currentUser.UserId ?? throw Unauthorized();
 
+        // D31: only an admin deletion needs Serializable, so other users take no range locks.
+        var isAdmin = await _db.Users.AnyAsync(
+            x => x.Id == userId && x.Role == UserRole.Admin,
+            cancellationToken);
+        var isolation = isAdmin ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted;
+
         try
         {
-            return await DeleteOnceAsync(userId, cancellationToken);
+            return await DeleteOnceAsync(userId, isolation, cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (Exception exception) when (IsRetryable(exception))
         {
             // Something changed meanwhile (an outcome, a token rotation, a new report): the transaction
             // was rolled back, so read everything again and retry once.
             _db.ChangeTracker.Clear();
 
-            return await DeleteOnceAsync(userId, cancellationToken);
+            return await DeleteOnceAsync(userId, isolation, cancellationToken);
         }
     }
 
-    private async Task<DeleteMyDataResponse> DeleteOnceAsync(Guid userId, CancellationToken cancellationToken)
+    private async Task<DeleteMyDataResponse> DeleteOnceAsync(
+        Guid userId,
+        IsolationLevel isolation,
+        CancellationToken cancellationToken)
     {
-        await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await _db.BeginTransactionAsync(isolation, cancellationToken);
 
         var user = await _db.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken)
             ?? throw Unauthorized();
@@ -119,6 +130,11 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
         // D21: devices arrive in G8.
         return new DeleteMyDataResponse(true, new DeletedCountsDto(scans.Count, reports.Count, 0, sessions));
     }
+
+    // EF wraps transient errors, such as a deadlock (D31), in InvalidOperationException.
+    private static bool IsRetryable(Exception exception) =>
+        exception is DbUpdateException
+            or InvalidOperationException { InnerException: DbUpdateException or DbException };
 
     private static UnauthorizedException Unauthorized() => new(Messages.Get(ErrorCodes.Unauthorized));
 }

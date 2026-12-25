@@ -187,6 +187,52 @@ public sealed class UserDataDeletionServiceTests : IClassFixture<SqlServerFixtur
     }
 
     [Fact]
+    public async Task Two_admins_deleting_at_the_same_time_leave_one_admin()
+    {
+        var connection = await _fixture.CreateMigratedDatabaseAsync();
+        var firstId = await AddUserAsync(connection, UserRole.Admin);
+        var secondId = await AddUserAsync(connection, UserRole.Admin);
+
+        // Both have read the other admin before either of them saves.
+        using var barrier = new Barrier(2);
+        var met = 0;
+
+        void WaitForBoth()
+        {
+            if (barrier.SignalAndWait(TimeSpan.FromSeconds(10)))
+            {
+                Interlocked.Increment(ref met);
+            }
+        }
+
+        async Task<bool> TryDeleteAsync(Guid adminId)
+        {
+            await using var db = SqlServerFixture.CreateContext(connection);
+
+            try
+            {
+                await Service(db, adminId, WaitForBoth).DeleteAsync(new DeleteMyDataRequest(true));
+                return true;
+            }
+            catch (ConflictException)
+            {
+                return false;
+            }
+        }
+
+        var results = await Task.WhenAll(
+            Task.Run(() => TryDeleteAsync(firstId)),
+            Task.Run(() => TryDeleteAsync(secondId)));
+
+        met.Should().Be(2);
+        results.Should().BeEquivalentTo(new[] { true, false });
+
+        await using var check = SqlServerFixture.CreateContext(connection);
+        (await check.Users.CountAsync(x => x.Role == UserRole.Admin)).Should().Be(1);
+        (await check.AuditLogs.CountAsync()).Should().Be(1);
+    }
+
+    [Fact]
     public async Task Without_confirmation_nothing_is_deleted()
     {
         var connection = await _fixture.CreateMigratedDatabaseAsync();
