@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.orchestrator import PipelineResult
 from rasid_ai.response_contract import ResponseContract
 from rasid_ai.short_ocr import short_ocr_response
@@ -77,10 +78,7 @@ async def run_image_pipeline(
     if response is not None:
         return ImagePipelineResult(response, None)
 
-    # Interim H-01 restriction pending shared BD-92 normalization approval.
-    # Never forward affected OCR content to the analysis pipeline.
-    if "\u200e" in text or "\u200f" in text:
-        raise ServiceError("pii_scrub_failed")
+    reject_invisible_marks(text)
 
     remaining = deadline - loop.time()
     error_code = None

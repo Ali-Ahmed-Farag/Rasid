@@ -49,3 +49,40 @@ PII detection, or prove Python/.NET parity.
 
 The shared normalization policy and production H-01 acceptance
 remain pending cross-track approval.
+
+## Backend-proposed BD-95 / CHG
+
+Backend confirmed that the issue extends beyond LRM and RLM.
+
+Proposed detection-only normalization:
+
+- U+00AD and U+061C.
+- U+200B through U+200F.
+- U+202A through U+202E.
+- U+2060 through U+2064.
+- U+2066 through U+2069.
+- U+FEFF.
+
+The proposed shared implementation must replace matched spans in
+the original text using an offset map and preserve unmatched text
+exactly. The proposed patternsVersion is 1.2.0.
+
+Required shared regressions cover Arabic and English phone numbers,
+international phones, emails, national IDs, cards, adjacent marks,
+and marked text without PII.
+
+Backend agreed to interim fail-closed protection for the full list.
+
+DS implements the interim restriction at the image analysis and
+shared PII gate boundaries, including scrubber output validation.
+
+This is a conservative rejection policy, not detection-only
+normalization. Legitimate multilingual content may be rejected.
+
+The existing shared contract remains at version 1.1.0.
+
+DE approval, shared Python implementation, X-13 authorization,
+Python/.NET parity and production acceptance remain pending.
+
+H-01 and DS-T-014 must remain open until the shared solution is
+merged and parity succeeds.

@@ -1,0 +1,93 @@
+test_affected_scrubber_output_is_rejected (test_unicode_privacy.UnicodePrivacyTests.test_affected_scrubber_output_is_rejected) ... ok
+test_all_marks_and_positions_fail_closed (test_unicode_privacy.UnicodePrivacyTests.test_all_marks_and_positions_fail_closed) ... ok
+test_clean_multilingual_text_is_unchanged (test_unicode_privacy.UnicodePrivacyTests.test_clean_multilingual_text_is_unchanged) ... ok
+test_exact_backend_character_set (test_unicode_privacy.UnicodePrivacyTests.test_exact_backend_character_set) ... ok
+test_external_llm_is_never_called (test_unicode_privacy.UnicodePrivacyTests.test_external_llm_is_never_called) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.706s
+
+OK
+test_bidi_ocr_fails_closed_before_analysis (test_image_pipeline.ImagePipelineTests.test_bidi_ocr_fails_closed_before_analysis) ... ok
+test_cancellation_during_ocr_is_preserved (test_image_pipeline.ImagePipelineTests.test_cancellation_during_ocr_is_preserved) ... ok
+test_exactly_five_characters_trigger_analysis (test_image_pipeline.ImagePipelineTests.test_exactly_five_characters_trigger_analysis) ... ok
+test_failed_writer_produces_no_fallback_response (test_image_pipeline.ImagePipelineTests.test_failed_writer_produces_no_fallback_response) ... ok
+test_full_text_is_analyzed_but_returned_ocr_is_capped (test_image_pipeline.ImagePipelineTests.test_full_text_is_analyzed_but_returned_ocr_is_capped) ... ok
+test_ocr_failure_is_sanitized_and_stops_analysis (test_image_pipeline.ImagePipelineTests.test_ocr_failure_is_sanitized_and_stops_analysis) ... ok
+test_ocr_timeout_cancels_and_stops_analysis (test_image_pipeline.ImagePipelineTests.test_ocr_timeout_cancels_and_stops_analysis) ... ok
+test_privacy_error_from_analysis_propagates (test_image_pipeline.ImagePipelineTests.test_privacy_error_from_analysis_propagates) ... ok
+test_short_bidi_ocr_remains_local (test_image_pipeline.ImagePipelineTests.test_short_bidi_ocr_remains_local) ... ok
+test_short_ocr_bypasses_all_analysis (test_image_pipeline.ImagePipelineTests.test_short_ocr_bypasses_all_analysis) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.869s
+
+OK
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_multilingual_four_and_five_characters (test_h06_http_boundaries.H06BilingualBoundaryTests.test_multilingual_four_and_five_characters) ... ok
+test_bidi_ocr_returns_safe_422 (test_h06_http_boundaries.H06HttpBoundaryTests.test_bidi_ocr_returns_safe_422) ... {"timestamp": "2026-12-25T23:43:06.125816+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "40f7e7a7-d4f5-4e89-9726-00d2902e871a", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 4.265904000021692}
+{"timestamp": "2026-12-25T23:43:06.213393+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "df391ddc-4678-4e12-93ee-8b13c34e727a", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.1782339999845135}
+{"timestamp": "2026-12-25T23:43:06.294636+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "80791a44-b824-48d8-b9f8-a53dc00697dd", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.4494579997735855}
+ok
+test_chunked_upload_boundaries (test_h06_http_boundaries.H06HttpBoundaryTests.test_chunked_upload_boundaries) ... {"timestamp": "2026-12-25T23:43:06.503257+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "c33a2209-55a4-4bae-bd3d-c742f27ca4e1", "endpoint": "/v1/analyze/image", "latencyMs": 40.95327400000315}
+{"timestamp": "2026-12-25T23:43:06.622410+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2bb0f821-5caf-4b25-be3d-656c3ffdde96", "errorCode": "file_too_large", "endpoint": "/v1/analyze/image", "latencyMs": 24.229430000104912}
+ok
+test_engine_failure_is_not_short_success (test_h06_http_boundaries.H06HttpBoundaryTests.test_engine_failure_is_not_short_success) ... {"timestamp": "2026-12-25T23:43:06.773951+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e8368135-01ff-47df-a8ba-39aa47496937", "errorCode": "internal_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.432592000332079}
+ok
+test_exact_file_limit_over_http (test_h06_http_boundaries.H06HttpBoundaryTests.test_exact_file_limit_over_http) ... {"timestamp": "2026-12-25T23:43:06.969660+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7b50407b-47c0-48a3-9595-f4d57b992559", "endpoint": "/v1/analyze/image", "latencyMs": 35.56702000014411}
+ok
+test_five_characters_reach_privacy_boundary (test_h06_http_boundaries.H06HttpBoundaryTests.test_five_characters_reach_privacy_boundary) ... {"timestamp": "2026-12-25T23:43:07.128210+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "17326b85-81bc-470f-9045-15c14025a0e3", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.878303999750642}
+{"timestamp": "2026-12-25T23:43:07.252325+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "78fd79f1-3863-438a-b35b-b2e2f0a91c9b", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 40.85096300013902}
+{"timestamp": "2026-12-25T23:43:07.332406+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "5f9d8472-ead9-4844-9428-f0ff127adfa7", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.1057919998384023}
+ok
+test_short_ocr_http_bypasses_analysis (test_h06_http_boundaries.H06HttpBoundaryTests.test_short_ocr_http_bypasses_analysis) ... {"timestamp": "2026-12-25T23:43:07.486456+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2d4e88b2-19df-465f-98e0-2f7f552bc761", "endpoint": "/v1/analyze/image", "latencyMs": 3.7979749999976775}
+{"timestamp": "2026-12-25T23:43:07.568100+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ff397d51-6673-4030-8366-2fc3e79a1ca5", "endpoint": "/v1/analyze/image", "latencyMs": 3.422820000196225}
+{"timestamp": "2026-12-25T23:43:07.650304+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "3a35db16-b972-4764-9f1a-54ec51064578", "endpoint": "/v1/analyze/image", "latencyMs": 3.320894999887969}
+{"timestamp": "2026-12-25T23:43:07.733036+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a4a4f023-2992-4921-b250-1a042f1f8b02", "endpoint": "/v1/analyze/image", "latencyMs": 3.3622870000726834}
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.900s
+
+OK
+test_empty_scrubbed_output_is_preserved (test_pii_gate.PiiGateTests.test_empty_scrubbed_output_is_preserved) ... ok
+test_invalid_input_does_not_call_scrubber (test_pii_gate.PiiGateTests.test_invalid_input_does_not_call_scrubber) ... ok
+test_invalid_results_stop_processing (test_pii_gate.PiiGateTests.test_invalid_results_stop_processing) ... ok
+test_missing_scrubber_stops_processing (test_pii_gate.PiiGateTests.test_missing_scrubber_stops_processing) ... ok
+test_only_scrubber_output_reaches_next_step (test_pii_gate.PiiGateTests.test_only_scrubber_output_reaches_next_step) ... ok
+test_scrubber_exception_stops_processing_without_chaining (test_pii_gate.PiiGateTests.test_scrubber_exception_stops_processing_without_chaining) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.006s
+
+OK
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_invalid_scrubber_output_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_invalid_scrubber_output_returns_safe_422) ... ok
+test_missing_scrubber_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_missing_scrubber_returns_safe_422) ... ok
+test_scrubber_exception_returns_safe_422 (test_pii_gate_http.PiiGateHttpTests.test_scrubber_exception_returns_safe_422) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.075s
+
+OK
+test_cancellation_is_preserved_and_charged (test_llm_adapter.LlmAdapterTests.test_cancellation_is_preserved_and_charged) ... ok
+test_exhausted_budget_prevents_call (test_llm_adapter.LlmAdapterTests.test_exhausted_budget_prevents_call) ... ok
+test_expired_counter_time_prevents_call (test_llm_adapter.LlmAdapterTests.test_expired_counter_time_prevents_call) ... ok
+test_expired_scrub_time_prevents_call (test_llm_adapter.LlmAdapterTests.test_expired_scrub_time_prevents_call) ... ok
+test_invalid_output_maps_to_internal_error (test_llm_adapter.LlmAdapterTests.test_invalid_output_maps_to_internal_error) ... ok
+test_invalid_reported_usage_keeps_full_reservation (test_llm_adapter.LlmAdapterTests.test_invalid_reported_usage_keeps_full_reservation) ... ok
+test_invalid_token_counter_prevents_call (test_llm_adapter.LlmAdapterTests.test_invalid_token_counter_prevents_call) ... ok
+test_malformed_provider_reply_keeps_reservation (test_llm_adapter.LlmAdapterTests.test_malformed_provider_reply_keeps_reservation) ... ok
+test_missing_or_failing_scrubber_prevents_provider_call (test_llm_adapter.LlmAdapterTests.test_missing_or_failing_scrubber_prevents_provider_call) ... ok
+test_only_scrubbed_text_reaches_counter_and_client (test_llm_adapter.LlmAdapterTests.test_only_scrubbed_text_reaches_counter_and_client) ... ok
+test_output_limit_violation_is_charged_and_rejected (test_llm_adapter.LlmAdapterTests.test_output_limit_violation_is_charged_and_rejected) ... ok
+test_provider_failure_mapping_and_unknown_usage_charge (test_llm_adapter.LlmAdapterTests.test_provider_failure_mapping_and_unknown_usage_charge) ... ok
+test_reply_representation_hides_text (test_llm_adapter.LlmAdapterTests.test_reply_representation_hides_text) ... ok
+test_timeout_cancels_wait_and_keeps_reservation (test_llm_adapter.LlmAdapterTests.test_timeout_cancels_wait_and_keeps_reservation) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.128s
+
+OK
