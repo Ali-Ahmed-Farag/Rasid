@@ -2934,3 +2934,77 @@ Status: In progress.
 - Shared volume paths require DE and Backend coordination.
 
 DS-T-002 remains In progress.
+
+
+## DS-T-002 — External OCR runtime checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Separate experimental runtime Dockerfile.
+- OCR weights removed during the installation layer.
+- Arabic and English assets loaded from an external volume.
+- Read-only model volume and non-root runtime execution.
+- Offline OCR execution without bundled language weights.
+
+### Verification
+
+- 10 real OCR integration tests passed.
+- Arabic, English and mixed-language fixtures passed.
+- Missing and corrupted model assets rejected.
+- Model integrity preserved after OCR execution.
+- Runtime image size: approximately 378 MB.
+- OCR asset storage: approximately 5.4 MB.
+- Integration suite duration: 16.029 seconds.
+- Container limits: 512 MiB RAM and one CPU.
+- Networking disabled.
+- Package copyright evidence identifies Apache-2.0.
+- Full Apache-2.0 license text preserved.
+
+### Limitations
+
+- The original runtime Dockerfile remains unchanged.
+- Measurements are integration-test results, not production
+  capacity or representative OCR accuracy benchmarks.
+- Compose wiring and final volume layout remain pending.
+
+## DS-T-002 — DE embedding candidate coordination
+
+Date: 2026-12-25.
+
+Candidate details communicated by Data Engineering:
+
+- Model ID: BAAI/bge-m3.
+- Revision: 5617a9f61b028005a4858fdac845db406aefb181.
+- Model slug: bge-m3.
+- Vector size: 1024.
+- Retrieval mode: dense.
+- Similarity: cosine.
+- Reported license: MIT.
+- Query prefix: none.
+- Passage prefix: none.
+
+The candidate is not the final approved embedding model.
+
+DE-T-063 remains TODO.
+
+The proposed shared configuration path is
+config/embeddings.json, pending TD-AI-02 resolution.
+
+Data Engineering owns shared configuration and candidate
+license/revision verification.
+
+Data Science owns model acquisition and offline loading.
+
+Backend 2 owns Compose wiring and read-only volume mounts.
+
+DS may proceed with isolated candidate integration and
+measurements without publishing an approved shared config.
+
+Final preprocessing, normalization and truncation parity
+must be coordinated before retrieval integration.
+
+DS-T-002 remains In progress.
