@@ -165,3 +165,64 @@ DS-T-014 remains In Progress.
 Implementation and evaluation evidence are available.
 Formal model acceptance, representative quality validation,
 dependency closure, and integration approval remain pending.
+
+## 14. Advisory Review Findings
+
+Review date: 2026-12-25.
+
+The advisory review independently recalculated the
+recorded results from 480 paired evaluation records.
+The OCR containers and model assets were not rerun
+or independently verified during this review.
+
+### Pooled Evaluation Metrics
+
+| Metric | Baseline | Candidate |
+|---|---:|---:|
+| Exact match | 53.75% | 59.58% |
+| CER | 26.01% | 23.74% |
+| WER | 30.74% | 28.16% |
+| P95 latency (ms) | 1405.29 | 1586.74 |
+| Peak memory (MiB) | 100.96 | 141.72 |
+| Empty outputs | 32 | 32 |
+
+### Language-Level Exact Matches
+
+| Language | Baseline | Candidate |
+|---|---:|---:|
+| English | 60/60 | 60/60 |
+| Modern Standard Arabic | 30/60 | 29/60 |
+| Egyptian Arabic | 30/60 | 36/60 |
+| Mixed language | 9/60 | 18/60 |
+
+The candidate corrected 17 previously incorrect images
+but lost exact matches on three Standard Arabic images.
+
+Both models returned empty results on the same 32 images.
+
+### Follow-up Requirements
+
+- Inventory existing H-06 boundary and integration tests.
+- Verify the four-character and five-character OCR boundary.
+- Distinguish successful short OCR output from engine failure.
+- Evaluate PSM 11 as an experimental empty-output fallback.
+- Measure false readings on images without text.
+- Resolve bidirectional-mark PII findings with DE and Backend.
+- Verify Python and .NET normalization parity.
+- Verify fail-closed behavior and successful scrub effectiveness.
+- Establish a privacy-preserving representative evaluation protocol.
+- Agree on per-language acceptance thresholds before final testing.
+- Validate resource limits and cleanup on the target environment.
+
+### Review Disposition
+
+The advisory review recommends merging the evaluation
+artifacts while retaining the current runtime configuration.
+
+This recommendation is not formal team approval.
+
+The extended synthetic evaluation is complete.
+DS-T-014 remains In Progress.
+
+Production image analysis remains subject to H-06,
+H-01, dependency closure, and integration acceptance.
