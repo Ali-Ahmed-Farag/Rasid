@@ -2726,3 +2726,74 @@ or an explicitly approved written exception is recorded.
 
 The deferred production verification requirements remain
 tracked under DS-T-019.
+
+## DS-T-002 — Model asset acquisition checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented components
+
+- `model_assets.py`: pinned model metadata validation,
+  identifier validation, license metadata validation and
+  compatibility with the shared embedding configuration.
+- `asset_integrity.py`: streaming SHA-256 verification,
+  required file validation and unsafe path rejection.
+- `model_acquisition.py`: staged acquisition, verified
+  snapshot reuse, strict file inventory, failure cleanup
+  and publication after integrity verification.
+
+### Verification evidence
+
+- 10 model metadata test methods passed.
+- 12 asset integrity test methods passed.
+- 10 model acquisition test methods passed.
+- 11 embedding configuration regression methods passed.
+- 31 model quality contract regression methods passed.
+- All focused tests executed in Linux containers.
+- Test execution used disabled container networking.
+- No real model weights were downloaded.
+
+Evidence files:
+
+- `evidence/model-assets-validation.log`
+- `evidence/model-asset-integrity.log`
+- `evidence/model-acquisition.log`
+
+### Implementation constraints
+
+The asset metadata format and snapshot directory naming
+are internal DS implementation choices, not approved
+shared DE contracts.
+
+The current implementation assumes trusted checksums,
+validated metadata and exclusive management of the asset
+directory. Concurrent mutation protection is not established.
+
+License metadata validation does not establish legal
+license approval or model provenance.
+
+The current revision comparison assumes that the shared
+configuration version contains a full commit SHA.
+This assumption requires DE confirmation.
+
+### Remaining work
+
+- Confirm DE model identity, revision, license and config.
+- Implement the real pinned download adapter and CLI.
+- Verify Arabic and English OCR assets.
+- Implement the offline embedding loader.
+- Verify the actual loaded model vector dimension.
+- Integrate production startup and dependency checks.
+- Verify read-only asset mounting and offline operation.
+- Measure CPU, RAM, storage and startup requirements.
+- Complete security tests and full CI.
+- Coordinate shared asset layout and Compose integration.
+
+Arabic, English and mixed-language support remain required
+for subsequent model integration and evaluation.
+
+DS-T-002 remains In progress. DS-T-003 official closure
+remains dependent on DS-T-002 completion or an approved
+written exception.
