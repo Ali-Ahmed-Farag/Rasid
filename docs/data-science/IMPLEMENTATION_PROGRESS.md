@@ -2797,3 +2797,60 @@ for subsequent model integration and evaluation.
 DS-T-002 remains In progress. DS-T-003 official closure
 remains dependent on DS-T-002 completion or an approved
 written exception.
+
+## DS-T-002 — Download CLI and bilingual OCR checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Pinned model download adapter with explicit file inventory.
+- Embedding asset CLI with validation-only and download modes.
+- Arabic and English OCR asset integrity verification.
+- Pinned OCR package initialization and checksum verification.
+- Idempotent initialization and corruption rejection.
+
+### Verification
+
+- 12 pinned download adapter tests passed.
+- 9 fetch models CLI tests passed.
+- 11 OCR asset verification tests passed.
+- 10 OCR initialization unit tests passed.
+- 10 real OCR integration tests passed with read-only
+  model volume and disabled networking.
+- Arabic, English and mixed-language OCR verified
+  using synthetic integration fixtures.
+- Corrupted OCR assets rejected without overwrite.
+
+### OCR asset provenance
+
+- Source: Debian trixie packages.
+- Tesseract engine: 5.5.0-1+b1.
+- Arabic package: 1:4.1.0-2.
+- English package: 1:4.1.0-2.
+- SHA-256 digests recorded in ocr_initialization.py.
+- Package copyright documents preserved in
+  evidence/ocr-package-licenses.txt.
+- Combined language asset size: approximately 5.3 MiB.
+
+### Remaining work
+
+- Review OCR license terms and provenance evidence.
+- Integrate OCR initialization with fetch_models.
+- Separate initialization and production runtime images.
+- Remove bundled OCR weights from the production image.
+- Confirm the shared model volume layout with DE and Backend.
+- Confirm the approved embedding model and pinned revision.
+- Lock and verify actual model download dependencies.
+- Implement and test offline embedding loading.
+- Verify actual embedding vector dimensions.
+- Complete production startup integration and measurements.
+
+Current asset paths and manifests are internal DS choices.
+Concurrent mutation protection is not established.
+Real OCR integration does not establish representative
+Arabic or English recognition accuracy.
+
+DS-T-002 remains In progress.

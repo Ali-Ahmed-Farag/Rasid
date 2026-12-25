@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+
+AI_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+
+export PYTHONPATH="$AI_ROOT"
+
+exec python3 -B -m rasid_ai.fetch_models_cli "$@"
