@@ -32,6 +32,7 @@ public static class RasidServiceCollectionExtensions
         services.AddOptions<PiiOptions>().Configure<IConfiguration>(ConfigurePiiOptions);
 
         services.AddOptions<InternalAuthOptions>().Configure<IConfiguration>(ConfigureInternalAuthOptions);
+        services.AddOptions<TrendOptions>().Configure<IConfiguration>(ConfigureTrendOptions);
 
         // D7: الـ Workers بتتقفل في الاختبارات بـ Workers:Enabled=false.
         if (configuration.GetValue("Workers:Enabled", true))
@@ -121,6 +122,19 @@ public static class RasidServiceCollectionExtensions
         configuration.GetSection(InternalAuthOptions.SectionName).Bind(options);
 
         options.ServiceKey = configuration["RASID_INTERNAL_SERVICE_KEY"] ?? options.ServiceKey;
+    }
+
+    private static void ConfigureTrendOptions(TrendOptions options, IConfiguration configuration)
+    {
+        configuration.GetSection(TrendOptions.SectionName).Bind(options);
+
+        options.HmacCurrent = configuration["RASID_TREND_HMAC_CURRENT"] ?? options.HmacCurrent;
+
+        var keys = configuration["RASID_TREND_HMAC_KEYS"];
+        if (!string.IsNullOrWhiteSpace(keys))
+        {
+            options.HmacKeys = TrendOptions.ParseKeys(keys);
+        }
     }
 
     private static void ConfigureImageOptions(ImageOptions options, IConfiguration configuration)

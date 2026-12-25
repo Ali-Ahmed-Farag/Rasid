@@ -36,6 +36,11 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11" />
   </ItemGroup>
 
+  <ItemGroup Label="Trends">
+    <!-- 3.3.0 targets net8.0 with 8.0.x dependencies; 3.7+ needs 9.x and 3.8 needs 10.x. -->
+    <PackageVersion Include="Nager.PublicSuffix" Version="3.3.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Validation">
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
