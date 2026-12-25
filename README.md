@@ -14,6 +14,8 @@
 
 **راصد بيجمع الاتنين في مكان واحد:** بالعربي والعامية المصرية، وبشرح مفهوم لأي مستخدم، وبيشتغل من جوه واتساب نفسه عن طريق قائمة «مشاركة» في أندرويد.
 
+**لغة الواجهة:** عربي وإنجليزي.
+
 ## إزاي بيشتغل؟
 
 ```text
@@ -77,13 +79,10 @@ rasid-ai (FastAPI / Python) ── 4 Agents:
 rasid/
 ├── backend/               # ASP.NET Core (Rasid.Domain/Application/Infrastructure/Api + tests + db/init)
 ├── ai/                    # rasid-ai (FastAPI) — الـ Agents والنماذج والتقييم
-├── data-platform/         # خطوط البيانات: contracts/pii، datasets، testsets، shorteners، pipelines
-├── web/
-│   ├── packages/shared/   # types + api client + tokens + مكوّنات مشتركة
-│   ├── react-public/      # الموقع العام
-│   └── react-admin/       # لوحة الإدارة
-├── mobile/
-│   └── rasid_app/         # Flutter (أندرويد)
+├── data-engineering/      # contracts/pii وتنفيذ Python (والباقي لسه)
+├── frontend/              # React (لسه)
+├── flutter/               # تطبيق أندرويد (لسه)
+├── ui-ux/                 # خطة الـ UI/UX
 ├── config/
 │   └── embeddings.json    # يتركب read-only في rasid-ai وrasid-pipelines
 ├── docs/                  # التوثيق (قسم «التوثيق» تحت)
@@ -99,7 +98,7 @@ rasid/
 
 ## التشغيل السريع
 
-> ⚠️ **حالة التنفيذ:** المشروع لسه في مرحلة التصميم والتوثيق. أوامر التشغيل تحت هي **المخطط ليها** في التوثيق وبتشتغل بعد ما الملفات (`docker-compose.yml` والمشاريع) تتنشأ. حدّث القسم ده مع التنفيذ.
+> ⚠️ **حالة التنفيذ:** الـ Backend ومكونات من `ai/` و`data-engineering/` موجودين. Docker Compose والواجهات لسه، فأوامرهم تحت **مخطط ليها**.
 
 ### المتطلبات
 
@@ -107,7 +106,7 @@ rasid/
 - .NET 8 SDK
 - Node LTS + `pnpm` (للويب)
 - Flutter (stable) + Android SDK (للموبايل)
-- Python (للـ `ai` و`data-platform`، حسب إصدار الفريق)
+- Python (للـ `ai` و`data-engineering`، حسب إصدار الفريق)
 
 ### 1) الإعداد
 
@@ -150,7 +149,7 @@ pnpm --filter react-public dev                # http://localhost:5173
 pnpm --filter react-admin dev                 # http://localhost:5174
 
 # الموبايل
-cd mobile/rasid_app
+cd flutter
 flutter pub get && dart run build_runner build --delete-conflicting-outputs
 flutter run --dart-define-from-file=env/dev.json
 ```
@@ -185,17 +184,16 @@ flutter run --dart-define-from-file=env/dev.json
 | `Rasid-Flutter-Implementation-Reference.md`                                                                      | مرجع تنفيذ تطبيق Flutter                                                          | Flutter        |
 | `Rasid-React-Implementation-Reference.md`                                                                        | مرجع تنفيذ الموقع العام ولوحة الإدارة                                             | React 1 + 2    |
 
-### تنظيم المجلد المقترح
+### أماكن الملفات
 
 ```text
-docs/
-├── architecture/       # Architecture + Decisions Register
-├── backend/            # Master Spec + Implementation Reference + Requests to DE/DS
-├── data-science/       # الثلاثة ملفات
-├── data-engineering/   # project / design / task + الردود
-├── ux/                 # UIUX Plan
-├── mobile/             # Flutter Reference
-└── web/                # React Reference
+docs/                  # المعمارية، سجل القرارات، PROJECT-STATUS
+docs/backend/          # Master Spec + Implementation Reference + plans
+docs/data-science/     # ملفات الـ DS
+docs/data-engineering/ # ملفات الـ DE
+ui-ux/                 # خطة الـ UI/UX
+flutter/               # مرجع Flutter
+frontend/              # مرجع React
 ```
 
 ### رموز التوثيق
@@ -227,24 +225,15 @@ docs/
 
 ## حالة المشروع
 
-> حدّث الجدول ده كل ما تخلص حاجة (🟩 بدل ⬜).
+| التراك | التنفيذ |
+|---|---|
+| Backend | 🟨 G0–G5 خلصوا، وG6 P1–P6 متدمجين |
+| Data Science | 🟨 مكونات offline، ومفيش endpoint تحليل لسه |
+| Data Engineering | 🟨 PII وSource Registry محلي |
+| UX/UI | 🟨 شاشتين (F-05 وF-10) |
+| Flutter · React | ⬜ |
 
-| التراك                  |               التوثيق                |  التنفيذ   |
-| ----------------------- | :----------------------------------: | :--------: |
-| المعمارية وسجل القرارات |                  🟩                  |     —      |
-| Backend                 | 🟩 (Spec + Implementation Reference) |     ⬜     |
-| الذكاء الاصطناعي (DS)   |                  🟩                  |     ⬜     |
-| البيانات (DE)           |    🟩 (`task.md` لسه ما اتراجعش)     |     ⬜     |
-| UX/UI                   |           🟩 (خطة الصفحات)           | ⬜ (Figma) |
-| Flutter                 |                  🟩                  |     ⬜     |
-| React (عام + إدارة)     |                  🟩                  |     ⬜     |
-| التشغيل (Compose + CI)  |             🟩 (مواصفة)              |     ⬜     |
-
-### الأولويات (مقترحة)
-
-1. ⬜ **Phase 0:** اجتماع قرارات الفريق، هيكل المستودع و`.env.example`، هيكل الحل، **AI stub** وأمثلة الردود (عشان الفرونت والموبايل والـ UX يشتغلوا من أول يوم).
-2. ⬜ **Phase 1:** Auth + فحص نص/رابط + الـ Worker + الإكمال والإلغاء (على الـ stub) ← نقطة تسليم M1.
-3. ⬜ الصور والـ AI الحقيقي ← البلاغات والـ DE ← الاتجاهات والإدارة والتنبيهات ← التحصين والتشغيل.
+التفاصيل والناقص: [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md).
 
 ### قرارات معلّقة (محتاجة اجتماع الفريق)
 
@@ -324,4 +313,4 @@ docs/
 
 ---
 
-<sub>آخر تحديث للـ README: 2026-11-26 · المرجع الأعلى للعقد: `Rasid-Backend-Master-Spec.md` (v1.2.1)</sub>
+<sub>آخر تحديث للـ README: 2026-12-24 · المرجع الأعلى للعقد: `Rasid-Backend-Master-Spec.md` (v1.2.2)</sub>

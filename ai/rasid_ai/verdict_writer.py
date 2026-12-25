@@ -4,21 +4,52 @@ import asyncio
 import math
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.response_contract import BilingualDraftResponseContract
 from rasid_ai.llm_retries import generate_with_retries
 from rasid_ai.writer_evidence import (
     prepare_writer_evidence,
     parse_bound_verdict,
+    parse_bound_bilingual_verdict,
 )
-from rasid_ai.writer_prompt import WriterPromptClient
+from rasid_ai.writer_prompt import (
+    WriterPromptClient,
+    load_bilingual_writer_prompt,
+)
 from rasid_ai.writer_privacy import (
     clean_writer_input,
     validate_writer_output,
 )
 
 
-async def generate_verdict(
+async def generate_verdict(content, **options):
+    """Generate a draft using the existing single-language path."""
+    return await _generate_verdict(
+        content, bilingual=False, **options
+    )
+
+
+async def generate_bilingual_verdict(
+    content, *, prompt_path, contract, **options
+):
+    """Generate an explicit inactive bilingual draft."""
+    if type(contract) is not BilingualDraftResponseContract:
+        raise ServiceError("internal_error")
+
+    prompt = load_bilingual_writer_prompt(prompt_path)
+
+    return await _generate_verdict(
+        content,
+        bilingual=True,
+        contract=contract,
+        prompt=prompt,
+        **options,
+    )
+
+
+async def _generate_verdict(
     content,
     *,
+    bilingual,
     contract,
     research,
     scrubber,
@@ -33,6 +64,11 @@ async def generate_verdict(
     retryable_codes,
 ):
     """Return a request-bound draft, not an approved final verdict."""
+    if not bilingual and isinstance(
+        contract, BilingualDraftResponseContract
+    ):
+        raise ServiceError("internal_error")
+
     if (
         not isinstance(content, str)
         or not callable(scrubber)
@@ -79,7 +115,11 @@ async def generate_verdict(
         retryable_codes=retryable_codes,
     )
 
-    bound = parse_bound_verdict(raw, snapshot)
+    parser = (
+        parse_bound_bilingual_verdict
+        if bilingual else parse_bound_verdict
+    )
+    bound = parser(raw, snapshot)
     validate_writer_output(bound, scrubber)
 
     if asyncio.get_running_loop().time() >= deadline:
@@ -88,9 +128,24 @@ async def generate_verdict(
     return snapshot, bound
 
 
-async def write_verdict(
+async def write_verdict(content, **options):
+    """Generate and assemble the existing single-language verdict."""
+    return await _write_verdict(
+        content, generator=generate_verdict, **options
+    )
+
+
+async def write_bilingual_verdict(content, **options):
+    """Generate and assemble an inactive bilingual draft response."""
+    return await _write_verdict(
+        content, generator=generate_bilingual_verdict, **options
+    )
+
+
+async def _write_verdict(
     content,
     *,
+    generator,
     fields,
     input_type,
     evidence_is_sufficient,
@@ -118,7 +173,7 @@ async def write_verdict(
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout_seconds
 
-    snapshot, bound = await generate_verdict(
+    snapshot, bound = await generator(
         content,
         **generation_options,
     )

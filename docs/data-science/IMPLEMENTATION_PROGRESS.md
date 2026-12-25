@@ -1844,6 +1844,655 @@ This checkpoint is not production activation or full task acceptance.
 - Sequential execution is an offline choice; PD-02/03 remain unresolved.
 - DS-T-013 remains In progress.
 
+### Bilingual Runtime Draft — BIL-01
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Base commit: d39e72837ecc76f897b2cbe4839d6c1f2e03ae35
+- Status: Offline checkpoint verified; activation pending.
+
+#### Implementation
+
+- Added an explicit BilingualDraftResponseContract.
+- Preserved the default single-language ResponseContract.
+- Validated Arabic and English explanations independently.
+- Preserved paired reasons, source ordering and detached response assembly.
+- Kept the active OpenAPI contract and existing API behavior unchanged.
+- Added 14 independent runtime test methods.
+
+#### Verification
+
+- Environment: Google Cloud Shell with locked Docker test images.
+- Container Python: 3.11.18.
+- Linux test suite: 654 passed in 34.660 seconds.
+- Real local OCR integration: 10 passed in 16.677 seconds.
+- Total: 664 passing test methods.
+- Shared DE/DS PII v1.1.0: 56/56 contract cases passed.
+- All three offline failure-detection checks passed.
+- Dependency consistency: passed.
+- No failed tests.
+
+#### Remaining Work
+
+- Bilingual verdict parsing and request-local evidence binding.
+- Registered bilingual writer prompt and output privacy validation.
+- Bilingual short-OCR response.
+- Offline pipeline integration and measurement tooling.
+- Language quality and semantic evidence-support evaluation.
+- Required VPS latency and token measurements.
+- Team approval before contract activation.
+
+The bilingual contract remains inactive. Shared PII contract-case
+success does not establish complete PII detection or production H-01
+acceptance. No external provider or production policy was approved
+by this checkpoint.
+
+### Bilingual Runtime Draft — BIL-02
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: bbb571f
+- Status: Offline checkpoint verified; activation pending.
+
+#### Implementation
+
+- Added immutable bilingual explanation pairs.
+- Added an explicit bilingual verdict parser.
+- Reused strict JSON validation without changing the active parser behavior.
+- Enforced independent Arabic and English explanation limits.
+- Preserved request-local evidence binding and citation resolution.
+- Required independent support checks for both language variants.
+- Provided detached evidence copies to each support callback.
+- Preserved shared evidence references and public source attribution.
+- Preserved explicit Unsure behavior without automatic confidence rewriting.
+- Added 20 bilingual verdict test methods.
+
+#### Verification
+
+- Environment: Google Cloud Shell with locked Docker test images.
+- Linux test suite: 674 passed in 36.708 seconds.
+- Real local OCR integration: 10 passed in 17.322 seconds.
+- Total: 684 passing test methods.
+- Shared DE/DS PII v1.1.0: 56/56 cases passed.
+- Full AI test runner: passed.
+- Git diff check: passed.
+- No failed tests.
+
+#### Remaining Work
+
+- Registered bilingual writer prompt.
+- Independent output privacy checks for both languages.
+- Bilingual short-OCR response.
+- Offline writer and pipeline integration.
+- Semantic support and translation quality evaluation.
+- Required latency and token measurements.
+- Team approval before activation.
+
+The bilingual parser remains an explicit inactive draft path.
+Support callbacks establish offline control flow only.
+No production semantic policy, confidence formula, external provider,
+or public contract activation is introduced by this checkpoint.
+
+## BIL-03 — Bilingual Writer Prompt and Privacy Integration
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: c735998
+- Status: Offline implementation and verification completed.
+- Public contract activation: Pending.
+
+### Implemented
+
+- Added the independent verdict-writer-v2-bilingual-draft prompt.
+- Registered the prompt with SHA-256 content verification.
+- Preserved the existing single-language writer prompt.
+- Added an explicit bilingual prompt loader.
+- Added generate_bilingual_verdict and write_bilingual_verdict.
+- Reused existing generation, retry, deadline and token accounting logic.
+- Added explicit active/draft contract separation.
+- Preserved request-local evidence binding and citation resolution.
+- Applied independent privacy checks to Arabic and English explanations.
+- Preserved fail-closed behavior for detected privacy failures.
+- Added 18 automated bilingual writer and prompt tests.
+
+### Verification
+
+Executed:
+
+    bash ai/scripts/run_ci_tests.sh
+
+Results:
+
+- Linux automated tests: 692 passed in 39.060 seconds.
+- Real local OCR integration tests: 10 passed in 17.158 seconds.
+- Total automated tests: 702 passed.
+- Shared DE/DS PII contract v1.1.0: 56/56 cases passed.
+- Offline failure-detection checks: 3/3 passed.
+- Git diff check: passed.
+- Full AI test runner: passed.
+
+### Design Decisions
+
+- The bilingual writer uses explicit internal entry points.
+- Shared internal functions avoid duplicating generation logic.
+- The bilingual prompt is registered separately from the active prompt.
+- Both reason language variants share the same evidence references.
+- Existing single-language call behavior remains covered by regression tests.
+- Public Python wrapper signatures now use keyword option forwarding.
+
+### Remaining Limitations
+
+- No production LLM provider was selected or contacted.
+- Mock replies do not establish real bilingual generation quality.
+- Translation equivalence and semantic evidence support remain unverified.
+- Shared PII case success does not establish complete PII detection.
+- Production H-01 privacy acceptance remains pending.
+- Active writer prompt identity is not newly enforced by this checkpoint.
+- Real-provider token estimation and latency remain unmeasured.
+- Short OCR and full pipeline bilingual integration remain pending.
+- The active OpenAPI v1.0.0 contract remains unchanged.
+- Bilingual activation requires measurement and team approval.
+
+### Next Checkpoint
+
+BIL-04 — Bilingual Short OCR Response.
+
+## BIL-04 — Bilingual Short OCR Response
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: 45d8e83
+- Status: Offline implementation and verification completed.
+- Public contract activation: Pending.
+
+### Implemented
+
+- Added bilingual short-OCR response support.
+- Preserved the active single-language response.
+- Reused the exact Arabic and English draft fixture summaries.
+- Preserved the existing five non-whitespace Unicode code point threshold.
+- Preserved the Unsure verdict, null category and zero confidence.
+- Preserved empty reasons, sources, extracted fields and OCR text.
+- Preserved all agent statuses as Skipped.
+- Verified the short-OCR analysis bypass and zero token consumption.
+- Verified that short raw OCR text is not exposed in the response.
+- Verified readable text continues to the analysis stage.
+- Added 12 automated bilingual short-OCR tests.
+
+### Verification
+
+Executed:
+
+    bash ai/scripts/run_ci_tests.sh
+
+Results:
+
+- Linux automated tests: 704 passed in 40.418 seconds.
+- Real local OCR integration tests: 10 passed in 16.857 seconds.
+- Total automated tests: 714 passed.
+- Shared DE/DS PII contract v1.1.0: 56/56 cases passed.
+- Git diff check: passed.
+- Full AI test runner: passed.
+
+### Design Decisions
+
+- Response language shape is selected by the internal contract instance.
+- No language flag or request header was introduced.
+- No changes were required in the existing image pipeline.
+- Existing OCR thresholds and active response behavior were preserved.
+
+### Remaining Limitations
+
+- New bilingual pipeline tests use injected OCR and analysis adapters.
+- Existing real OCR integration tests remain unchanged.
+- Real bilingual generation quality remains unverified.
+- Full bilingual text, link and readable-image pipeline integration is pending.
+- Production H-01 privacy acceptance remains pending.
+- The active OpenAPI v1.0.0 contract remains unchanged.
+- Bilingual activation requires measurement and team approval.
+
+### Next Checkpoint
+
+BIL-05 — Bilingual Pipeline Integration.
+
+## BIL-05 — Bilingual Pipeline Integration
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Branch: feat/ds-bilingual-runtime-draft
+- Previous checkpoint: bf5ef62
+- Status: Offline integration and verification completed.
+- Public contract activation: Pending.
+
+### Implemented and Verified
+
+- Integrated the bilingual draft writer with existing text components.
+- Integrated the bilingual draft writer with existing link components.
+- Verified readable-image analysis through the existing text pipeline.
+- Verified bilingual short-OCR bypass behavior.
+- Verified retrieved evidence and request-local source citations.
+- Verified paired Arabic and English reasons.
+- Verified message provider and retrieval failure handling.
+- Verified unsafe link destination and transport failure handling.
+- Verified request-local evidence and token budget isolation.
+- Verified active contract rejection of bilingual responses.
+- Verified shared deadline enforcement.
+- Verified token budget exhaustion before provider invocation.
+- Verified writer failure without fabricated fallback responses.
+- Verified privacy failure propagation before provider invocation.
+- Added 15 offline integration test methods.
+
+### Added Files
+
+- ai/tests/test_bilingual_text_components.py
+- ai/tests/test_bilingual_link_components.py
+- ai/tests/test_bilingual_pipeline_safety.py
+
+### Verification
+
+Executed:
+
+    bash ai/scripts/run_ci_tests.sh
+
+Results:
+
+- Linux automated tests: 719 passed in 44.694 seconds.
+- Real local OCR integration tests: 10 passed in 18.403 seconds.
+- Total automated tests: 729 passed.
+- New BIL-05 tests: 15 passed.
+- Shared DE/DS PII contract v1.1.0: 56/56 cases passed.
+- Git diff check: passed.
+- Full AI test runner: passed.
+
+### Design Decisions
+
+- Reused existing contract-aware pipeline components.
+- Kept the orchestrator and all three pipeline modules unchanged.
+- Used explicit bilingual writer wiring inside offline integration tests.
+- Preserved existing single-language integration tests.
+- Preserved existing agent ordering and error propagation.
+- Introduced no public schema, route or error code changes.
+
+### Remaining Limitations
+
+- Integration wiring is verified in tests, not production HTTP routes.
+- Provider responses and translations are scripted fictional examples.
+- Semantic support and sufficiency policies remain injected test policies.
+- Request isolation tests use independently configured local adapters.
+- Contract mismatch is rejected during final response validation,
+  not necessarily before writer invocation.
+- Real bilingual generation quality remains unverified.
+- Real OCR regression tests do not establish production bilingual quality.
+- Threat Feed evidence conversion remains unresolved.
+- Production H-01 privacy acceptance remains pending.
+- Production provider selection and runtime wiring remain pending.
+- Public writer failure and token exhaustion policies remain pending.
+- No real provider latency or token consumption measurements were made.
+- Active OpenAPI v1.0.0 remains unchanged.
+- Activation requires measurement and team approval.
+
+### Next Checkpoint
+
+BIL-06 — Bilingual Measurement Tooling.
+
+## BIL-06 - Offline Bilingual Benchmark
+
+- Date: 2026-12-24
+- Owner: Amr Nabil
+- Status: Offline tooling verified
+- Production acceptance: Pending
+
+### Delivered
+
+- Benchmark metrics and percentile aggregation.
+- Single-language and bilingual benchmark runner.
+- Text, link and image pipeline measurements.
+- 23 additional automated tests.
+- Benchmark documentation and JSON evidence.
+
+### Verification
+
+- Main regression suite: 742 passing tests.
+- Real OCR integration: 10 passing tests.
+- Total: 752 passing test methods.
+- Shared PII verification: PASS.
+- Measured scans: 120.
+- Valid responses: 120/120.
+- Failed scans: 0.
+- Excluded warm-up scans: 18.
+
+### Evidence
+
+- docs/data-science/BILINGUAL_BENCHMARK.md
+- docs/data-science/evidence/bilingual-offline-benchmark.json
+
+### Remaining limitations
+
+Measurements use scripted providers and synthetic UTF-8
+byte units, not real model tokens. OCR and retrieval are
+simulated within the benchmark.
+
+Production privacy, semantic quality, real provider usage
+and target VPS measurements remain pending.
+
+The active contract remains 1.0.0.
+The bilingual contract remains an inactive 1.1.0-draft.
+
+BIL-07 requires measurement and explicit team approval.
+
+### Runtime API Integration — RT-02: Runtime Foundation
+
+**Status:** Offline runtime foundation verified.
+
+Implemented:
+- Runtime Dockerfile with pinned Python dependencies.
+- Arabic and English Tesseract OCR packages.
+- Non-root execution and explicit service entrypoint.
+- Constant-time service authentication helper.
+- Explicit offline-integration runtime mode.
+- Health endpoint with degraded dependency status.
+- Request ID propagation and structured logging.
+- Rejection of missing runtime mode and service key.
+- Rejection of unsupported production mode.
+
+Verification:
+- Main regression suite: 657 passing tests.
+- Real OCR integration: 10 passing tests.
+- Total automated tests: 667 passing tests.
+- Shared PII contract cases: 56/56 passing.
+- CI failure-detection checks: 3/3 passing.
+- Docker health endpoint: HTTP 200.
+- Read-only filesystem and network isolation verified.
+- Non-root container user: 10001:10001.
+
+Limitations:
+- Production runtime remains disabled.
+- The offline activeModel value is provisional.
+- Analysis endpoints and provider wiring remain pending.
+- Authentication helper is not yet wired to analysis routes.
+- Shared PII parity does not establish production H-01 readiness.
+- Startup error sanitization and security audit remain pending.
+- The active OpenAPI contract remains unchanged.
+
+Next: RT-03 — Text Endpoint.
+
+### RT-03 - Text HTTP Endpoint Integration
+
+**Status:** Implemented and verified with offline test adapters.
+
+Implemented:
+- Authenticated POST /v1/analyze/text endpoint.
+- Arabic, English, and mixed-language input validation.
+- Unicode-aware content limits and bounded JSON reading.
+- Duplicate JSON key and invalid constant rejection.
+- Request-local token budgets and analysis deadlines.
+- Pipeline-to-HTTP response extraction and validation.
+- Integration with the active v1.0.0 response contract.
+- Safe error responses and request ID propagation.
+- Authentication before request body processing.
+- Content-free request logging verification.
+- Explicit executor dependency injection.
+
+Verification:
+- Request validation: 9 passing tests.
+- Bounded JSON reader: 13 passing tests.
+- Analysis bridge: 10 passing tests.
+- Text executor: 6 passing tests.
+- Text HTTP integration: 17 passing tests.
+- Total new tests: 55.
+- Full main suite: 712 passing tests.
+- Real OCR integration: 10 passing tests.
+- Shared PII contract cases: 56/56 passed.
+- CI failure-detection checks: 3/3 passed.
+- Full locked Docker CI runner passed.
+
+Limitations and pending integration:
+- Default runtime returns ai_unavailable without an executor.
+- Successful pipeline tests use synthetic agent adapters.
+- Production providers and H-01 remain unverified.
+- Shared PII case parity does not establish complete PII coverage.
+- The 64 KiB JSON limit and 5-second body timeout are provisional.
+- The 20-second analysis deadline remains provisional.
+- Token budget exhaustion mapping remains pending OQ-30.
+- Log privacy verification covers the tested request path.
+- The active API contract remains unchanged.
+- Bilingual response activation remains pending.
+- Runtime Docker HTTP smoke testing remains pending RT-08.
+
+Next phase: RT-04 - Link HTTP Endpoint Integration.
+
+### RT-04 - Link HTTP Endpoint Integration
+
+**Status:** Implemented and verified with offline test adapters.
+
+Implemented:
+- Authenticated POST /v1/analyze/link endpoint.
+- URL validation against the active API contract.
+- URL normalization through existing link selection.
+- Bounded JSON reading and request-local token budgets.
+- Link pipeline execution and response contract validation.
+- Safe error mapping and fail-closed privacy error propagation.
+- Runtime registration with explicit executor injection.
+
+Verification:
+- URL request validation: 5 passing tests.
+- Link executor: 5 passing tests.
+- Link HTTP integration: 10 passing tests.
+- Combined link test suite: 66/66 passed.
+- Tests executed in Docker with networking disabled.
+
+Limitations:
+- Default runtime returns ai_unavailable without an executor.
+- URL validation does not authorize external fetching.
+- H-05 fetch protection remains mandatory.
+- Production providers and H-01 remain unverified.
+- Analysis deadlines and budget exhaustion mapping are provisional.
+- Full regression CI deferred until RT-05.
+
+Next phase: RT-05 - Image HTTP Endpoint Integration.
+
+### RT-05 - Image HTTP Endpoint Integration
+
+**Status:** Implemented and verified with offline test adapters.
+
+Implemented:
+- Authenticated POST /v1/analyze/image endpoint.
+- Bounded in-memory multipart upload processing.
+- File size and supported media type enforcement.
+- Multipart completion and single-file validation.
+- Integration with the existing image analysis pipeline.
+- Local OCR adapter with explicit resource limits.
+- Request-local token budget and analysis deadline.
+- Short OCR bypass and fail-closed error propagation.
+
+Verification:
+- 14 new image endpoint and executor tests.
+- Full regression CI passed.
+- Shared PII integration passed.
+- All 10 real OCR integration tests passed.
+
+Limitations:
+- Default runtime still requires explicit executor configuration.
+- End-to-end HTTP with real OCR remains pending.
+- Concurrent upload resource limits require further verification.
+- H-06 limits and runtime deadlines remain provisional.
+- Production provider integration and H-01 remain pending.
+
+Next phase: RT-06 - Offline Runtime Adapters.
+
+### RT-06 - Offline Runtime Adapters
+
+**Status:** Implemented and verified for offline integration.
+
+Implemented:
+- Shared offline executor factory for text, link and image.
+- Explicit integration-only Unsure responses.
+- Real local OCR through the HTTP image endpoint.
+- No external LLM, retrieval or URL fetching.
+- Explicit offline runtime entrypoint.
+
+Verification:
+- All 6 offline runtime tests passed.
+- Real Docker HTTP smoke tests passed for all four routes.
+- Arabic and English text requests passed.
+- Real blank-image OCR request passed.
+- Non-root execution verified with UID 10001.
+- Network-isolated container execution verified.
+- Idle memory usage: 39.07 MiB of 768 MiB.
+
+Limitations:
+- Offline responses do not establish semantic model quality.
+- Health remains degraded.
+- Readable Arabic and English OCR over HTTP requires further testing.
+- Concurrent resource usage remains unverified.
+- Production providers and H-01 remain pending.
+
+Next phase: RT-07 - Bilingual Runtime Integration.
+
+### RT-07 - Bilingual HTTP Runtime Integration
+
+**Status:** Implemented and verified in offline integration mode.
+
+#### Implementation
+
+- Integrated all six bilingual draft implementation commits.
+- Preserved both implementation progress histories.
+- Preserved the active v1.0.0 OpenAPI contract.
+- Added explicit startup-only runtime mode selection:
+  - offline-integration: active single-language contract.
+  - offline-bilingual-draft: experimental bilingual contract.
+- Connected contract-specific offline writers to all analysis routes.
+- Included the bilingual draft schema in the runtime Docker image.
+- Distinguished runtime modes through health metadata.
+- Preserved authentication and offline execution boundaries.
+- Added no request language flags or language-selection headers.
+
+#### Verification
+
+- 860 main tests passed.
+- 10 real OCR integration tests passed.
+- Shared PII integration passed.
+- Full CI runner passed.
+- Total: 870 passing test methods.
+- Verified bilingual text, link and image HTTP responses.
+- Verified Arabic, English and mixed-language text inputs.
+- Verified active contract isolation and authentication.
+
+#### Remaining limitations
+
+- Bilingual HTTP OCR tests use injected OCR results.
+- Real bilingual Docker HTTP OCR verification remains pending.
+- Offline adapters do not perform semantic analysis.
+- Production providers and H-01 approval remain pending.
+- Health remains degraded in offline integration modes.
+- The active bilingual contract has not been approved or promoted.
+- Production latency, token consumption and quality remain unverified.
+
+**Next:** RT-08 - Docker Smoke and Integration Verification.
+
+### RT-08 - Docker Smoke and Integration Verification
+
+**Status:** Implemented and verified for offline integration.
+
+#### Runtime verification
+
+- Built and executed both runtime modes using the same Docker image.
+- Verified active v1.0.0 and experimental v1.1.0-draft isolation.
+- Verified health, text, link and image HTTP endpoints.
+- Verified authentication and invalid request rejection.
+- Corrected startup logging version identification.
+- Preserved reproducible runtime smoke test scripts.
+
+#### OCR and upload verification
+
+- Sequential real OCR HTTP: 16/16 checks across two rounds.
+- English, Arabic, mixed-language and blank synthetic images.
+- Concurrent real OCR HTTP: 8/8 checks.
+- Upload validation: 8/8 checks.
+- Fragmented HTTP uploads: 8/8 checks.
+- Verified chunk sizes of 1, 7 and 64 bytes.
+- Verified rejection of truncated chunked multipart uploads.
+
+#### Resource measurements
+
+- Container memory limit: 768 MiB.
+- CPU limit: one CPU per container.
+- Initial idle memory: approximately 39 MiB per container.
+- Observed single-language peak memory: 227.57 MiB.
+- Observed bilingual peak memory: 209.92 MiB.
+- Sequential OCR latency: approximately 1.3-1.5 seconds.
+- Four concurrent OCR requests: approximately 7.2-9.4 seconds.
+- No observed OOM events or container restarts.
+
+#### Security verification
+
+- Non-root UID and GID 10001.
+- Read-only root filesystem.
+- Writable temporary filesystem.
+- Isolated network.
+- All Linux capabilities dropped.
+- No-new-privileges enabled.
+- Seccomp filtering enabled.
+- PID limit of 64.
+- No matching synthetic sensitive content in inspected logs.
+
+#### Limitations
+
+- Runtime remains an offline integration service.
+- OCR measurements use synthetic images.
+- Concurrent testing is limited to four requests per container.
+- Measurements are not production VPS benchmarks.
+- HTTP chunking does not guarantee identical ASGI chunk boundaries.
+- Privacy log checks do not establish complete H-01 compliance.
+- Production providers and bilingual contract approval remain pending.
+- Full CI passed before the final startup logging adjustment.
+- Final Docker smoke tests passed after that adjustment.
+
+**Next:** RT-09 - Backend Handoff.
+
+### RT-09 - Backend Integration Handoff
+
+**Status:** Offline implementation and verification complete.
+Pull request and Backend acceptance pending.
+
+#### Deliverables
+
+- Backend integration guide.
+- Docker runtime configuration and startup instructions.
+- Current and experimental bilingual contract documentation.
+- Reproducible private network integration tests.
+- Preserved runtime and CI verification evidence.
+- Separate DS-T-017 model quality schema handoff via PR #127.
+
+#### Verification
+
+- Synchronized the runtime branch with upstream main.
+- Reviewed Backend AiGateway and AiOptions compatibility.
+- Verified Docker DNS resolution using rasid-ai:8000.
+- Verified both runtime modes across an internal Docker network.
+- Passed 14/14 cross-container HTTP checks.
+- Passed 860 main tests and 10 real OCR integration tests.
+- Passed all 56 shared PII reference checks.
+- No Backend source files modified.
+
+#### Remaining Dependencies
+
+- Backend C# end-to-end integration and acceptance.
+- Runtime pull request review.
+- H-01 production privacy compliance.
+- Approved external providers and processing permissions.
+- Production retrieval and embedding integration.
+- Bilingual contract activation approval.
+- Production performance and model quality evaluation.
+
+The offline runtime is ready for synthetic Backend integration
+testing. This does not establish production readiness or close
+the outstanding Data Science implementation tasks.
+
 ### DS-T-017 - Draft Model Quality Report Contract
 
 - Status: In progress.

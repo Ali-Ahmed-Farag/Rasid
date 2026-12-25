@@ -15,6 +15,11 @@
       "version": "verdict-writer-v1",
       "path": "verdict-writer/v1.txt",
       "sha256": "c004e834b05deb62147062e352b71df4bf1def462887f3c3c998eae41c50fb7b"
+    },
+    {
+      "version": "verdict-writer-v2-bilingual-draft",
+      "path": "verdict-writer/v2-bilingual-draft.txt",
+      "sha256": "9f8661a10eae26e069e6efb37679cd1a4208dbcc3ba0d3aae1fe6f1783105760"
     }
   ]
 }

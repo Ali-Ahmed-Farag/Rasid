@@ -1,4 +1,4 @@
-"""Validate responses against the current single-language contract."""
+"""Validate responses against explicit versioned contracts."""
 
 import json
 from pathlib import Path
@@ -44,13 +44,20 @@ def _check_contract_schemas(document, registry):
 
 
 class ResponseContract:
-    """Load explicit current-contract schemas without retaining responses."""
+    """Load current-contract schemas without retaining responses."""
+
+    _contract_version = "1.0.0"
+
+    def _validate_explanations(self, result):
+        validate_display_text(result["summary"])
+        for reason in result["reasons"]:
+            validate_display_text(reason)
 
     def __init__(self, path: Path):
         failed = False
         try:
             document = yaml.safe_load(path.read_text(encoding="utf-8"))
-            if document["info"]["version"] != "1.0.0":
+            if document["info"]["version"] != self._contract_version:
                 raise ValueError("Unsupported contract version.")
 
             registry = Registry().with_resource(
@@ -93,9 +100,7 @@ class ResponseContract:
             # Reject NaN/Infinity and non-JSON values before schema validation.
             result = json.loads(json.dumps(payload, allow_nan=False))
             self._validators[input_type].validate(result)
-            validate_display_text(result["summary"])
-            for reason in result["reasons"]:
-                validate_display_text(reason)
+            self._validate_explanations(result)
             for source in result["sources"]:
                 validate_display_text(source["title"])
         except Exception:
@@ -121,3 +126,17 @@ class ResponseContract:
         if failed:
             raise ServiceError("internal_error") from None
         return result
+
+
+class BilingualDraftResponseContract(ResponseContract):
+    """Explicit inactive bilingual contract for offline measurement."""
+
+    _contract_version = "1.1.0-draft"
+
+    def _validate_explanations(self, result):
+        for value in (result["summary"], *result["reasons"]):
+            if type(value) is not dict or set(value) != {"ar", "en"}:
+                raise ValueError("Invalid bilingual explanation.")
+
+            for language in ("ar", "en"):
+                validate_display_text(value[language])

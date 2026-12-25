@@ -9,28 +9,47 @@ from rasid_ai.writer_evidence import WriterEvidenceSnapshot
 
 
 PROMPT_VERSION = "verdict-writer-v1"
+BILINGUAL_DRAFT_PROMPT_VERSION = "verdict-writer-v2-bilingual-draft"
 
 
 def load_writer_prompt(path: Path) -> str:
-    """Load the selected writer prompt from the verified registry."""
+    """Load the existing single-language writer prompt."""
+    return _load_registered_writer_prompt(
+        path,
+        version=PROMPT_VERSION,
+        relative="verdict-writer/v1.txt",
+    )
+
+
+def load_bilingual_writer_prompt(path: Path) -> str:
+    """Load the explicit inactive bilingual draft prompt."""
+    return _load_registered_writer_prompt(
+        path,
+        version=BILINGUAL_DRAFT_PROMPT_VERSION,
+        relative="verdict-writer/v2-bilingual-draft.txt",
+    )
+
+
+def _load_registered_writer_prompt(path, *, version, relative):
+    """Verify the selected prompt identity and registered content."""
     failed = False
     prompt = None
     try:
         root = path.parent.parent
-        expected = root / "verdict-writer" / "v1.txt"
+        expected = root / relative
         if path.resolve(strict=True) != expected.resolve(strict=True):
             raise ValueError("Unexpected writer prompt path.")
-        prompt = verify_prompt_registry(root)[PROMPT_VERSION]
+        prompt = verify_prompt_registry(root)[version]
         registry = json.loads(
             (root / "registry.json").read_text(encoding="utf-8")
         )
         entries = [
             entry for entry in registry["prompts"]
-            if entry["version"] == PROMPT_VERSION
+            if entry["version"] == version
         ]
         if (
             len(entries) != 1
-            or entries[0]["path"] != "verdict-writer/v1.txt"
+            or entries[0]["path"] != relative
             or prompt != expected.read_text(encoding="utf-8")
         ):
             raise ValueError("Unexpected writer prompt registration.")

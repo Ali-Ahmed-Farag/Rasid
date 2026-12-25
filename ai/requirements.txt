@@ -8,3 +8,5 @@ PyYAML==6.0.5
 jsonschema==4.26.0
 referencing==0.37.0
 Pillow==13.0.0
+
+python-multipart==0.0.37

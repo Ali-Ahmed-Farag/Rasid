@@ -26,6 +26,13 @@ public static class MessageKeys
         public const string ScanNotCompleted = "report.scan_not_completed";
         public const string Duplicate = "report.duplicate";
         public const string NoText = "report.no_text";
+        public const string AlreadyReviewed = "report.already_reviewed";
+        public const string OutcomeConflict = "report.outcome_conflict";
+    }
+
+    public static class Users
+    {
+        public const string LastAdmin = "user.last_admin";
     }
 
     public static class Validation
@@ -51,12 +58,14 @@ public static class MessageKeys
         public const string ScanLinkInvalid = "validation.scan.link_invalid";
         public const string PageMin = "validation.page.min";
         public const string PageSizeRange = "validation.page_size.range";
+        public const string LimitRange = "validation.limit.range";
         public const string ReportSourceExactlyOne = "validation.report.source_exactly_one";
         public const string ReportScanIdInvalid = "validation.report.scan_id_invalid";
         public const string ReportConsentRequired = "validation.report.consent_required";
         public const string ReportTextLength = "validation.report.text_length";
         public const string ReviewDecisionInvalid = "validation.review.decision_invalid";
         public const string ReviewCategoryInvalid = "validation.review.category_invalid";
+        public const string ReviewCategoryRequired = "validation.review.category_required";
         public const string ReviewNoteTooLong = "validation.review.note_too_long";
         public const string OutcomeInvalid = "validation.outcome.invalid";
         public const string DatasetVersionRequired = "validation.dataset_version.required";

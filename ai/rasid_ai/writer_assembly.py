@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from rasid_ai.response_assembler import assemble_response
+from rasid_ai.verdict_output import explanation_payload
 from rasid_ai.verdict_policy import assess_verdict_support
 from rasid_ai.writer_evidence import resolve_writer_citations
 
@@ -56,8 +57,10 @@ def assemble_writer_response(
         "verdict": draft.verdict,
         "category": draft.category,
         "confidence": draft.confidence,
-        "summary": draft.summary,
-        "reasons": [reason.text for reason in draft.reasons],
+        "summary": explanation_payload(draft.summary),
+        "reasons": [
+            explanation_payload(reason.text) for reason in draft.reasons
+        ],
     }
     response = assemble_response(
         contract, writer_fields,
