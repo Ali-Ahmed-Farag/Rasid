@@ -3283,3 +3283,30 @@ Status: In progress - candidate implementation verified; closure pending.
 - Shared configuration, Compose integration and security acceptance pending.
 
 Status: In progress - local runtime integration implemented.
+
+### DS-T-002 - Backend Review and Resource Handoff
+
+Backend review permits merging PR #144 with passing CI using
+Create a merge commit. Exact Gitleaks exceptions are approved.
+
+Combined resource verification:
+
+- 24/24 workload pairs completed.
+- Memory limit: 3072 MiB.
+- Peak memory: 1766.59 MiB.
+- Memory headroom: 1305.41 MiB.
+- Startup: 12.732 seconds.
+- Maximum combined latency: 6826.27 ms.
+- OOM events and kills: zero.
+- OCR exact matches: 18/24.
+- Initial Arabic empty-output failure reproduced independently.
+- Egyptian Arabic transcription limitations remain documented.
+
+Backend integration instructions are recorded in
+DS-T-002_BACKEND_HANDOFF.md.
+
+Residual security risks are accepted for development and
+integration only, subject to G9 production review.
+
+DS-T-002 remains In progress pending DE approval,
+shared configuration and Backend Compose integration.
