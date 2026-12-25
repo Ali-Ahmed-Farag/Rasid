@@ -227,8 +227,8 @@ frontend/              # مرجع React
 
 | التراك | التنفيذ |
 |---|---|
-| Backend | 🟨 G0–G5 خلصوا، وG6 P1–P6 متدمجين |
-| Data Science | 🟨 مكونات offline، ومفيش endpoint تحليل لسه |
+| Backend | 🟨 G0–G5 خلصوا، وG6 كامل (P1–P7) |
+| Data Science | 🟨 Runtime offline بـ Docker للتكامل، والتحليل الحقيقي لسه |
 | Data Engineering | 🟨 PII وSource Registry محلي |
 | UX/UI | 🟨 شاشتين (F-05 وF-10) |
 | Flutter · React | ⬜ |
