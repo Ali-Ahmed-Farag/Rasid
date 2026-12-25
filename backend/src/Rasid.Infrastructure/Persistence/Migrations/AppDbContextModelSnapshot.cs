@@ -413,6 +413,139 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Rasid.Domain.Entities.ScanTrendFact", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Domain")
+                        .HasMaxLength(253)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(253)");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Day")
+                        .HasDatabaseName("IX_ScanTrendFacts_Day");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Day"), new[] { "Category", "Verdict", "Domain" });
+
+                    b.ToTable("ScanTrendFacts", (string)null);
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.TrendDailyCategoryCount", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Day", "Category")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TrendCat_Day");
+
+                    b.ToTable("TrendDailyCategoryCounts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TrendCat", "[Category] IS NULL OR [Category] IN (N'Scam', N'Misinformation', N'Normal')");
+
+                            t.HasCheckConstraint("CK_TrendCat_Count", "[Count] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.TrendDailyDomainCount", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Domain")
+                        .IsRequired()
+                        .HasMaxLength(253)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(253)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Day", "Domain")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TrendDom_Day");
+
+                    b.ToTable("TrendDailyDomainCounts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TrendDom_Count", "[Count] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.TrendIngestionLedger", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CommittedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("DedupKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("KeyVersion")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KeyVersion", "DedupKey")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_TrendLedger");
+
+                    b.ToTable("TrendIngestionLedger", (string)null);
+                });
+
             modelBuilder.Entity("Rasid.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")

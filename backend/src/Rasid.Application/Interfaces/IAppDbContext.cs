@@ -30,6 +30,14 @@ public interface IAppDbContext
 
     DbSet<ReviewDecision> ReviewDecisions { get; }
 
+    DbSet<TrendIngestionLedger> TrendIngestionLedger { get; }
+
+    DbSet<ScanTrendFact> ScanTrendFacts { get; }
+
+    DbSet<TrendDailyCategoryCount> TrendDailyCategoryCounts { get; }
+
+    DbSet<TrendDailyDomainCount> TrendDailyDomainCounts { get; }
+
     DatabaseFacade Database { get; }
 
     /// <summary>Used to clear the tracker after DbUpdateConcurrencyException.</summary>
