@@ -2,10 +2,12 @@
 
 import asyncio
 import math
+from time import perf_counter
 from dataclasses import dataclass
 from types import MappingProxyType
 
 from rasid_ai.agent_runner import run_agent
+from rasid_ai.component_context import current_component_counters
 from rasid_ai.errors import ServiceError
 from rasid_ai.final_agents import validate_final_agents
 from rasid_ai.token_budget import ScanTokenBudget
@@ -83,11 +85,24 @@ async def run_agent_pipeline(
                     timeout_seconds=timeout_seconds,
                 )
 
-        outcomes[name] = await run_agent(
-            invoke,
-            budget=budget,
-            deadline=deadline,
-        )
+        counters = current_component_counters()
+        started = perf_counter()
+        status = "Failed"
+
+        try:
+            outcomes[name] = await run_agent(
+                invoke,
+                budget=budget,
+                deadline=deadline,
+            )
+            status = outcomes[name].status
+        finally:
+            if counters is not None:
+                counters.record_agent(
+                    name,
+                    status,
+                    (perf_counter() - started) * 1000,
+                )
 
     result = PipelineResult(tuple(outcomes.items()))
     validate_final_agents(result.agents)

@@ -95,3 +95,105 @@ The current and bilingual draft contracts describe the header behavior
 and health error responses. No new error code or route is introduced.
 Earlier invalid-header TBD and optional-tracing descriptions are superseded.
 Pending B1, bilingual activation, model and infrastructure decisions remain pending.
+
+## 2026-12-25 Runtime observability integration
+
+Both supported offline runtime modes now initialize independent
+RequestCounters instances and connect them to request middleware.
+
+The counters are accessible internally through app.state.
+No public metrics endpoint or monitoring service is introduced.
+
+Focused verification passed 12 test methods:
+
+- Five runtime counter and multilingual privacy tests.
+- Seven existing request and service observability tests.
+
+Arabic, English and mixed-language synthetic requests were tested
+in both runtime modes. Request content and the synthetic service
+key were excluded from captured request logs.
+
+Successful and rejected requests are counted for established routes.
+Unknown paths are excluded from aggregate counters.
+
+The counters remain process-local and reset on restart.
+
+Production dependency logging, agent/provider observability,
+patternsVersion integration and pending alert decisions remain
+outstanding. This evidence does not establish production readiness.
+
+## Shared PII initialization and version metadata
+
+The offline runtime now initializes the shared DE PII reference
+implementation when RASID_PII_PATTERNS_PATH is configured.
+
+The expected patterns version is pinned to 1.1.0.
+The actual validated version is logged only after successful loading.
+Missing libraries, invalid files and version drift reject initialization.
+
+Initialization failures emit the established pii_scrub_failed code.
+File contents, regex definitions, paths and raw exceptions are excluded.
+
+An unconfigured offline runtime remains available for integration testing.
+This does not authorize external processing without a scrubber.
+
+The DE test mount is read-only and does not establish the production
+deployment layout under TD-AI-02.
+
+The earlier invalid-header TBD is superseded by PR #59.
+The offline runtime entrypoint is implemented.
+Production dependency integration remains outstanding.
+
+## Component operational counters
+
+Each offline runtime application owns an independent,
+thread-safe ComponentCounters instance.
+
+A request-scoped ContextVar binds the counters to the execution
+context and restores the previous context on exit.
+
+Agent aggregates use only the four established agent names:
+
+- messageAnalyzer
+- linkChecker
+- factResearcher
+- verdictWriter
+
+Recorded values:
+
+- Succeeded count.
+- Failed count.
+- Skipped count.
+- Total elapsed latency in milliseconds.
+
+Fatal errors and cancellation are recorded as internal failures
+for the affected stage without changing exception propagation.
+Stages not reached after a fatal failure are not counted as skipped.
+
+Provider adapter aggregates contain:
+
+- Attempts.
+- Succeeded attempts.
+- Failed attempts.
+- Total elapsed latency in milliseconds.
+
+Provider instrumentation starts after PII scrubbing, token
+estimation, deadline validation and token reservation.
+
+Retries are counted separately.
+Pre-call privacy and budget failures do not increment attempts.
+
+These counters measure adapter-level attempts, not independently
+verified external network requests.
+
+Offline integration adapters do not invoke external providers.
+
+Counters retain no request content, identifiers, URLs, credentials,
+provider replies or individual latency samples.
+
+Counters are process-local and reset on application restart.
+No persistent metrics storage, public metrics endpoint or new
+monitoring infrastructure is introduced.
+
+Production monitoring integration and OQ-33 alert requirements
+remain outstanding.

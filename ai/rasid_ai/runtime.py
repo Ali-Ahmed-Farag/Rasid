@@ -6,11 +6,15 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from rasid_ai.app import HealthResponse
+from rasid_ai.component_counters import ComponentCounters
+from rasid_ai.component_context import ComponentCountersMiddleware
 from rasid_ai.errors import install_error_handlers
 from rasid_ai.logging_config import create_request_logger
 from rasid_ai.request_context import resolve_request_id
 from rasid_ai.request_observability import RequestObservabilityMiddleware
 from rasid_ai.settings import load_settings
+from rasid_ai.shared_pii import initialize_shared_pii
+from rasid_ai.operational_counters import RequestCounters
 from rasid_ai.response_contract import (
     ResponseContract,
     BilingualDraftResponseContract,
@@ -56,13 +60,30 @@ def create_runtime_app(
 
     app.state.settings = settings
     app.state.runtime_mode = mode
+    app.state.request_counters = RequestCounters()
+    app.state.component_counters = ComponentCounters()
+
+    logger = create_request_logger(version)
+    app.state.shared_pii = None
+
+    if settings.pii_patterns_path is not None:
+        app.state.shared_pii = initialize_shared_pii(
+            settings.pii_patterns_path,
+            logger=logger,
+        )
 
     install_error_handlers(app)
 
     app.add_middleware(
         RequestObservabilityMiddleware,
-        logger=create_request_logger(version),
+        logger=logger,
         trace_id_resolver=resolve_request_id,
+        counters=app.state.request_counters,
+    )
+
+    app.add_middleware(
+        ComponentCountersMiddleware,
+        counters=app.state.component_counters,
     )
 
     @app.get("/v1/health", response_model=HealthResponse)

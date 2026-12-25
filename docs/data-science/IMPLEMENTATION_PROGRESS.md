@@ -2585,3 +2585,104 @@ and merged.
 
 Completion accounting after merge: 1 of 24 tasks.
 Foundation closure accounting after merge: 1 of 14 tasks.
+
+## 2026-12-25 DS-T-003 runtime observability checkpoint
+
+Status: In progress.
+
+Implemented runtime RequestCounters integration for both
+offline-integration and offline-bilingual-draft modes.
+
+Verification:
+
+- Five new runtime tests passed.
+- Seven existing observability tests passed.
+- Arabic, English and mixed-language logging privacy verified.
+- Request correlation and counter isolation verified.
+- No public API or monitoring stack changes.
+
+Evidence: docs/data-science/evidence/runtime-observability.log.
+
+Remaining: production dependency logging, agent/provider
+observability, patternsVersion integration and OQ-33 alert decisions.
+
+## 2026-12-25 Shared PII initialization checkpoint
+
+Related tasks: DS-T-003 and DS-T-004.
+Status: In progress.
+
+Implemented:
+
+- Shared DE Python reference implementation adapter.
+- Explicit patterns version 1.1.0 validation.
+- Fail-closed initialization and scrubber error handling.
+- Safe patternsVersion startup metadata.
+- Optional initialization in both offline runtime modes.
+- Read-only shared DE test mount in the DS CI runner.
+
+Verified:
+
+- 56 of 56 shared contract cases.
+- 26 focused test methods during initial adapter verification.
+- 17 focused test methods during runtime integration verification.
+- Arabic, English and mixed-language synthetic inputs.
+
+These scoped runs overlap and are not additive unique test counts.
+
+Evidence:
+
+- docs/data-science/evidence/shared-pii-integration.log
+- docs/data-science/evidence/shared-pii-runtime.log
+
+Remaining:
+
+- End-to-end analysis pipeline scrubber wiring.
+- Agent and provider operational counters.
+- Production dependency and deployment verification.
+- TD-AI-02, H-01 and OQ-33 decision requirements.
+
+Shared case conformance does not establish complete PII detection.
+External processing remains unauthorized by this checkpoint.
+
+## 2026-12-25 Component observability checkpoint
+
+Task: DS-T-003.
+Status: In progress.
+
+Implemented:
+
+- Thread-safe aggregate agent and provider counters.
+- Request-scoped counter binding with ContextVar.
+- Independent counters per runtime application.
+- Orchestrator instrumentation for final agent outcomes.
+- LLM adapter instrumentation after privacy and budget gates.
+- Separate accounting for retry attempts.
+- Preservation of cancellation and fatal error propagation.
+- Multilingual offline runtime verification.
+
+Verification:
+
+- Component counters and instrumentation: 19/19.
+- Orchestrator: 8/8.
+- Agent runner: 9/9.
+- LLM adapter: 14/14.
+- LLM retries: 7/7.
+- Runtime counters: 5/5.
+- Total focused test methods: 62/62.
+- Full Linux CI, shared PII and local OCR checks passed.
+
+Evidence:
+
+- docs/data-science/evidence/component-counters.log
+- docs/data-science/evidence/component-instrumentation.log
+- docs/data-science/evidence/observability-full-ci.log
+
+Remaining closure requirements:
+
+- Production runtime dependency integration.
+- Production operational verification.
+- OQ-33 monitoring and alert decisions.
+- Outstanding DS-T-002 dependencies.
+
+No external provider, production deployment or H-01 approval
+is claimed by this checkpoint.

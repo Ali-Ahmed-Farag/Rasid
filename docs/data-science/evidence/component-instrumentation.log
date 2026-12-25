@@ -1,0 +1,135 @@
+=== CREATE COMPONENT CONTEXT ===
+=== WIRE ORCHESTRATOR AND LLM ADAPTER ===
+PASS: orchestrator.py
+PASS: llm_adapter.py
+PASS: runtime.py
+=== ADD INSTRUMENTATION TESTS ===
+=== BUILD TEST IMAGE ===
+sha256:f5d47a7c430f1a4125f4dddf1482dfd8c315a2e7b76e0fb237f0080cd00cf14b
+=== FOCUSED TESTS ===
+=== test_component*.py ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_agent_outcomes (test_component_counters.ComponentCountersTests.test_agent_outcomes) ... ok
+test_concurrent_updates (test_component_counters.ComponentCountersTests.test_concurrent_updates) ... ok
+test_instances_are_independent (test_component_counters.ComponentCountersTests.test_instances_are_independent) ... ok
+test_invalid_latency_is_excluded (test_component_counters.ComponentCountersTests.test_invalid_latency_is_excluded) ... ok
+test_private_labels_are_excluded (test_component_counters.ComponentCountersTests.test_private_labels_are_excluded) ... ok
+test_provider_attempts (test_component_counters.ComponentCountersTests.test_provider_attempts) ... ok
+test_snapshots_are_independent (test_component_counters.ComponentCountersTests.test_snapshots_are_independent) ... ok
+test_agent_final_outcomes (test_component_instrumentation.InstrumentationTests.test_agent_final_outcomes) ... ok
+test_budget_failure_has_no_provider_attempt (test_component_instrumentation.InstrumentationTests.test_budget_failure_has_no_provider_attempt) ... ok
+test_cancellation_is_preserved (test_component_instrumentation.InstrumentationTests.test_cancellation_is_preserved) ... ok
+test_concurrent_context_isolation (test_component_instrumentation.InstrumentationTests.test_concurrent_context_isolation) ... ok
+test_fatal_agent_failure_stops_pipeline (test_component_instrumentation.InstrumentationTests.test_fatal_agent_failure_stops_pipeline) ... ok
+test_invalid_reply_is_failed (test_component_instrumentation.InstrumentationTests.test_invalid_reply_is_failed) ... ok
+test_privacy_failure_has_no_provider_attempt (test_component_instrumentation.InstrumentationTests.test_privacy_failure_has_no_provider_attempt) ... ok
+test_provider_failure (test_component_instrumentation.InstrumentationTests.test_provider_failure) ... ok
+test_provider_success (test_component_instrumentation.InstrumentationTests.test_provider_success) ... ok
+test_provider_timeout (test_component_instrumentation.InstrumentationTests.test_provider_timeout) ... ok
+test_retry_counts_separate_attempts (test_component_instrumentation.InstrumentationTests.test_retry_counts_separate_attempts) ... ok
+test_multilingual_runtime_agent_counters (test_component_instrumentation.RuntimeInstrumentationTests.test_multilingual_runtime_agent_counters) ... {"timestamp": "2026-12-25T02:48:13.251952+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4d2c3ed0-2baf-4276-8b62-0d0a75f89280", "endpoint": "/v1/analyze/text", "latencyMs": 4.863744999966002}
+{"timestamp": "2026-12-25T02:48:13.258569+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "af93d17e-73d5-4cb5-be31-714a06bf4d36", "endpoint": "/v1/analyze/text", "latencyMs": 3.7901670002611354}
+{"timestamp": "2026-12-25T02:48:13.265329+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ffe615af-ba4d-4312-a5c0-af6dab6d08fb", "endpoint": "/v1/analyze/text", "latencyMs": 3.782359000069846}
+{"timestamp": "2026-12-25T02:48:13.428138+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "98858cf7-5ff3-4cea-ba6f-79058b213a1a", "endpoint": "/v1/analyze/text", "latencyMs": 4.3080469999949855}
+{"timestamp": "2026-12-25T02:48:13.435220+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "9a36ddbf-ce93-414d-9532-5aef49373239", "endpoint": "/v1/analyze/text", "latencyMs": 4.036219000226993}
+{"timestamp": "2026-12-25T02:48:13.441640+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "b6763a00-2975-4b35-a3ee-1053c3972b55", "endpoint": "/v1/analyze/text", "latencyMs": 3.6368330002005678}
+ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.486s
+
+OK
+=== test_orchestrator.py ===
+test_all_missing_operations_are_skipped (test_orchestrator.OrchestratorTests.test_all_missing_operations_are_skipped) ... ok
+test_concurrent_requests_do_not_share_outcomes (test_orchestrator.OrchestratorTests.test_concurrent_requests_do_not_share_outcomes) ... ok
+test_deadline_cancels_stage_and_prevents_later_calls (test_orchestrator.OrchestratorTests.test_deadline_cancels_stage_and_prevents_later_calls) ... ok
+test_invalid_configuration_prevents_all_calls (test_orchestrator.OrchestratorTests.test_invalid_configuration_prevents_all_calls) ... ok
+test_order_previous_results_and_shared_budget (test_orchestrator.OrchestratorTests.test_order_previous_results_and_shared_budget) ... ok
+test_ordinary_failure_does_not_stop_later_stages (test_orchestrator.OrchestratorTests.test_ordinary_failure_does_not_stop_later_stages) ... ok
+test_partial_result_reaches_next_stage (test_orchestrator.OrchestratorTests.test_partial_result_reaches_next_stage) ... ok
+test_privacy_failure_stops_later_stages (test_orchestrator.OrchestratorTests.test_privacy_failure_stops_later_stages) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.093s
+
+OK
+=== test_agent_runner.py ===
+test_budget_is_shared_and_exhaustion_propagates (test_agent_runner.AgentRunnerTests.test_budget_is_shared_and_exhaustion_propagates) ... ok
+test_expired_deadline_prevents_operation (test_agent_runner.AgentRunnerTests.test_expired_deadline_prevents_operation) ... ok
+test_failed_component_preserves_partial_result (test_agent_runner.AgentRunnerTests.test_failed_component_preserves_partial_result) ... ok
+test_fatal_errors_preserve_identity_and_retry_guidance (test_agent_runner.AgentRunnerTests.test_fatal_errors_preserve_identity_and_retry_guidance) ... ok
+test_missing_operation_is_skipped (test_agent_runner.AgentRunnerTests.test_missing_operation_is_skipped) ... ok
+test_ordinary_failure_allows_later_operation (test_agent_runner.AgentRunnerTests.test_ordinary_failure_allows_later_operation) ... ok
+test_service_failure_is_isolated (test_agent_runner.AgentRunnerTests.test_service_failure_is_isolated) ... ok
+test_success_receives_same_budget_and_remaining_time (test_agent_runner.AgentRunnerTests.test_success_receives_same_budget_and_remaining_time) ... ok
+test_timeout_cancels_running_operation (test_agent_runner.AgentRunnerTests.test_timeout_cancels_running_operation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.088s
+
+OK
+=== test_llm_adapter.py ===
+test_cancellation_is_preserved_and_charged (test_llm_adapter.LlmAdapterTests.test_cancellation_is_preserved_and_charged) ... ok
+test_exhausted_budget_prevents_call (test_llm_adapter.LlmAdapterTests.test_exhausted_budget_prevents_call) ... ok
+test_expired_counter_time_prevents_call (test_llm_adapter.LlmAdapterTests.test_expired_counter_time_prevents_call) ... ok
+test_expired_scrub_time_prevents_call (test_llm_adapter.LlmAdapterTests.test_expired_scrub_time_prevents_call) ... ok
+test_invalid_output_maps_to_internal_error (test_llm_adapter.LlmAdapterTests.test_invalid_output_maps_to_internal_error) ... ok
+test_invalid_reported_usage_keeps_full_reservation (test_llm_adapter.LlmAdapterTests.test_invalid_reported_usage_keeps_full_reservation) ... ok
+test_invalid_token_counter_prevents_call (test_llm_adapter.LlmAdapterTests.test_invalid_token_counter_prevents_call) ... ok
+test_malformed_provider_reply_keeps_reservation (test_llm_adapter.LlmAdapterTests.test_malformed_provider_reply_keeps_reservation) ... ok
+test_missing_or_failing_scrubber_prevents_provider_call (test_llm_adapter.LlmAdapterTests.test_missing_or_failing_scrubber_prevents_provider_call) ... ok
+test_only_scrubbed_text_reaches_counter_and_client (test_llm_adapter.LlmAdapterTests.test_only_scrubbed_text_reaches_counter_and_client) ... ok
+test_output_limit_violation_is_charged_and_rejected (test_llm_adapter.LlmAdapterTests.test_output_limit_violation_is_charged_and_rejected) ... ok
+test_provider_failure_mapping_and_unknown_usage_charge (test_llm_adapter.LlmAdapterTests.test_provider_failure_mapping_and_unknown_usage_charge) ... ok
+test_reply_representation_hides_text (test_llm_adapter.LlmAdapterTests.test_reply_representation_hides_text) ... ok
+test_timeout_cancels_wait_and_keeps_reservation (test_llm_adapter.LlmAdapterTests.test_timeout_cancels_wait_and_keeps_reservation) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.131s
+
+OK
+=== test_llm_retries.py ===
+test_disabled_or_unselected_retry_is_not_attempted (test_llm_retries.LlmRetryTests.test_disabled_or_unselected_retry_is_not_attempted) ... ok
+test_failed_scrub_is_never_retried (test_llm_retries.LlmRetryTests.test_failed_scrub_is_never_retried) ... ok
+test_invalid_policy_prevents_provider_call (test_llm_retries.LlmRetryTests.test_invalid_policy_prevents_provider_call) ... ok
+test_no_third_attempt (test_llm_retries.LlmRetryTests.test_no_third_attempt) ... ok
+test_one_retry_can_succeed_and_both_attempts_are_charged (test_llm_retries.LlmRetryTests.test_one_retry_can_succeed_and_both_attempts_are_charged) ... ok
+test_shared_token_budget_can_block_retry (test_llm_retries.LlmRetryTests.test_shared_token_budget_can_block_retry) ... ok
+test_total_timeout_stops_provider_wait (test_llm_retries.LlmRetryTests.test_total_timeout_stops_provider_wait) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.063s
+
+OK
+=== test_runtime_counters.py ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_application_instances_are_independent (test_runtime_counters.RuntimeCountersTests.test_application_instances_are_independent) ... {"timestamp": "2026-12-25T02:48:21.715028+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7d6f2825-7483-408a-80ac-b5a2a01b824b", "endpoint": "/v1/health", "latencyMs": 3.5878929998034437}
+ok
+test_failed_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_failed_requests_are_counted) ... {"timestamp": "2026-12-25T02:48:21.795612+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2e4ef60d-f25d-4b15-bbf6-50f72f93ead7", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.117034000093554}
+ok
+test_health_requests_are_counted (test_runtime_counters.RuntimeCountersTests.test_health_requests_are_counted) ... {"timestamp": "2026-12-25T02:48:21.873423+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "8a69df3c-79c4-4f2b-8da9-d66c7b69e620", "endpoint": "/v1/health", "latencyMs": 2.351106999867625}
+{"timestamp": "2026-12-25T02:48:21.877977+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "68bd608e-1069-48a9-944f-657d2c52deed", "endpoint": "/v1/health", "latencyMs": 1.8120909999197465}
+{"timestamp": "2026-12-25T02:48:21.882300+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "92054c59-b2a9-45fc-a7c3-67a680f9e7a1", "endpoint": "/v1/health", "latencyMs": 1.6045349998421443}
+ok
+test_multilingual_requests_and_private_logs (test_runtime_counters.RuntimeCountersTests.test_multilingual_requests_and_private_logs) ... ok
+test_unknown_paths_are_excluded (test_runtime_counters.RuntimeCountersTests.test_unknown_paths_are_excluded) ... {"timestamp": "2026-12-25T02:48:22.156631+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "df23989d-08f9-42d1-8d47-27ec083b1bbb", "latencyMs": 0.9886050002023694}
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.634s
+
+OK
+=== VERIFY CHANGES ===
+ ai/rasid_ai/llm_adapter.py  | 12 ++++++++++++
+ ai/rasid_ai/orchestrator.py | 25 ++++++++++++++++++++-----
+ ai/rasid_ai/runtime.py      |  8 ++++++++
+ 3 files changed, 40 insertions(+), 5 deletions(-)
+ M ai/rasid_ai/llm_adapter.py
+ M ai/rasid_ai/orchestrator.py
+ M ai/rasid_ai/runtime.py
+?? ai/rasid_ai/component_context.py
+?? ai/rasid_ai/component_counters.py
+?? ai/tests/test_component_counters.py
+?? ai/tests/test_component_instrumentation.py

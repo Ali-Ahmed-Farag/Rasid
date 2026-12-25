@@ -1,0 +1,27 @@
+=== BUILD TEST IMAGE ===
+sha256:50235c0df46448dc023ce61cae81a58122ab5a8140481ef964c76623e92275d9
+=== COMPONENT COUNTER TESTS ===
+test_agent_outcomes (test_component_counters.ComponentCountersTests.test_agent_outcomes) ... ok
+test_concurrent_updates (test_component_counters.ComponentCountersTests.test_concurrent_updates) ... ok
+test_instances_are_independent (test_component_counters.ComponentCountersTests.test_instances_are_independent) ... ok
+test_invalid_latency_is_excluded (test_component_counters.ComponentCountersTests.test_invalid_latency_is_excluded) ... ok
+test_private_labels_are_excluded (test_component_counters.ComponentCountersTests.test_private_labels_are_excluded) ... ok
+test_provider_attempts (test_component_counters.ComponentCountersTests.test_provider_attempts) ... ok
+test_snapshots_are_independent (test_component_counters.ComponentCountersTests.test_snapshots_are_independent) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.018s
+
+OK
+=== PIPELINE INTEGRATION POINTS ===
+ai/rasid_ai/link_pipeline.py:80:    return await run_agent_pipeline(
+ai/rasid_ai/llm_adapter.py:57:async def generate_text(
+ai/rasid_ai/llm_retries.py:12:async def generate_with_retries(
+ai/rasid_ai/llm_retries.py:49:                    return await generate_text(
+ai/rasid_ai/message_analyzer.py:104:        raw_output = await generate_with_retries(
+ai/rasid_ai/orchestrator.py:39:async def run_agent_pipeline(
+ai/rasid_ai/text_pipeline.py:110:    return await run_agent_pipeline(
+ai/rasid_ai/verdict_writer.py:106:    raw = await generate_with_retries(
+=== VERIFY CHANGES ===
+?? ai/rasid_ai/component_counters.py
+?? ai/tests/test_component_counters.py

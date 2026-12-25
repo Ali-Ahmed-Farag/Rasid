@@ -18,7 +18,10 @@ printf '\nDependency consistency\n'
 docker run --rm --network none "$image_id" python -m pip check
 
 printf '\nFull Linux test suite\n'
-docker run --rm --network none "$image_id"
+docker run --rm --network none \
+    --volume "$repo_root/data-engineering:/de:ro" \
+    --env PYTHONPATH=/app:/de \
+    "$image_id"
 
 printf '\nOffline failure-detection checks\n'
 docker run --rm --network none "$image_id" \
