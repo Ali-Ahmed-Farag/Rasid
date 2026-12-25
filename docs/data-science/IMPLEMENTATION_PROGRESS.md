@@ -2533,3 +2533,29 @@ the outstanding Data Science implementation tasks.
 The example reports contain synthetic values only.
 They do not establish measured model quality or approved thresholds.
 DS-T-017 remains in progress.
+
+#### Backend Review Follow-up - 2026-12-25
+
+- Integrated main after the merge of PR #132.
+- Preserved runtime and bilingual implementation records.
+- Resolved the documentation conflict.
+- Restricted datasetVersion to 1-64 ASCII characters.
+- Applied the Backend-requested version pattern.
+- Explicitly rejected whitespace and trailing newlines.
+- Preserved all other version field constraints.
+- Updated both synthetic example reports.
+- Added five dataset version regression test methods.
+
+Verification:
+
+- Main test suite: 891 passed in 45.408 seconds.
+- Model quality contract tests: 31 passed within the main suite.
+- OCR integration: 10 passed in 15.529 seconds.
+- Total automated tests: 901 passed.
+- Offline failure-detection checks: 3/3 passed.
+- Shared PII integration: PASS.
+- Full local CI: PASS.
+
+GitHub CI and final Backend review remain pending.
+Formal H-07 approval remains pending.
+DS-T-017 remains In progress.

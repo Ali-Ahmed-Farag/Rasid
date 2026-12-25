@@ -37,6 +37,11 @@ No active inference API contract is changed by this draft.
 
 - Required fields must be present.
 - Unexpected fields are rejected.
+- datasetVersion must contain 1-64 ASCII characters.
+- Allowed characters: A-Z, a-z, 0-9, dot, underscore and hyphen.
+- Required pattern: `^[A-Za-z0-9._-]{1,64}$`.
+- Whitespace and trailing newlines are rejected.
+- Other version field constraints remain unchanged.
 - Classification ratios must be between zero and one.
 - Support and confusion matrix counts must be non-negative integers.
 - Each classification label must occur exactly once in perClass.
@@ -63,10 +68,10 @@ Regression results:
 
 | Verification | Result |
 |---|---|
-| Main test suite | 666 passed |
-| Model quality contract tests | 26 passed, included in main suite |
+| Main test suite | 891 passed |
+| Model quality contract tests | 31 passed, included in main suite |
 | OCR integration tests | 10 passed |
-| Total automated tests | 676 passed |
+| Total automated tests | 901 passed |
 | Shared PII integration | PASS |
 | Full CI runner | PASS |
 

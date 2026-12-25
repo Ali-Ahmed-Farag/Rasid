@@ -62,6 +62,64 @@ class ModelQualityContractTests(unittest.TestCase):
                 report["modelVersion"] = value
                 self.assert_invalid(report)
 
+    def test_valid_dataset_version(self):
+        for value in (
+            "a",
+            "A",
+            "0",
+            "a" * 64,
+            "dataset-v1.0_egy",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            "abcdefghijklmnopqrstuvwxyz",
+            "0123456789._-",
+        ):
+            with self.subTest(value=value):
+                report = self.load_report()
+                report["datasetVersion"] = value
+                self.validator.validate(report)
+
+    def test_invalid_dataset_version_length(self):
+        for value in ("", "a" * 65, "a" * 100):
+            with self.subTest(value=value):
+                report = self.load_report()
+                report["datasetVersion"] = value
+                self.assert_invalid(report)
+
+    def test_invalid_dataset_version_characters(self):
+        for value in (
+            "dataset v1",
+            "dataset/v1",
+            "dataset@v1",
+            "dataset:v1",
+            "dataset+v1",
+            "dataset#v1",
+            "dataset\n",
+            "dataset\r",
+            "dataset\t",
+            "\u0628\u064a\u0627\u0646\u0627\u062a",
+            "dataset\U0001f600",
+        ):
+            with self.subTest(value=value):
+                report = self.load_report()
+                report["datasetVersion"] = value
+                self.assert_invalid(report)
+
+    def test_invalid_dataset_version_types(self):
+        for value in (None, True, False, 1, 1.5, [], {}):
+            with self.subTest(value=value):
+                report = self.load_report()
+                report["datasetVersion"] = value
+                self.assert_invalid(report)
+
+    def test_dataset_version_constraints_are_independent(self):
+        report = self.load_report()
+        report["datasetVersion"] = "dataset-v1"
+        report["testSetVersion"] = "a" * 100
+        self.validator.validate(report)
+
+        report["datasetVersion"] = "a" * 65
+        self.assert_invalid(report)
+
     def test_invalid_test_set_name(self):
         for value in ("Open", "Egy", "unknown", None):
             with self.subTest(value=value):

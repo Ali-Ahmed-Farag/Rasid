@@ -1,7 +1,7 @@
 {
   "reportSchemaVersion": 1,
   "modelVersion": "rasid-20261224-0000000-r1",
-  "datasetVersion": "synthetic-dataset-v1",
+  "datasetVersion": "synthetic-dataset_v1.0",
   "testSetVersion": "synthetic-egy-v1",
   "testSetName": "egy",
   "components": {
