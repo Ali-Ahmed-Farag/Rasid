@@ -1,0 +1,567 @@
+{
+  "version": "ocr-synthetic-dev-v1",
+  "purpose": "development-only OCR comparison",
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "english-01-clean",
+      "language": "english",
+      "text": "Verify your account",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "english-01-small_font",
+      "language": "english",
+      "text": "Verify your account",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "english-01-low_contrast",
+      "language": "english",
+      "text": "Verify your account",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "english-01-jpeg_compressed",
+      "language": "english",
+      "text": "Verify your account",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "english-02-clean",
+      "language": "english",
+      "text": "Protect your personal information",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "english-02-small_font",
+      "language": "english",
+      "text": "Protect your personal information",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "english-02-low_contrast",
+      "language": "english",
+      "text": "Protect your personal information",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "english-02-jpeg_compressed",
+      "language": "english",
+      "text": "Protect your personal information",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "english-03-clean",
+      "language": "english",
+      "text": "Do not open unknown links",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "english-03-small_font",
+      "language": "english",
+      "text": "Do not open unknown links",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "english-03-low_contrast",
+      "language": "english",
+      "text": "Do not open unknown links",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "english-03-jpeg_compressed",
+      "language": "english",
+      "text": "Do not open unknown links",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "english-04-clean",
+      "language": "english",
+      "text": "Check the source before sharing",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "english-04-small_font",
+      "language": "english",
+      "text": "Check the source before sharing",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "english-04-low_contrast",
+      "language": "english",
+      "text": "Check the source before sharing",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "english-04-jpeg_compressed",
+      "language": "english",
+      "text": "Check the source before sharing",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "english-05-clean",
+      "language": "english",
+      "text": "Your account is secure",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "english-05-small_font",
+      "language": "english",
+      "text": "Your account is secure",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "english-05-low_contrast",
+      "language": "english",
+      "text": "Your account is secure",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "english-05-jpeg_compressed",
+      "language": "english",
+      "text": "Your account is secure",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "arabic-01-clean",
+      "language": "arabic",
+      "text": "تحقق من حسابك",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "arabic-01-small_font",
+      "language": "arabic",
+      "text": "تحقق من حسابك",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "arabic-01-low_contrast",
+      "language": "arabic",
+      "text": "تحقق من حسابك",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "arabic-01-jpeg_compressed",
+      "language": "arabic",
+      "text": "تحقق من حسابك",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "arabic-02-clean",
+      "language": "arabic",
+      "text": "اختبار قراءة النص العربي",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "arabic-02-small_font",
+      "language": "arabic",
+      "text": "اختبار قراءة النص العربي",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "arabic-02-low_contrast",
+      "language": "arabic",
+      "text": "اختبار قراءة النص العربي",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "arabic-02-jpeg_compressed",
+      "language": "arabic",
+      "text": "اختبار قراءة النص العربي",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "arabic-03-clean",
+      "language": "arabic",
+      "text": "لا تفتح الروابط المجهولة",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "arabic-03-small_font",
+      "language": "arabic",
+      "text": "لا تفتح الروابط المجهولة",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "arabic-03-low_contrast",
+      "language": "arabic",
+      "text": "لا تفتح الروابط المجهولة",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "arabic-03-jpeg_compressed",
+      "language": "arabic",
+      "text": "لا تفتح الروابط المجهولة",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "arabic-04-clean",
+      "language": "arabic",
+      "text": "تحقق من مصدر الخبر قبل نشره",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "arabic-04-small_font",
+      "language": "arabic",
+      "text": "تحقق من مصدر الخبر قبل نشره",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "arabic-04-low_contrast",
+      "language": "arabic",
+      "text": "تحقق من مصدر الخبر قبل نشره",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "arabic-04-jpeg_compressed",
+      "language": "arabic",
+      "text": "تحقق من مصدر الخبر قبل نشره",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "arabic-05-clean",
+      "language": "arabic",
+      "text": "احم معلوماتك الشخصية",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "arabic-05-small_font",
+      "language": "arabic",
+      "text": "احم معلوماتك الشخصية",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "arabic-05-low_contrast",
+      "language": "arabic",
+      "text": "احم معلوماتك الشخصية",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "arabic-05-jpeg_compressed",
+      "language": "arabic",
+      "text": "احم معلوماتك الشخصية",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "egyptian-01-clean",
+      "language": "egyptian",
+      "text": "اتأكد من حسابك",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "egyptian-01-small_font",
+      "language": "egyptian",
+      "text": "اتأكد من حسابك",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "egyptian-01-low_contrast",
+      "language": "egyptian",
+      "text": "اتأكد من حسابك",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "egyptian-01-jpeg_compressed",
+      "language": "egyptian",
+      "text": "اتأكد من حسابك",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "egyptian-02-clean",
+      "language": "egyptian",
+      "text": "اتأكد من الرسالة قبل ما تفتح الرابط",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "egyptian-02-small_font",
+      "language": "egyptian",
+      "text": "اتأكد من الرسالة قبل ما تفتح الرابط",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "egyptian-02-low_contrast",
+      "language": "egyptian",
+      "text": "اتأكد من الرسالة قبل ما تفتح الرابط",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "egyptian-02-jpeg_compressed",
+      "language": "egyptian",
+      "text": "اتأكد من الرسالة قبل ما تفتح الرابط",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "egyptian-03-clean",
+      "language": "egyptian",
+      "text": "خلي بالك من الرسائل الغريبة",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "egyptian-03-small_font",
+      "language": "egyptian",
+      "text": "خلي بالك من الرسائل الغريبة",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "egyptian-03-low_contrast",
+      "language": "egyptian",
+      "text": "خلي بالك من الرسائل الغريبة",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "egyptian-03-jpeg_compressed",
+      "language": "egyptian",
+      "text": "خلي بالك من الرسائل الغريبة",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "egyptian-04-clean",
+      "language": "egyptian",
+      "text": "متبعتش بياناتك لأي حد",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "egyptian-04-small_font",
+      "language": "egyptian",
+      "text": "متبعتش بياناتك لأي حد",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "egyptian-04-low_contrast",
+      "language": "egyptian",
+      "text": "متبعتش بياناتك لأي حد",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "egyptian-04-jpeg_compressed",
+      "language": "egyptian",
+      "text": "متبعتش بياناتك لأي حد",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "egyptian-05-clean",
+      "language": "egyptian",
+      "text": "بص على مصدر الخبر الأول",
+      "direction": "rtl",
+      "variant": "clean"
+    },
+    {
+      "id": "egyptian-05-small_font",
+      "language": "egyptian",
+      "text": "بص على مصدر الخبر الأول",
+      "direction": "rtl",
+      "variant": "small_font"
+    },
+    {
+      "id": "egyptian-05-low_contrast",
+      "language": "egyptian",
+      "text": "بص على مصدر الخبر الأول",
+      "direction": "rtl",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "egyptian-05-jpeg_compressed",
+      "language": "egyptian",
+      "text": "بص على مصدر الخبر الأول",
+      "direction": "rtl",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "mixed-01-clean",
+      "language": "mixed",
+      "text": "Rasid اختبار",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "mixed-01-small_font",
+      "language": "mixed",
+      "text": "Rasid اختبار",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "mixed-01-low_contrast",
+      "language": "mixed",
+      "text": "Rasid اختبار",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "mixed-01-jpeg_compressed",
+      "language": "mixed",
+      "text": "Rasid اختبار",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "mixed-02-clean",
+      "language": "mixed",
+      "text": "تحقق من Email",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "mixed-02-small_font",
+      "language": "mixed",
+      "text": "تحقق من Email",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "mixed-02-low_contrast",
+      "language": "mixed",
+      "text": "تحقق من Email",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "mixed-02-jpeg_compressed",
+      "language": "mixed",
+      "text": "تحقق من Email",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "mixed-03-clean",
+      "language": "mixed",
+      "text": "Security حماية الحساب",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "mixed-03-small_font",
+      "language": "mixed",
+      "text": "Security حماية الحساب",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "mixed-03-low_contrast",
+      "language": "mixed",
+      "text": "Security حماية الحساب",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "mixed-03-jpeg_compressed",
+      "language": "mixed",
+      "text": "Security حماية الحساب",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "mixed-04-clean",
+      "language": "mixed",
+      "text": "متفتحش أي Link مجهول",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "mixed-04-small_font",
+      "language": "mixed",
+      "text": "متفتحش أي Link مجهول",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "mixed-04-low_contrast",
+      "language": "mixed",
+      "text": "متفتحش أي Link مجهول",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "mixed-04-jpeg_compressed",
+      "language": "mixed",
+      "text": "متفتحش أي Link مجهول",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    },
+    {
+      "id": "mixed-05-clean",
+      "language": "mixed",
+      "text": "Check الرسالة قبل المشاركة",
+      "direction": "ltr",
+      "variant": "clean"
+    },
+    {
+      "id": "mixed-05-small_font",
+      "language": "mixed",
+      "text": "Check الرسالة قبل المشاركة",
+      "direction": "ltr",
+      "variant": "small_font"
+    },
+    {
+      "id": "mixed-05-low_contrast",
+      "language": "mixed",
+      "text": "Check الرسالة قبل المشاركة",
+      "direction": "ltr",
+      "variant": "low_contrast"
+    },
+    {
+      "id": "mixed-05-jpeg_compressed",
+      "language": "mixed",
+      "text": "Check الرسالة قبل المشاركة",
+      "direction": "ltr",
+      "variant": "jpeg_compressed"
+    }
+  ]
+}
