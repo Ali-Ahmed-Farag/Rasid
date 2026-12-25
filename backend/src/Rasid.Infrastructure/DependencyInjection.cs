@@ -38,6 +38,8 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IImageInspector, ImageInspector>();
         services.AddSingleton<ITempFileStore, TempFileStore>();
+        services.AddSingleton<IDedupKeyService, DedupKeyService>();
+        services.AddSingleton<IDomainExtractor, DomainExtractor>();
 
         // الـ patterns بتتحمّل مرة واحدة (singleton). فشل التحميل بيظهر IsLoaded=false (D13).
         services.AddSingleton<PiiPatternsProvider>();
