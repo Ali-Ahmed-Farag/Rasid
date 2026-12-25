@@ -1,7 +1,7 @@
 # مرجع الباك إند — منصة راصد (Rasid)
 
 > **ASP.NET Core 8 Web API + EF Core + SQL Server + BackgroundServices + JWT** — Clean Architecture
-> هذا الملف مرجع التنفيذ للباك إند، ومطابق لـ `Rasid-Backend-Master-Spec.md` (v1.2.2) ولعقود `rasid-ai` و`rasid-pipelines`. لو فيه تعارض، الـ Master Spec هو المرجع.
+> هذا الملف مرجع التنفيذ للباك إند، ومطابق لـ `Rasid-Backend-Master-Spec.md` (v1.2.3) ولعقود `rasid-ai` و`rasid-pipelines`. لو فيه تعارض، الـ Master Spec هو المرجع.
 
 ## طريقة الاستخدام
 
@@ -436,7 +436,7 @@ rasid/backend/
 - 🟩 **UTF-16 (P6، patterns 1.1.0):** العدّ بـ UTF-16 units في Python و.NET.
 - 🟩 **Partial Redaction Guard (P6):** على الـ merged span، لو أول حرف بعده في النص المطبّع مش فاصل معتمد (space/tab/NBSP/LF/CR/`، . ; : ! ؟ , ?`/نهاية النص) = `ScrubFailedException`. النطاق 7 patterns: `token_labeled` `password_labeled` `session_labeled` `secret_labeled` `id_labeled` `account_labeled` `card_labeled`. المستثنى: `address_labeled` (بعد توسيعها لـ `[^\n]*`) و`email` و`phone_*` و`token_jwt`. حالات الفشل في Python unit tests وفي .NET، مش في `cases.json`.
 - 🟩 **النقل لـ G7:** `DedupKeyService` و`DomainExtractor` (بيتستخدموا في معاملة الإكمال مع الـ Ledger والـ facts، وPSL مرتبط بـ X-11).
-- **الحالة الرسمية:** `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد.
+- 🟩 **الحالة الرسمية:** `C-DE-01..07` وBD-90..94 لسه `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد في **X-13** (X-12 ما بيشملهمش).
 
 ## 3.2) قرارات G6 — البلاغات
 
@@ -1015,13 +1015,14 @@ await app.MigrateAndSeedAsync();                                                
 
 ### الـ PII scrub (BD-90..93)
 
-> متفق عليه مع DE. `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW`.
+> متفق عليه تقنيًا مع DE. `C-DE-01..07` وBD-90..94 لسه `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد الرسمي في X-13.
 
 - 🟩 **placeholders** ثابتة: `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]`. كل أرقام التليفون بتتخفي في v1.
 - 🟩 **التطبيع للكشف فقط** بالترتيب: `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. توحيد الألف جوه الـ regex بـ `[اأإآ]`.
 - 🟩 **نطاق الأرقام (BD-92):** ASCII وعربية-هندية (`٠-٩`) وفارسية (`۰-۹`). الديفاناجارية خارج v1 (known gap بحالة false-negative).
 - 🟩 **التداخل (BD-90):** دمج متعدّي لأي مطابقتين بيشتركوا في حرف، والمتجاورين منفصلين، وplaceholder أول مطابقة (البداية ثم الأطول ثم ترتيب الملف).
 - 🟩 **بدون zero-length (BD-93):** فشل تحميل لأي pattern بيطابق نص فاضي، و`ScrubFailedException` لو ظهرت وقت التشغيل.
+- 🟩 **قايمة الـ placeholders مغلقة (BD-94، القرار النهائي لـ C-DE-04):** `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]` بس. أي `replacement` خارجها = فشل تحميل في .NET وPython. أي إضافة = `CHG`.
 - 🟩 **مرجع Python (BD-91):** `pii-cases --json [--patterns PATH] [--cases PATH]`، Python 3.11+ بدون حزم، وأكواد خروج `0/1/2`.
 - 🟩 ممنوع تسجيل النص الداخل أو الخارج أو أي match في اللوج. المسموح `patternsVersion` و`errorCode`.
 
@@ -1583,6 +1584,7 @@ docker compose --profile ai --profile pipelines up
 | ⬜  | **X-10** فصل Reviewer عن Admin                         | واجهة React 2 واختبارات الصلاحية  |
 | ⬜  | **X-11** ترخيص مكتبة PSL (الصور اتقفلت بـ D8)          | BD-52                             |
 | ⬜  | **X-12** اعتماد H-04 وH-07 (وH-02/H-03) رسميًا         | تفعيل البلاغات والاتجاهات         |
+| ⬜  | **X-13** الاعتماد الرسمي لعقد الـ PII (`C-DE-01..07` وBD-90..94). نطاق X-12 ما بيشملهمش | الاعتماد الرسمي (التنفيذ الفني ماشي على الاتفاق المسجل) |
 
 ---
 
