@@ -3255,3 +3255,13 @@ DS-T-002 remains In progress.
 - Production service integration and final acceptance remain pending.
 
 Status: In progress - candidate implementation verified; closure pending.
+
+### DS-T-002 - Secret Scan False Positive Review
+
+- Gitleaks reported three generic-api-key findings.
+- All three values were independently verified as SHA-256 file checksums.
+- Findings correspond to pinned tokenizer assets.
+- Exact finding fingerprints are recorded in .gitleaksignore.
+- No global rule or file-level exclusion was introduced.
+- Shared security configuration changes require reviewer approval.
+- CI confirmation remains pending.
