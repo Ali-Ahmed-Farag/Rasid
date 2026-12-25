@@ -11,6 +11,13 @@ from rasid_ai.model_assets import validate_model_asset
 from rasid_ai.model_acquisition import acquire_model
 from rasid_ai.model_download import download_pinned_files
 
+from rasid_ai.ocr_initialization import (
+    initialize_ocr_assets,
+    verify_package_versions,
+)
+from rasid_ai.model_acquisition import verify_snapshot
+
+
 
 def unique_object(pairs):
     """Reject duplicate JSON keys."""
@@ -81,6 +88,12 @@ def main(argv=None, *, download_file=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--validate-only", action="store_true")
     mode.add_argument("--download", action="store_true")
+    mode.add_argument("--verify-only", action="store_true")
+
+    parser.add_argument(
+        "--include-ocr", action="store_true"
+    )
+
 
     args = parser.parse_args(argv)
 
@@ -89,8 +102,36 @@ def main(argv=None, *, download_file=None):
         asset, files = load_manifest(args.manifest, config)
 
         if args.validate_only:
+            if args.include_ocr:
+                raise ValueError("Invalid validation mode.")
+
             print("Model asset metadata validated.")
             return 0
+
+        if args.root.is_symlink() or not args.root.is_dir():
+            raise ValueError("Invalid model root.")
+
+        if args.verify_only:
+            snapshot = args.root / (
+                f"{asset.model_slug}-{asset.revision}"
+            )
+
+            verify_snapshot(snapshot, files)
+
+            if args.include_ocr:
+                from rasid_ai.ocr_assets import verify_ocr_assets
+                from rasid_ai.ocr_initialization import OCR_CHECKSUMS
+
+                verify_ocr_assets(
+                    args.root / "ocr" / "tessdata",
+                    OCR_CHECKSUMS,
+                )
+
+            print("Local model assets verified.")
+            return 0
+
+        if args.include_ocr:
+            verify_package_versions()
 
         if download_file is None:
             from huggingface_hub import hf_hub_download
@@ -110,6 +151,18 @@ def main(argv=None, *, download_file=None):
             expected=files,
             downloader=downloader,
         )
+
+        if args.include_ocr:
+            ocr_root = args.root / "ocr"
+
+            if ocr_root.is_symlink():
+                raise ValueError("Invalid OCR root.")
+
+            ocr_root.mkdir(exist_ok=True)
+
+            initialize_ocr_assets(ocr_root)
+
+            print("Arabic and English OCR assets verified.")
 
         print("Model assets acquired and verified.")
         return 0

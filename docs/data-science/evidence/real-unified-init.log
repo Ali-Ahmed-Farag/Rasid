@@ -1,0 +1,43 @@
+=== VERIFY FOCUSED TEST RESULTS ===
+PASS: 39 focused tests completed
+=== VERIFY AVAILABLE STORAGE ===
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/sda1                          119G   96G   24G  81% /var/lib/docker
+/dev/disk/by-id/google-home-part1  4.8G  158M  4.4G   4% /home
+=== PREPARE CANDIDATE CONFIGURATION ===
+=== CREATE ISOLATED VOLUMES ===
+rasid-ds-unified-models-test
+rasid-ds-unified-cache-test
+=== VALIDATE CANDIDATE METADATA ===
+Model asset metadata validated.
+=== RUN REAL UNIFIED INITIALIZATION ===
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Arabic and English OCR assets verified.
+Model assets acquired and verified.
+=== VERIFY IDEMPOTENT INITIALIZATION OFFLINE ===
+Arabic and English OCR assets verified.
+Model assets acquired and verified.
+PASS: Existing assets reused without network
+=== VERIFY READ-ONLY ASSETS ===
+Local model assets verified.
+=== VERIFY RUNTIME VOLUME ACCESS ===
+PASS: All 13 embedding files available
+PASS: Both OCR assets available
+PASS: Runtime cannot modify model assets
+PASS: Runtime discovers both OCR languages
+Total model assets bytes: 2295327473
+Total model assets GiB: 2.138
+PASS: Unified model volume verified
+=== VERIFY HOST RESOURCES ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       775Mi       752Mi       1.1Mi       6.6Gi       7.0Gi
+Swap:             0B          0B          0B
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/sda1                          119G  100G   19G  85% /var/lib/docker
+/dev/disk/by-id/google-home-part1  4.8G  158M  4.4G   4% /home
+=== VERIFY SOURCE CHANGES ===
+ M ai/rasid_ai/fetch_models_cli.py
+?? ai/Dockerfile.models-init
+?? ai/model-assets/
+?? ai/tests/test_unified_model_cli.py
+=== REAL UNIFIED INITIALIZATION COMPLETE ===

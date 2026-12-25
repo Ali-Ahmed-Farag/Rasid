@@ -3140,3 +3140,38 @@ Status: In progress.
 - Model initialization CLI and Compose integration remain pending.
 
 DS-T-002 is not Complete.
+
+
+## DS-T-002 — Unified model initialization checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Unified fetch_models CLI implemented.
+- Existing metadata and download modes preserved.
+- Offline verification mode added.
+- Optional bilingual OCR initialization added.
+- Dedicated non-root initialization image built.
+- Thirty-nine focused tests passed.
+- Fresh pinned BGE-M3 acquisition completed.
+- All thirteen embedding files verified.
+- Arabic and English OCR assets verified.
+- Offline idempotent initialization passed.
+- Read-only runtime asset verification passed.
+- Runtime asset modification attempts rejected.
+- Total model assets: 2295327473 bytes.
+- Initialization image: 553175681 bytes.
+- No Hugging Face authentication token required.
+
+### Remaining requirements
+
+- Real HTTP service startup verification.
+- Dependency and asset security review.
+- Full regression testing.
+- DE shared model configuration approval.
+- Backend Compose integration.
+- Final handoff and acceptance.
+
+The candidate manifest is not an approved shared configuration.
+DS-T-002 remains In progress.
