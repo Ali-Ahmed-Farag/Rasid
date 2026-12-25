@@ -2854,3 +2854,43 @@ Real OCR integration does not establish representative
 Arabic or English recognition accuracy.
 
 DS-T-002 remains In progress.
+
+
+## DS-T-002 — Offline embedding loader checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Dependency-injected offline embedding loader.
+- Model identity and asset integrity verification.
+- Explicit CPU, local-only and disabled remote-code options.
+- Arabic, English and mixed-language startup probes.
+- Startup and runtime vector dimension validation.
+- Rejection of non-finite and zero vectors.
+- Sanitized initialization and encoding errors.
+
+### Verification
+
+- 15 new embedding loader tests passed.
+- 11 embedding configuration regression tests passed.
+- 63 model regression tests passed.
+- 12 asset integrity regression tests passed.
+- Total focused verification: 101 passing test methods.
+- All test containers executed with networking disabled.
+
+### Limitations
+
+- Encoder and model factory are synthetic test doubles.
+- Real model loading and multilingual embedding quality
+  have not been established.
+- Offline and remote-code options require verification
+  against the actual model library.
+- Approved model identity, revision, license and preprocessing
+  remain dependent on DE coordination.
+- Production startup and retrieval integration remain pending.
+- User-content processing requires the approved PII gate.
+
+DS-T-002 remains In progress.
