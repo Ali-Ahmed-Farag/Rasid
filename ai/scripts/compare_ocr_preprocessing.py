@@ -1,3 +1,4 @@
+import sys
 """Evaluate bounded preprocessing candidates on synthetic OCR fixtures."""
 
 import asyncio
@@ -61,6 +62,42 @@ def main():
     assert original.count('"--psm", "3"') == 1
 
     os.environ["PYTHONPATH"] = str(target.parent)
+    os.chdir(target.parent)
+
+    import subprocess
+
+    actual_worker = subprocess.check_output(
+        [
+            sys.executable, "-B", "-c",
+            "import rasid_ai.ocr_worker as w; print(w.__file__)",
+        ],
+        text=True,
+    ).strip()
+
+    assert Path(actual_worker).resolve() == (
+        target / "ocr_worker.py"
+    ).resolve()
+
+    print("VERIFIED_WORKER:", actual_worker, flush=True)
+
+    os.chdir(target.parent)
+
+    import subprocess
+
+    actual_worker = subprocess.check_output(
+        [
+            sys.executable, "-B", "-c",
+            "import rasid_ai.ocr_worker as w; print(w.__file__)",
+        ],
+        text=True,
+    ).strip()
+
+    assert Path(actual_worker).resolve() == (
+        target / "ocr_worker.py"
+    ).resolve()
+
+    print("VERIFIED_WORKER:", actual_worker, flush=True)
+
 
     for name, psm, preprocessing in CONFIGS:
         source = original.replace(

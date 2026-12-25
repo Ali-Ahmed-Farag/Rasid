@@ -265,3 +265,67 @@ Limitations:
 - Target Compose/VPS capacity validation remains pending.
 - H-06 limits remain provisional.
 - No runtime behavior or API contracts were changed.
+
+## 16. Corrected Experiment Evidence and Fallback Decision
+
+An import-shadowing issue was identified during the fallback experiment.
+The default working directory could override the experimental PYTHONPATH.
+The affected scripts now use an isolated working directory and verify
+the imported worker path.
+
+The original affected logs are retained for audit purposes.
+The verified reruns below supersede their experimental results.
+The direct Tesseract diagnostic script does not use this import mechanism.
+Baseline and tessdata_best model comparisons are unaffected by this issue.
+
+### Configuration comparison
+
+- baseline: CER=29.83%, WER=32.10%, exact=44/80, empty=15/80, mean latency=1232.01 ms.
+- ara_psm3: CER=30.44%, WER=31.48%, exact=45/80, empty=15/80, mean latency=1267.09 ms.
+- eng_psm6: CER=29.83%, WER=32.10%, exact=44/80, empty=15/80, mean latency=1324.61 ms.
+- ara_psm6: CER=30.44%, WER=31.48%, exact=45/80, empty=15/80, mean latency=1239.19 ms.
+- eng_psm11: CER=33.56%, WER=35.80%, exact=43/80, empty=18/80, mean latency=1232.20 ms.
+- ara_psm11: CER=33.61%, WER=34.26%, exact=45/80, empty=18/80, mean latency=1317.88 ms.
+
+### Language isolation
+
+- arabic_only: CER=62.33%, WER=62.96%, exact=24/80, empty=15/80, mean latency=1148.78 ms.
+- english_only: CER=61.06%, WER=76.23%, exact=20/80, empty=15/80, mean latency=1222.71 ms.
+
+### Preprocessing comparison
+
+- autocontrast: CER=29.83%, WER=32.10%, exact=44/80, empty=15/80, mean latency=1275.42 ms.
+- content_crop: CER=30.22%, WER=32.41%, exact=42/80, empty=15/80, mean latency=1210.30 ms.
+- crop_upscale: CER=32.50%, WER=35.49%, exact=37/80, empty=19/80, mean latency=1229.14 ms.
+- single_line_psm7: CER=32.00%, WER=34.88%, exact=44/80, empty=18/80, mean latency=1278.39 ms.
+
+### Verified PSM 11 fallback
+
+- Text images: 240.
+- Baseline empty outputs: 32.
+- Recovered exact outputs: 5, all Arabic.
+- Remaining empty outputs: 27.
+- Exact matches: 129/240 to 134/240.
+- CER: 26.0139% to 24.4306%.
+- WER: 30.7443% to 29.0453%.
+- Mean latency: 1309.46 ms to 1478.03 ms.
+- No-text false readings: 0/20 to 2/20.
+- No OCR execution errors.
+
+### Proposed decision
+
+Retain the current eng+ara PSM 3 runtime configuration.
+Do not enable automatic PSM 11 fallback at this stage.
+The observed recovery does not justify automatic adoption given
+the additional latency and false readings on no-text fixtures.
+
+### Limitations
+
+The fallback experiment reuses previously inspected synthetic datasets.
+The no-text suite contains repeated fixture designs.
+Worker import verification is not direct Tesseract command tracing.
+The corrected experiments used a rebuilt runtime image and verified
+baseline traineddata checksums.
+These results do not establish representative production accuracy.
+Runtime fallback deadlines and memory impact remain unvalidated.
+The proposed decision is not formal H-06 approval.

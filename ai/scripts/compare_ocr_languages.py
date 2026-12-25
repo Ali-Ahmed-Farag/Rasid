@@ -32,6 +32,42 @@ def main():
     assert original.count(old) == 1
 
     os.environ["PYTHONPATH"] = str(target.parent)
+    os.chdir(target.parent)
+
+    import subprocess
+
+    actual_worker = subprocess.check_output(
+        [
+            sys.executable, "-B", "-c",
+            "import rasid_ai.ocr_worker as w; print(w.__file__)",
+        ],
+        text=True,
+    ).strip()
+
+    assert Path(actual_worker).resolve() == (
+        target / "ocr_worker.py"
+    ).resolve()
+
+    print("VERIFIED_WORKER:", actual_worker, flush=True)
+
+    os.chdir(target.parent)
+
+    import subprocess
+
+    actual_worker = subprocess.check_output(
+        [
+            sys.executable, "-B", "-c",
+            "import rasid_ai.ocr_worker as w; print(w.__file__)",
+        ],
+        text=True,
+    ).strip()
+
+    assert Path(actual_worker).resolve() == (
+        target / "ocr_worker.py"
+    ).resolve()
+
+    print("VERIFIED_WORKER:", actual_worker, flush=True)
+
 
     for name, languages, psm in CONFIGS:
         replacement = (
