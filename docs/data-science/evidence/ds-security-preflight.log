@@ -1,0 +1,208 @@
+=== STARTUP REJECTION ===
+INFO:     Started server process [7]
+INFO:     Waiting for application startup.
+ERROR:    Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/routing.py", line 265, in merged_lifespan
+    async with nested_context(app) as maybe_nested_state:
+  File "/usr/local/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/app/rasid_ai/app.py", line 77, in lifespan
+    initialized_models = initialized_models_loader(config)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/rasid_ai/model_service.py", line 51, in load_models
+    return initialize_models(
+           ^^^^^^^^^^^^^^^^^^
+  File "/app/rasid_ai/model_startup.py", line 85, in initialize_models
+    raise ModelStartupError(
+rasid_ai.model_startup.ModelStartupError: Model dependency initialization failed.
+
+ERROR:    Application startup failed. Exiting.
+=== DEPENDENCIES ===
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.11.20
+click==8.5.1
+fastapi==0.168.1
+filelock==4.7.0
+flatbuffers==26.12.11
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore==1.0.9
+httpx==0.29.0
+huggingface_hub==1.33.0
+idna==3.22
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+ml_dtypes==0.7.0
+numpy==2.4.6
+onnx==1.24.0
+onnxruntime==1.32.0
+opentelemetry-api==1.46.1
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-multipart==0.0.37
+PyYAML==6.0.5
+referencing==0.37.0
+rpds-py==2026.9.1
+starlette==1.10.0
+tokenizers==0.22.2
+tqdm==4.70.2
+typing_extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.58.0
+=== DOCKER SECURITY ===
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    HOME=/tmp \
+    HF_HOME=/models \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    TESSDATA_PREFIX=/models/ocr/tessdata \
+    OMP_THREAD_LIMIT=1 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    TOKENIZERS_PARALLELISM=false
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        tesseract-ocr=5.5.0-1+b1 \
+        tesseract-ocr-eng=1:4.1.0-2 \
+        tesseract-ocr-osd=1:4.1.0-2 \
+    && find /usr/share/tesseract-ocr \
+        -type f -name '*.traineddata' -delete \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-model-runtime.lock.txt ./
+
+RUN python -m pip install --no-cache-dir --only-binary=:all: \
+        -r requirements-model-runtime.lock.txt \
+    && python -m pip check
+
+COPY rasid_ai/ ./rasid_ai/
+COPY prompts/ ./prompts/
+COPY openapi.yaml ./
+COPY drafts/1.1.0-draft/openapi.yaml ./drafts/1.1.0-draft/
+
+USER 10001:10001
+
+EXPOSE 8000
+
+CMD ["python", "-B", "-m", "rasid_ai"]
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    HOME=/tmp \
+    HF_HOME=/cache/huggingface \
+    HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+    HF_HUB_DISABLE_TELEMETRY=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        tesseract-ocr-ara=1:4.1.0-2 \
+        tesseract-ocr-eng=1:4.1.0-2 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-model-runtime.lock.txt ./
+
+RUN python -m pip install \
+        --no-cache-dir \
+        --only-binary=:all: \
+        -r requirements-model-runtime.lock.txt \
+    && python -m pip check
+
+COPY rasid_ai/ ./rasid_ai/
+COPY scripts/fetch_models ./scripts/fetch_models
+COPY model-assets/ ./model-assets/
+
+RUN mkdir -p /models /cache \
+    && chown 10001:10001 /models /cache \
+    && chmod 0755 /app/scripts/fetch_models
+
+USER 10001:10001
+
+ENTRYPOINT ["python", "-B", "-m", "rasid_ai.fetch_models_cli"]
+=== CI RUNNER ===
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd -- "$script_dir/../.." && pwd)"
+
+printf '\nBuilding locked AI test image\n'
+image_id="$(docker build --quiet \
+    --file "$repo_root/ai/Dockerfile.test" \
+    "$repo_root/ai")"
+
+printf '\nTest image\n%s\n' "$image_id"
+
+printf '\nContainer Python\n'
+docker run --rm --network none "$image_id" python --version
+
+printf '\nDependency consistency\n'
+docker run --rm --network none "$image_id" python -m pip check
+
+printf '\nFull Linux test suite\n'
+docker run --rm --network none \
+    --volume "$repo_root/data-engineering:/de:ro" \
+    --env PYTHONPATH=/app:/de \
+    "$image_id"
+
+printf '\nOffline failure-detection checks\n'
+docker run --rm --network none "$image_id" \
+    python -B scripts/verify_ci_failures.py
+
+printf '\nShared DE/DS PII integration\n'
+docker run --rm --network none \
+    --volume "$repo_root/data-engineering:/de:ro" \
+    --env PYTHONPATH=/app:/de \
+    "$image_id" \
+    python -B scripts/verify_shared_pii.py \
+    --contracts /de/contracts/pii
+
+printf '\nBuilding local OCR test image\n'
+docker tag "$image_id" rasid-ai-test:ci-base
+ocr_image_id="$(docker build --quiet \
+    --file "$repo_root/ai/Dockerfile.ocr-test" \
+    --build-arg "OCR_TEST_BASE=rasid-ai-test:ci-base" \
+    "$repo_root/ai")"
+
+printf '\nReal local OCR integration tests\n'
+docker run --rm --init --network none \
+    --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+    --memory 512m --cpus 1 --pids-limit 64 \
+    "$ocr_image_id" \
+    python -B -m unittest discover \
+    -s tests/ocr_integration -p 'test_*.py' -v
+
+printf '\nAI test runner passed.\n'
+=== SECURITY TOOLS ===
+=== DEPENDENCY CHECK ===
+No broken requirements found.
+=== STORAGE ===
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/sda1                          119G  101G   19G  85% /var/lib/docker
+/dev/disk/by-id/google-home-part1  4.8G  158M  4.4G   4% /home
+## feat/ds-t-002-model-assets...origin/feat/ds-t-002-model-assets
+=== SECURITY PREFLIGHT COMPLETE ===

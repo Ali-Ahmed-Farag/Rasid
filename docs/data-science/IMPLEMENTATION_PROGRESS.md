@@ -3210,3 +3210,22 @@ Status: In progress.
 - Dependency security review remains pending.
 
 DS-T-002 remains In progress.
+
+### DS-T-002 — Dependency Security Assessment
+
+- Scanner: pip-audit 2.10.1.
+- Finding: CVE-2026-137940 in Pillow 13.0.0.
+- No fixed version was reported by the scanner.
+- No newer Pillow release was available during inspection.
+- No direct ImageMath usage was found in reviewed application code.
+- Image admission restricts formats to JPEG, PNG and WebP.
+- Signature checks and decoder format restrictions are enforced.
+- Images are converted to RGB before local bilingual OCR.
+- Added explicit TIFF rejection coverage for eight scenarios.
+- All 16 image validation test methods passed.
+- Preliminary assessment: no reachable vulnerable operation identified
+  in the reviewed image-processing paths.
+- The vulnerability remains unresolved at dependency level.
+- No scanner finding was suppressed.
+- Residual risk acceptance and upstream remediation remain pending.
+- OS package auditing and full regression remain pending.
