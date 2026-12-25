@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 from collections.abc import Callable
 
+from rasid_ai.asset_lock import exclusive_asset_lock
 from rasid_ai.model_assets import ModelAsset
 from rasid_ai.asset_integrity import (
     verify_asset_files,
@@ -65,34 +66,35 @@ def acquire_model(
 
         reject_symlink_ancestors(root)
 
-        destination = root / (
-            f"{asset.model_slug}-{asset.revision}"
-        )
-
-        if destination.exists() or destination.is_symlink():
-            verify_snapshot(destination, expected)
-            return destination
-
-        with tempfile.TemporaryDirectory(
-            prefix=".model-staging-",
-            dir=root,
-        ) as temporary:
-
-            staging = Path(temporary) / "snapshot"
-            staging.mkdir()
-
-            downloader(asset, staging)
-
-            verify_snapshot(staging, expected)
+        with exclusive_asset_lock(root):
+            destination = root / (
+                f"{asset.model_slug}-{asset.revision}"
+            )
 
             if destination.exists() or destination.is_symlink():
-                raise ModelAcquisitionError(
-                    "Asset destination already exists."
-                )
+                verify_snapshot(destination, expected)
+                return destination
 
-            staging.rename(destination)
+            with tempfile.TemporaryDirectory(
+                prefix=".model-staging-",
+                dir=root,
+            ) as temporary:
 
-        return destination
+                staging = Path(temporary) / "snapshot"
+                staging.mkdir()
+
+                downloader(asset, staging)
+
+                verify_snapshot(staging, expected)
+
+                if destination.exists() or destination.is_symlink():
+                    raise ModelAcquisitionError(
+                        "Asset destination already exists."
+                    )
+
+                staging.rename(destination)
+
+            return destination
 
     except Exception:
         raise ModelAcquisitionError(

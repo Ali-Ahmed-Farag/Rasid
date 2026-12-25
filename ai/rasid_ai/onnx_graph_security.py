@@ -3,6 +3,8 @@
 from pathlib import Path
 import re
 
+from rasid_ai.asset_integrity import reject_symlink_ancestors
+
 
 class OnnxGraphError(RuntimeError):
     """Reject unsupported or unsafe ONNX assets."""
@@ -31,6 +33,7 @@ def validate_onnx_graph(model_path: Path) -> None:
         if model_path.stat().st_size > 16 * 1024 * 1024:
             raise ValueError("Graph metadata exceeds limit.")
 
+        reject_symlink_ancestors(model_path)
         root = model_path.parent.resolve()
 
         model = onnx.load(

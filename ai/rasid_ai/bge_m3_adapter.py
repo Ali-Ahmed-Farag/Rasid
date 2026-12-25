@@ -3,6 +3,8 @@
 from pathlib import Path
 from threading import Lock
 
+from rasid_ai.asset_integrity import reject_symlink_ancestors
+
 from rasid_ai.embedding_input import validate_embedding_input
 from rasid_ai.onnx_graph_security import validate_onnx_graph
 
@@ -92,6 +94,7 @@ def create_bge_m3_encoder(
         graph_path = model_path / "onnx/model.onnx"
         tokenizer_path = model_path / "onnx/tokenizer.json"
 
+        reject_symlink_ancestors(tokenizer_path)
         validate_onnx_graph(graph_path)
 
         if (

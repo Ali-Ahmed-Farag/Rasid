@@ -8,6 +8,7 @@ import sys
 
 from pathlib import Path
 
+from rasid_ai.asset_lock import exclusive_asset_lock
 from rasid_ai.ocr_assets import verify_ocr_assets
 
 
@@ -57,42 +58,43 @@ def initialize_ocr_assets(
         if root.is_symlink() or not root.is_dir():
             raise ValueError("Invalid asset root.")
 
-        destination = root / "tessdata"
+        with exclusive_asset_lock(root):
+            destination = root / "tessdata"
 
-        if destination.exists() or destination.is_symlink():
+            if destination.exists() or destination.is_symlink():
+                return verify_ocr_assets(
+                    destination, OCR_CHECKSUMS
+                )
+
+            with tempfile.TemporaryDirectory(
+                prefix=".ocr-staging-",
+                dir=root,
+            ) as temporary:
+
+                staging = Path(temporary) / "tessdata"
+                staging.mkdir()
+
+                for filename in OCR_CHECKSUMS:
+                    original = source / filename
+
+                    if original.is_symlink() or not original.is_file():
+                        raise ValueError("Invalid OCR source asset.")
+
+                    target = staging / filename
+                    shutil.copyfile(original, target)
+                    target.chmod(0o444)
+
+                verify_ocr_assets(staging, OCR_CHECKSUMS)
+
+                if destination.exists() or destination.is_symlink():
+                    raise ValueError("OCR destination already exists.")
+
+                staging.rename(destination)
+                destination.chmod(0o555)
+
             return verify_ocr_assets(
                 destination, OCR_CHECKSUMS
             )
-
-        with tempfile.TemporaryDirectory(
-            prefix=".ocr-staging-",
-            dir=root,
-        ) as temporary:
-
-            staging = Path(temporary) / "tessdata"
-            staging.mkdir()
-
-            for filename in OCR_CHECKSUMS:
-                original = source / filename
-
-                if original.is_symlink() or not original.is_file():
-                    raise ValueError("Invalid OCR source asset.")
-
-                target = staging / filename
-                shutil.copyfile(original, target)
-                target.chmod(0o444)
-
-            verify_ocr_assets(staging, OCR_CHECKSUMS)
-
-            if destination.exists() or destination.is_symlink():
-                raise ValueError("OCR destination already exists.")
-
-            staging.rename(destination)
-            destination.chmod(0o555)
-
-        return verify_ocr_assets(
-            destination, OCR_CHECKSUMS
-        )
 
     except Exception:
         raise OcrInitializationError(
