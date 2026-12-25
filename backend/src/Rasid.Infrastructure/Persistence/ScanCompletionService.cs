@@ -7,7 +7,7 @@ using Rasid.Domain.Enums;
 namespace Rasid.Infrastructure.Persistence;
 
 /// <summary>
-/// معاملة الإكمال (BD-50 من غير الـ Ledger في G3، D4). الخطوة الأولى UPDATE شرطي ذري:
+/// معاملة الإكمال (BD-50): نتيجة + أدلة + Ledger + fact اتجاهات في معاملة واحدة. الخطوة الأولى UPDATE شرطي ذري:
 /// الفحص لسه Processing والـ Job لسه Running بنفس الـ WorkerId. لو صفر صفوف: مفيش كتابة.
 /// مفيش logger عمدًا (ما نسجلش أي محتوى).
 /// </summary>
@@ -17,11 +17,21 @@ public sealed class ScanCompletionService : IScanCompletionService
     private readonly IClock _clock;
     private readonly ITempFileStore _tempFiles;
 
-    public ScanCompletionService(AppDbContext db, IClock clock, ITempFileStore tempFiles)
+    private readonly IDedupKeyService _dedupKeys;
+    private readonly IDomainExtractor _domains;
+
+    public ScanCompletionService(
+        AppDbContext db,
+        IClock clock,
+        ITempFileStore tempFiles,
+        IDedupKeyService dedupKeys,
+        IDomainExtractor domains)
     {
         _db = db;
         _clock = clock;
         _tempFiles = tempFiles;
+        _dedupKeys = dedupKeys;
+        _domains = domains;
     }
 
     public async Task<bool> CompleteAsync(Guid scanId, string workerId, ValidatedAiResult result, CancellationToken cancellationToken = default)
@@ -33,7 +43,11 @@ public sealed class ScanCompletionService : IScanCompletionService
 
         await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
 
-        var fileRef = await ReadTempFileRefAsync(scanId, cancellationToken);
+        var scan = await _db.Scans
+            .AsNoTracking()
+            .Where(x => x.Id == scanId)
+            .Select(x => new { x.InputType, x.Content, x.TempFileRef })
+            .FirstOrDefaultAsync(cancellationToken);
 
         var updated = await _db.Scans
             .Where(x => x.Id == scanId
@@ -45,10 +59,22 @@ public sealed class ScanCompletionService : IScanCompletionService
                       .SetProperty(x => x.TempFileRef, (string?)null),
                 cancellationToken);
 
-        if (updated == 0)
+        if (scan is null || updated == 0)
         {
             await transaction.RollbackAsync(cancellationToken);
             return false;
+        }
+
+        // Already counted under any retained key version: write nothing.
+        foreach (var key in _dedupKeys.ComputeAll(scanId))
+        {
+            if (await _db.TrendIngestionLedger.AnyAsync(
+                x => x.KeyVersion == key.KeyVersion && x.DedupKey == key.Hash,
+                cancellationToken))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return false;
+            }
         }
 
         _db.ScanResults.Add(ScanResult.Create(
@@ -69,6 +95,18 @@ public sealed class ScanCompletionService : IScanCompletionService
             _db.Evidence.Add(Evidence.Create(scanId, source.Type, source.Title, source.Url, ordinal++));
         }
 
+        var current = _dedupKeys.Compute(scanId);
+        _db.TrendIngestionLedger.Add(TrendIngestionLedger.Create(current.KeyVersion, current.Hash, now));
+
+        // D36: a link scan uses its own link only; other scans use the first extracted link.
+        var link = scan.InputType == InputType.Link ? scan.Content : result.Extracted?.Links.FirstOrDefault();
+
+        _db.ScanTrendFacts.Add(ScanTrendFact.Create(
+            now,
+            result.Category,
+            result.Verdict,
+            _domains.ExtractRegistrableDomain(link)));
+
         await _db.SaveChangesAsync(cancellationToken);
 
         await _db.ScanJobs
@@ -82,7 +120,7 @@ public sealed class ScanCompletionService : IScanCompletionService
                 cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
-        await DeleteTempFileAsync(fileRef);
+        await DeleteTempFileAsync(scan.TempFileRef);
 
         return true;
     }

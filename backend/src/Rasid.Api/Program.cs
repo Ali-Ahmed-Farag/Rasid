@@ -39,6 +39,9 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 // Production يرفض يبدأ لو patterns.json ناقص أو غير صالح (D13).
 app.ValidatePiiPatterns();
 
+// Production refuses to start without usable trend keys (D23).
+app.ValidateTrendKeys();
+
 await app.MigrateAndSeedAsync();
 
 app.Run();

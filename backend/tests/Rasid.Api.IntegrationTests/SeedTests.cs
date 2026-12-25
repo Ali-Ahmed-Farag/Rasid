@@ -117,6 +117,23 @@ public class SeedTests
     }
 
     [Fact]
+    public async Task Production_refuses_to_start_without_trend_keys()
+    {
+        var settings = new Dictionary<string, string?>(SeedSettings)
+        {
+            ["RASID_PII_PATTERNS_PATH"] = PiiTestPaths.PatternsPath,
+            ["RASID_TREND_HMAC_CURRENT"] = string.Empty,
+        };
+
+        await using var factory = new AuthApiFactory(await _fixture.CreateMigratedDatabaseAsync(), "Production", settings);
+
+        var act = () => factory.CreateClient();
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*Trend keys could not be used*");
+    }
+
+    [Fact]
     public async Task Development_starts_without_pii_patterns()
     {
         await using var factory = await NewFactoryAsync("Development");
