@@ -9,6 +9,18 @@ class AssetIntegrityError(ValueError):
     """Reject missing, unsafe or modified model assets."""
 
 
+def reject_symlink_ancestors(path: Path) -> None:
+    """Reject symbolic links in a trusted local asset path."""
+    absolute = path.absolute()
+
+    if ".." in absolute.parts:
+        raise AssetIntegrityError("Unsafe asset path.")
+
+    for component in (absolute, *absolute.parents):
+        if component.is_symlink():
+            raise AssetIntegrityError("Symbolic links are forbidden.")
+
+
 def sha256_file(path: Path) -> str:
     """Calculate a file digest using bounded memory."""
     digest = hashlib.sha256()
@@ -41,6 +53,7 @@ def verify_asset_files(
             "Invalid model asset directory."
         )
 
+    reject_symlink_ancestors(root)
     root = root.resolve()
 
     for name, checksum in expected.items():
@@ -91,6 +104,9 @@ def verify_asset_files(
             raise AssetIntegrityError(
                 "Required model asset is unavailable."
             )
+
+        if target.stat().st_nlink != 1:
+            raise AssetIntegrityError("Hardlinked assets are forbidden.")
 
         if sha256_file(target) != checksum:
             raise AssetIntegrityError(

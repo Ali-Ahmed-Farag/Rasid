@@ -3,6 +3,7 @@
 from pathlib import Path
 from threading import Lock
 
+from rasid_ai.embedding_input import validate_embedding_input
 from rasid_ai.onnx_graph_security import validate_onnx_graph
 
 
@@ -168,10 +169,7 @@ def create_bge_m3_encoder(
 
         def encode(text):
             try:
-                if type(text) is not str or not text.strip():
-                    raise ValueError("Invalid embedding input.")
-
-                text.encode("utf-8")
+                validate_embedding_input(text)
 
                 with lock:
                     encoded = tokenizer.encode(

@@ -5,7 +5,10 @@ from pathlib import Path
 from collections.abc import Callable
 
 from rasid_ai.model_assets import ModelAsset
-from rasid_ai.asset_integrity import verify_asset_files
+from rasid_ai.asset_integrity import (
+    verify_asset_files,
+    reject_symlink_ancestors,
+)
 
 
 class ModelAcquisitionError(RuntimeError):
@@ -59,6 +62,8 @@ def acquire_model(
             raise ModelAcquisitionError(
                 "Invalid asset storage directory."
             )
+
+        reject_symlink_ancestors(root)
 
         destination = root / (
             f"{asset.model_slug}-{asset.revision}"

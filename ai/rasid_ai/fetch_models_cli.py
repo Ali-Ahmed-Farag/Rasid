@@ -16,6 +16,7 @@ from rasid_ai.ocr_initialization import (
     verify_package_versions,
 )
 from rasid_ai.model_acquisition import verify_snapshot
+from rasid_ai.asset_integrity import reject_symlink_ancestors
 
 
 
@@ -33,8 +34,21 @@ def unique_object(pairs):
 
 def load_manifest(path, config):
     """Read internal asset metadata and trusted file digests."""
+    max_manifest_bytes = 1024 * 1024
+
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Invalid asset manifest.")
+
+    reject_symlink_ancestors(path)
+
+    with path.open("rb") as stream:
+        payload = stream.read(max_manifest_bytes + 1)
+
+    if len(payload) > max_manifest_bytes:
+        raise ValueError("Asset manifest exceeds size limit.")
+
     document = json.loads(
-        path.read_text(encoding="utf-8"),
+        payload.decode("utf-8"),
         object_pairs_hook=unique_object,
     )
 

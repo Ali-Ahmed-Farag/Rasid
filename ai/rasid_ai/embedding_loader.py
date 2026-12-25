@@ -6,6 +6,7 @@ from pathlib import Path
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from rasid_ai.embedding_input import validate_embedding_input
 from rasid_ai.embeddings_config import EmbeddingsConfig
 from rasid_ai.model_assets import ModelAsset
 from rasid_ai.model_acquisition import verify_snapshot
@@ -54,10 +55,7 @@ class LoadedEmbedding:
         """Return a validated embedding without logging input text."""
 
         try:
-            if type(text) is not str or not text.strip():
-                raise ValueError("Invalid embedding input.")
-
-            text.encode("utf-8")
+            validate_embedding_input(text)
 
             return validate_vector(
                 self.encoder(text),
