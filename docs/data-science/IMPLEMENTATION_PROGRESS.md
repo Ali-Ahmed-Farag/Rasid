@@ -38,7 +38,7 @@ current verification. Earlier checkpoints remain historical evidence.
 
 | Task | Title | Status |
 |---|---|---|
-| DS-T-001 | Contract Baseline & OpenAPI | In progress |
+| DS-T-001 | Contract Baseline & OpenAPI | Complete |
 | DS-T-002 | Service Skeleton + Config + Health | In progress |
 | DS-T-003 | No-Content Logging & Observability | In progress |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
@@ -187,7 +187,7 @@ acceptance criteria, tests, evidence, blockers and Git commits.
 
 ## Completion accounting
 
-Completed tasks: 0 of 24.
+Completed tasks: 1 of 24.
 No runtime, integration, model evaluation or performance results verified.
 
 ## Boundary validation update
@@ -463,7 +463,7 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-001 acceptance record
 
-- Status: In progress
+- Status: Complete
 - Original dependencies: none to start. Review Backend 2
 - Original deliverable: [B1: REQ-DS-21] Final current `openapi.yaml`, stubs, residual TBD table and Backend 2 review. [B1: BD-02] Separate 1.1.0-draft OpenAPI and stub for measurement only.
 - Original acceptance criteria: each endpoint/field/enum/established error documented. `ocrText` correct. No field invented. `TBD` declared. Backend 2 can build stub.
@@ -2559,3 +2559,29 @@ Verification:
 GitHub CI and final Backend review remain pending.
 Formal H-07 approval remains pending.
 DS-T-017 remains In progress.
+
+
+## 2026-12-25 DS-T-001 closure
+
+Reviewed baseline: ec88129c57c0a69a039f7c808938448930739172.
+
+Backend 1 and Backend 2 approved the current 1.0.0 OpenAPI
+contract and stub responses through a unified Backend Lead review.
+
+The contract baseline is frozen. Subsequent changes require CHG.
+Invalid X-Request-Id behavior returning HTTP 400 is accepted.
+
+Residual error.details, UserReports title and unavailable activeModel
+decisions remain documented and are non-blocking for Backend acceptance.
+
+The bilingual draft, X-12 decisions and DS-T-019 acceptance remain
+separate. No independent UX approval is claimed.
+
+See DS-T-001_CONTRACT_REVIEW.md for the full acceptance record.
+
+This closure supersedes historical pending Backend review statements.
+The Complete status takes effect when this closure change is verified
+and merged.
+
+Completion accounting after merge: 1 of 24 tasks.
+Foundation closure accounting after merge: 1 of 14 tasks.
