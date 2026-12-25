@@ -1,0 +1,7 @@
+-r requirements-runtime.lock.txt
+
+numpy==2.4.6
+onnx==1.24.0
+onnxruntime==1.32.0
+tokenizers==0.22.2
+huggingface-hub==1.33.0

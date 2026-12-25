@@ -3069,3 +3069,38 @@ Status: In progress.
 The candidate remains provisional.
 
 DS-T-002 is not Complete.
+
+
+## DS-T-002 — Real adapter integration checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+- Real BGE-M3 ONNX CPU adapter implemented.
+- CLS pooling and L2 normalization implemented.
+- External tensor paths and ranges validated.
+- Remote model loading and remote code rejected.
+- Eighteen focused adapter tests passed.
+- Real multilingual adapter integration passed.
+- Verified initialization completed in 17.98 seconds.
+- Arabic, English, Egyptian Arabic and mixed inputs verified.
+- Actual vector dimension confirmed as 1024.
+- Repeated inference consistency verified.
+- Combined model runtime image built.
+- Runtime dependency lock reproduced successfully.
+- Non-root offline runtime verification passed.
+
+### Remaining work
+
+- Integrate the initialized models with the service lifecycle.
+- Verify real embedding and OCR startup together.
+- Integrate official model initialization commands.
+- Complete dependency security review.
+- Complete failure-path and full regression verification.
+- Confirm DE parity and shared configuration approval.
+- Complete Backend Compose coordination.
+
+The model, token limit and CPU settings remain provisional.
+
+DS-T-002 is not Complete.
