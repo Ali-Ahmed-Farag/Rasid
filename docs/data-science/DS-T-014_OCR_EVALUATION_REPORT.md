@@ -226,3 +226,42 @@ DS-T-014 remains In Progress.
 
 Production image analysis remains subject to H-06,
 H-01, dependency closure, and integration acceptance.
+
+## 15. H-06 Boundary Validation
+
+Status: Provisional DS-side boundary validation passed.
+
+- 17 focused test methods passed.
+- 11 decoder boundary and metadata tests.
+- Five HTTP integration test methods.
+- One multilingual bilingual-draft pipeline test method.
+- Exact 10 MiB upload accepted.
+- Upload exceeding 10 MiB by one byte rejected.
+- Exact 4096-pixel longest side accepted.
+- Longest side of 4097 pixels rejected.
+- Exact 16,000,000 decoded pixels accepted.
+- Excessive pixel counts rejected.
+- Static JPEG, PNG and WebP accepted.
+- Tested PNG metadata and JPEG EXIF removed.
+- Four-character OCR output bypasses analysis.
+- Five-character OCR output reaches analysis.
+- English, Arabic and mixed-language boundaries verified.
+- Simulated engine failure returns HTTP 500.
+- Simulated privacy failure returns HTTP 422.
+- Short successful OCR output remains distinct from failure.
+
+Evidence:
+
+- evidence/ds-h06-image-boundaries.log
+- evidence/ds-h06-combined-tests.log
+
+Limitations:
+
+- HTTP tests use an in-process ASGI TestClient.
+- Chunked request tests do not prove real network fragmentation.
+- OCR outputs are mocked for exact character boundary tests.
+- Simulated privacy failures do not prove redaction effectiveness.
+- Backend temporary storage and cleanup require separate evidence.
+- Target Compose/VPS capacity validation remains pending.
+- H-06 limits remain provisional.
+- No runtime behavior or API contracts were changed.
