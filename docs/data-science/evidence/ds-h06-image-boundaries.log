@@ -1,0 +1,16 @@
+test_exact_longest_side (test_h06_image_boundaries.H06ImageBoundaryTests.test_exact_longest_side) ... ok
+test_exact_pixel_limit (test_h06_image_boundaries.H06ImageBoundaryTests.test_exact_pixel_limit) ... ok
+test_exact_upload_byte_limit (test_h06_image_boundaries.H06ImageBoundaryTests.test_exact_upload_byte_limit) ... ok
+test_jpeg_exif_removed (test_h06_image_boundaries.H06ImageBoundaryTests.test_jpeg_exif_removed) ... ok
+test_longest_side_plus_one (test_h06_image_boundaries.H06ImageBoundaryTests.test_longest_side_plus_one) ... ok
+test_maximum_square_exceeds_pixel_limit (test_h06_image_boundaries.H06ImageBoundaryTests.test_maximum_square_exceeds_pixel_limit) ... ok
+test_pixel_limit_exceeded_with_valid_sides (test_h06_image_boundaries.H06ImageBoundaryTests.test_pixel_limit_exceeded_with_valid_sides) ... ok
+test_png_metadata_removed (test_h06_image_boundaries.H06ImageBoundaryTests.test_png_metadata_removed) ... ok
+test_provisional_limits (test_h06_image_boundaries.H06ImageBoundaryTests.test_provisional_limits) ... ok
+test_supported_static_formats (test_h06_image_boundaries.H06ImageBoundaryTests.test_supported_static_formats) ... ok
+test_upload_limit_plus_one (test_h06_image_boundaries.H06ImageBoundaryTests.test_upload_limit_plus_one) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.872s
+
+OK
