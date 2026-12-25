@@ -2894,3 +2894,43 @@ Status: In progress.
 - User-content processing requires the approved PII gate.
 
 DS-T-002 remains In progress.
+
+
+## DS-T-002 — Model startup integration checkpoint
+
+Date: 2026-12-25.
+
+Status: In progress.
+
+### Implemented
+
+- Model manifest and snapshot validation during startup.
+- Verified Arabic and English OCR asset initialization.
+- Explicit OCR readiness probe.
+- Offline embedding initialization and vector validation.
+- RuntimeState integration with the existing service factory.
+- Health response reports the verified model slug.
+- Uninitialized external dependencies remain unavailable.
+- Invalid model assets and dimensions reject startup.
+
+### Verification
+
+- 11 model startup integration tests passed.
+- 26 embedding regression tests passed.
+- 6 service factory regression tests passed.
+- 9 existing runtime regression tests passed.
+- Production mode remains disabled.
+- 100 new unit test methods implemented and passed
+  across the model asset implementation phase.
+
+### Limitations
+
+- Startup tests use synthetic embedding and OCR probes.
+- Real embedding model loading remains pending.
+- Initialized models are not yet retained by the HTTP
+  application lifespan or connected to analysis executors.
+- Production dependency readiness is not established.
+- OCR asset separation from the runtime image remains pending.
+- Shared volume paths require DE and Backend coordination.
+
+DS-T-002 remains In progress.
