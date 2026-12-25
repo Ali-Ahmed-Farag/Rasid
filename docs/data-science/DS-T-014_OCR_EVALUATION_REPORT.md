@@ -1,0 +1,167 @@
+# DS-T-014 - Multilingual OCR Evaluation Report
+
+## 1. Executive Summary
+
+This report evaluates local OCR for Rasid using English,
+Modern Standard Arabic, Egyptian Arabic, and mixed-language text.
+
+Status: Evaluation completed; model approval pending.
+
+The current runtime and shared model assets remain unchanged.
+
+## 2. Evaluation Methodology
+
+- Local Tesseract 5.5.0 CPU execution.
+- Three synthetic datasets with 80 images each.
+- 60 reference texts across four language groups.
+- Clean, small-font, low-contrast, and JPEG variants.
+- Single-line and multiline bidirectional layouts.
+- NFC normalization and whitespace normalization.
+- Order-sensitive character and word error rates.
+- Exact matches, empty outputs, errors, and latency.
+- Offline containers with read-only model mounts.
+
+## 3. Model Candidates
+
+- Baseline: existing pinned Arabic and English assets.
+- Candidate: official tessdata_best Arabic and English assets.
+- Candidate revision: e12c65a915945e4c28e237a9b52bc4a8f39a0cec.
+- Candidate license: Apache-2.0.
+- Asset sizes, Git blob hashes, and SHA-256 hashes are recorded.
+- Candidate assets are evaluation-only.
+
+## 4. Overall Quality Results
+
+| Dataset | Model | CER | WER | Exact | Empty | Mean ms |
+|---|---|---:|---:|---:|---:|---:|
+| Development | baseline | 29.83% | 32.10% | 44/80 | 15 | 1310.42 |
+| Development | best | 27.67% | 30.86% | 49/80 | 15 | 1431.43 |
+| Independent text | baseline | 22.50% | 28.88% | 50/80 | 9 | 1298.79 |
+| Independent text | best | 21.07% | 26.46% | 52/80 | 9 | 1468.59 |
+| Multiline layout | baseline | 26.48% | 31.40% | 35/80 | 8 | 1307.26 |
+| Multiline layout | best | 23.48% | 27.80% | 42/80 | 8 | 1481.59 |
+
+### Combined Exact Matches and Empty Outputs
+
+| Model | Cases | Exact matches | Empty outputs |
+|---|---:|---:|---:|
+| baseline | 240 | 129 | 32 |
+| best | 240 | 143 | 32 |
+
+## 5. Language-Level Results
+
+| Dataset | Language | Model | CER | WER | Exact | Empty |
+|---|---|---|---:|---:|---:|---:|
+| Development | english | baseline | 0.00% | 0.00% | 20/20 | 0 |
+| Development | arabic | baseline | 28.01% | 32.50% | 11/20 | 5 |
+| Development | egyptian | baseline | 35.83% | 39.58% | 9/20 | 7 |
+| Development | mixed | baseline | 66.30% | 62.50% | 4/20 | 3 |
+| Development | english | best | 0.00% | 0.00% | 20/20 | 0 |
+| Development | arabic | best | 26.39% | 30.00% | 12/20 | 5 |
+| Development | egyptian | best | 31.87% | 32.29% | 13/20 | 7 |
+| Development | mixed | best | 62.77% | 70.31% | 4/20 | 3 |
+| Independent text | english | baseline | 0.00% | 0.00% | 20/20 | 0 |
+| Independent text | arabic | baseline | 26.50% | 26.72% | 14/20 | 5 |
+| Independent text | egyptian | baseline | 20.40% | 21.30% | 15/20 | 4 |
+| Independent text | mixed | baseline | 54.58% | 77.38% | 1/20 | 0 |
+| Independent text | english | best | 0.00% | 0.00% | 20/20 | 0 |
+| Independent text | arabic | best | 27.83% | 28.45% | 12/20 | 5 |
+| Independent text | egyptian | best | 19.30% | 19.44% | 16/20 | 4 |
+| Independent text | mixed | best | 47.08% | 65.48% | 4/20 | 0 |
+| Multiline layout | english | baseline | 0.00% | 0.00% | 20/20 | 0 |
+| Multiline layout | arabic | baseline | 43.71% | 44.35% | 5/20 | 4 |
+| Multiline layout | egyptian | baseline | 43.78% | 48.57% | 6/20 | 4 |
+| Multiline layout | mixed | baseline | 26.55% | 29.31% | 4/20 | 0 |
+| Multiline layout | english | best | 0.00% | 0.00% | 20/20 | 0 |
+| Multiline layout | arabic | best | 40.06% | 41.13% | 5/20 | 4 |
+| Multiline layout | egyptian | best | 43.51% | 47.86% | 7/20 | 4 |
+| Multiline layout | mixed | best | 17.51% | 18.10% | 10/20 | 0 |
+
+## 6. Configuration Experiments
+
+- Language ordering and page segmentation modes were compared.
+- Autocontrast, cropping, and upscaling were evaluated.
+- Inversion and dictionary settings were investigated.
+- Arabic-only and English-only models were evaluated.
+- No configuration demonstrated a clear overall advantage.
+- Single-language execution is unsuitable as the default
+  for unknown-language and mixed-language inputs.
+
+## 7. Resource and Security Regression
+
+| Model | Tests | Failures | Errors | Skipped | Peak MiB | OOM |
+|---|---:|---:|---:|---:|---:|---:|
+| baseline | 10 | 0 | 0 | 0 | 100.96 | 0 |
+| best | 10 | 0 | 0 | 0 | 141.72 | 0 |
+
+Resource measurements represent container-level cgroup peaks
+under a 1024 MiB limit during focused regression tests.
+They are not production capacity or worst-case measurements.
+
+## 8. Privacy and Security
+
+- Synthetic inputs were used throughout quality evaluation.
+- Model evaluation ran without network access.
+- Model assets were mounted read-only.
+- Existing OCR validation and privacy regression tests passed.
+- No production image retention was introduced.
+- Passing regression tests is not a comprehensive security audit.
+
+## 9. Findings
+
+- The candidate reduced overall CER on all three datasets.
+- English exact-match performance remained unchanged.
+- Egyptian Arabic and mixed-language results generally improved.
+- Standard Arabic regressed on independent single-line validation.
+- Mixed-language WER regressed on the development dataset.
+- Empty outputs remained unchanged across all three datasets.
+- Candidate latency and measured memory consumption increased.
+
+## 10. Limitations
+
+- All datasets are synthetic and use DejaVu Sans.
+- Image variants are correlated, not independent observations.
+- Independent validation uses new texts but the same renderer.
+- Real-world screenshots and representative fonts remain untested.
+- Arabic and Egyptian recognition errors remain substantial.
+- Mixed-language reading order remains a known limitation.
+- Rendering support does not establish visual fixture correctness.
+- No production accuracy threshold has been approved.
+- Full production load and candidate startup integration remain unverified.
+
+## 11. Technical Recommendation
+
+Retain the current runtime model configuration.
+
+Keep tessdata_best as a verified evaluation candidate.
+Its aggregate improvement does not resolve empty outputs
+or establish acceptable Arabic recognition quality.
+
+Do not promote the candidate automatically.
+
+Promotion requires representative validation, resource checks,
+privacy review, and the applicable H-06 approval.
+
+## 12. Evidence
+
+- `evidence/ds-ocr-baseline.log`
+- `evidence/ds-ocr-config-comparison.log`
+- `evidence/ds-ocr-diagnostics.log`
+- `evidence/ds-ocr-fixture-diagnosis.log`
+- `evidence/ds-ocr-language-isolation.log`
+- `evidence/ds-ocr-layout-baseline.log`
+- `evidence/ds-ocr-layout-best.log`
+- `evidence/ds-ocr-preprocessing.log`
+- `evidence/ds-ocr-regression-baseline.log`
+- `evidence/ds-ocr-regression-best.log`
+- `evidence/ds-ocr-tessdata-best.log`
+- `evidence/ds-ocr-validation-baseline.log`
+- `evidence/ds-ocr-validation-best.log`
+
+## 13. Closure Status
+
+DS-T-014 remains In Progress.
+
+Implementation and evaluation evidence are available.
+Formal model acceptance, representative quality validation,
+dependency closure, and integration approval remain pending.

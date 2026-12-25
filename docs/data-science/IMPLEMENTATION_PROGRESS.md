@@ -3310,3 +3310,21 @@ integration only, subject to G9 production review.
 
 DS-T-002 remains In progress pending DE approval,
 shared configuration and Backend Compose integration.
+
+### DS-T-014 Multilingual OCR Evaluation Checkpoint
+
+- Status: In Progress.
+- Three synthetic multilingual datasets evaluated.
+- Configuration, preprocessing, and language isolation experiments completed.
+- Pinned tessdata_best candidate downloaded and verified.
+- Baseline exact matches: 129/240.
+- Candidate exact matches: 143/240.
+- Empty outputs: 32/240 for both models.
+- Focused OCR regression: 10/10 passed for each model.
+- Container memory peaks: 100.96 MiB and 141.72 MiB.
+- No OOM events recorded.
+- Current runtime model configuration retained.
+- Candidate promotion requires further validation and H-06 approval.
+- Report: `DS-T-014_OCR_EVALUATION_REPORT.md`.
+- Earlier evaluation checkpoint: `ea6a7fe`.
+- Formal task closure remains pending.
