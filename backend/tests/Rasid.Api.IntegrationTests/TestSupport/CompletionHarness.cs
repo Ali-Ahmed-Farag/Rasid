@@ -1,16 +1,30 @@
 using Rasid.Application.DTOs.Ai;
 using Rasid.Application.DTOs.Scans;
 using Rasid.Application.Interfaces;
+using Rasid.Application.Options;
 using Rasid.Domain.Enums;
 using Rasid.Domain.ValueObjects;
 using Rasid.Infrastructure.Persistence;
+using Rasid.Infrastructure.Services;
+using MsOptions = Microsoft.Extensions.Options.Options;
 
 namespace Rasid.Api.IntegrationTests.TestSupport;
 
 internal static class CompletionHarness
 {
-    public static ScanCompletionService CreateCompletion(AppDbContext context, ClaimerClock clock, ITempFileStore? files = null) =>
-        new(context, clock, files ?? TestFiles.Store);
+    private static readonly DomainExtractor Domains = new();
+
+    public static ScanCompletionService CreateCompletion(
+        AppDbContext context,
+        ClaimerClock clock,
+        ITempFileStore? files = null,
+        TrendOptions? trends = null) =>
+        new(
+            context,
+            clock,
+            files ?? TestFiles.Store,
+            new DedupKeyService(MsOptions.Create(trends ?? TestTrendKeys.Options())),
+            Domains);
 
     public static ValidatedAiResult SampleResult(int sourcesCount = 2)
     {

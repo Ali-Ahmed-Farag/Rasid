@@ -35,11 +35,13 @@ public sealed class DedupKeyService : IDedupKeyService
 
     private DedupKey Compute(string version, Guid scanId)
     {
-        if (!_options.HmacKeys.TryGetValue(version, out var secret) || string.IsNullOrWhiteSpace(secret))
+        // D35: outside Production the API starts without keys, and nothing is written here.
+        if (_options.GetError() is { } error)
         {
-            throw new InvalidOperationException("A trend HMAC key is not configured (RASID_TREND_HMAC_KEYS).");
+            throw new InvalidOperationException(error);
         }
 
+        var secret = _options.HmacKeys[version];
         var hash = HMACSHA256.HashData(
             Encoding.UTF8.GetBytes(secret),
             Encoding.UTF8.GetBytes($"{version}:{scanId:D}"));

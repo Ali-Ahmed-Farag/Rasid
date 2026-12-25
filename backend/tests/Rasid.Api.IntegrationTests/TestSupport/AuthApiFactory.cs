@@ -35,6 +35,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("RASID_SQL_CONNECTION", _connectionString);
         builder.UseSetting("RASID_JWT_SIGNING_KEY", SigningKey);
         builder.UseSetting("Workers:Enabled", "false");
+        builder.UseSetting("RASID_TREND_HMAC_CURRENT", TestTrendKeys.Version);
+        builder.UseSetting("RASID_TREND_HMAC_KEYS", TestTrendKeys.Json);
 
         foreach (var (key, value) in _settings)
         {
