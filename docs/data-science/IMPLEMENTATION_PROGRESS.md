@@ -3229,3 +3229,29 @@ DS-T-002 remains In progress.
 - No scanner finding was suppressed.
 - Residual risk acceptance and upstream remediation remain pending.
 - OS package auditing and full regression remain pending.
+
+### DS-T-002 - Final Model and Security Verification
+
+- Real BGE-M3 inference verified offline.
+- English, Arabic, Egyptian Arabic and mixed-language inputs passed.
+- Embedding dimension: 1024.
+- Startup: 19.307 seconds before OS remediation.
+- Peak RSS: 1552.16 MiB before OS remediation.
+- Main CI: 1075 tests, 1062 passed, 13 skipped.
+- Real OCR integration: 10/10 passed before OS remediation.
+- Shared PII contract cases: 56/56 passed.
+- Asset integrity and concurrent initialization hardened.
+- Oversized and invalid embedding inputs rejected.
+- Runtime OS findings reduced from 106 to 95.
+- Initializer OS findings reduced from 64 to 53.
+- Runtime scan reports no available fixes for remaining findings.
+- CVE-2026-6653 in libxml2 remains unresolved.
+- CVE-2026-137940 in Pillow remains unresolved.
+- Post-remediation model and focused security checks passed.
+- OS package upgrades are repository-time dependent.
+- Security findings have not been suppressed.
+- Residual security risks require review and explicit acceptance.
+- Shared embedding configuration and Backend Compose approval remain pending.
+- Production service integration and final acceptance remain pending.
+
+Status: In progress - candidate implementation verified; closure pending.
