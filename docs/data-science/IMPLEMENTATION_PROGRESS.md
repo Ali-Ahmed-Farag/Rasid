@@ -469,7 +469,7 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Original acceptance criteria: each endpoint/field/enum/established error documented. `ocrText` correct. No field invented. `TBD` declared. Backend 2 can build stub.
 - Original blocking decisions: OQ-07, OQ-08 closed by a B1 decision (initial, awaiting X-12) [B1: BD-20] X-Service-Key, [B1: BD-12] 20s/70s.
 - Tests: Relevant tests are included in the latest combined 58-method run. See earlier scoped evidence; no task completion is inferred.
-- Evidence: Current and draft contracts, fictional fixtures and contract tests. See the DS-T-001 evidence and contract review document. Backend review remains pending.
+- Evidence: Current and draft contracts, fictional fixtures and contract tests. See the DS-T-001 evidence and contract review document. Backend review completed and accepted.
 - Current blockers: See current scoped evidence above; preserve the original decision statuses.
 - Git commits: `c2a80615477a810547fdf2d3c60c8837f589f43b`, `0581d2266fc37df31a5717354aaffa973c7a0d20`, `aab5cc8c5097cda083ade51a5407ddc24afda53a`
 
@@ -690,6 +690,8 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Evidence: No implementation evidence recorded.
 - Current blockers: Not yet assessed for execution. Original dependencies remain recorded above.
 - Git commits: None recorded for this task.
+
+- Deferred from DS-T-003 by the Backend v1 agreement (2026-12-25): production monitoring verification and production dependency logging. Verify with real dependencies during DS-T-019 without introducing a new monitoring stack or changing the API contract.
 
 ### DS-T-020 acceptance record
 
@@ -2686,3 +2688,41 @@ Remaining closure requirements:
 
 No external provider, production deployment or H-01 approval
 is claimed by this checkpoint.
+
+## DS-T-003 — Backend v1 monitoring decision
+
+Decision recorded: 2026-12-25.
+
+Backend confirmed the following v1 scope:
+
+- BD-30 health monitoring is sufficient for monitoring and logging.
+- Degraded health does not prevent scan acceptance.
+- No alert thresholds are required from rasid-ai in v1.
+- Production monitoring verification is deferred to DS-T-019.
+- Production dependency logging is deferred to DS-T-019.
+- No new monitoring stack or API contract change is introduced.
+
+This agreement does not constitute X-12 approval and does not
+close monitoring decisions beyond v1.
+
+### Implementation evidence
+
+- PR #139 merged into main.
+- Merge commit: 956c9575e9f0ce01e0949602a6f99d8c2d6bbbc4.
+- 927 Linux test methods passed.
+- 10 real local OCR integration test methods passed.
+- 56 shared PII contract cases passed.
+- All four PR CI checks passed.
+
+### Closure condition
+
+Status: In progress.
+
+The v1 logging and observability baseline is implemented,
+verified and merged.
+
+DS-T-003 may be marked Complete only after DS-T-002 is Complete
+or an explicitly approved written exception is recorded.
+
+The deferred production verification requirements remain
+tracked under DS-T-019.

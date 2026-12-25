@@ -53,11 +53,22 @@ Current tests use an explicit valid/absent-header resolver.
 
 ## Remaining work
 
-- Configure the production runtime entrypoint.
-- Retest logging with the eventual production bootstrap and real dependencies.
-- Extend proposed aggregate counters when agent/provider components exist.
-- Record patternsVersion at startup after the PII contract is available.
-- Preserve pending alert decisions under OQ-33.
+The logging and observability baseline is implemented.
+
+- Complete DS-T-002 or obtain an explicitly approved written exception
+  before closing DS-T-003.
+- Perform production monitoring verification under DS-T-019.
+- Verify production dependency logging under DS-T-019.
+
+The Backend v1 decision confirms that BD-30 health monitoring
+is sufficient for monitoring and logging only.
+A degraded status does not block scan acceptance.
+
+No alert thresholds are required from rasid-ai in v1.
+No new monitoring stack or API contract change is introduced.
+
+This decision does not approve X-12 or settle monitoring
+requirements beyond v1.
 
 ## Proposed aggregate counters
 
@@ -195,5 +206,7 @@ Counters are process-local and reset on application restart.
 No persistent metrics storage, public metrics endpoint or new
 monitoring infrastructure is introduced.
 
-Production monitoring integration and OQ-33 alert requirements
-remain outstanding.
+Production monitoring verification and production dependency
+logging are deferred to DS-T-019 by the Backend v1 agreement.
+No rasid-ai alert thresholds are required in v1.
+Monitoring decisions beyond v1 remain open.
