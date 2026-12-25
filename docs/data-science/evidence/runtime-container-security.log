@@ -1,0 +1,42 @@
+=== rasid-ai-rt08-single ===
+User=10001:10001
+Network=none
+ReadOnly=true
+CapDrop=[ALL]
+SecurityOpt=[no-new-privileges]
+Memory=805306368
+NanoCPUs=1000000000
+PidsLimit=64
+OOMKilled=false
+Restarts=0
+CapEff:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+56508416
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+=== rasid-ai-rt08-bilingual ===
+User=10001:10001
+Network=none
+ReadOnly=true
+CapDrop=[ALL]
+SecurityOpt=[no-new-privileges]
+Memory=805306368
+NanoCPUs=1000000000
+PidsLimit=64
+OOMKilled=false
+Restarts=0
+CapEff:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+45797376
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0

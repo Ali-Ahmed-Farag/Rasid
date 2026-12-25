@@ -1,0 +1,8 @@
+PASS: Health
+PASS: Text English
+PASS: Text Arabic
+PASS: Text Mixed
+PASS: Link
+PASS: Image
+PASS: Authentication rejection
+ALL PRIVATE NETWORK TESTS PASSED: offline-integration

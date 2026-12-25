@@ -2,7 +2,10 @@
 
 from rasid_ai.errors import ServiceError
 from rasid_ai.final_agents import AGENT_NAMES
-from rasid_ai.response_contract import ResponseContract
+from rasid_ai.response_contract import (
+    BilingualDraftResponseContract,
+    ResponseContract,
+)
 
 
 def short_ocr_response(
@@ -27,14 +30,22 @@ def short_ocr_response(
             if non_whitespace >= 5:
                 return None
 
+    summary = (
+        "ما قدرناش نقرأ نص واضح في الصورة. جرّب صورة أوضح."
+    )
+
+    if isinstance(contract, BilingualDraftResponseContract):
+        summary = {
+            "ar": summary,
+            "en": "No clear text was found in the image. Try a clearer image.",
+        }
+
     return contract.validate(
         {
             "verdict": "Unsure",
             "category": None,
             "confidence": 0,
-            "summary": (
-                "ما قدرناش نقرأ نص واضح في الصورة. جرّب صورة أوضح."
-            ),
+            "summary": summary,
             "reasons": [],
             "sources": [],
             "extracted": {
