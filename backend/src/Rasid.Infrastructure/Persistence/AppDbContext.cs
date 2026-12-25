@@ -31,6 +31,14 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<ReviewDecision> ReviewDecisions => Set<ReviewDecision>();
 
+    public DbSet<TrendIngestionLedger> TrendIngestionLedger => Set<TrendIngestionLedger>();
+
+    public DbSet<ScanTrendFact> ScanTrendFacts => Set<ScanTrendFact>();
+
+    public DbSet<TrendDailyCategoryCount> TrendDailyCategoryCounts => Set<TrendDailyCategoryCount>();
+
+    public DbSet<TrendDailyDomainCount> TrendDailyDomainCounts => Set<TrendDailyDomainCount>();
+
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
 
