@@ -70,3 +70,144 @@ jobs:
       - name: Compile check
         if: steps.changes.outputs.de == 'true'
         run: python -m compileall -q data-engineering/pii data-engineering/tests
+
+  de-trend-sql-integration:
+    name: de-trend-sql-integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RASID_TREND_SQL_CONTAINER: rasid-de-trend-sql-${{ github.run_id }}-${{ github.run_number }}
+      RASID_TREND_SQL_DATABASE: RasidDeTrendTest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect trend SQL paths
+        id: changes
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            range="$BASE_SHA...$HEAD_SHA"
+          elif [ -n "${BEFORE_SHA:-}" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            range="$BEFORE_SHA...$HEAD_SHA"
+          else
+            echo "trends=true" >> "$GITHUB_OUTPUT"
+            echo "no reliable diff range; running trend SQL checks"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$range")
+          echo "Changed files:"
+          echo "$changed"
+          if echo "$changed" | grep -Eq '^(data-engineering/trends/|data-engineering/tests/test_trend_|data-engineering/requirements\.txt|\.github/workflows/de-ci\.yml$)'; then
+            echo "trends=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "trends=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v7
+        if: steps.changes.outputs.trends == 'true'
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.changes.outputs.trends == 'true'
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install ODBC runtime and Python driver
+        if: steps.changes.outputs.trends == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor --yes -o /etc/apt/trusted.gpg.d/microsoft.gpg
+          echo "deb [arch=amd64] https://packages.microsoft.com/ubuntu/${VERSION_ID}/prod ${VERSION_CODENAME} main" | sudo tee /etc/apt/sources.list.d/mssql-release.list >/dev/null
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev
+          odbcinst -q -d | grep -qi "ODBC Driver 18"
+          python -m pip install --no-cache-dir -r data-engineering/requirements.txt
+          dotnet tool install --global dotnet-ef --version 8.0.8
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Start disposable SQL Server and apply Backend schema
+        if: steps.changes.outputs.trends == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          make_password() {
+          python3 - <<'PY'
+          import secrets
+          import string
+
+          alphabet = string.ascii_letters + string.digits + "!@#%^*"
+          while True:
+              value = "".join(secrets.choice(alphabet) for _ in range(28))
+              if (
+                  any(c.islower() for c in value)
+                  and any(c.isupper() for c in value)
+                  and any(c.isdigit() for c in value)
+                  and not value.isalnum()
+              ):
+                  print(value)
+                  break
+          PY
+          }
+          RASID_TREND_TEST_SA_PASSWORD=$(make_password)
+          RASID_TREND_TEST_PIPELINES_PASSWORD=$(make_password)
+          printf "::add-mask::%s\n" "$RASID_TREND_TEST_SA_PASSWORD"
+          printf "::add-mask::%s\n" "$RASID_TREND_TEST_PIPELINES_PASSWORD"
+          export RASID_TREND_TEST_SA_PASSWORD RASID_TREND_TEST_PIPELINES_PASSWORD
+          {
+            echo "RASID_TREND_TEST_SA_PASSWORD=$RASID_TREND_TEST_SA_PASSWORD"
+            echo "RASID_TREND_TEST_PIPELINES_PASSWORD=$RASID_TREND_TEST_PIPELINES_PASSWORD"
+          } >> "$GITHUB_ENV"
+          docker run -d --name "$RASID_TREND_SQL_CONTAINER" \
+            -e ACCEPT_EULA=Y \
+            -e "MSSQL_SA_PASSWORD=$RASID_TREND_TEST_SA_PASSWORD" \
+            -e MSSQL_PID=Developer \
+            -p 127.0.0.1:14333:1433 \
+            mcr.microsoft.com/mssql/server:2022-latest
+          for _ in $(seq 1 60); do
+            if docker exec -e SQLCMDPASSWORD="$RASID_TREND_TEST_SA_PASSWORD" "$RASID_TREND_SQL_CONTAINER" \
+              /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -Q "SELECT 1" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker cp backend/db/init "$RASID_TREND_SQL_CONTAINER:/tmp/init"
+          docker exec -e SQLCMDPASSWORD="$RASID_TREND_TEST_SA_PASSWORD" "$RASID_TREND_SQL_CONTAINER" \
+            /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa \
+            -v "DatabaseName=$RASID_TREND_SQL_DATABASE" -i /tmp/init/00-rcsi.sql
+          export RASID_SQL_CONNECTION="Server=127.0.0.1,14333;Database=$RASID_TREND_SQL_DATABASE;User Id=sa;Password=$RASID_TREND_TEST_SA_PASSWORD;TrustServerCertificate=True"
+          dotnet ef database update \
+            --project backend/src/Rasid.Infrastructure \
+            --startup-project backend/src/Rasid.Infrastructure
+          docker exec -e SQLCMDPASSWORD="$RASID_TREND_TEST_SA_PASSWORD" "$RASID_TREND_SQL_CONTAINER" \
+            /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa \
+            -v "DatabaseName=$RASID_TREND_SQL_DATABASE" \
+            -v "PipelinesPassword=$RASID_TREND_TEST_PIPELINES_PASSWORD" \
+            -i /tmp/init/01-pipelines-login.sql
+          {
+            echo "RASID_TREND_SQL_TEST_ADMIN_CONNECTION=$RASID_SQL_CONNECTION"
+            echo "RASID_TREND_SQL_TEST_PIPELINES_CONNECTION=Server=127.0.0.1,14333;Database=$RASID_TREND_SQL_DATABASE;User Id=rasid_pipelines;Password=$RASID_TREND_TEST_PIPELINES_PASSWORD;TrustServerCertificate=True"
+            echo "RASID_TREND_SQL_INTEGRATION_REQUIRED=1"
+          } >> "$GITHUB_ENV"
+
+      - name: Run Python SQL Server integration tests
+        if: steps.changes.outputs.trends == 'true'
+        shell: bash
+        env:
+          RASID_TREND_SQL_INTEGRATION_REQUIRED: "1"
+        run: python -m unittest data-engineering.tests.test_trend_sql_integration -v
+
+      - name: Remove disposable SQL Server container
+        if: always() && steps.changes.outputs.trends == 'true'
+        shell: bash
+        run: docker rm -f "$RASID_TREND_SQL_CONTAINER" >/dev/null 2>&1 || true
