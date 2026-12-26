@@ -355,3 +355,90 @@ end-to-end analysis of text containing blocked Unicode marks.
 
 No matching Compose file was found in the inspected origin/main
 reference. Target deployment acceptance remains pending.
+
+## Representative synthetic mobile-message evaluation
+
+Status: Completed; production acceptance pending.
+
+### Methodology
+
+- Fixed baseline Tesseract configuration.
+- Verified Arabic and English model checksums.
+- 20 distinct synthetic texts across four language groups.
+- Four rendering variants per text.
+- 80 text images and 20 negative controls.
+- No exact text overlap with previous evaluation datasets.
+- Offline execution with a 1 GiB container memory limit.
+- No model changes or parameter tuning.
+
+### Results
+
+| Language | Exact | CER | WER | Numeric exact | URL exact | Empty | Unicode affected |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| English | 20/20 | 0.00% | 0.00% | 12/12 | 4/4 | 0 | 0 |
+| Arabic | 8/20 | 43.24% | 55.00% | 8/12 | 4/4 | 4 | 3 |
+| Egyptian Arabic | 13/20 | 19.93% | 22.92% | 9/12 | 4/4 | 1 | 4 |
+| Mixed | 8/20 | 38.86% | 42.00% | 11/12 | 4/4 | 0 | 20 |
+| Overall | 49/80 | 24.93% | 29.75% | 40/48 | 16/16 | 5 | 27 |
+
+### Operational results
+
+- Completed OCR operations: 100/100.
+- Execution errors: 0.
+- Negative controls correctly empty: 19/20.
+- False readings: 1/20.
+- Mean text OCR latency: 1341.68 ms.
+- Maximum text OCR latency: 1689.78 ms.
+- Container peak memory: 97640448 bytes (93.12 MiB).
+- OOM events: 0.
+
+### Findings
+
+English recognition was strong on this limited dataset.
+
+Arabic and mixed-language recognition remain quality risks.
+Numeric recognition was imperfect despite exact extraction
+of the tested URL strings.
+
+All 20 mixed-language outputs contained Unicode marks
+covered by the interim privacy restriction.
+
+The shared detection-only normalization proposal remains
+important for avoiding unnecessary analysis rejection.
+
+### Limitations
+
+- Synthetic simulations, not real user screenshots.
+- Only 20 independent reference texts.
+- Repeated text across rendering variants.
+- One font family and limited image conditions.
+- Five negative controls are identical blank images.
+- Numeric metrics cover ASCII digit sequences only.
+- URL metrics cover normalized HTTP(S) strings only.
+- Exact matches use evaluation normalization.
+- Normalization is not a production PII operation.
+- Unicode counts indicate affected raw OCR outputs,
+  not observed end-to-end HTTP rejection counts.
+- No real-world acceptance thresholds were approved.
+- Container memory is not production capacity evidence.
+
+### Technical disposition
+
+Retain the current baseline provisionally.
+
+Do not interpret this evaluation as production acceptance.
+
+Further model tuning is deferred pending representative
+authorized data and agreed acceptance thresholds.
+
+Shared PII normalization, Python/.NET parity, H-01,
+H-06 and target deployment verification remain pending.
+
+DS-T-014 remains In Progress.
+
+### Evidence
+
+- evidence/ds-ocr-representative.log
+- evidence/ds-ocr-representative-summary.json
+- ai/evaluation/ocr/representative-cases.json
+- ai/scripts/evaluate_ocr_representative.py

@@ -3362,3 +3362,28 @@ or production privacy compliance. Existing component regressions
 do not prove Unicode-specific enforcement at every external boundary.
 
 DS-T-014 and H-01 remain open.
+
+### DS-T-014 — Representative synthetic evaluation checkpoint
+
+- Completed 100 additional OCR operations.
+- Evaluated English, Arabic, Egyptian Arabic and mixed text.
+- Exact text matches: 49/80.
+- Numeric exact matches: 40/48.
+- URL exact matches: 16/16.
+- False readings: 1/20 negative controls.
+- Unicode-affected outputs: 27/80.
+- All 20 mixed-language outputs contained blocked marks.
+- Execution errors and OOM events: zero.
+- Evaluation evidence and limitations documented.
+- No runtime model or configuration changes.
+- Further exploratory tuning deferred.
+
+Status: In Progress.
+
+Remaining acceptance dependencies:
+
+- Authorized real-world evaluation data and thresholds.
+- Approved shared PII normalization and integration.
+- Python/.NET parity.
+- Target deployment verification.
+- Formal H-01 and H-06 acceptance.

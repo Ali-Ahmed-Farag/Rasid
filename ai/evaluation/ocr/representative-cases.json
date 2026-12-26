@@ -1,0 +1,726 @@
+{
+  "version": "1.0.0",
+  "description": "Synthetic mobile-message simulation; not real-world acceptance data.",
+  "cases": [
+    {
+      "id": "english-01-sms",
+      "language": "english",
+      "variant": "sms",
+      "direction": "ltr",
+      "text": "Your refund of 275 EGP is pending."
+    },
+    {
+      "id": "english-01-chat_dark",
+      "language": "english",
+      "variant": "chat_dark",
+      "direction": "ltr",
+      "text": "Your refund of 275 EGP is pending."
+    },
+    {
+      "id": "english-01-notification_small",
+      "language": "english",
+      "variant": "notification_small",
+      "direction": "ltr",
+      "text": "Your refund of 275 EGP is pending."
+    },
+    {
+      "id": "english-01-compressed_chat",
+      "language": "english",
+      "variant": "compressed_chat",
+      "direction": "ltr",
+      "text": "Your refund of 275 EGP is pending."
+    },
+    {
+      "id": "english-02-sms",
+      "language": "english",
+      "variant": "sms",
+      "direction": "ltr",
+      "text": "Confirm reference 847291 to continue."
+    },
+    {
+      "id": "english-02-chat_dark",
+      "language": "english",
+      "variant": "chat_dark",
+      "direction": "ltr",
+      "text": "Confirm reference 847291 to continue."
+    },
+    {
+      "id": "english-02-notification_small",
+      "language": "english",
+      "variant": "notification_small",
+      "direction": "ltr",
+      "text": "Confirm reference 847291 to continue."
+    },
+    {
+      "id": "english-02-compressed_chat",
+      "language": "english",
+      "variant": "compressed_chat",
+      "direction": "ltr",
+      "text": "Confirm reference 847291 to continue."
+    },
+    {
+      "id": "english-03-sms",
+      "language": "english",
+      "variant": "sms",
+      "direction": "ltr",
+      "text": "Visit https://example.com/refund"
+    },
+    {
+      "id": "english-03-chat_dark",
+      "language": "english",
+      "variant": "chat_dark",
+      "direction": "ltr",
+      "text": "Visit https://example.com/refund"
+    },
+    {
+      "id": "english-03-notification_small",
+      "language": "english",
+      "variant": "notification_small",
+      "direction": "ltr",
+      "text": "Visit https://example.com/refund"
+    },
+    {
+      "id": "english-03-compressed_chat",
+      "language": "english",
+      "variant": "compressed_chat",
+      "direction": "ltr",
+      "text": "Visit https://example.com/refund"
+    },
+    {
+      "id": "english-04-sms",
+      "language": "english",
+      "variant": "sms",
+      "direction": "ltr",
+      "text": "Call 01000000000 for assistance."
+    },
+    {
+      "id": "english-04-chat_dark",
+      "language": "english",
+      "variant": "chat_dark",
+      "direction": "ltr",
+      "text": "Call 01000000000 for assistance."
+    },
+    {
+      "id": "english-04-notification_small",
+      "language": "english",
+      "variant": "notification_small",
+      "direction": "ltr",
+      "text": "Call 01000000000 for assistance."
+    },
+    {
+      "id": "english-04-compressed_chat",
+      "language": "english",
+      "variant": "compressed_chat",
+      "direction": "ltr",
+      "text": "Call 01000000000 for assistance."
+    },
+    {
+      "id": "english-05-sms",
+      "language": "english",
+      "variant": "sms",
+      "direction": "ltr",
+      "text": "Your account expires tomorrow.\nUpdate your details today."
+    },
+    {
+      "id": "english-05-chat_dark",
+      "language": "english",
+      "variant": "chat_dark",
+      "direction": "ltr",
+      "text": "Your account expires tomorrow.\nUpdate your details today."
+    },
+    {
+      "id": "english-05-notification_small",
+      "language": "english",
+      "variant": "notification_small",
+      "direction": "ltr",
+      "text": "Your account expires tomorrow.\nUpdate your details today."
+    },
+    {
+      "id": "english-05-compressed_chat",
+      "language": "english",
+      "variant": "compressed_chat",
+      "direction": "ltr",
+      "text": "Your account expires tomorrow.\nUpdate your details today."
+    },
+    {
+      "id": "arabic-01-sms",
+      "language": "arabic",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "تم تعليق حسابك مؤقتا."
+    },
+    {
+      "id": "arabic-01-chat_dark",
+      "language": "arabic",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "تم تعليق حسابك مؤقتا."
+    },
+    {
+      "id": "arabic-01-notification_small",
+      "language": "arabic",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "تم تعليق حسابك مؤقتا."
+    },
+    {
+      "id": "arabic-01-compressed_chat",
+      "language": "arabic",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "تم تعليق حسابك مؤقتا."
+    },
+    {
+      "id": "arabic-02-sms",
+      "language": "arabic",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "رقم المعاملة 583921"
+    },
+    {
+      "id": "arabic-02-chat_dark",
+      "language": "arabic",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "رقم المعاملة 583921"
+    },
+    {
+      "id": "arabic-02-notification_small",
+      "language": "arabic",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "رقم المعاملة 583921"
+    },
+    {
+      "id": "arabic-02-compressed_chat",
+      "language": "arabic",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "رقم المعاملة 583921"
+    },
+    {
+      "id": "arabic-03-sms",
+      "language": "arabic",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "يرجى مراجعة الرابط التالي\nhttps://example.com/verify"
+    },
+    {
+      "id": "arabic-03-chat_dark",
+      "language": "arabic",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "يرجى مراجعة الرابط التالي\nhttps://example.com/verify"
+    },
+    {
+      "id": "arabic-03-notification_small",
+      "language": "arabic",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "يرجى مراجعة الرابط التالي\nhttps://example.com/verify"
+    },
+    {
+      "id": "arabic-03-compressed_chat",
+      "language": "arabic",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "يرجى مراجعة الرابط التالي\nhttps://example.com/verify"
+    },
+    {
+      "id": "arabic-04-sms",
+      "language": "arabic",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "اتصل على الرقم 01000000000"
+    },
+    {
+      "id": "arabic-04-chat_dark",
+      "language": "arabic",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "اتصل على الرقم 01000000000"
+    },
+    {
+      "id": "arabic-04-notification_small",
+      "language": "arabic",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "اتصل على الرقم 01000000000"
+    },
+    {
+      "id": "arabic-04-compressed_chat",
+      "language": "arabic",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "اتصل على الرقم 01000000000"
+    },
+    {
+      "id": "arabic-05-sms",
+      "language": "arabic",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "لديك مبلغ مستحق بقيمة 450 جنيه.\nيرجى تأكيد البيانات."
+    },
+    {
+      "id": "arabic-05-chat_dark",
+      "language": "arabic",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "لديك مبلغ مستحق بقيمة 450 جنيه.\nيرجى تأكيد البيانات."
+    },
+    {
+      "id": "arabic-05-notification_small",
+      "language": "arabic",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "لديك مبلغ مستحق بقيمة 450 جنيه.\nيرجى تأكيد البيانات."
+    },
+    {
+      "id": "arabic-05-compressed_chat",
+      "language": "arabic",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "لديك مبلغ مستحق بقيمة 450 جنيه.\nيرجى تأكيد البيانات."
+    },
+    {
+      "id": "egyptian-01-sms",
+      "language": "egyptian",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "مبروك كسبت جايزة معانا النهارده."
+    },
+    {
+      "id": "egyptian-01-chat_dark",
+      "language": "egyptian",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "مبروك كسبت جايزة معانا النهارده."
+    },
+    {
+      "id": "egyptian-01-notification_small",
+      "language": "egyptian",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "مبروك كسبت جايزة معانا النهارده."
+    },
+    {
+      "id": "egyptian-01-compressed_chat",
+      "language": "egyptian",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "مبروك كسبت جايزة معانا النهارده."
+    },
+    {
+      "id": "egyptian-02-sms",
+      "language": "egyptian",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "ابعت رقم الطلب 739215"
+    },
+    {
+      "id": "egyptian-02-chat_dark",
+      "language": "egyptian",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "ابعت رقم الطلب 739215"
+    },
+    {
+      "id": "egyptian-02-notification_small",
+      "language": "egyptian",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "ابعت رقم الطلب 739215"
+    },
+    {
+      "id": "egyptian-02-compressed_chat",
+      "language": "egyptian",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "ابعت رقم الطلب 739215"
+    },
+    {
+      "id": "egyptian-03-sms",
+      "language": "egyptian",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "ادخل على اللينك ده\nhttps://example.com/prize"
+    },
+    {
+      "id": "egyptian-03-chat_dark",
+      "language": "egyptian",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "ادخل على اللينك ده\nhttps://example.com/prize"
+    },
+    {
+      "id": "egyptian-03-notification_small",
+      "language": "egyptian",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "ادخل على اللينك ده\nhttps://example.com/prize"
+    },
+    {
+      "id": "egyptian-03-compressed_chat",
+      "language": "egyptian",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "ادخل على اللينك ده\nhttps://example.com/prize"
+    },
+    {
+      "id": "egyptian-04-sms",
+      "language": "egyptian",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "كلمنا على 01000000000"
+    },
+    {
+      "id": "egyptian-04-chat_dark",
+      "language": "egyptian",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "كلمنا على 01000000000"
+    },
+    {
+      "id": "egyptian-04-notification_small",
+      "language": "egyptian",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "كلمنا على 01000000000"
+    },
+    {
+      "id": "egyptian-04-compressed_chat",
+      "language": "egyptian",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "كلمنا على 01000000000"
+    },
+    {
+      "id": "egyptian-05-sms",
+      "language": "egyptian",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "عليك 320 جنيه.\nحول المبلغ قبل بكرة."
+    },
+    {
+      "id": "egyptian-05-chat_dark",
+      "language": "egyptian",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "عليك 320 جنيه.\nحول المبلغ قبل بكرة."
+    },
+    {
+      "id": "egyptian-05-notification_small",
+      "language": "egyptian",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "عليك 320 جنيه.\nحول المبلغ قبل بكرة."
+    },
+    {
+      "id": "egyptian-05-compressed_chat",
+      "language": "egyptian",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "عليك 320 جنيه.\nحول المبلغ قبل بكرة."
+    },
+    {
+      "id": "mixed-01-sms",
+      "language": "mixed",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "تم إيقاف Account بتاعك مؤقتا."
+    },
+    {
+      "id": "mixed-01-chat_dark",
+      "language": "mixed",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "تم إيقاف Account بتاعك مؤقتا."
+    },
+    {
+      "id": "mixed-01-notification_small",
+      "language": "mixed",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "تم إيقاف Account بتاعك مؤقتا."
+    },
+    {
+      "id": "mixed-01-compressed_chat",
+      "language": "mixed",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "تم إيقاف Account بتاعك مؤقتا."
+    },
+    {
+      "id": "mixed-02-sms",
+      "language": "mixed",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "رقم Transaction هو 628419"
+    },
+    {
+      "id": "mixed-02-chat_dark",
+      "language": "mixed",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "رقم Transaction هو 628419"
+    },
+    {
+      "id": "mixed-02-notification_small",
+      "language": "mixed",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "رقم Transaction هو 628419"
+    },
+    {
+      "id": "mixed-02-compressed_chat",
+      "language": "mixed",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "رقم Transaction هو 628419"
+    },
+    {
+      "id": "mixed-03-sms",
+      "language": "mixed",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "افتح الرابط لتأكيد Payment\nhttps://example.com/pay"
+    },
+    {
+      "id": "mixed-03-chat_dark",
+      "language": "mixed",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "افتح الرابط لتأكيد Payment\nhttps://example.com/pay"
+    },
+    {
+      "id": "mixed-03-notification_small",
+      "language": "mixed",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "افتح الرابط لتأكيد Payment\nhttps://example.com/pay"
+    },
+    {
+      "id": "mixed-03-compressed_chat",
+      "language": "mixed",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "افتح الرابط لتأكيد Payment\nhttps://example.com/pay"
+    },
+    {
+      "id": "mixed-04-sms",
+      "language": "mixed",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "Contact الدعم على 01000000000"
+    },
+    {
+      "id": "mixed-04-chat_dark",
+      "language": "mixed",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "Contact الدعم على 01000000000"
+    },
+    {
+      "id": "mixed-04-notification_small",
+      "language": "mixed",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "Contact الدعم على 01000000000"
+    },
+    {
+      "id": "mixed-04-compressed_chat",
+      "language": "mixed",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "Contact الدعم على 01000000000"
+    },
+    {
+      "id": "mixed-05-sms",
+      "language": "mixed",
+      "variant": "sms",
+      "direction": "rtl",
+      "text": "مطلوب دفع 180 EGP.\nConfirm العملية دلوقتي."
+    },
+    {
+      "id": "mixed-05-chat_dark",
+      "language": "mixed",
+      "variant": "chat_dark",
+      "direction": "rtl",
+      "text": "مطلوب دفع 180 EGP.\nConfirm العملية دلوقتي."
+    },
+    {
+      "id": "mixed-05-notification_small",
+      "language": "mixed",
+      "variant": "notification_small",
+      "direction": "rtl",
+      "text": "مطلوب دفع 180 EGP.\nConfirm العملية دلوقتي."
+    },
+    {
+      "id": "mixed-05-compressed_chat",
+      "language": "mixed",
+      "variant": "compressed_chat",
+      "direction": "rtl",
+      "text": "مطلوب دفع 180 EGP.\nConfirm العملية دلوقتي."
+    },
+    {
+      "id": "negative-01",
+      "language": "no_text",
+      "variant": "negative_0",
+      "direction": "ltr",
+      "text": "",
+      "seed": 100
+    },
+    {
+      "id": "negative-02",
+      "language": "no_text",
+      "variant": "negative_1",
+      "direction": "ltr",
+      "text": "",
+      "seed": 101
+    },
+    {
+      "id": "negative-03",
+      "language": "no_text",
+      "variant": "negative_2",
+      "direction": "ltr",
+      "text": "",
+      "seed": 102
+    },
+    {
+      "id": "negative-04",
+      "language": "no_text",
+      "variant": "negative_3",
+      "direction": "ltr",
+      "text": "",
+      "seed": 103
+    },
+    {
+      "id": "negative-05",
+      "language": "no_text",
+      "variant": "negative_0",
+      "direction": "ltr",
+      "text": "",
+      "seed": 104
+    },
+    {
+      "id": "negative-06",
+      "language": "no_text",
+      "variant": "negative_1",
+      "direction": "ltr",
+      "text": "",
+      "seed": 105
+    },
+    {
+      "id": "negative-07",
+      "language": "no_text",
+      "variant": "negative_2",
+      "direction": "ltr",
+      "text": "",
+      "seed": 106
+    },
+    {
+      "id": "negative-08",
+      "language": "no_text",
+      "variant": "negative_3",
+      "direction": "ltr",
+      "text": "",
+      "seed": 107
+    },
+    {
+      "id": "negative-09",
+      "language": "no_text",
+      "variant": "negative_0",
+      "direction": "ltr",
+      "text": "",
+      "seed": 108
+    },
+    {
+      "id": "negative-10",
+      "language": "no_text",
+      "variant": "negative_1",
+      "direction": "ltr",
+      "text": "",
+      "seed": 109
+    },
+    {
+      "id": "negative-11",
+      "language": "no_text",
+      "variant": "negative_2",
+      "direction": "ltr",
+      "text": "",
+      "seed": 110
+    },
+    {
+      "id": "negative-12",
+      "language": "no_text",
+      "variant": "negative_3",
+      "direction": "ltr",
+      "text": "",
+      "seed": 111
+    },
+    {
+      "id": "negative-13",
+      "language": "no_text",
+      "variant": "negative_0",
+      "direction": "ltr",
+      "text": "",
+      "seed": 112
+    },
+    {
+      "id": "negative-14",
+      "language": "no_text",
+      "variant": "negative_1",
+      "direction": "ltr",
+      "text": "",
+      "seed": 113
+    },
+    {
+      "id": "negative-15",
+      "language": "no_text",
+      "variant": "negative_2",
+      "direction": "ltr",
+      "text": "",
+      "seed": 114
+    },
+    {
+      "id": "negative-16",
+      "language": "no_text",
+      "variant": "negative_3",
+      "direction": "ltr",
+      "text": "",
+      "seed": 115
+    },
+    {
+      "id": "negative-17",
+      "language": "no_text",
+      "variant": "negative_0",
+      "direction": "ltr",
+      "text": "",
+      "seed": 116
+    },
+    {
+      "id": "negative-18",
+      "language": "no_text",
+      "variant": "negative_1",
+      "direction": "ltr",
+      "text": "",
+      "seed": 117
+    },
+    {
+      "id": "negative-19",
+      "language": "no_text",
+      "variant": "negative_2",
+      "direction": "ltr",
+      "text": "",
+      "seed": 118
+    },
+    {
+      "id": "negative-20",
+      "language": "no_text",
+      "variant": "negative_3",
+      "direction": "ltr",
+      "text": "",
+      "seed": 119
+    }
+  ]
+}
