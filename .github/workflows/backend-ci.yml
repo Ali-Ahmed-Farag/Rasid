@@ -146,6 +146,78 @@ jobs:
           path: backend/**/test-results.trx
           if-no-files-found: ignore
 
+  docker-build:
+    name: docker-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: changes
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+            echo "push event: building the image"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          if echo "$changed" | grep -Eq '^(backend/|data-engineering/contracts/pii/|\.github/workflows/backend-ci\.yml$)'; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=false" >> "$GITHUB_OUTPUT"
+            echo "No image inputs changed - skipping Docker build."
+          fi
+
+      - name: Build image
+        if: steps.changes.outputs.image == 'true'
+        run: docker build -t rasid-api:ci backend
+
+      - name: Check image contents
+        if: steps.changes.outputs.image == 'true'
+        run: |
+          docker run --rm --entrypoint sh rasid-api:ci -c '
+            set -e
+            [ "$(id -u)" != "0" ] || { echo "Image runs as root"; exit 1; }
+            [ -f /app/Data/public_suffix_list.dat ] || { echo "Public Suffix List is missing"; exit 1; }
+            found=$(find / -name patterns.json 2>/dev/null || true)
+            [ -z "$found" ] || { echo "PII patterns baked into the image: $found"; exit 1; }
+          '
+
+      - name: Start container and check health
+        if: steps.changes.outputs.image == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Throwaway values: no database is contacted and no secret is stored in the repo.
+          docker run -d --name rasid-api -p 8080:8080 \
+            -v "$GITHUB_WORKSPACE/data-engineering/contracts/pii:/app/contracts/pii:ro" \
+            -e ASPNETCORE_ENVIRONMENT=Development \
+            -e Database__MigrateOnStartup=false \
+            -e Workers__Enabled=false \
+            -e RASID_SQL_CONNECTION="Server=unused;Database=unused;Integrated Security=true" \
+            -e RASID_JWT_SIGNING_KEY="$(openssl rand -hex 32)" \
+            rasid-api:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS -m 5 http://localhost:8080/health/live; then
+              echo
+              docker logs rasid-api
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "The API did not become healthy."
+          docker logs rasid-api
+          exit 1
+
   secret-scan:
     name: secret-scan
     runs-on: ubuntu-latest
