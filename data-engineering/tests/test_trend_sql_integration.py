@@ -273,6 +273,53 @@ class TrendSqlIntegrationTests(unittest.TestCase):
                     connection.close()
                 self.assertIn("229", str(caught.exception))
 
+    def test_pipelines_cannot_insert_scan_trend_facts(self) -> None:
+        """rasid_pipelines must not INSERT into dbo.ScanTrendFacts.
+
+        The INSERT is syntactically valid but must be rejected with SQL
+        Server permission error 229 because the restricted login has no
+        write permission on facts.
+        """
+        self._seed_aggregates(
+            DAY1,
+            [CategoryCount(DAY1, "Normal", 7)],
+            [DomainCount(DAY1, "old.example", 3)],
+        )
+        connection = self._connect_pipelines()
+        try:
+            cursor = connection.cursor()
+            try:
+                with self.assertRaises(Exception) as caught:
+                    cursor.execute(
+                        "INSERT INTO dbo.ScanTrendFacts "
+                        "([Day], [Category], [Verdict], [Domain]) "
+                        "VALUES (?, ?, ?, ?)",
+                        (DAY1, "Scam", "Suspicious", "denial-test.example"),
+                    )
+            finally:
+                cursor.close()
+        finally:
+            connection.close()
+
+        self.assertIn("229", str(caught.exception))
+
+        # Verify no fact was inserted using an allowed SELECT.
+        connection = self._connect_pipelines()
+        try:
+            cursor = connection.cursor()
+            try:
+                cursor.execute(
+                    "SELECT COUNT(*) FROM dbo.ScanTrendFacts WHERE [Day] = ?",
+                    (DAY1,),
+                )
+                count = cursor.fetchone()[0]
+            finally:
+                cursor.close()
+        finally:
+            connection.close()
+
+        self.assertEqual(count, 0)
+
 
 class _FakeRow(tuple):
     """Tuple subclass mimicking the distinct pyodbc.Row type."""
