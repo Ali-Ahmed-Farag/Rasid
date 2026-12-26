@@ -14,7 +14,11 @@ from rasid_ai.message_links import extract_message_links, redact_message_links
 from rasid_ai.message_prompt import (
     MessagePromptClient, render_message_prompt,
 )
-from rasid_ai.pii_gate import scrub_text
+from rasid_ai.pii_gate import (
+    scrub_text,
+    is_trusted_shared_scrubber,
+    SharedPiiTransform,
+)
 from rasid_ai.token_budget import ScanTokenBudget, TokenBudgetExceeded
 
 
@@ -85,13 +89,20 @@ async def analyze_message(
         links = extract_message_links(content)
         cleaned_input = None
 
-        def checked_scrub(text):
+        def transform(cleaned):
             nonlocal cleaned_input
-            cleaned = scrub_text(text, scrubber)
             if any(phone in cleaned for phone in phones):
                 raise ServiceError("pii_scrub_failed")
             cleaned_input = redact_message_links(cleaned)
             return cleaned_input
+
+        def checked_scrub(text):
+            return transform(scrub_text(text, scrubber))
+
+        if is_trusted_shared_scrubber(scrubber):
+            checked_scrub = SharedPiiTransform(
+                scrubber, transform
+            )
 
         def count_prompt_tokens(cleaned):
             return count_input_tokens(render_message_prompt(prompt, cleaned))

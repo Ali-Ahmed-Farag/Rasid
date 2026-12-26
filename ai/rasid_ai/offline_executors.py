@@ -26,7 +26,9 @@ class OfflineExecutors:
     image: Callable
 
 
-def build_offline_executors(*, contract, token_limit):
+def build_offline_executors(
+    *, contract, token_limit, scrubber=None,
+):
     """Share configuration, not request-local analysis state."""
     writer = (
         offline_bilingual_writer
@@ -36,6 +38,7 @@ def build_offline_executors(*, contract, token_limit):
 
     text_options = {
         "contract": contract,
+        "scrubber": scrubber,
         "message_agent": offline_message,
         "link_agent": offline_links,
         "research_agent": offline_research,
@@ -59,6 +62,7 @@ def build_offline_executors(*, contract, token_limit):
             execute_image_analysis,
             contract=contract,
             ocr=runtime_ocr,
+            scrubber=scrubber,
             analyze_text=partial(
                 run_text_pipeline,
                 **text_options,
