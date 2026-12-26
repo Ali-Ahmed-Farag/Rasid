@@ -152,13 +152,13 @@ class TrendSqlIntegrationTests(unittest.TestCase):
                     "WHERE [Day] = ? ORDER BY [Category]",
                     (day,),
                 )
-                categories = tuple(cursor.fetchall())
+                categories = tuple(tuple(row) for row in cursor.fetchall())
                 cursor.execute(
                     "SELECT [Day], [Domain], [Count] FROM dbo.TrendDailyDomainCounts "
                     "WHERE [Day] = ? ORDER BY [Domain]",
                     (day,),
                 )
-                domains = tuple(cursor.fetchall())
+                domains = tuple(tuple(row) for row in cursor.fetchall())
             finally:
                 cursor.close()
         finally:
@@ -272,6 +272,56 @@ class TrendSqlIntegrationTests(unittest.TestCase):
                 finally:
                     connection.close()
                 self.assertIn("229", str(caught.exception))
+
+
+class _FakeRow(tuple):
+    """Tuple subclass mimicking the distinct pyodbc.Row type."""
+
+
+class _FakeCursor:
+    def __init__(self, results):
+        self._results = iter(results)
+        self._current = []
+        self.closed = False
+
+    def execute(self, sql, params=()):
+        self._current = next(self._results)
+
+    def fetchall(self):
+        return list(self._current)
+
+    def close(self):
+        self.closed = True
+
+
+class _FakeConnection:
+    def __init__(self, results):
+        self._cursor = _FakeCursor(results)
+        self.closed = False
+
+    def cursor(self):
+        return self._cursor
+
+    def close(self):
+        self.closed = True
+
+
+class ReadAggregatesTupleTests(unittest.TestCase):
+    def test_read_aggregates_returns_plain_tuples_not_row_objects(self) -> None:
+        category_rows = [_FakeRow((DAY1, "Scam", 2))]
+        domain_rows = [_FakeRow((DAY1, "example.com", 2))]
+        connection = _FakeConnection([category_rows, domain_rows])
+        case = TrendSqlIntegrationTests.__new__(TrendSqlIntegrationTests)
+        case._connect_pipelines = lambda: connection  # type: ignore[method-assign]
+
+        categories, domains = case._read_aggregates(DAY1)
+
+        self.assertEqual(categories, ((DAY1, "Scam", 2),))
+        self.assertEqual(domains, ((DAY1, "example.com", 2),))
+        self.assertIs(type(categories[0]), tuple)
+        self.assertIs(type(domains[0]), tuple)
+        self.assertTrue(connection.closed)
+        self.assertTrue(connection._cursor.closed)
 
 
 if __name__ == "__main__":
