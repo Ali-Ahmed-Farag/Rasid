@@ -3432,3 +3432,22 @@ Backend merge approval does not constitute approval of:
 - Official DS-T-014 completion.
 
 DS-T-014 remains In Progress.
+
+## DS-T-008 and DS-T-009 — Technical Acceptance Verification
+
+- Date: 2026-12-26.
+- Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d.
+- Original implementation PRs #65, #66 and #72 are merged.
+- LLM and provider boundaries: 46/46 passed.
+- Message analysis and prompts: 68/68 passed.
+- Shared privacy and Unicode: 32/32 passed.
+- Multilingual and bilingual components: 97/97 passed.
+- Combined focused regression: 243/243 passed.
+- Shared PII v1.1.0 contract: 56/56 passed.
+- Dependency consistency passed.
+- No failures, errors or skips.
+- Previous full regression on identical source: 1110/1110.
+- Provider selection, H-01, X-12 and applicable X-13 acceptance remain pending.
+- Real provider wiring and multilingual semantic evaluation remain pending.
+- Both tasks remain In Progress.
+- References: DS-T-008_ACCEPTANCE_REVIEW.md and DS-T-009_ACCEPTANCE_REVIEW.md.
