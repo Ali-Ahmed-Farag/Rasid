@@ -165,10 +165,29 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(c.offline_only)
         self.assertFalse(c.trust_remote_code)
 
-    def test_default_config_path_is_de_local_not_shared(self) -> None:
+    def test_default_config_path_is_shared_canonical(self) -> None:
         p = default_config_path()
-        self.assertTrue(str(p).endswith("data-engineering/contracts/embeddings/bge-m3-candidate.json"))
-        self.assertNotIn("/config/embeddings.json", str(p))
+        self.assertTrue(str(p).endswith("config/embeddings.json"))
+        self.assertNotIn("contracts/embeddings", str(p))
+
+    def test_shared_config_exact_shape_and_values(self) -> None:
+        doc = json.loads(default_config_path().read_text(encoding="utf-8"))
+        self.assertEqual(
+            doc,
+            {
+                "modelId": "BAAI/bge-m3",
+                "version": REV,
+                "modelSlug": "bge-m3",
+                "vectorSize": 1024,
+            },
+        )
+
+    def test_consumers_do_not_modify_shared_config(self) -> None:
+        path = default_config_path()
+        before = path.read_bytes()
+        cfg = load_candidate_config()
+        verify_against_ds_manifest(cfg, load_ds_manifest(DS_MANIFEST))
+        self.assertEqual(path.read_bytes(), before)
 
 
 if __name__ == "__main__":
