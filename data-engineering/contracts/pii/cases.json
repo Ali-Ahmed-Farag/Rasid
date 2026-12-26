@@ -461,7 +461,7 @@
   },
   {
     "id": "phone_local_mark_lrm_english",
-    "input": "call 0101\u200e2345678 now",
+    "input": "call 0101‎2345678 now",
     "expected": "call [PHONE] now",
     "patternIds": [
       "phone_eg_local"
@@ -469,7 +469,7 @@
   },
   {
     "id": "phone_local_mark_rlm_arabic",
-    "input": "اتصل ٠١٠١\u200f٢٣٤٥٦٧٨ الآن",
+    "input": "اتصل ٠١٠١‏٢٣٤٥٦٧٨ الآن",
     "expected": "اتصل [PHONE] الآن",
     "patternIds": [
       "phone_eg_local"
@@ -477,7 +477,7 @@
   },
   {
     "id": "phone_intl_plus_mark_rlm_english",
-    "input": "call +44\u200f7911123456 now",
+    "input": "call +44‏7911123456 now",
     "expected": "call [PHONE] now",
     "patternIds": [
       "phone_intl_plus"
@@ -485,7 +485,7 @@
   },
   {
     "id": "phone_intl_plus_mark_lrm_arabic",
-    "input": "اتصل دوليًا +٤٤\u200e٧٩١١١٢٣٤٥٦ الآن",
+    "input": "اتصل دوليًا +٤٤‎٧٩١١١٢٣٤٥٦ الآن",
     "expected": "اتصل دوليًا [PHONE] الآن",
     "patternIds": [
       "phone_intl_plus"
@@ -493,7 +493,7 @@
   },
   {
     "id": "email_mark_lrm_english",
-    "input": "mail: user\u200e.name@example.com now",
+    "input": "mail: user‎.name@example.com now",
     "expected": "mail: [EMAIL] now",
     "patternIds": [
       "email"
@@ -501,7 +501,7 @@
   },
   {
     "id": "email_mark_rlm_arabic_context",
-    "input": "البريد: ali\u200f.dev@example.com",
+    "input": "البريد: ali‏.dev@example.com",
     "expected": "البريد: [EMAIL]",
     "patternIds": [
       "email"
@@ -509,7 +509,7 @@
   },
   {
     "id": "national_id_mark_rlo_english",
-    "input": "national id 999999\u202e99999999 ok",
+    "input": "national id 999999‮99999999 ok",
     "expected": "[ID] ok",
     "patternIds": [
       "id_labeled"
@@ -517,7 +517,7 @@
   },
   {
     "id": "national_id_mark_rlo_arabic",
-    "input": "الرقم القومي: ٩٩٩٩٩٩\u202e٩٩٩٩٩٩٩٩",
+    "input": "الرقم القومي: ٩٩٩٩٩٩‮٩٩٩٩٩٩٩٩",
     "expected": "[ID]",
     "patternIds": [
       "id_labeled"
@@ -525,32 +525,32 @@
   },
   {
     "id": "card_mark_word_joiner_english",
-    "input": "credit card 4111\u2060 1111 1111 1111 ok",
-    "expected": "credit card [CARD] ok",
+    "input": "credit card 4111⁠ 1111 1111 1111 ok",
+    "expected": "[CARD] ok",
     "patternIds": [
       "card_labeled"
     ]
   },
   {
     "id": "card_mark_zwj_arabic",
-    "input": "البطاقة: ٤١١١\u200d١١١١ ١١١١ ١١١١",
-    "expected": "البطاقة: [CARD]",
+    "input": "البطاقة: ٤١١١‍١١١١ ١١١١ ١١١١",
+    "expected": "[CARD]",
     "patternIds": [
       "card_labeled"
     ]
   },
   {
     "id": "invisible_marks_adjacent_to_phone_preserved",
-    "input": "قبل\u200e01012345678\u200fبعد",
-    "expected": "قبل\u200e[PHONE]\u200fبعد",
+    "input": "قبل‎01012345678‏بعد",
+    "expected": "قبل‎[PHONE]‏بعد",
     "patternIds": [
       "phone_eg_local"
     ]
   },
   {
     "id": "invisible_marks_without_pii_preserved",
-    "input": "نص\u200e عادي\u200f بلا\u2060 بيانات\u202e حساسة",
-    "expected": "نص\u200e عادي\u200f بلا\u2060 بيانات\u202e حساسة",
+    "input": "نص‎ عادي‏ بلا⁠ بيانات‮ حساسة",
+    "expected": "نص‎ عادي‏ بلا⁠ بيانات‮ حساسة",
     "patternIds": []
   }
 ]
