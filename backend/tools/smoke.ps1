@@ -4,11 +4,14 @@
 #   RASID_PII_PATTERNS_PATH وRASID_SEED_DEV_PASSWORD (حساب reviewer@rasid.local)
 #   وRASID_INTERNAL_SERVICE_KEY (مختلف عن مفتاح الـ AI).
 # وآخر اتنين لازم يكونوا متظبطين بنفس القيمة في الـ terminal اللي بيشغل السكريبت.
+# إكمال الفحص (G7) محتاج في الـ API: RASID_TREND_HMAC_CURRENT وRASID_TREND_HMAC_KEYS.
+# -Trends بيفحص صلاحيات stats/trends، ومحتاج RASID_SEED_DEV_PASSWORD. الأرقام نفسها بيملاها الـ DE.
 param(
     [string]$Api = "http://localhost:64495",
     [string[]]$Messages = @("hello", "this is a scam", "maybe true", "unsure", "please fail"),
     [string[]]$Images = @("safe", "stub:scam", "stub:maybe", "stub:unsure", "stub:fail"),
     [switch]$Reports,
+    [switch]$Trends,
     [string]$ReviewerEmail = "reviewer@rasid.local",
     [string]$ReviewerPassword = $env:RASID_SEED_DEV_PASSWORD,
     [string]$InternalKey = $env:RASID_INTERNAL_SERVICE_KEY
@@ -18,6 +21,20 @@ $ErrorActionPreference = "Stop"
 
 if ($Reports -and (-not $ReviewerPassword -or -not $InternalKey)) {
     throw "-Reports needs RASID_SEED_DEV_PASSWORD and RASID_INTERNAL_SERVICE_KEY in this terminal."
+}
+
+if ($Trends -and -not $ReviewerPassword) {
+    throw "-Trends needs RASID_SEED_DEV_PASSWORD in this terminal."
+}
+
+function Get-SmokeStatus([string]$Path, [hashtable]$Headers) {
+    try {
+        return [int](Invoke-WebRequest -UseBasicParsing -Uri "$Api$Path" -Headers $Headers).StatusCode
+    }
+    catch {
+        if (-not $_.Exception.Response) { throw }
+        return [int]$_.Exception.Response.StatusCode
+    }
 }
 
 function Wait-SmokeScan([string]$Id) {
@@ -89,6 +106,28 @@ foreach ($image in $Images) {
 }
 
 $http.Dispose()
+
+if ($Trends) {
+    "--- trends ---"
+
+    $trendsLogin = Invoke-RestMethod -Method Post -Uri "$Api/api/auth/login" -ContentType "application/json" `
+        -Body (@{ email = $ReviewerEmail; password = $ReviewerPassword } | ConvertTo-Json)
+    $trendsReviewer = @{ Authorization = "Bearer $($trendsLogin.accessToken)"; "Accept-Language" = "en" }
+
+    $report = Invoke-RestMethod -Uri "$Api/api/admin/stats/trends" -Headers $trendsReviewer
+    if (@($report.byCategory).Count -ne 3) { throw "Expected 3 categories, got $(@($report.byCategory).Count)." }
+    "reviewer           -> 200 {0}..{1}, unclassified {2}, domains {3}" -f `
+        $report.from, $report.to, $report.unclassifiedCount, @($report.topDomains).Count
+
+    $forbidden = Get-SmokeStatus "/api/admin/stats/trends" $headers
+    if ($forbidden -ne 403) { throw "Expected 403 for a user, got $forbidden." }
+    "user               -> $forbidden"
+
+    $badRange = Get-SmokeStatus "/api/admin/stats/trends?from=2026-01-02&to=2026-01-01" $trendsReviewer
+    if ($badRange -ne 400) { throw "Expected 400 for a reversed range, got $badRange." }
+    "reversed range     -> $badRange"
+    "trends path OK"
+}
 
 if (-not $Reports) { return }
 

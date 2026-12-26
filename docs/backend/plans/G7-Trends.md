@@ -49,7 +49,7 @@
 erDiagram
     TrendIngestionLedger {
         bigint Id PK
-        int KeyVersion "UNIQUE مع DedupKey (النوع النهائي من الـ Spec 5)"
+        string KeyVersion "نص زي v1، وفريد مع DedupKey"
         string DedupKey "HMAC-SHA-256 hex"
         datetime2 CommittedAt
     }

@@ -1,6 +1,6 @@
-# Rasid Backend — Project Structure (Post-G5)
+# Rasid Backend — Project Structure (Post-G7)
 
-> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard), and G6 (Reports: create report, admin review, internal routes, account deletion) completed and merged into `main`.
+> **Status:** G0 (Foundation), G1 (Auth & Identity), G2 (Scan Core + Bilingual AR/EN), G3 (Engine: AiGateway, claim/lease, completion, Worker, Sweeper, AI stub), G4 (Vision: image scans, temp files, scavenger), G5 (Privacy: PII scrub component, parity gate, Partial Redaction Guard), G6 (Reports: create report, admin review, internal routes, account deletion), and G7 (Trends + Docker/README) completed and merged into `main`.
 > **Stack:** ASP.NET Core 8 · EF Core 8 (SQL Server) · FluentValidation · Serilog · Swashbuckle · xUnit · Testcontainers.MsSql
 
 ---
@@ -9,13 +9,19 @@
 
 ```text
 backend/
+├── .dockerignore
 ├── .editorconfig
 ├── .gitignore
 ├── .gitkeep
 ├── Directory.Build.props          # net8.0, LangVersion 12, Nullable, TreatWarningsAsErrors
 ├── Directory.Packages.props       # Central Package Management + Transitive Pinning
+├── Dockerfile                     # multi-stage, non-root (context: backend/)
+├── README.md
 ├── global.json
-└── Rasid.sln
+├── Rasid.sln
+└── db/init/
+    ├── 00-rcsi.sql
+    └── 01-pipelines-login.sql
 ```
 
 ---
@@ -39,6 +45,10 @@ src/Rasid.Domain/
 │   ├── Scan.cs
 │   ├── ScanJob.cs
 │   ├── ScanResult.cs
+│   ├── ScanTrendFact.cs
+│   ├── TrendDailyCategoryCount.cs
+│   ├── TrendDailyDomainCount.cs
+│   ├── TrendIngestionLedger.cs
 │   └── User.cs
 ├── Enums/
 │   ├── AgentStatus.cs
@@ -117,6 +127,12 @@ src/Rasid.Application/
 │   │   ├── ReportCreatedDto.cs
 │   │   ├── ReportSummaryDto.cs
 │   │   └── ReviewReportRequest.cs
+│   ├── Trends/
+│   │   ├── CategoryCountDto.cs
+│   │   ├── DayCountDto.cs
+│   │   ├── DomainCountDto.cs
+│   │   ├── TrendRange.cs
+│   │   └── TrendsReportDto.cs
 │   ├── Users/
 │   │   ├── DeleteMyDataRequest.cs
 │   │   └── DeleteMyDataResponse.cs
@@ -140,6 +156,9 @@ src/Rasid.Application/
 │   ├── IAuditLogger.cs
 │   ├── IAuthService.cs
 │   ├── IClock.cs
+│   ├── IDedupKeyService.cs
+│   ├── IDomainExtractor.cs
+│   ├── ITrendStatsService.cs
 │   ├── ICurrentUser.cs
 │   ├── IPasswordService.cs
 │   ├── IScanService.cs
@@ -162,7 +181,8 @@ src/Rasid.Application/
 │   ├── JwtOptions.cs
 │   ├── ScanOptions.cs
 │   ├── InternalAuthOptions.cs
-│   └── SeedOptions.cs
+│   ├── SeedOptions.cs
+│   └── TrendOptions.cs
 ├── Resources/
 │   ├── Messages.resx              # Arabic (default / neutral)
 │   └── Messages.en.resx           # English
@@ -179,10 +199,12 @@ src/Rasid.Application/
 │   ├── InternalReportsService.cs
 │   ├── UserDataDeletionService.cs
 │   ├── AuthService.cs
+│   ├── TrendStatsService.cs
 │   ├── PasswordPolicy.cs
 │   └── ScanService.cs
 └── Validators/
     ├── CreateScanRequestValidator.cs
+│   ├── TrendRangeValidator.cs
 │   ├── CreateReportRequestValidator.cs
 │   ├── DeleteMyDataRequestValidator.cs
 │   ├── ReportOutcomeRequestValidator.cs
@@ -204,6 +226,8 @@ src/Rasid.Infrastructure/
 ├── DependencyInjection.cs
 ├── Ai/
 │   └── AiGateway.cs
+├── Data/
+│   └── public_suffix_list.dat
 ├── Images/
 │   ├── ImageInspector.cs
 │   └── TempFileStore.cs
@@ -229,6 +253,10 @@ src/Rasid.Infrastructure/
 │   │   ├── ScanConfiguration.cs
 │   │   ├── ScanJobConfiguration.cs
 │   │   ├── ScanResultConfiguration.cs
+│   │   ├── ScanTrendFactConfiguration.cs
+│   │   ├── TrendDailyCategoryCountConfiguration.cs
+│   │   ├── TrendDailyDomainCountConfiguration.cs
+│   │   ├── TrendIngestionLedgerConfiguration.cs
 │   │   └── UserConfiguration.cs
 │   ├── Converters/
 │   │   └── ScanJsonConverters.cs
@@ -241,8 +269,12 @@ src/Rasid.Infrastructure/
 │       ├── 20261210225854_AddScanCoreTables.Designer.cs
 │       ├── 20261222225510_AddReportTables.cs
 │       ├── 20261222225510_AddReportTables.Designer.cs
+│       ├── 20261225204205_AddTrendTables.cs
+│       ├── 20261225204205_AddTrendTables.Designer.cs
 │       └── AppDbContextModelSnapshot.cs
 └── Services/
+    ├── DedupKeyService.cs
+    ├── DomainExtractor.cs
     ├── JwtTokenService.cs
     ├── PasswordService.cs
     └── SystemClock.cs
@@ -259,6 +291,7 @@ src/Rasid.Api/
 ├── Controllers/
 │   ├── AuthController.cs
 │   ├── AdminReportsController.cs
+│   ├── AdminStatsController.cs
 │   ├── InternalReportsController.cs
 │   ├── ReportsController.cs
 │   ├── ScansController.cs
@@ -271,6 +304,7 @@ src/Rasid.Api/
 │   ├── RasidServiceCollectionExtensions.cs
 │   ├── SwaggerExtensions.cs
 │   ├── PiiStartupExtensions.cs
+│   ├── TrendStartupExtensions.cs
 │   └── WebApplicationExtensions.cs
 ├── Health/
 │   └── DatabaseReadyHealthCheck.cs
@@ -313,7 +347,7 @@ src/Rasid.Api/
 ```text
 tools/
 ├── Rasid.AiStub/    # fake rasid-ai on :8000 (text/link/image keywords -> verdicts), `dotnet run`
-└── smoke.ps1        # register -> scan -> poll for the five states
+└── smoke.ps1        # register -> scan -> poll for the five states (-Reports, -Trends)
 ```
 
 ---
@@ -329,6 +363,11 @@ tests/
 |   |-- AuthServiceTests.cs
 |   |-- CancelDeleteRaceTests.cs
 |   |-- CompletionTransactionTests.cs
+|   |-- DbInitScriptTests.cs
+|   |-- TrendCompletionTests.cs
+|   |-- TrendPersistenceTests.cs
+|   |-- TrendStatsApiTests.cs
+|   |-- TestSupport/TestTrendKeys.cs
 |   |-- ExceptionHandlingMiddlewareTests.cs
 |   |-- Fixtures/SqlServerCollection.cs
 |   |-- Fixtures/SqlServerFixture.cs
@@ -412,12 +451,15 @@ tests/
 |   |-- LocalizedTextTests.cs
 |   |-- Rasid.Domain.Tests.csproj
 |   |-- ReportEntityTests.cs
+|   |-- TrendEntityTests.cs
 |   |-- ScanEntityTests.cs
 |   |-- ScanJobEntityTests.cs
 |   |-- ScanResultTests.cs
 |   |-- ScanTransitionsTests.cs
 |-- Rasid.Infrastructure.Tests/
 |   |-- AiGatewayImageTests.cs
+|   |-- DedupKeyTests.cs
+|   |-- DomainExtractorTests.cs
 |   |-- AiGatewayTests.cs
 |   |-- Images/CountingStream.cs
 |   |-- Images/ImageBytes.cs
@@ -447,3 +489,4 @@ tests/
 | **G4** | Vision           | Header-only `ImageInspector` (D8), `TempFileStore`, `AnalyzeImageAsync`, image scans (`POST /api/scans/image`), 64 KiB / 11 MiB body limits, `JobScavenger`, image support in AiStub + `smoke.ps1`.                                                                    |
 | **G5** | Privacy          | `PiiOptions`, `IScrubber` (`ScrubResult`), `IPiiPatternsProvider`, `Infrastructure/Pii` (`TextNormalizer` + offset map, `PiiPatternsProvider` strict load, `PiiRegexDialect`, `Scrubber` with BD-90 merge, fail-closed), `PiiStartupExtensions` (Production fail-fast, `patternsVersion` log), `PiiParityTests` + .NET/Python parity step in `backend-ci.yml`, `PiiRulesTests`. Partial Redaction Guard (P6, patterns 1.1.0). |
 | **G6** | Reports | `Report` + `ReviewDecision`, `ReportStatus`/`IngestionState`/`ReviewAction`, EF configurations, migration `AddReportTables`, domain and persistence tests. Report/internal/user DTOs, service interfaces, validators, allow-list `ReportSnapshot`. `ReportService` + `ReportsController` (`POST /api/reports`, `GET /api/reports/mine`). `ReportReviewService` + `AdminReportsController` (`/api/admin/reports`, Reviewer only, `report.review` audit). `InternalReportsService` + `InternalReportsController` (`/internal/reports/*`), `ServiceKeyAuthHandler` + throttled `service.key_failed` audit, internal Swagger document. `UserDataDeletionService` + `UsersController` (`DELETE /api/users/me/data`, one transaction, last admin `409`). `smoke.ps1 -Reports` covers the full report path. |
+| **G7** | Trends + Docker | Trend ledger, facts and daily aggregate tables (`AddTrendTables`), `DedupKeyService`, `DomainExtractor`, fact written in the completion transaction, `AdminStatsController` (`GET /api/admin/stats/trends`, Reviewer only), `db/init` scripts and the restricted `rasid_pipelines` login, last-admin race fix, `Dockerfile`, `docker-build` CI job, `README.md`, `smoke.ps1 -Trends`. |

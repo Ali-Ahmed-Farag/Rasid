@@ -21,7 +21,7 @@ rasid/backend/
 ├── 🟩 Rasid.sln
 ├── 🟩 .gitignore
 ├── ⬜ README.md
-├── ⬜ Dockerfile
+├── 🟩 Dockerfile
 ├── ⬜ .dockerignore
 ├── db/
 │   └── init/
@@ -66,10 +66,10 @@ rasid/backend/
 │   │       ├── ⬜ Alert.cs
 │   │       ├── 🟩 AuditLog.cs
 │   │       ├── ⬜ ModelQualityReport.cs
-│   │       ├── ⬜ TrendIngestionLedgerEntry.cs
-│   │       ├── ⬜ ScanTrendFact.cs
-│   │       ├── ⬜ TrendDailyCategoryCount.cs
-│   │       └── ⬜ TrendDailyDomainCount.cs
+│   │       ├── 🟩 TrendIngestionLedger.cs
+│   │       ├── 🟩 ScanTrendFact.cs
+│   │       ├── 🟩 TrendDailyCategoryCount.cs
+│   │       └── 🟩 TrendDailyDomainCount.cs
 │   ├── ⬜ Rasid.Application/
 │   │   ├── Common/
 │   │   │   ├── 🟩 PagedResult.cs   # { items, page, pageSize, total }
@@ -101,7 +101,7 @@ rasid/backend/
 │   │   │   ├── 🟩 AiOptions.cs
 │   │   │   ├── 🟩 ScanOptions.cs
 │   │   │   ├── 🟩 ImageOptions.cs
-│   │   │   ├── ⬜ TrendsOptions.cs
+│   │   │   ├── 🟩 TrendOptions.cs
 │   │   │   ├── ⬜ TrendHmacOptions.cs
 │   │   │   ├── ⬜ RateLimitOptions.cs
 │   │   │   ├── ⬜ FcmOptions.cs
@@ -128,13 +128,13 @@ rasid/backend/
 │   │   │   ├── 🟩 ITempFileStore.cs
 │   │   │   ├── 🟩 IScrubber.cs   # + ScrubResult(Text, PatternsVersion)
 │   │   │   ├── 🟩 IPiiPatternsProvider.cs   # IsLoaded + PatternsVersion بس (من غير Regex في Application)
-│   │   │   ├── ⬜ IDomainExtractor.cs
-│   │   │   ├── ⬜ IDedupKeyService.cs
+│   │   │   ├── 🟩 IDomainExtractor.cs
+│   │   │   ├── 🟩 IDedupKeyService.cs
 │   │   │   ├── 🟩 IReportService.cs
 │   │   │   ├── 🟩 IReportReviewService.cs
 │   │   │   ├── 🟩 IInternalReportsService.cs
 │   │   │   ├── 🟩 IUserDataDeletionService.cs
-│   │   │   ├── ⬜ ITrendsService.cs
+│   │   │   ├── 🟩 ITrendStatsService.cs
 │   │   │   ├── ⬜ IAlertService.cs
 │   │   │   ├── ⬜ IPushSender.cs
 │   │   │   ├── ⬜ IDeviceService.cs
@@ -179,7 +179,7 @@ rasid/backend/
 │   │   │   │   ├── 🟩 AcceptedReportDto.cs
 │   │   │   │   └── 🟩 ReportOutcomeRequest.cs
 │   │   │   ├── Trends/
-│   │   │   │   ├── ⬜ TrendsReportDto.cs
+│   │   │   │   ├── 🟩 TrendsReportDto.cs
 │   │   │   │   ├── ⬜ CategoryCountDto.cs
 │   │   │   │   ├── ⬜ DomainCountDto.cs
 │   │   │   │   └── ⬜ DayCountDto.cs
@@ -213,7 +213,7 @@ rasid/backend/
 │   │   │   ├── ⬜ ChangeRoleRequestValidator.cs
 │   │   │   ├── 🟩 DeleteMyDataRequestValidator.cs
 │   │   │   ├── 🟩 PageQueryValidator.cs
-│   │   │   ├── ⬜ TrendsQueryValidator.cs
+│   │   │   ├── 🟩 TrendRangeValidator.cs
 │   │   │   ├── 🟩 RuleBuilderExtensions.cs   # اتبنت ومش مكتوبة في الأصل
 │   │   │   └── 🟩 ValidationExtensions.cs   # اتبنت ومش مكتوبة في الأصل
 │   │   ├── Services/
@@ -228,7 +228,7 @@ rasid/backend/
 │   │   │   ├── 🟩 ReportReviewService.cs
 │   │   │   ├── 🟩 InternalReportsService.cs
 │   │   │   ├── 🟩 UserDataDeletionService.cs
-│   │   │   ├── ⬜ TrendsService.cs
+│   │   │   ├── 🟩 TrendStatsService.cs
 │   │   │   ├── ⬜ AlertService.cs
 │   │   │   ├── ⬜ DeviceService.cs
 │   │   │   ├── ⬜ UserAdminService.cs
@@ -255,10 +255,10 @@ rasid/backend/
 │   │   │   │   ├── ⬜ AlertConfiguration.cs
 │   │   │   │   ├── 🟩 AuditLogConfiguration.cs
 │   │   │   │   ├── ⬜ ModelQualityReportConfiguration.cs
-│   │   │   │   ├── ⬜ TrendIngestionLedgerConfiguration.cs
-│   │   │   │   ├── ⬜ ScanTrendFactConfiguration.cs
-│   │   │   │   ├── ⬜ TrendDailyCategoryCountConfiguration.cs
-│   │   │   │   └── ⬜ TrendDailyDomainCountConfiguration.cs
+│   │   │   │   ├── 🟩 TrendIngestionLedgerConfiguration.cs
+│   │   │   │   ├── 🟩 ScanTrendFactConfiguration.cs
+│   │   │   │   ├── 🟩 TrendDailyCategoryCountConfiguration.cs
+│   │   │   │   └── 🟩 TrendDailyDomainCountConfiguration.cs
 │   │   │   ├── Converters/   # اتبنت ومش مكتوبة في الأصل (G2-P2)
 │   │   │   │   └── 🟩 ScanJsonConverters.cs
 │   │   │   └── Migrations/   # يولّدها EF Core
@@ -266,8 +266,8 @@ rasid/backend/
 │   │   │   ├── 🟩 JwtTokenService.cs
 │   │   │   ├── 🟩 PasswordService.cs
 │   │   │   ├── 🟩 SystemClock.cs
-│   │   │   ├── ⬜ DedupKeyService.cs   # HMAC-SHA256 بإصدارات مفاتيح (BD-50)
-│   │   │   ├── ⬜ DomainExtractor.cs   # Public Suffix List (BD-52)
+│   │   │   ├── 🟩 DedupKeyService.cs   # HMAC-SHA256 بإصدارات مفاتيح (BD-50)
+│   │   │   ├── 🟩 DomainExtractor.cs   # Public Suffix List (BD-52)
 │   │   │   └── ⬜ ScanCache.cs   # P2 اختياري (BD-15)
 │   │   ├── Ai/
 │   │   │   └── 🟩 AiGateway.cs   # HttpClient typed + headers + خريطة الأخطاء
@@ -341,11 +341,11 @@ rasid/backend/
     │   ├── 🟩 AiResultValidatorTests.cs
     │   ├── ⬜ AiErrorMappingTests.cs
     │   ├── 🟩 ScanProcessorRetryTests.cs
-    │   ├── ⬜ DedupKeyTests.cs
+    │   ├── 🟩 DedupKeyTests.cs
     │   ├── 🟩 PermissionsMatrixTests.cs
     │   ├── 🟩 MessagesTests.cs   # تطابق مفاتيح ar/en والـ placeholders (اتبنت ومش مكتوبة في الأصل، G2-P0)
     │   ├── 🟩 LocalizedMessagesTests.cs   # الـ validators والـ exceptions باللغتين (اتبنت ومش مكتوبة في الأصل، G2-P0)
-    │   ├── ⬜ TrendsReconciliationTests.cs
+    │   ├── 🟩 TrendStatsApiTests.cs
     │   └── ⬜ LogsContainNoContentTests.cs
     ├── ⬜ Rasid.Contract.Tests/
     │   ├── 🟩 PiiParityTests.cs   # نفس cases.json على .NET وPython (البوابة في backend-ci.yml)
@@ -400,7 +400,7 @@ rasid/backend/
 - 🟩 **الفحص مش بيتنفذ داخل الـ Request:** `POST /api/scans` بيكتب `Scans` + `ScanJobs` في معاملة واحدة ويرجّع `202`، والـ `ScanWorker` بيعالج.
 - 🟩 **فشل الـ AI مش بيرجع `5xx` للعميل:** بيظهر في `ScanResult.status = Failed` مع `error` (قسم 6.5 في الـ Spec).
 - 🟩 **الـ Backend بيتحقق من رد الـ AI** قبل الحفظ، وأي مخالفة = `Failed: internal_error` بدون retry (BD-24).
-- ⬜ **(D4: اتنفذت في G3 بدون الـ Ledger والـ fact، ومؤجلين لـ G7) معاملة الإكمال واحدة:** تحديث الحالة + النتيجة + الأدلة + الـ Ledger + الـ fact + الـ Job (BD-50).
+- 🟩 **(D4: اتنفذت في G3 بدون الـ Ledger والـ fact، ومؤجلين لـ G7) معاملة الإكمال واحدة:** تحديث الحالة + النتيجة + الأدلة + الـ Ledger + الـ fact + الـ Job (BD-50).
 - 🟩 **الـ Enums تُخزَّن نصوصًا** `nvarchar(20)` (`HasConversion<string>()`) لأن الـ DE بيقرأ `ScanTrendFacts` مباشرة (`'Scam'` و`'Dangerous'`)، وتُرسل في الـ JSON بالاسم. (للموجود)
 - 🟩 **المعرفات:** `Guid` لكل الجداول ما عدا جداول الاتجاهات الثلاثة والـ Ledger (`bigint identity`، DDL في الملحق ب هو المرجع). ردودها opaque strings.
 - 🟩 **الوقت:** `datetime2` بتوقيت UTC عبر `IClock`، والـ JSON ISO 8601 UTC.
@@ -459,6 +459,36 @@ rasid/backend/
 - 🟩 **P6-1 أ:** `DELETE /api/users/me/data` لدور `User` بس، وفحص آخر Admin جوه الخدمة.
 - 🟩 **P6-2 أ:** `deletedCounts.sessions` = عدد الـ sessions النشطة المختلفة.
 - 🟩 **P6-3 أ:** الفحوصات بتتمسح مباشرة جوه معاملة الحذف الواحدة من غير `IScanCanceller`، والملفات المؤقتة بعد الـ commit.
+
+---
+
+## 3.3) قرارات G7 — الاتجاهات وDocker
+
+- 🟩 **D22 أ:** ‏`Nager.PublicSuffix` 3.3.0 مع ملف PSL محلي (`Infrastructure/Data/public_suffix_list.dat`).
+- 🟩 **D23 أ:** Production ما يبدأش لو مفاتيح الاتجاهات ناقصة أو ضعيفة.
+- 🟩 **D24 أ:** `Domain = null` لو مفيش registrable domain.
+- 🟩 **D25 أ:** سكربتات `db/init` اتكتبت واتختبرت في G7، وتشغيلها الآلي في G9.
+- 🟩 **D26 أ:** صورة التشغيل `aspnet:8.0`.
+- 🟩 **D27 أ:** ‏`HEALTHCHECK` في Compose (G9)، مش في الـ `Dockerfile`.
+- 🟩 **D28 أ:** ملفات الـ PII تتركب read-only في `/app/contracts/pii`، و`RASID_TEMP_DIR=/app/tmp`.
+- 🟩 **D29 أ:** job للـ Docker في الـ CI من غير push.
+- 🟩 **D30 أ:** ‏`backend/README.md` بالعربي والأوامر إنجليزي.
+- 🟩 **D31 أ:** حذف Admin جوه معاملة `Serializable` عشان ما يتمسحش آخر Admin.
+- 🟩 **D32 أ:** القسم الخاص في الـ PSL محسوب.
+- 🟩 **D33 أ:** ‏`scanId` بصيغة `D` في رسالة الـ HMAC.
+- 🟩 **D34 أ:** سر الـ HMAC 32 حرف على الأقل (نص UTF-8).
+- 🟩 **D35 أ:** في Development التطبيق بيقوم من غير مفاتيح، وإكمال الفحص بيفشل.
+- 🟩 **D36 أ:** فحص `Link` من غير registrable domain = `null`.
+- 🟩 **D37 أ:** سكربتات `db/init` بتاخد متغيرات `sqlcmd` (`DatabaseName`، `PipelinesPassword`).
+- 🟩 **D38 أ:** السكربتات آمنة لو اتشغلت تاني.
+- 🟩 **D39 أ:** ‏`GRANT` بس، من غير `DENY` صريح.
+- 🟩 **D40 أ:** ‏`byDay` فيها الأيام اللي ليها بيانات بس.
+- 🟩 **D41 أ:** ‏`from` أو `to` الناقص بيتحسب من التاني.
+- 🟩 **D42 أ:** الـ build context هو `backend/`.
+- 🟩 **D43 أ:** tag عائم `8.0`.
+- 🟩 **D44 أ:** job الـ Docker بيشتغل دايمًا، وبيبني بس لما مدخلات الصورة تتغير.
+- 🟩 **D45 أ:** الـ CI بيشغّل الصورة كمان ويفحص المستخدم وملفات الـ PII و`/health/live`.
+- 🟩 **D46 أ:** ‏`smoke.ps1 -Trends`.
 
 ---
 
@@ -705,7 +735,7 @@ await app.MigrateAndSeedAsync();                                                
 
 ### 6.5 الاتجاهات
 
-#### ⬜ TrendIngestionLedger
+#### 🟩 TrendIngestionLedger
 
 | العمود      | النوع        | القيود       | ملاحظات                                                  |
 | ----------- | ------------ | ------------ | -------------------------------------------------------- |
@@ -714,7 +744,7 @@ await app.MigrateAndSeedAsync();                                                
 | DedupKey    | char(64)     | NN           | `HMAC_SHA256(secret[v], UTF8(v + ":" + scanId))` hex     |
 | CommittedAt | datetime2    | NN           | **UQ (KeyVersion, DedupKey)**، بلا `userId` ولا `scanId` |
 
-#### ⬜ ScanTrendFacts
+#### 🟩 ScanTrendFacts
 
 | العمود   | النوع        | القيود       | ملاحظات                                                                         |
 | -------- | ------------ | ------------ | ------------------------------------------------------------------------------- |
@@ -724,7 +754,7 @@ await app.MigrateAndSeedAsync();                                                
 | Verdict  | nvarchar(20) | NN           |                                                                                 |
 | Domain   | varchar(253) | NULL         | punycode ASCII lowercase. للقراءة فقط عند الـ DE، وما فيش `userId` ولا `scanId` |
 
-#### ⬜ TrendDailyCategoryCounts
+#### 🟩 TrendDailyCategoryCounts
 
 | العمود   | النوع        | القيود       | ملاحظات                             |
 | -------- | ------------ | ------------ | ----------------------------------- |
@@ -733,7 +763,7 @@ await app.MigrateAndSeedAsync();                                                
 | Category | nvarchar(20) | NULL         | `NULL` = غير مصنف (صف واحد لكل يوم) |
 | Count    | int          | NN, `>= 0`   |                                     |
 
-#### ⬜ TrendDailyDomainCounts
+#### 🟩 TrendDailyDomainCounts
 
 | العمود | النوع        | القيود       | ملاحظات                                              |
 | ------ | ------------ | ------------ | ---------------------------------------------------- |
@@ -768,9 +798,9 @@ await app.MigrateAndSeedAsync();                                                
 - ⬜ `Devices(Token)` فريد.
 - 🟩 `AuditLogs(Action, CreatedAt DESC)`.
 - ⬜ `ModelQualityReports(ModelVersion, TestSetVersion)` فريد، و`(TestSetName, EvaluatedAt DESC)`.
-- ⬜ `TrendIngestionLedger(KeyVersion, DedupKey)` فريد.
-- ⬜ `ScanTrendFacts(Day) INCLUDE (Category, Verdict, Domain)`.
-- ⬜ `TrendDailyCategoryCounts(Day, Category)` فريد، و`TrendDailyDomainCounts(Day, Domain)` فريد.
+- 🟩 `TrendIngestionLedger(KeyVersion, DedupKey)` فريد.
+- 🟩 `ScanTrendFacts(Day) INCLUDE (Category, Verdict, Domain)`.
+- 🟩 `TrendDailyCategoryCounts(Day, Category)` فريد، و`TrendDailyDomainCounts(Day, Domain)` فريد.
 
 ### 6.8 `AppDbContext` والـ Configurations
 
@@ -784,7 +814,7 @@ await app.MigrateAndSeedAsync();                                                
 - ⬜ `CreatedAt` و`UpdatedAt` من `IClock` في `SaveChangesAsync`.
 - ⬜ حقول `decimal(5,4)` لـ `Confidence`.
 - ⬜ جداول الاتجاهات الثلاثة مملوكة لـ Backend 1 من ناحية الـ migrations، وصلاحيات الكتابة عليها للـ DE بس (BD-57).
-- ⬜ `00-rcsi.sql` و`01-pipelines-login.sql` في `db/init` (مش داخل الـ migrations).
+- 🟩 `00-rcsi.sql` و`01-pipelines-login.sql` في `db/init` (مش داخل الـ migrations).
 
 ---
 
@@ -884,7 +914,7 @@ await app.MigrateAndSeedAsync();                                                
   - 🟩 التحقق من الـ schema (`version` و`normalization` و`patterns[{id, regex, replacement}]`): `normalization` = الخطوات التلاتة بنفس الترتيب، بلا `flags`، والـ placeholders من القايمة المسموحة.
   - 🟩 رفض أي pattern بيطابق نص فاضي عند التحميل برسالة فيها الـ `id` بس (BD-93).
 
-#### ⬜ `IDomainExtractor` / `IDedupKeyService` — Infrastructure
+#### 🟩 `IDomainExtractor` / `IDedupKeyService` — Infrastructure
 
 - ⬜ `ExtractRegistrableDomain(url)` ← punycode lowercase أو `null`
 - ⬜ `Compute(scanId)` ← `(KeyVersion الحالي, DedupKey)`، و`RetainedVersions` للفحص على كل الإصدارات
@@ -909,7 +939,7 @@ await app.MigrateAndSeedAsync();                                                
 
 - 🟩 `DeleteAsync(DeleteMyDataRequest)` (قسم 8.4: معاملة واحدة، يحذف الحساب، وآخر Admin `409`)
 
-#### ⬜ `ITrendsService` — Application
+#### 🟩 `ITrendStatsService` — Application
 
 - ⬜ `GetAsync(from, to)`: من جداول التجميع فقط، `byDay` من جدول الفئات، `k` على الدومين (`RASID_TRENDS_MIN_K`)
 
@@ -993,12 +1023,12 @@ await app.MigrateAndSeedAsync();                                                
 
 ### الاتجاهات
 
-- ⬜ fact واحد لكل `Completed` فقط (بالمعاملة)، بدون `Failed`/`Cancelled`.
-- ⬜ `Domain` = registrable domain بـ PSL وlowercase punycode: من الرابط المدخل لـ `Link`، وإلا أول `extracted.links`، وإلا `null`.
-- ⬜ `byCategory` الفئات الثلاث بس، و`unclassifiedCount` منفصل، و`byDay` من جدول الفئات نفسه، فالمصالحة `Σ byCategory + unclassified = Σ byDay` مضمونة.
-- ⬜ `topDomains` أعلى 10 بحد `k = 5` (الحد الأدنى المسموح 3، والـ API يرفض التشغيل لو أقل).
-- ⬜ `from/to` شاملين UTC، أقصى 366 يوم، الافتراضي آخر 30 يوم، `from ≤ to` وإلا `400`.
-- ⬜ الـ Backend بيقرأ التجميعات فقط ولا يعدّل facts.
+- 🟩 fact واحد لكل `Completed` فقط (بالمعاملة)، بدون `Failed`/`Cancelled`.
+- 🟩 `Domain` = registrable domain بـ PSL وlowercase punycode: من الرابط المدخل لـ `Link`، وإلا أول `extracted.links`، وإلا `null`.
+- 🟩 `byCategory` الفئات الثلاث بس، و`unclassifiedCount` منفصل، و`byDay` من جدول الفئات نفسه، فالمصالحة `Σ byCategory + unclassified = Σ byDay` مضمونة.
+- 🟩 `topDomains` أعلى 10 بحد `k = 5` (الحد الأدنى المسموح 3، والـ API يرفض التشغيل لو أقل).
+- 🟩 `from/to` شاملين UTC، أقصى 366 يوم، الافتراضي آخر 30 يوم، `from ≤ to` وإلا `400`.
+- 🟩 الـ Backend بيقرأ التجميعات فقط ولا يعدّل facts.
 
 ### التنبيهات والـ Push
 
@@ -1087,7 +1117,7 @@ await app.MigrateAndSeedAsync();                                                
 | 🟩  | `GET`    | `/api/admin/reports`             | Reviewer | query: `status?, page, pageSize` (الافتراضي `PendingReview`، الأقدم أولًا) ← `AdminReportSummary` (`id, status, submittedAt`)                        |
 | 🟩  | `GET`    | `/api/admin/reports/{id}`        | Reviewer | `AdminReportDetail`: `id, status, cleanedText, analysisSnapshot, category, consentGiven, decision?, note?, submittedAt, reviewedAt?` (بدون `scanId`) |
 | 🟩  | `PUT`    | `/api/admin/reports/{id}/review` | Reviewer | body: `decision (Accept\|Reject), category?, note?` ← `200 AdminReportDetail` بعد القرار. `Accept` من غير فئة ← `400`. غير `PendingReview` ← `409`   |
-| ⬜  | `GET`    | `/api/admin/stats/trends`        | Reviewer | query: `from, to` (UTC شاملين) ← `TrendsReport`                                                                                                      |
+| 🟩  | `GET`    | `/api/admin/stats/trends`        | Reviewer | query: `from, to` (UTC شاملين) ← `TrendsReport`                                                                                                      |
 | ⬜  | `POST`   | `/api/admin/alerts`              | Reviewer | body: `title, description, startsAt?, endsAt?` ← `201 AlertDetail`                                                                                   |
 | ⬜  | `DELETE` | `/api/admin/alerts/{id}`         | Reviewer | `204` (حذف منطقي، CHG-02)                                                                                                                            |
 
@@ -1297,7 +1327,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | الصور             | تحقق من magic bytes وقراءة header فقط في .NET (الـ decode في `rasid-ai`)، اسم GUID، ملف مؤقت يتمسح بعد المعالجة، ولا تُحفظ صورة أبدًا في قاعدة البيانات.          |
 | ⬜  | SSRF              | كله عند `rasid-ai` (H-05). الـ Backend بيرفض فقط الـ URL غير المطلق أو بـ userinfo.                                                                               |
 | ⬜  | الاتجاهات         | بدون `userId` ولا `scanId`، `k ≥ 3` (الافتراضي 5)، الـ HMAC بإصدارات مفاتيح، ما فيش purge للـ Ledger في v1.                                                       |
-| ⬜  | صلاحيات SQL       | login `rasid_pipelines`: `SELECT` على `ScanTrendFacts` و`SELECT/INSERT/UPDATE/DELETE` على جدولي التجميع فقط. اختبار قبول بيفشل خارج الحدود دي.                    |
+| 🟩  | صلاحيات SQL       | login `rasid_pipelines`: `SELECT` على `ScanTrendFacts` و`SELECT/INSERT/UPDATE/DELETE` على جدولي التجميع فقط. اختبار قبول بيفشل خارج الحدود دي.                    |
 | 🟩  | الـ logs          | Serilog بـ allowlist للحقول. ممنوع `Content` و`OcrText` ونص البلاغ والرموز والمفاتيح وأجسام الطلبات. `EnableSensitiveDataLogging = false`.                        |
 | ⬜  | Rate limiting     | `Microsoft.AspNetCore.RateLimiting` بالحدود في قسم 15، و`429` + `Retry-After`.                                                                                    |
 | 🟩  | Headers           | `X-Content-Type-Options: nosniff`، `Cache-Control: no-store` على ردود الفحوصات، `Referrer-Policy: no-referrer`، وHSTS على الـ VPS خلف TLS.                        |
@@ -1380,7 +1410,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 }
 ```
 
-- ⬜ `Trends:MinK` أقل من 3 ← الـ API يرفض يبدأ.
+- 🟩 `Trends:MinK` أقل من 3 ← الـ API يرفض يبدأ.
 - 🟩 `Pii:PatternsPath` ناقص أو غير صالح في Production ← الـ API يرفض يبدأ (fail-fast).
 - ⬜ مفاتيح الـ LLM (`RASID_LLM_*`) **مش** بتتقرا في `rasid-api`، بتتحقن لـ `rasid-ai` بس.
 
@@ -1391,7 +1421,7 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 | 🟩  | حساب Admin                              | من قسم `Seed`، فقط لو مفيش أي Admin. للتطوير والعرض بس.                             |
 | 🟩  | حسابات تجريبية                          | في بيئة `Development` فقط: User وReviewer تجريبيين. لا تُنفَّذ أبدًا في Production. |
 | ⬜  | مجلدات الملفات                          | إنشاء `RASID_TEMP_DIR` إن لم يوجد.                                                  |
-| ⬜  | `00-rcsi.sql` و`01-pipelines-login.sql` | بتشتغل من `db/init` قبل أول اتصال للتطبيق وبعد الـ migrations (الثاني).             |
+| 🟩  | `00-rcsi.sql` و`01-pipelines-login.sql` | بتشتغل من `db/init` قبل أول اتصال للتطبيق وبعد الـ migrations (الثاني).             |
 
 ### 15.3 بيئة التطوير المحلية
 
@@ -1460,7 +1490,7 @@ docker compose --profile ai --profile pipelines up
 | ⬜  | الإدارة    | Admin يغيّر دور نفسه أو يشيل آخر Admin                                            | `409`                                                                               |
 | ⬜  | الجودة     | نشر تقرير مخالف للـ Schema / مكرر                                                 | `400` / `409`                                                                       |
 | ⬜  | الجودة     | `GET` من غير تقرير `egy`                                                          | يرجّع أحدث `open` مع `testSetName`، ولو مفيش خالص `404 model_quality_unavailable`   |
-| ⬜  | SQL        | login `rasid_pipelines` يجرّب `SELECT` من `Reports` و`INSERT` في `ScanTrendFacts` | الاتنين بيفشلوا                                                                     |
+| 🟩  | SQL        | login `rasid_pipelines` يجرّب `SELECT` من `Reports` و`INSERT` في `ScanTrendFacts` | الاتنين بيفشلوا                                                                     |
 | 🟩  | الـ logs   | أي request فيه نص/OCR/بلاغ                                                        | sink الاختبار ما فيهوش المحتوى                                                      |
 | ⬜  | Rate limit | 11 فحص في الدقيقة لنفس المستخدم                                                   | `429` + `Retry-After`                                                               |
 | ⬜  | العقد      | OpenAPI snapshot                                                                  | أي تغيير من غير رفع `info.version` يفشل الـ CI                                      |
