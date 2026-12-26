@@ -3387,3 +3387,48 @@ Remaining acceptance dependencies:
 - Python/.NET parity.
 - Target deployment verification.
 - Formal H-01 and H-06 acceptance.
+
+## Backend review and conditional merge approval — PR #145
+
+Backend approved merging PR #145 while keeping DS-T-014
+In Progress.
+
+### Interim Unicode privacy restriction
+
+The current Unicode fail-closed policy is temporary.
+
+Affected analysis requests fail entirely with HTTP 422
+and error code pii_scrub_failed. The impact is not limited
+to preventing external provider calls; it also affects
+successful end-to-end analysis and Backend integration.
+
+The representative synthetic evaluation identified
+27 affected OCR outputs out of 80 text images, including
+all 20 mixed-language outputs.
+
+These are affected extraction outputs, not measured
+end-to-end HTTP rejection counts.
+
+Production acceptance remains blocked pending BD-95.
+
+### Required follow-up after BD-95
+
+- Integrate the approved Shared PII v1.2.0 implementation.
+- Remove temporary rejection for inputs safely covered
+  by the approved shared normalization solution.
+- Preserve fail-closed behavior for unresolved privacy risks.
+- Repeat affected OCR and integration regression cases.
+- Verify Python/.NET parity.
+- Perform target Compose/VPS verification during G9.
+
+### Approval scope
+
+Backend merge approval does not constitute approval of:
+
+- H-01 privacy acceptance.
+- H-06 image processing acceptance.
+- OCR quality acceptance criteria.
+- Production deployment readiness.
+- Official DS-T-014 completion.
+
+DS-T-014 remains In Progress.
