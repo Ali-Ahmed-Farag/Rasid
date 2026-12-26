@@ -1,0 +1,38 @@
+DS-T-014 Final Technical Verification
+
+Date: 2026-12-26
+Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
+Environment: Google Cloud Shell / Linux Docker
+Network: disabled during tests
+
+Real OCR integration: 10/10 PASS
+H-06 boundaries: 18/18 PASS
+Image tests: 40/40 PASS
+Short OCR: 19/19 PASS
+OCR assets and resources: 35/35 PASS
+Full DS regression: 1110/1110 PASS
+Regression duration: 54.659 seconds
+Arabic and English asset checksums: PASS
+Repository unchanged: PASS
+Step 467 exit code: 0
+Step 468 exit code: 0
+
+Historical representative evidence:
+Text images: 80
+Negative controls: 20
+Exact matches: 49/80
+CER: 24.93%
+WER: 29.75%
+Execution errors: 0
+
+Separate BD-95 evidence:
+PR: 163
+Commit: a1e431b4e3c40200d746964136aa47ec8fd7ff2c
+patternsVersion: 1.2.0
+OCR cases evaluated: 100
+Marked outputs verified: 27/27
+Scrubbing changed outputs: 8
+
+Model promotion: NOT AUTHORIZED
+Formal task closure: PENDING
+Production readiness: NOT ESTABLISHED
