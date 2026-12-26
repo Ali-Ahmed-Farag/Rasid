@@ -133,7 +133,7 @@ class BD95ExternalBoundaryTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import patch
         from rasid_ai.errors import ServiceError
 
-        raw = "Rasid تواصل synthetic\\u200f@example.com"
+        raw = "Rasid تواصل synthetic\u200f@example.com"
 
         fact = fact_tests.FactCheckLookupTests()
         fact.setUp()

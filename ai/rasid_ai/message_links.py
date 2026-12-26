@@ -17,10 +17,14 @@ def extract_message_links(text: str) -> list[str]:
 
     Full paths and queries stay local to the analysis result. They must still
     pass H-05 before fetching. Ambiguous punctuation retains the existing
-    conservative URL-token behavior. This is not general PII detection.
+    conservative URL-token behavior. Trailing RLM characters in
+    message URL tokens are treated as surrounding bidi formatting.
+    Internal marks remain intact for downstream rejection.
+    Explicit URL inputs are not modified by this extraction rule.
+    This is not general PII detection.
     """
     if not isinstance(text, str):
         raise ServiceError("internal_error")
     return normalize_links([
-        match.group(0) for match in URL_TOKEN.finditer(text)
+        match.group(0).rstrip("\u200f") for match in URL_TOKEN.finditer(text)
     ])

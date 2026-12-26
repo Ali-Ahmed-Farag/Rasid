@@ -3432,3 +3432,14 @@ Backend merge approval does not constitute approval of:
 - Official DS-T-014 completion.
 
 DS-T-014 remains In Progress.
+
+### BD-95 RLM Follow-up Checkpoint — 2026-12-26
+
+- Implementation and local regression completed.
+- 1143/1143 DS test methods passed.
+- 7/7 dedicated RLM test methods passed.
+- 36 full-pipeline scenarios passed across four language groups.
+- Shared PII parity: 68/68 passed.
+- PR #163 integration CI and formal X-13 approval pending.
+- No merge or formal DS task closure authorized.
+- Percent-encoded URLs and redirect privacy remain open.

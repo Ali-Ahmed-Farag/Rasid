@@ -49,3 +49,59 @@
 Implementation and local verification completed.
 Commit, push, CI and cross-track review remain pending.
 No merge or formal acceptance is authorized by this report.
+
+## RLM-Adjacent URL Follow-up — 2026-12-26
+
+### Scope
+
+Backend requested regression coverage for U+200F (RLM)
+immediately before or after a URL embedded in ordinary text.
+
+Message link extraction now removes trailing RLM characters
+from extracted URL tokens as surrounding text formatting.
+This does not introduce separate DE PII normalization.
+
+Internal RLM characters in the tested URL host, path and
+query positions remain rejected before URL fetching or
+threat-feed lookup. Direct marked URL inputs remain rejected.
+
+### Verification
+
+- RLM regression: 7/7 test methods passed.
+- Full DS regression: 1143/1143 test methods passed.
+- Shared PII parity: 68/68 passed in Step 448.3.
+- Adjacent RLM message analysis: 32 scenarios passed.
+- Link checker integration: 12 scenarios passed.
+- Full text pipeline: 24 adjacent RLM scenarios passed.
+- Full text pipeline: 12 internal RLM rejection scenarios passed.
+- Arabic, Egyptian Arabic, English and mixed-language coverage.
+- Git diff validation passed.
+
+### Limitations and open follow-ups
+
+External LLM, HTTP transport and threat-feed services were
+mocked. The writer remains an integration-only adapter.
+
+Trailing RLM interpretation is an extraction policy decision
+requiring Backend review because an intentional trailing
+URL character may be interpreted as surrounding formatting.
+
+Percent-encoded URL and redirect privacy coverage remain open.
+The tests do not establish universal URL normalization safety.
+
+Previously documented production extraction compatibility
+and shared PII limitations remain open.
+
+### Approval and merge status
+
+PR #163 remains open for coordinated integration review.
+The new commit requires fresh Backend, DE and DS CI results.
+
+X-13 scope: C-DE-01..07, BD-90..95, patternsVersion 1.2.0.
+
+Formal X-13 approval must be recorded by the responsible
+track owners before merge. The branch must be refreshed
+from main and CI verified again before merge.
+
+X-12, H-01, production readiness and final DS task closure
+are not implied by this follow-up.
