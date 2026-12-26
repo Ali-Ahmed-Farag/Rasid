@@ -195,8 +195,8 @@ jobs:
             -v "PipelinesPassword=$RASID_TREND_TEST_PIPELINES_PASSWORD" \
             -i /tmp/init/01-pipelines-login.sql
           {
-            echo "RASID_TREND_SQL_TEST_ADMIN_CONNECTION=Driver={ODBC Driver 18 for SQL Server};$RASID_SQL_CONNECTION"
-            echo "RASID_TREND_SQL_TEST_PIPELINES_CONNECTION=Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,14333;Database=$RASID_TREND_SQL_DATABASE;User Id=rasid_pipelines;Password=$RASID_TREND_TEST_PIPELINES_PASSWORD;TrustServerCertificate=True"
+            echo "RASID_TREND_SQL_TEST_ADMIN_CONNECTION=Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,14333;Database=$RASID_TREND_SQL_DATABASE;UID=sa;PWD=$RASID_TREND_TEST_SA_PASSWORD;Encrypt=yes;TrustServerCertificate=yes"
+            echo "RASID_TREND_SQL_TEST_PIPELINES_CONNECTION=Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,14333;Database=$RASID_TREND_SQL_DATABASE;UID=rasid_pipelines;PWD=$RASID_TREND_TEST_PIPELINES_PASSWORD;Encrypt=yes;TrustServerCertificate=yes"
             echo "RASID_TREND_SQL_INTEGRATION_REQUIRED=1"
           } >> "$GITHUB_ENV"
 
