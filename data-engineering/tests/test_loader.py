@@ -26,7 +26,7 @@ from pii.loader import (  # noqa: E402
 VALID_REGEX = "[A-Za-z]{3,6}"
 VALID_DOC = {
     "version": "1.0.0",
-    "normalization": ["digits_to_ascii", "strip_diacritics", "strip_tatweel"],
+    "normalization": ["digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"],
     "patterns": [
         {"id": "p1", "regex": VALID_REGEX, "replacement": "[EMAIL]"},
         {"id": "p2", "regex": "01[0-9]{9}", "replacement": "[PHONE]"},
@@ -140,13 +140,17 @@ class NormalizationValidationTests(TempFileMixin, unittest.TestCase):
         return self.write_doc("p.json", doc)
 
     def test_contract_order_accepted(self) -> None:
-        ps = load_patterns(self._doc_with(["digits_to_ascii", "strip_diacritics", "strip_tatweel"]))
+        ps = load_patterns(self._doc_with(["digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"]))
         self.assertEqual(len(ps.patterns), 2)
 
     def test_unknown_step_rejected(self) -> None:
         with self.assertRaises(ContractError) as ctx:
             load_patterns(self._doc_with(["digits_to_ascii", "strip_diacritics", "lowercase"]))
         self.assertIn("normalization", ctx.exception.message)
+
+    def test_legacy_three_step_order_rejected(self) -> None:
+        with self.assertRaises(ContractError):
+            load_patterns(self._doc_with(["digits_to_ascii", "strip_diacritics", "strip_tatweel"]))
 
     def test_wrong_order_rejected(self) -> None:
         with self.assertRaises(ContractError):

@@ -28,8 +28,8 @@
 
 ## 2. Patterns version and schema
 
-- `patternsVersion`: **`1.1.0`** (2026-12-21; `1.0.0` is the merged historical version). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
-- `normalization`: exactly `["digits_to_ascii", "strip_diacritics", "strip_tatweel"]` — in that order, no other steps.
+- `patternsVersion`: **`1.2.0`** (BD-95 proposal, 2026-12-26; `1.1.0` is the preceding version). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
+- `normalization`: exactly `["digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"]` — in that order, no other steps.
 - 13 patterns; each pattern object has **only** `id`, `regex`, `replacement`. **There is no `flags` field.**
 - Loader is strict: unknown/missing keys, empty `patterns`, duplicate `id`, non-string `version`, and a `replacement` outside the allow-list all fail the load (exit 2).
 
@@ -52,11 +52,12 @@
 1. `digits_to_ascii` — ASCII, Arabic-Indic `U+0660..U+0669`, Persian `U+06F0..U+06F9` only. **Devanagari `U+0966..U+096F` is a known gap and is deliberately not converted** (BD-92).
 2. `strip_diacritics` — harakat/tanween/shadda/sukun `U+064B..U+0652` and superscript alef `U+0670`. Letter-forming marks (maddah `U+0653`, hamza above/below `U+0654..U+0655`) are **kept**, because alef/hamza unification belongs to the regex (`[اأإآ]`), not to normalization.
 3. `strip_tatweel` — `U+0640`.
+4. `strip_invisible_marks` — exactly 22 code points: `U+00AD`, `U+061C`, `U+200B..U+200F`, `U+202A..U+202E`, `U+2060..U+2064`, `U+2066..U+2069`, and `U+FEFF`. This is a closed allow-list; no wider Unicode category is stripped.
 
 **Detection runs on the normalized text; replacement is applied to the ORIGINAL text through a mandatory offset map.** `normalize_with_map()` returns `(normalized, origins)` where `origins[i]` is the original index that produced `normalized[i]`. The map is strictly increasing (digit conversion is 1:1; the other steps only delete). A matched span maps to `origins[start] .. origins[origins_end-1] + 1`, so:
 
-- diacritics/tatweel **inside** a matched span are removed with the span;
-- diacritics/tatweel **outside** a matched span are preserved verbatim;
+- diacritics/tatweel/invisible marks **inside** a matched span are removed with the span;
+- diacritics/tatweel/invisible marks **outside** a matched span are preserved verbatim;
 - all original characters outside the selected spans are preserved, including Arabic, emoji and unusual spaces.
 
 Alef unification is **not** a normalization step; it is done inside each regex with `[اأإآ]`.
@@ -199,7 +200,7 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 9. **DS14 (Egyptian National ID, labeled):** fixed in v1.1.0 — `id_labeled` now accepts `الرقم القومي` and `رقم قومي` (with the same supported word separators). The value is redacted fully as `[ID]`, including when a `phone_*` pattern also matches a prefix, and no digit of the value remains in the output. Non-delimiter continuation after the value still fails closed through the guard.
 10. **DS15 (unlabeled National ID):** not detected in v1 and deliberately not added. `29901011234567` currently yields `299[PHONE]`: only `phone_eg_local` matches (the 11-digit tail from `01`), leaving the leading `299` visible. This follows from limitation 5 (no unlabeled ID detection); it is recorded as a known gap, not a contract violation. A labeled ID is fully redacted.
 
-**Enhancement candidates (explicitly excluded from v1, not approved):** parenthesised/dotted phone formats · Unicode email local parts · OTP / Arabic verification codes · CVV / PIN · unlabeled bank-card detection · passport detection · zero-width normalization · multiline OCR handling · indexed placeholders.
+**Enhancement candidates (explicitly excluded from v1, not approved):** parenthesised/dotted phone formats · Unicode email local parts · OTP / Arabic verification codes · CVV / PIN · unlabeled bank-card detection · passport detection · Unicode invisible characters outside the BD-95 allow-list · multiline OCR handling · indexed placeholders.
 
 **Open questions for the owning tracks (not invented by DE):**
 
@@ -208,7 +209,7 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 | Q1 | What are the **default paths** for `pii-cases --json [--patterns PATH] [--cases PATH]`? Spec v1.2.2 defines none. This reference uses `data-engineering/contracts/pii/{patterns,cases}.json` relative to CWD. | Backend 1 / 2 (contract), DE to re-align once settled |
 | Q2 | What is the **exact semantics of `patternIds`** beyond field existence? The reference treats it as traceability metadata only; `pass` is a literal `actual == expected` per BD-91. Confirm whether Backend 1 must validate that only the listed patterns may fire. | Backend 1 (BD-91 owner) |
 | Q3 | **Load strictness**: this reference rejects unknown/empty keys, empty arrays, duplicate ids, and dangling `patternIds` references. Is that the intended strictness for .NET too, or should unknown keys be tolerated? | Backend 1 |
-| Q4 | **RESOLVED 2026-12-21**: the owner approved `patternsVersion = 1.1.0` for the final v1.1.0 update. Backend must update its pinned expectations (`PiiPatternsProviderTests`, `ScrubberTests` currently assert `"1.0.0"`) in its own track. | Backend 1 (closed for DE) |
+| Q4 | **RESOLVED 2026-12-21; historical**: the owner approved `patternsVersion = 1.1.0` for the v1.1.0 update. This is superseded by the BD-95 proposal for `1.2.0`; Backend must update its pinned expectations in its own track. | Backend 1 |
 
 ---
 
@@ -226,17 +227,26 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 ### Backend 2 (.NET/Python parity CI, root CI)
 
 - Build the parity gate comparing .NET output with `pii-cases --json` output over `cases.json`.
-- Pin both sides to `patternsVersion 1.1.0` and fail on drift.
+- Pin both sides to `patternsVersion 1.2.0` and fail on drift.
+- Update .NET normalization validation to the exact four-step order, including `strip_invisible_marks` after `strip_tatweel`.
 - Keep the root CI/Compose/.env changes in your own track — DE did not touch them.
-- **Evidence still owed:** CI run showing .NET == Python over all 56 cases. Not provided by DE.
+- **Evidence still owed:** CI run showing .NET == Python over all 68 cases. Not provided by DE.
 
 ### Data Science (`rasid-ai`, H-01)
 
+- After formal approval, update exact-version checks (including the current `logging_policy.py` allow-list) from `1.1.0` to `1.2.0` before this contract is integrated.
 - Enforce fail-closed in-memory scrubbing before any LLM/external-embedding call, using this shared contract.
 - A scrub failure must prevent the content from becoming knowledge, test or prompt — no fallback, no logging of raw/pre-scrub text, no stored mapping.
 - **Evidence still owed:** AI-side enforcement tests showing the gate fires on scrub failure. Not provided by DE.
 
 ---
+
+## 11.1 BD-95 / CHG proposal (2026-12-26)
+
+- DE technical review: **recommended for acceptance**, with the exact allow-list and offset-map boundary semantics described above. Normalization is detection-only; output is rebuilt from the original text.
+- Proposed shared version: `1.2.0`; cases: 68 synthetic fixtures (the 56-case v1.1.0 baseline plus 12 bilingual BD-95 regressions).
+- **Formal approval gate:** the current Team Decisions Register lists X-13 as open and scopes it to C-DE-01..07 and BD-90..94. X-13 must explicitly include BD-95 / this CHG before the change is considered formally approved. This handoff does not grant team approval.
+- Python/.NET parity and DS integration remain pending; H-01 and DS-T-014 remain open until their owners verify them.
 
 ## 12. What this handoff does **not** claim
 
