@@ -1,18 +1,18 @@
 # راصد | حالة المشروع
 
-> آخر تحديث: 2026-12-25 · مبني على اللي موجود في `main`، مش على المخطط.
+> آخر تحديث: 2026-12-26 · مبني على اللي موجود في `main`، مش على المخطط.
 
 ## 1) ملخص
 
 | التراك | التوثيق | التنفيذ | الحالة |
 |---|:---:|:---:|---|
-| Backend | 🟩 | 🟨 | G0–G5 خلصوا، وG6 كامل (P1–P7) |
+| Backend | 🟩 | 🟨 | G0–G7 خلصوا |
 | Data Science | 🟩 | 🟨 | Runtime offline بـ Docker للتكامل؛ التحليل الحقيقي لسه |
 | Data Engineering | 🟩 | 🟨 | PII وSource Registry وAcceptance Gate (محلي ومؤقت) |
 | UX/UI | 🟩 | 🟨 | F-05 وF-10 بالإنجليزي (فاتح وغامق) |
 | React | 🟩 | ⬜ | لسه مفيش كود |
 | Flutter | 🟩 | ⬜ | لسه مفيش كود |
-| التشغيل | 🟩 | 🟨 | CI للـ Backend والـ DE والـ DS؛ مفيش Docker Compose |
+| التشغيل | 🟩 | 🟨 | CI للـ Backend والـ DE والـ DS، و`Dockerfile` للـ API؛ مفيش Docker Compose |
 
 🟩 خلص · 🟨 جزئي · ⬜ لسه
 
@@ -26,11 +26,12 @@
 - إخفاء البيانات الشخصية (PII) بنفس قواعد الـ DE
 - دعم العربي والإنجليزي في الـ API
 - G6 P1–P7: البلاغات (إنشاء و«بلاغاتي»)، مراجعة الإدارة (`api/admin/reports`)، والمسارات الداخلية (`internal/reports`) بمفتاح خدمة، وحذف حساب المستخدم وبياناته (`DELETE api/users/me/data`)
+- G7: الاتجاهات (fact مجهول لكل فحص مكتمل، `GET api/admin/stats/trends`، سكربتات `db/init`)، و`backend/Dockerfile` وjob ليه في الـ CI، و[`backend/README.md`](../backend/README.md)
 - `backend/tools/smoke.ps1 -Reports` سكربت بيغطي دورة البلاغات كاملة: التسجيل، الفحص، إنشاء البلاغ، المراجعة، `accepted`، و`outcome` بنوعيه `Ingested` و`Discarded`.
 
 **الناقص**
 
-- الاتجاهات، التنبيهات، باقي الإدارة، والتشغيل والنشر
+- التنبيهات، باقي الإدارة (G8)، والتشغيل والنشر (G9)
 
 ## 3) Data Science
 
