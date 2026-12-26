@@ -96,7 +96,50 @@ public class TextNormalizerTests
     }
 
     [Fact]
-    public void All_three_steps_together()
+    public void Exactly_the_22_bd95_code_points_are_invisible_marks()
+    {
+        var expected = new[] { 0x00AD, 0x061C, 0xFEFF }
+            .Concat(Enumerable.Range(0x200B, 5))
+            .Concat(Enumerable.Range(0x202A, 5))
+            .Concat(Enumerable.Range(0x2060, 5))
+            .Concat(Enumerable.Range(0x2066, 4))
+            .Select(code => (char)code)
+            .ToArray();
+
+        expected.Should().HaveCount(22);
+
+        foreach (var mark in expected)
+        {
+            TextNormalizer.Normalize("a" + mark + "b").Text.Should().Be("ab", "U+{0:X4} is in the list", (int)mark);
+        }
+    }
+
+    [Theory]
+    [InlineData('\u200A')]
+    [InlineData('\u2010')]
+    [InlineData('\u2029')]
+    [InlineData('\u202F')]
+    [InlineData('\u2065')]
+    [InlineData('\u206A')]
+    public void Neighbours_of_the_bd95_ranges_are_kept(char c)
+    {
+        var input = "a" + c + "b";
+
+        TextNormalizer.Normalize(input).Text.Should().Be(input);
+    }
+
+    [Fact]
+    public void Invisible_marks_are_skipped_by_the_offset_map()
+    {
+        var n = TextNormalizer.Normalize("\u200Fa\u200Eb\u200F");
+
+        n.Text.Should().Be("ab");
+        n.Origins.ToArray().Should().Equal(1, 3, 5);
+        n.ToOriginalRange(0, 2).Should().Be((1, 4));
+    }
+
+    [Fact]
+    public void Digits_diacritics_and_tatweel_together()
     {
         // digit, digit, sukun, tatweel, digit
         var n = TextNormalizer.Normalize("\u0660\u0661\u0652\u0640\u0662");

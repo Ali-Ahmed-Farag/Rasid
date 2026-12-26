@@ -14,7 +14,7 @@ namespace Rasid.Infrastructure.Pii;
 /// </summary>
 public sealed class PiiPatternsProvider : IPiiPatternsProvider
 {
-    private static readonly string[] RequiredNormalization = { "digits_to_ascii", "strip_diacritics", "strip_tatweel" };
+    private static readonly string[] RequiredNormalization = { "digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks" };
 
     private static readonly HashSet<string> AllowedReplacements = new(StringComparer.Ordinal)
     {
