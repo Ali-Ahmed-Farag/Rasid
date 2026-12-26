@@ -3432,3 +3432,19 @@ Backend merge approval does not constitute approval of:
 - Official DS-T-014 completion.
 
 DS-T-014 remains In Progress.
+
+## DS-T-005 and DS-T-006 — Technical Acceptance Verification
+
+- Date: 2026-12-26.
+- Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d.
+- Original implementation PRs #62 and #63 are merged.
+- Safe fetch and URL security group: 76/76 passed.
+- Response and source contract group: 90/90 passed.
+- Related privacy and link group: 98/98 passed.
+- Combined focused regression: 264/264 passed.
+- Full DS regression: 1110/1110 passed.
+- No failures, errors or skips.
+- H-05 operational and deployment acceptance remains pending.
+- X-12, provenance and semantic support remain pending.
+- Both tasks remain In Progress.
+- References: DS-T-005_ACCEPTANCE_REVIEW.md and DS-T-006_ACCEPTANCE_REVIEW.md.
