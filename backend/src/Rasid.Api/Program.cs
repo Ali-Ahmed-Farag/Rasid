@@ -41,6 +41,7 @@ app.ValidatePiiPatterns();
 
 // Production refuses to start without usable trend keys (D23).
 app.ValidateTrendKeys();
+app.ValidateTrendMinK();
 
 await app.MigrateAndSeedAsync();
 

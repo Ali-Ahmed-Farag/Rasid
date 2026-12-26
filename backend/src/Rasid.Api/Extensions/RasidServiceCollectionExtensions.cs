@@ -130,6 +130,13 @@ public static class RasidServiceCollectionExtensions
 
         options.HmacCurrent = configuration["RASID_TREND_HMAC_CURRENT"] ?? options.HmacCurrent;
 
+        var minK = configuration["RASID_TRENDS_MIN_K"];
+        if (!string.IsNullOrWhiteSpace(minK))
+        {
+            // Not a number gives 0, which stops the startup instead of falling back silently.
+            options.MinK = int.TryParse(minK, out var value) ? value : 0;
+        }
+
         var keys = configuration["RASID_TREND_HMAC_KEYS"];
         if (!string.IsNullOrWhiteSpace(keys))
         {

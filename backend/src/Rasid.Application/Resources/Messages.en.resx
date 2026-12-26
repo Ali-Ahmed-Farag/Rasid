@@ -74,4 +74,6 @@
   <data name="validation.dataset_version.required" xml:space="preserve"><value>Dataset version is required.</value></data>
   <data name="validation.dataset_version.invalid" xml:space="preserve"><value>Invalid dataset version.</value></data>
   <data name="validation.delete.confirmation_required" xml:space="preserve"><value>You must confirm the account deletion.</value></data>
+  <data name="validation.trends.range_order" xml:space="preserve"><value>The start date must not be after the end date.</value></data>
+  <data name="validation.trends.range_too_long" xml:space="preserve"><value>The period is too long (max {0} days).</value></data>
 </root>
