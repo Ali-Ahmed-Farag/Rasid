@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.orchestrator import PipelineResult
 from rasid_ai.response_contract import ResponseContract
 from rasid_ai.short_ocr import short_ocr_response
@@ -76,6 +77,8 @@ async def run_image_pipeline(
         raise ServiceError("ai_timeout")
     if response is not None:
         return ImagePipelineResult(response, None)
+
+    reject_invisible_marks(text)
 
     remaining = deadline - loop.time()
     error_code = None

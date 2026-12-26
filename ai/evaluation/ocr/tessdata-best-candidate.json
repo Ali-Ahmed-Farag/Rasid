@@ -1,0 +1,23 @@
+{
+  "repository": "tesseract-ocr/tessdata_best",
+  "revision": "e12c65a915945e4c28e237a9b52bc4a8f39a0cec",
+  "license": "Apache-2.0",
+  "status": "evaluation-only",
+  "assets": [
+    {
+      "name": "ara.traineddata",
+      "size_bytes": 12603724,
+      "git_blob_sha": "4b687c7d54c86cf6219aebe781b47284fd5d41f0",
+      "sha256": "ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/ara.traineddata"
+    },
+    {
+      "name": "eng.traineddata",
+      "size_bytes": 15400601,
+      "git_blob_sha": "176dc3220de7db34d3b3aecbfa42043a6038348b",
+      "sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/eng.traineddata"
+    }
+  ],
+  "license_sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+}

@@ -3,6 +3,7 @@
 from collections.abc import Callable
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.unicode_privacy import reject_invisible_marks
 
 
 def scrub_text(
@@ -14,6 +15,8 @@ def scrub_text(
     The supplied implementation must use the shared DE contract.
     A string result alone does not establish detection quality or parity.
     """
+    reject_invisible_marks(text)
+
     failed = scrubber is None or not isinstance(text, str)
     result = None
 
@@ -26,5 +29,7 @@ def scrub_text(
     if failed or not isinstance(result, str):
         # Raise outside the exception handler to avoid chaining private errors.
         raise ServiceError("pii_scrub_failed") from None
+
+    reject_invisible_marks(result)
 
     return result

@@ -297,5 +297,35 @@ class RetrievalEvidenceTests(unittest.IsolatedAsyncioTestCase):
             self.sources(invalid, [0])
 
 
+
+    async def test_unicode_marks_prevent_embedding_and_retrieval(self):
+        from test_unicode_privacy import EXPECTED_CODES
+
+        for sample in (
+            "Contact synthetic@example.com",
+            "تواصل عبر synthetic@example.com",
+            "Rasid تواصل synthetic@example.com",
+        ):
+            for code in EXPECTED_CODES:
+                with self.assertRaises(ServiceError) as error:
+                    await retrieve_claim_evidence(
+                        sample + chr(code),
+                        scrubber=self.scrubber,
+                        embed_query=self.embed,
+                        retriever=self.retriever,
+                        limit=12,
+                        score_threshold=None,
+                        timeout_seconds=1,
+                    )
+
+                self.assertEqual(
+                    error.exception.code, "pii_scrub_failed"
+                )
+
+        self.scrubber.assert_not_called()
+        self.embed.assert_not_called()
+        self.adapter.query_payloads.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

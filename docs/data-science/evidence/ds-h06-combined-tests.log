@@ -1,0 +1,35 @@
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_multilingual_four_and_five_characters (test_h06_http_boundaries.H06BilingualBoundaryTests.test_multilingual_four_and_five_characters) ... ok
+test_chunked_upload_boundaries (test_h06_http_boundaries.H06HttpBoundaryTests.test_chunked_upload_boundaries) ... {"timestamp": "2026-12-25T14:51:57.589024+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "862ff4f5-f21b-49cd-805b-3fa69a5555e9", "endpoint": "/v1/analyze/image", "latencyMs": 43.12212900003942}
+{"timestamp": "2026-12-25T14:51:57.720945+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7115d6cb-3073-4f49-bdd2-c3835c15dbb1", "errorCode": "file_too_large", "endpoint": "/v1/analyze/image", "latencyMs": 25.989781999669503}
+ok
+test_engine_failure_is_not_short_success (test_h06_http_boundaries.H06HttpBoundaryTests.test_engine_failure_is_not_short_success) ... {"timestamp": "2026-12-25T14:51:57.883122+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "45acf4d0-c019-4f4b-962c-53ce86cc791e", "errorCode": "internal_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.921609999248176}
+ok
+test_exact_file_limit_over_http (test_h06_http_boundaries.H06HttpBoundaryTests.test_exact_file_limit_over_http) ... {"timestamp": "2026-12-25T14:51:58.079016+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "3ce1017b-aa0d-4868-98df-32f54ff283ed", "endpoint": "/v1/analyze/image", "latencyMs": 33.56321299906995}
+ok
+test_five_characters_reach_privacy_boundary (test_h06_http_boundaries.H06HttpBoundaryTests.test_five_characters_reach_privacy_boundary) ... {"timestamp": "2026-12-25T14:51:58.237191+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "776c8bb4-411c-4aa5-85ed-422e2ab97798", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.741795000474667}
+{"timestamp": "2026-12-25T14:51:58.321444+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "fc7e042b-7a46-43ba-9b76-cec87d6fadce", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.771379999103374}
+{"timestamp": "2026-12-25T14:51:58.407480+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d9b0a77a-51b3-4315-aa09-ea97af89e46b", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.536900999984937}
+ok
+test_short_ocr_http_bypasses_analysis (test_h06_http_boundaries.H06HttpBoundaryTests.test_short_ocr_http_bypasses_analysis) ... {"timestamp": "2026-12-25T14:51:58.569428+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "20fe3258-4e5c-401c-aa3e-0827f177ab9b", "endpoint": "/v1/analyze/image", "latencyMs": 3.873229001328582}
+{"timestamp": "2026-12-25T14:51:58.708915+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0c78f4d4-e45d-4563-81fb-612d2765e2b7", "endpoint": "/v1/analyze/image", "latencyMs": 46.1035919997812}
+{"timestamp": "2026-12-25T14:51:58.799817+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "52d4ac0d-2cee-467b-9f32-ebabc3023df5", "endpoint": "/v1/analyze/image", "latencyMs": 3.840141998807667}
+{"timestamp": "2026-12-25T14:51:58.890894+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4ed588db-d7ac-463d-8798-4edb76dc0f8e", "endpoint": "/v1/analyze/image", "latencyMs": 4.650496999602183}
+ok
+test_exact_longest_side (test_h06_image_boundaries.H06ImageBoundaryTests.test_exact_longest_side) ... ok
+test_exact_pixel_limit (test_h06_image_boundaries.H06ImageBoundaryTests.test_exact_pixel_limit) ... ok
+test_exact_upload_byte_limit (test_h06_image_boundaries.H06ImageBoundaryTests.test_exact_upload_byte_limit) ... ok
+test_jpeg_exif_removed (test_h06_image_boundaries.H06ImageBoundaryTests.test_jpeg_exif_removed) ... ok
+test_longest_side_plus_one (test_h06_image_boundaries.H06ImageBoundaryTests.test_longest_side_plus_one) ... ok
+test_maximum_square_exceeds_pixel_limit (test_h06_image_boundaries.H06ImageBoundaryTests.test_maximum_square_exceeds_pixel_limit) ... ok
+test_pixel_limit_exceeded_with_valid_sides (test_h06_image_boundaries.H06ImageBoundaryTests.test_pixel_limit_exceeded_with_valid_sides) ... ok
+test_png_metadata_removed (test_h06_image_boundaries.H06ImageBoundaryTests.test_png_metadata_removed) ... ok
+test_provisional_limits (test_h06_image_boundaries.H06ImageBoundaryTests.test_provisional_limits) ... ok
+test_supported_static_formats (test_h06_image_boundaries.H06ImageBoundaryTests.test_supported_static_formats) ... ok
+test_upload_limit_plus_one (test_h06_image_boundaries.H06ImageBoundaryTests.test_upload_limit_plus_one) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 3.524s
+
+OK

@@ -3310,3 +3310,125 @@ integration only, subject to G9 production review.
 
 DS-T-002 remains In progress pending DE approval,
 shared configuration and Backend Compose integration.
+
+### DS-T-014 Multilingual OCR Evaluation Checkpoint
+
+- Status: In Progress.
+- Three synthetic multilingual datasets evaluated.
+- Configuration, preprocessing, and language isolation experiments completed.
+- Pinned tessdata_best candidate downloaded and verified.
+- Baseline exact matches: 129/240.
+- Candidate exact matches: 143/240.
+- Empty outputs: 32/240 for both models.
+- Focused OCR regression: 10/10 passed for each model.
+- Container memory peaks: 100.96 MiB and 141.72 MiB.
+- No OOM events recorded.
+- Current runtime model configuration retained.
+- Candidate promotion requires further validation and H-06 approval.
+- Report: `DS-T-014_OCR_EVALUATION_REPORT.md`.
+- Earlier evaluation checkpoint: `ea6a7fe`.
+- Formal task closure remains pending.
+
+### DS-T-014 — Interim Unicode Privacy Checkpoint
+
+Status: In Progress — cross-track acceptance pending.
+
+Completed:
+
+- Corrected multilingual OCR experiments and fallback evaluation.
+- Retained the baseline OCR configuration as the proposed choice.
+- Added interim protection for all 22 Backend-listed Unicode marks.
+- Verified 45 targeted privacy test methods.
+- Verified 68 additional component regression test methods.
+- PR #145: all four CI checks passed at commit 92ce44d.
+
+Implementation commits:
+
+- 1273d41: corrected OCR experiment isolation.
+- 04d9a5b: initial OCR privacy restriction.
+- 92ce44d: extended Unicode privacy protection.
+
+Remaining acceptance requirements:
+
+- DE approval and shared patternsVersion 1.2.0 delivery.
+- BD-95 / CHG and X-13 authorization.
+- Python/.NET parity and DS integration of the approved policy.
+- Representative OCR quality evaluation.
+- Target Compose/VPS resource and integration validation.
+- Final H-01 and H-06 acceptance.
+
+The interim restriction does not establish complete PII detection
+or production privacy compliance. Existing component regressions
+do not prove Unicode-specific enforcement at every external boundary.
+
+DS-T-014 and H-01 remain open.
+
+### DS-T-014 — Representative synthetic evaluation checkpoint
+
+- Completed 100 additional OCR operations.
+- Evaluated English, Arabic, Egyptian Arabic and mixed text.
+- Exact text matches: 49/80.
+- Numeric exact matches: 40/48.
+- URL exact matches: 16/16.
+- False readings: 1/20 negative controls.
+- Unicode-affected outputs: 27/80.
+- All 20 mixed-language outputs contained blocked marks.
+- Execution errors and OOM events: zero.
+- Evaluation evidence and limitations documented.
+- No runtime model or configuration changes.
+- Further exploratory tuning deferred.
+
+Status: In Progress.
+
+Remaining acceptance dependencies:
+
+- Authorized real-world evaluation data and thresholds.
+- Approved shared PII normalization and integration.
+- Python/.NET parity.
+- Target deployment verification.
+- Formal H-01 and H-06 acceptance.
+
+## Backend review and conditional merge approval — PR #145
+
+Backend approved merging PR #145 while keeping DS-T-014
+In Progress.
+
+### Interim Unicode privacy restriction
+
+The current Unicode fail-closed policy is temporary.
+
+Affected analysis requests fail entirely with HTTP 422
+and error code pii_scrub_failed. The impact is not limited
+to preventing external provider calls; it also affects
+successful end-to-end analysis and Backend integration.
+
+The representative synthetic evaluation identified
+27 affected OCR outputs out of 80 text images, including
+all 20 mixed-language outputs.
+
+These are affected extraction outputs, not measured
+end-to-end HTTP rejection counts.
+
+Production acceptance remains blocked pending BD-95.
+
+### Required follow-up after BD-95
+
+- Integrate the approved Shared PII v1.2.0 implementation.
+- Remove temporary rejection for inputs safely covered
+  by the approved shared normalization solution.
+- Preserve fail-closed behavior for unresolved privacy risks.
+- Repeat affected OCR and integration regression cases.
+- Verify Python/.NET parity.
+- Perform target Compose/VPS verification during G9.
+
+### Approval scope
+
+Backend merge approval does not constitute approval of:
+
+- H-01 privacy acceptance.
+- H-06 image processing acceptance.
+- OCR quality acceptance criteria.
+- Production deployment readiness.
+- Official DS-T-014 completion.
+
+DS-T-014 remains In Progress.

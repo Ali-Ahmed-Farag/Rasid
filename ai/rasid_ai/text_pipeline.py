@@ -3,6 +3,7 @@
 import copy
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.fact_researcher import FactResearchResult
 from rasid_ai.link_checker import LinkAnalysis
 from rasid_ai.message_analyzer import MessageAnalysis
@@ -51,6 +52,8 @@ async def run_text_pipeline(
         )
     ):
         raise ServiceError("internal_error")
+
+    reject_invisible_marks(content)
 
     async def message(*, previous, budget, timeout_seconds):
         result = await message_agent(

@@ -1,0 +1,28 @@
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_multilingual_four_and_five_characters (test_h06_http_boundaries.H06BilingualBoundaryTests.test_multilingual_four_and_five_characters) ... ok
+test_bidi_ocr_returns_safe_422 (test_h06_http_boundaries.H06HttpBoundaryTests.test_bidi_ocr_returns_safe_422) ... {"timestamp": "2026-12-25T23:40:58.248275+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "9e7da611-94f2-494c-a723-3fa7c9633d4d", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 3.6306380002315564}
+{"timestamp": "2026-12-25T23:40:58.336414+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "6491f81c-6d1a-428c-983f-639e346eeb98", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 3.932156000246323}
+{"timestamp": "2026-12-25T23:40:58.424901+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "8034d5ec-af9c-4544-b847-50958a96b894", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.7054419997512014}
+ok
+test_chunked_upload_boundaries (test_h06_http_boundaries.H06HttpBoundaryTests.test_chunked_upload_boundaries) ... {"timestamp": "2026-12-25T23:40:58.658406+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "36ac3e54-1c35-4341-b066-ef8c8c6d0ab4", "endpoint": "/v1/analyze/image", "latencyMs": 50.20286799981477}
+{"timestamp": "2026-12-25T23:40:58.816301+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "575eea6e-52af-48ab-b4e0-84dbc012e37c", "errorCode": "file_too_large", "endpoint": "/v1/analyze/image", "latencyMs": 27.808327000002464}
+ok
+test_engine_failure_is_not_short_success (test_h06_http_boundaries.H06HttpBoundaryTests.test_engine_failure_is_not_short_success) ... {"timestamp": "2026-12-25T23:40:59.005271+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "5d955395-c687-494d-9597-37547424feab", "errorCode": "internal_error", "endpoint": "/v1/analyze/image", "latencyMs": 4.716364000159956}
+ok
+test_exact_file_limit_over_http (test_h06_http_boundaries.H06HttpBoundaryTests.test_exact_file_limit_over_http) ... {"timestamp": "2026-12-25T23:40:59.251115+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "9ea35af1-f41f-4fc5-b3df-1583e64b6ba4", "endpoint": "/v1/analyze/image", "latencyMs": 43.78831700023511}
+ok
+test_five_characters_reach_privacy_boundary (test_h06_http_boundaries.H06HttpBoundaryTests.test_five_characters_reach_privacy_boundary) ... {"timestamp": "2026-12-25T23:40:59.421843+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "c65aa565-7c75-4f5d-b1a8-7a01ae41af47", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.69121700011965}
+{"timestamp": "2026-12-25T23:40:59.562369+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1dc3824f-3d64-4cec-8e55-3253c58d93c3", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 50.25123099994744}
+{"timestamp": "2026-12-25T23:40:59.669361+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "737e2206-9b7b-4a1a-97d8-54308fa9382b", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.441725000153383}
+ok
+test_short_ocr_http_bypasses_analysis (test_h06_http_boundaries.H06HttpBoundaryTests.test_short_ocr_http_bypasses_analysis) ... {"timestamp": "2026-12-25T23:40:59.845308+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0ec606d6-4951-42a3-a5b9-c88347759278", "endpoint": "/v1/analyze/image", "latencyMs": 5.757128999903216}
+{"timestamp": "2026-12-25T23:40:59.944589+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "81fdfcc7-522e-4e91-9dd1-9915bfd38b4a", "endpoint": "/v1/analyze/image", "latencyMs": 4.233319999912055}
+{"timestamp": "2026-12-25T23:41:00.033547+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0916dc61-744b-4b1e-ba0f-057c8e10187b", "endpoint": "/v1/analyze/image", "latencyMs": 4.855227999996714}
+{"timestamp": "2026-12-25T23:41:00.124720+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "51acaed2-353a-4719-bb32-acc8c643b1b6", "endpoint": "/v1/analyze/image", "latencyMs": 4.020544000013615}
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.201s
+
+OK

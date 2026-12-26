@@ -1,0 +1,91 @@
+test_fact_check_provider_is_not_called (test_external_unicode_boundaries.ExternalUnicodeBoundaryTests.test_fact_check_provider_is_not_called) ... ok
+test_link_pipeline_stops_before_all_agents (test_external_unicode_boundaries.ExternalUnicodeBoundaryTests.test_link_pipeline_stops_before_all_agents) ... ok
+test_text_pipeline_stops_before_all_agents (test_external_unicode_boundaries.ExternalUnicodeBoundaryTests.test_text_pipeline_stops_before_all_agents) ... ok
+test_threat_feed_provider_is_not_called (test_external_unicode_boundaries.ExternalUnicodeBoundaryTests.test_threat_feed_provider_is_not_called) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.302s
+
+OK
+test_cancellation_is_preserved (test_retrieval_evidence.RetrievalEvidenceTests.test_cancellation_is_preserved) ... ok
+test_deadline_cancels_embedding_before_retrieval (test_retrieval_evidence.RetrievalEvidenceTests.test_deadline_cancels_embedding_before_retrieval) ... ok
+test_duplicates_are_removed_before_the_eight_source_limit (test_retrieval_evidence.RetrievalEvidenceTests.test_duplicates_are_removed_before_the_eight_source_limit) ... ok
+test_empty_retrieval_requires_no_source_approval (test_retrieval_evidence.RetrievalEvidenceTests.test_empty_retrieval_requires_no_source_approval) ... ok
+test_expired_scrub_time_prevents_embedding (test_retrieval_evidence.RetrievalEvidenceTests.test_expired_scrub_time_prevents_embedding) ... ok
+test_failed_scrub_prevents_embedding_and_retrieval (test_retrieval_evidence.RetrievalEvidenceTests.test_failed_scrub_prevents_embedding_and_retrieval) ... ok
+test_invalid_embedding_vector_never_reaches_adapter (test_retrieval_evidence.RetrievalEvidenceTests.test_invalid_embedding_vector_never_reaches_adapter) ... ok
+test_missing_failed_or_nonboolean_approval_is_rejected (test_retrieval_evidence.RetrievalEvidenceTests.test_missing_failed_or_nonboolean_approval_is_rejected) ... ok
+test_mixed_source_types_follow_public_url_rules (test_retrieval_evidence.RetrievalEvidenceTests.test_mixed_source_types_follow_public_url_rules) ... ok
+test_other_request_selection_is_rejected (test_retrieval_evidence.RetrievalEvidenceTests.test_other_request_selection_is_rejected) ... ok
+test_rejected_source_cannot_be_selected (test_retrieval_evidence.RetrievalEvidenceTests.test_rejected_source_cannot_be_selected) ... Executing <Task finished name='Task-68' coro=<RetrievalEvidenceTests.asyncSetUp() done, defined at /app/tests/test_retrieval_evidence.py:29> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.120 seconds
+ok
+test_scrubbed_claim_retrieves_and_assembles_only_public_source_fields (test_retrieval_evidence.RetrievalEvidenceTests.test_scrubbed_claim_retrieves_and_assembles_only_public_source_fields) ... ok
+test_snapshots_and_approval_inputs_do_not_mutate_sources (test_retrieval_evidence.RetrievalEvidenceTests.test_snapshots_and_approval_inputs_do_not_mutate_sources) ... ok
+test_unicode_marks_prevent_embedding_and_retrieval (test_retrieval_evidence.RetrievalEvidenceTests.test_unicode_marks_prevent_embedding_and_retrieval) ... ok
+test_unknown_boolean_and_negative_indices_are_rejected (test_retrieval_evidence.RetrievalEvidenceTests.test_unknown_boolean_and_negative_indices_are_rejected) ... ok
+test_user_reports_require_generic_title_and_null_url (test_retrieval_evidence.RetrievalEvidenceTests.test_user_reports_require_generic_title_and_null_url) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.449s
+
+OK
+test_failed_message_preserves_local_links (test_text_pipeline.TextPipelineTests.test_failed_message_preserves_local_links) ... ok
+test_failed_research_keeps_partial_evidence_for_writer (test_text_pipeline.TextPipelineTests.test_failed_research_keeps_partial_evidence_for_writer) ... ok
+test_incorrect_response_agent_status_is_rejected (test_text_pipeline.TextPipelineTests.test_incorrect_response_agent_status_is_rejected) ... ok
+test_invalid_callback_prevents_processing (test_text_pipeline.TextPipelineTests.test_invalid_callback_prevents_processing) ... ok
+test_invalid_writer_response_is_not_successful (test_text_pipeline.TextPipelineTests.test_invalid_writer_response_is_not_successful) ... ok
+test_link_failure_does_not_stop_research_or_writer (test_text_pipeline.TextPipelineTests.test_link_failure_does_not_stop_research_or_writer) ... ok
+test_privacy_failure_stops_later_stages (test_text_pipeline.TextPipelineTests.test_privacy_failure_stops_later_stages) ... ok
+test_raised_message_failure_allows_remaining_stages (test_text_pipeline.TextPipelineTests.test_raised_message_failure_allows_remaining_stages) ... ok
+test_success_passes_extraction_and_component_results (test_text_pipeline.TextPipelineTests.test_success_passes_extraction_and_component_results) ... ok
+test_writer_failure_has_no_successful_value (test_text_pipeline.TextPipelineTests.test_writer_failure_has_no_successful_value) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.772s
+
+OK
+test_credentials_are_rejected_before_callbacks (test_link_pipeline.LinkPipelineTests.test_credentials_are_rejected_before_callbacks) ... ok
+test_failed_link_result_keeps_partial_sources (test_link_pipeline.LinkPipelineTests.test_failed_link_result_keeps_partial_sources) ... ok
+test_invalid_writer_response_is_failed (test_link_pipeline.LinkPipelineTests.test_invalid_writer_response_is_failed) ... ok
+test_link_failure_still_reaches_writer (test_link_pipeline.LinkPipelineTests.test_link_failure_still_reaches_writer) ... ok
+test_privacy_failure_prevents_writer (test_link_pipeline.LinkPipelineTests.test_privacy_failure_prevents_writer) ... ok
+test_url_only_statuses_and_local_handoff (test_link_pipeline.LinkPipelineTests.test_url_only_statuses_and_local_handoff) ... ok
+test_wrong_response_status_is_rejected (test_link_pipeline.LinkPipelineTests.test_wrong_response_status_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.533s
+
+OK
+test_actual_fetcher_preserves_typed_dns_failure (test_link_checker.LinkCheckerTests.test_actual_fetcher_preserves_typed_dns_failure) ... ok
+test_agent_deadline_stops_fetch_wait (test_link_checker.LinkCheckerTests.test_agent_deadline_stops_fetch_wait) ... ok
+test_cancellation_during_feed_wait_is_preserved (test_link_checker.LinkCheckerTests.test_cancellation_during_feed_wait_is_preserved) ... ok
+test_cancellation_is_preserved (test_link_checker.LinkCheckerTests.test_cancellation_is_preserved) ... ok
+test_explicit_unsafe_label_is_not_a_production_default (test_link_checker.LinkCheckerTests.test_explicit_unsafe_label_is_not_a_production_default) ... ok
+test_feed_failure_is_isolated (test_link_checker.LinkCheckerTests.test_feed_failure_is_isolated) ... ok
+test_feed_throttling_preserves_service_error (test_link_checker.LinkCheckerTests.test_feed_throttling_preserves_service_error) ... ok
+test_feed_timeout_preserves_structural_evidence (test_link_checker.LinkCheckerTests.test_feed_timeout_preserves_structural_evidence) ... ok
+test_fetch_timeout_does_not_label_target_unsafe (test_link_checker.LinkCheckerTests.test_fetch_timeout_does_not_label_target_unsafe) ... ok
+test_no_links_skips_without_fetch_or_feed (test_link_checker.LinkCheckerTests.test_no_links_skips_without_fetch_or_feed) ... ok
+test_nonpublic_dns_never_connects_or_queries_feed (test_link_checker.LinkCheckerTests.test_nonpublic_dns_never_connects_or_queries_feed) ... ok
+test_page_content_is_not_in_agent_result (test_link_checker.LinkCheckerTests.test_page_content_is_not_in_agent_result) ... ok
+test_partial_evidence_survives_later_feed_failure (test_link_checker.LinkCheckerTests.test_partial_evidence_survives_later_feed_failure) ... ok
+test_redirect_count_is_structural_metadata_only (test_link_checker.LinkCheckerTests.test_redirect_count_is_structural_metadata_only) ... ok
+test_success_checks_at_most_three_and_minimizes_feed_input (test_link_checker.LinkCheckerTests.test_success_checks_at_most_three_and_minimizes_feed_input) ... ok
+test_transport_failure_does_not_label_target_unsafe (test_link_checker.LinkCheckerTests.test_transport_failure_does_not_label_target_unsafe) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.252s
+
+OK
+test_no_results_means_no_evidence_not_safe (test_threat_feed.ThreatFeedTests.test_no_results_means_no_evidence_not_safe) ... ok
+test_offline_stub_does_not_retain_indicator (test_threat_feed.ThreatFeedTests.test_offline_stub_does_not_retain_indicator) ... ok
+test_only_minimized_indicator_reaches_client (test_threat_feed.ThreatFeedTests.test_only_minimized_indicator_reaches_client) ... ok
+test_sources_are_deduplicated (test_threat_feed.ThreatFeedTests.test_sources_are_deduplicated) ... ok
+test_target_echo_and_wrong_source_type_are_rejected (test_threat_feed.ThreatFeedTests.test_target_echo_and_wrong_source_type_are_rejected) ... ok
+test_throttling_preserves_safe_retry_guidance (test_threat_feed.ThreatFeedTests.test_throttling_preserves_safe_retry_guidance) ... ok
+test_unconfigured_client_is_unavailable (test_threat_feed.ThreatFeedTests.test_unconfigured_client_is_unavailable) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.639s
+
+OK
