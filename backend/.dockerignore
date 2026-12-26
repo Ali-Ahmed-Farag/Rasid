@@ -1,0 +1,16 @@
+# Nothing goes into the build unless it is listed here.
+*
+
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!.editorconfig
+!src/
+
+# Local build output and local settings.
+**/bin/
+**/obj/
+**/*.user
+**/.env*
+**/appsettings.Development.json
+**/secrets.json
