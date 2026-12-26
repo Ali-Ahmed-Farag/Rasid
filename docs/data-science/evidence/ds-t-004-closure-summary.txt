@@ -1,0 +1,29 @@
+DS-T-004 Acceptance Verification
+Date: 2026-12-26
+Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
+Environment: Google Cloud Shell / Linux Docker
+Network: disabled
+
+Current main / patternsVersion 1.1.0:
+PII test methods: 23/23 PASS
+Privacy test methods: 13/13 PASS
+Unicode test methods: 9/9 PASS
+Shared contract cases: 56/56 PASS
+Full DS regression: 1110/1110 PASS
+Focused test groups overlap and are not additive.
+
+Separate BD-95 integration evidence:
+PR: 163
+Commit: a1e431b4e3c40200d746964136aa47ec8fd7ff2c
+patternsVersion: 1.2.0
+Shared contract cases: 68/68 PASS
+Full DS regression: 1143/1143 PASS
+RLM regression: 7/7 PASS
+
+External providers: mocked
+Repository unchanged during verification: PASS
+Step 464 exit code: 0
+
+Formal H-01 acceptance: PENDING
+Formal X-13 approval: PENDING
+Production readiness: NOT CLAIMED

@@ -3432,3 +3432,16 @@ Backend merge approval does not constitute approval of:
 - Official DS-T-014 completion.
 
 DS-T-014 remains In Progress.
+
+## DS-T-004 — Final Acceptance Verification
+
+- Date: 2026-12-26.
+- Current main regression: 1110/1110 passed.
+- Shared PII v1.1.0: 56/56 passed.
+- Separate BD-95 v1.2.0 regression: 1143/1143 passed.
+- Separate BD-95 shared cases: 68/68 passed.
+- Technical verification completed.
+- Formal H-01, X-13 and dependency acceptance remain pending.
+- Closure review: DS-T-004_CLOSURE_REVIEW.md.
+- Evidence: evidence/ds-t-004-closure-summary.txt.
+- Production readiness is not claimed.
