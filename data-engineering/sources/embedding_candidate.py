@@ -1,11 +1,14 @@
 """DE-T-063 slice: provisional BGE-M3 candidate configuration + verification.
 
-DE-local definition only. The shared configuration file
-(`config/embeddings.json`) and its mount remain governed by TD-AI-02
-(Backend 2 owns the root Compose/mount), which is still open; this
-module neither creates that file nor approves that path. It defines
-the candidate identity DE must use and verifies it against the DS
-candidate manifest (`ai/model-assets/bge-m3-candidate.json`) read-only.
+Canonical shared definition: `config/embeddings.json` at the
+repository root, created under the partial TD-AI-02 approval
+(Backend 2 still owns the Compose mount/G9 wiring; TD-AI-02 is not
+fully closed). This module reads that shared file as its default
+configuration and verifies it against the DS candidate manifest
+(`ai/model-assets/bge-m3-candidate.json`) read-only. Consumers must
+never modify the shared file at runtime. The earlier provisional
+DE-local candidate file was superseded by the shared file and
+removed, so only one source of truth remains.
 
 No encoder is implemented here: embedding generation belongs to the
 future DE pipelines tasks and must replicate the documented contract
@@ -50,8 +53,8 @@ class DsManifest:
 
 
 def default_config_path() -> Path:
-    """Provisional DE-local candidate configuration path (not the shared path)."""
-    return Path(__file__).resolve().parent.parent / "contracts" / "embeddings" / "bge-m3-candidate.json"
+    """Canonical shared configuration path (repo-root `config/embeddings.json`)."""
+    return Path(__file__).resolve().parents[2] / "config" / "embeddings.json"
 
 
 def _read_json(path: Path, label: str) -> object:

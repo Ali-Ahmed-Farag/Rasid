@@ -137,8 +137,10 @@ public sealed class DbInitScriptTests : IClassFixture<SqlServerFixture>
     [InlineData("SELECT COUNT(*) FROM dbo.Users")]
     [InlineData("SELECT COUNT(*) FROM dbo.Scans")]
     [InlineData("SELECT COUNT(*) FROM dbo.TrendIngestionLedger")]
+    [InlineData("SELECT COUNT(*) FROM dbo.ScanJobs")]
     [InlineData("INSERT dbo.ScanTrendFacts ([Day], Verdict) VALUES ('2026-12-25', N'Unsure')")]
     [InlineData("DELETE dbo.ScanTrendFacts")]
+    [InlineData("UPDATE dbo.ScanTrendFacts SET Verdict = N'Safe'")]
     public async Task The_pipelines_login_can_do_nothing_else(string sql)
     {
         var (master, database, admin) = await NewDatabaseAsync();
