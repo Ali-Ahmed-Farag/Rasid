@@ -188,7 +188,7 @@ jobs:
           export RASID_SQL_CONNECTION="Server=127.0.0.1,14333;Database=$RASID_TREND_SQL_DATABASE;User Id=sa;Password=$RASID_TREND_TEST_SA_PASSWORD;TrustServerCertificate=True"
           dotnet ef database update \
             --project backend/src/Rasid.Infrastructure \
-            --startup-project backend/src/Rasid.Infrastructure
+            --startup-project backend/src/Rasid.Api
           docker exec -e SQLCMDPASSWORD="$RASID_TREND_TEST_SA_PASSWORD" "$RASID_TREND_SQL_CONTAINER" \
             /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa \
             -v "DatabaseName=$RASID_TREND_SQL_DATABASE" \
