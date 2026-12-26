@@ -12,6 +12,13 @@ public sealed class TrendOptions
 
     public const int MinSecretLength = 32;
 
+    public const int DefaultMinK = 5;
+
+    public const int LowestMinK = 3;
+
+    /// <summary>A domain is shown only when its total for the period reaches this (RASID_TRENDS_MIN_K).</summary>
+    public int MinK { get; set; } = DefaultMinK;
+
     public string HmacCurrent { get; set; } = string.Empty;
 
     /// <summary>Key version to secret. Old versions are kept so a scan is never counted twice.</summary>

@@ -71,6 +71,8 @@ public static class MessageKeys
         public const string DatasetVersionRequired = "validation.dataset_version.required";
         public const string DatasetVersionInvalid = "validation.dataset_version.invalid";
         public const string DeleteConfirmationRequired = "validation.delete.confirmation_required";
+        public const string TrendsRangeOrder = "validation.trends.range_order";
+        public const string TrendsRangeTooLong = "validation.trends.range_too_long";
     }
 
     /// <summary>Error code message key equals the code itself.</summary>
