@@ -40,7 +40,7 @@ current verification. Earlier checkpoints remain historical evidence.
 |---|---|---|
 | DS-T-001 | Contract Baseline & OpenAPI | Complete |
 | DS-T-002 | Service Skeleton + Config + Health | Complete |
-| DS-T-003 | No-Content Logging & Observability | In progress |
+| DS-T-003 | No-Content Logging & Observability | Complete |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
 | DS-T-005 | Safe URL Fetcher H-05 | In progress |
 | DS-T-006 | Response Schema + Sources Assembler | In progress |
@@ -3564,3 +3564,94 @@ G9, production security acceptance, final model promotion,
 cross-encoder parity and production readiness remain open.
 
 No other task status is changed by this correction.
+
+### DS-T-003 Final Closure Verification — 2026-12-26
+
+- Original implementation merged in PR #139.
+- Logging tests: 9/9 passed.
+- Observability tests: 7/7 passed.
+- Shared PII tests: 12/12 passed.
+- Shared PII contract cases: 56/56 passed.
+- Full DS regression: 1110/1110 passed.
+- BD-30 v1 monitoring decision retained.
+- Production monitoring verification deferred to DS-T-019.
+- Production dependency logging deferred to DS-T-019.
+- Written closure exception recorded for reviewer confirmation.
+- DS-T-002 technical verification completed; PR #164 open.
+- BD-95 patternsVersion 1.2.0 integration remains separate.
+- Technical baseline verified.
+- Formal closure pending dependency confirmation, CI and merge.
+
+Reference: DS-T-003_FINAL_CLOSURE_REPORT.md.
+
+
+### DS-T-003 Updated Closure Verification — 2026-12-27
+
+- Closure PR: #165.
+- Original implementation PR #139: merged.
+- DS-T-002 official closure PR #164: merged.
+- DS-T-002 task register correction PR #180: merged.
+- DS-T-002 dependency condition: satisfied.
+- Dependency closure exception: no longer required.
+- Latest CI-verified commit: `fd1ef1d359a1628d036ba0f57f6c427b198d4b8a`.
+- Official manual CI run: https://github.com/Ali-Ahmed-Farag/Rasid/actions/runs/52159709991
+- Official CI conclusion: success.
+- Targeted logging tests: 9/9 passed.
+- Targeted observability tests: 7/7 passed.
+- Total targeted DS-T-003 tests: 16/16 passed.
+- Full regression: 1148 passed, 13 skipped, 0 failed.
+- Regression duration: 112.073 seconds.
+- Skipped tests: 13 ONNX-dependent BGE-M3 tests.
+- Shared PII version: 1.2.0.
+- Shared PII contract cases: 68/68 passed.
+- Offline failure-detection checks: 3/3 passed.
+- OQ-33 / BD-30 v1 monitoring agreement retained.
+- Production monitoring verification: deferred to DS-T-019.
+- Production dependency logging: deferred to DS-T-019.
+- Technical baseline verification: complete.
+- Formal closure: pending reviewer acceptance and merge.
+
+The previous closure checkpoint is retained as historical
+evidence. Its pending DS-T-002 and BD-95 statements are
+superseded by the merged PRs recorded above.
+
+No other task status or cross-track decision is changed.
+
+Reference: DS-T-003_FINAL_CLOSURE_REPORT.md.
+
+
+### DS-T-003 — Official Closure Authorization
+
+- Approval date: 2026-12-27.
+- Approver: Backend (Mohamed).
+- Manual CI evidence: Approved.
+- CI run: 52159709991.
+- CI-tested commit: fd1ef1d359a1628d036ba0f57f6c427b198d4b8a.
+- Targeted DS-T-003 tests: 16/16 passed.
+- Regression: 1148 passed, 13 skipped, 0 failed.
+- DS-T-002 dependency: Satisfied.
+- Formal DS-T-003 closure: Approved.
+- Closure PR: #165.
+- Authorized merge method: Merge commit.
+- Task status: Complete, effective upon merge.
+
+The thirteen skipped ONNX-dependent tests remain a
+documented coverage limitation.
+
+Required production follow-up: execute the ONNX graph
+security and vector validation tests in an environment
+with the required dependencies before any production
+approval.
+
+Production monitoring verification and production
+dependency logging remain assigned to DS-T-019.
+
+Earlier pending closure statements are historical and
+are superseded by this authorization upon merge.
+
+H-01, X-12 and production readiness remain outside
+this closure.
+
+No other task status or cross-track decision is changed.
+
+Reference: DS-T-003_FINAL_CLOSURE_REPORT.md.
