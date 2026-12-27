@@ -84,4 +84,9 @@
   <data name="model_quality.duplicate" xml:space="preserve"><value>A report for this model and test set is already published.</value></data>
   <data name="validation.model_quality.schema" xml:space="preserve"><value>The value does not match the model quality report schema.</value></data>
   <data name="validation.model_quality.test_set" xml:space="preserve"><value>The test set must be open or egy.</value></data>
+  <data name="validation.alert.title_length" xml:space="preserve"><value>The title must be {0} to {1} characters.</value></data>
+  <data name="validation.alert.description_length" xml:space="preserve"><value>A description is required (max {0} characters).</value></data>
+  <data name="validation.alert.ends_in_past" xml:space="preserve"><value>The end time must be in the future.</value></data>
+  <data name="validation.alert.ends_before_start" xml:space="preserve"><value>The end time must not be before the start time.</value></data>
+  <data name="validation.date.time_zone_required" xml:space="preserve"><value>The date needs "Z" or a time zone offset.</value></data>
 </root>

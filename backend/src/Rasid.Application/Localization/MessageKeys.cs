@@ -85,6 +85,11 @@ public static class MessageKeys
         public const string AuditRangeOrder = "validation.audit.range_order";
         public const string ModelQualitySchema = "validation.model_quality.schema";
         public const string TestSetInvalid = "validation.model_quality.test_set";
+        public const string AlertTitleLength = "validation.alert.title_length";
+        public const string AlertDescriptionLength = "validation.alert.description_length";
+        public const string AlertEndsInPast = "validation.alert.ends_in_past";
+        public const string AlertEndsBeforeStart = "validation.alert.ends_before_start";
+        public const string DateTimeZone = "validation.date.time_zone_required";
     }
 
     /// <summary>Error code message key equals the code itself.</summary>

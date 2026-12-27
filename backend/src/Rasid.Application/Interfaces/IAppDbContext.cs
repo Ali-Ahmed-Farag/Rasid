@@ -40,6 +40,8 @@ public interface IAppDbContext
 
     DbSet<ModelQualityReport> ModelQualityReports { get; }
 
+    DbSet<Alert> Alerts { get; }
+
     DatabaseFacade Database { get; }
 
     /// <summary>Used to clear the tracker after DbUpdateConcurrencyException.</summary>
