@@ -39,7 +39,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | Task | Title | Status |
 |---|---|---|
 | DS-T-001 | Contract Baseline & OpenAPI | Complete |
-| DS-T-002 | Service Skeleton + Config + Health | In progress |
+| DS-T-002 | Service Skeleton + Config + Health | Complete |
 | DS-T-003 | No-Content Logging & Observability | In progress |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
 | DS-T-005 | Safe URL Fetcher H-05 | In progress |
@@ -3432,6 +3432,138 @@ Backend merge approval does not constitute approval of:
 - Official DS-T-014 completion.
 
 DS-T-014 remains In Progress.
+
+### DS-T-002 Final Closure Verification — 2026-12-26
+
+- Shared DE embedding configuration verified.
+- Real BGE-M3 and Arabic/English OCR assets initialized.
+- Offline asset integrity verification passed.
+- Read-only runtime integration passed.
+- Health endpoint reported activeModel: bge-m3.
+- Six negative startup scenarios rejected.
+- Full DS regression: 1110/1110 passed.
+- Final closure report and evidence recorded.
+- Technical verification completed.
+- Formal closure pending PR review, CI and merge.
+- G9 and production security deferrals remain open.
+
+Reference: DS-T-002_FINAL_CLOSURE_REPORT.md.
+
+### BD-95 RLM Follow-up Checkpoint — 2026-12-26
+
+- Implementation and local regression completed.
+- 1143/1143 DS test methods passed.
+- 7/7 dedicated RLM test methods passed.
+- 36 full-pipeline scenarios passed across four language groups.
+- Shared PII parity: 68/68 passed.
+- PR #163 integration CI and formal X-13 approval pending.
+- No merge or formal DS task closure authorized.
+- Percent-encoded URLs and redirect privacy remain open.
+
+
+## Backend-requested Unicode link boundary correction
+
+Date: 2026-12-27
+Related PR: #163
+
+Backend requested extending the previous RLM-only
+correction to all 22 shared blocked Unicode marks.
+
+Implementation:
+
+- Reuse the existing BLOCKED_MARKS definition.
+- Remove blocked marks only from the trailing boundary
+  of locally extracted URLs.
+- Preserve internal marks for fail-closed rejection.
+- Preserve direct URL input protection.
+- Preserve clean URLs and existing API contracts.
+- Verify DS/DE Unicode mark-set parity.
+- Explicitly cover U+200E and U+2069.
+- Cover mixed trailing-mark sequences.
+
+Local locked Linux verification:
+
+- Full DS regression: 1161/1161 passed.
+- Shared PII parity: 68/68 passed.
+- Real local OCR integration: 10/10 passed.
+- Dependency consistency: passed.
+- Adjacent-mark pipeline: 528/528 scenarios.
+- Internal-mark pipeline: 264/264 scenarios.
+- Network boundary: 110/110 scenarios.
+- Total expanded scenarios: 902/902.
+
+The suite includes eight new boundary test methods,
+three new expanded pipeline test methods and seven
+inherited regression test executions.
+
+External provider and network boundaries use mocks.
+The results do not establish production readiness.
+
+Known PII gaps are consolidated in
+H01_KNOWN_PII_GAPS.md.
+
+Backend communicated X-13 approval across Backend,
+Data Engineering and Data Science, with formal
+recording planned in v1.2.5.
+
+The updated implementation remains subject to
+Backend review and GitHub CI on the new commit.
+
+H-01, percent-encoded URL privacy and redirect
+privacy remain open.
+
+No merge or formal task closure is recorded here.
+
+### DS-T-002 — Final Cross-Track Closure Approval
+
+Date: 2026-12-27
+
+DE (Ali), 2026-12-27: BAAI/bge-m3, revision
+5617a9f61b028005a4858fdac845db406aefb181, MIT license, confirmed for
+initial integration only. Baseline: 1024 dimensions, dense retrieval,
+cosine distance. This is not production approval or model promotion.
+
+Backend (Mohamed), 2026-12-27: the remaining recorded dependency and OS
+security findings are accepted for development and integration only.
+This is not production security acceptance.
+
+- Manual CI evidence: Accepted by Backend.
+- Reviewed CI commit: 7a313a5ceb34f6e075a0b199dd270e251e09125b.
+- Official CI run: 52040778618.
+- Full DS regression: 1161/1161 passed.
+- Shared PII integration: 68/68 passed.
+- Real local OCR tests: 10/10 passed.
+- Offline failure-detection checks: 3/3 passed.
+- Upstream synchronization: Backend-only changes verified.
+- Authorized merge method: merge commit.
+- Formal closure effective upon merge of PR #164.
+- G9, production security, final model promotion, cross-encoder
+  parity and production readiness remain open.
+
+Reference: DS-T-002_FINAL_CLOSURE_REPORT.md.
+
+### DS-T-002 — Official Closure Confirmation
+
+Date: 2026-12-27
+
+- Task status: Complete.
+- Closure PR: #164.
+- PR state: MERGED.
+- Merge method: merge commit.
+- Merge commit: 89c4a6e2332cf407595dff2e28692e26ce901b20.
+- Backend approval: Confirmed.
+- Data Engineering approval: Confirmed.
+- Manual CI evidence: Accepted.
+- Task register synchronized with the official closure decision.
+
+Earlier DS-T-002 checkpoints are retained as historical evidence.
+Their previous status statements do not supersede this final
+closure confirmation.
+
+G9, production security acceptance, final model promotion,
+cross-encoder parity and production readiness remain open.
+
+No other task status is changed by this correction.
 
 ### DS-T-003 Final Closure Verification — 2026-12-26
 

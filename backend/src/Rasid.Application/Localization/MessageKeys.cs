@@ -30,14 +30,22 @@ public static class MessageKeys
         public const string OutcomeConflict = "report.outcome_conflict";
     }
 
+    public static class ModelQuality
+    {
+        public const string Duplicate = "model_quality.duplicate";
+    }
+
     public static class Users
     {
         public const string LastAdmin = "user.last_admin";
+        public const string LastAdminDemotion = "user.last_admin_demotion";
+        public const string OwnRole = "user.own_role";
     }
 
     public static class Validation
     {
         public const string InvalidValue = "validation.invalid_value";
+        public const string RoleInvalid = "validation.role.invalid";
         public const string EmailRequired = "validation.email.required";
         public const string EmailTooLong = "validation.email.too_long";
         public const string EmailInvalid = "validation.email.invalid";
@@ -73,6 +81,17 @@ public static class MessageKeys
         public const string DeleteConfirmationRequired = "validation.delete.confirmation_required";
         public const string TrendsRangeOrder = "validation.trends.range_order";
         public const string TrendsRangeTooLong = "validation.trends.range_too_long";
+        public const string AuditActionInvalid = "validation.audit.action_invalid";
+        public const string AuditRangeOrder = "validation.audit.range_order";
+        public const string ModelQualitySchema = "validation.model_quality.schema";
+        public const string TestSetInvalid = "validation.model_quality.test_set";
+        public const string AlertTitleLength = "validation.alert.title_length";
+        public const string AlertDescriptionLength = "validation.alert.description_length";
+        public const string AlertEndsInPast = "validation.alert.ends_in_past";
+        public const string AlertEndsBeforeStart = "validation.alert.ends_before_start";
+        public const string DateTimeZone = "validation.date.time_zone_required";
+        public const string DevicePlatformInvalid = "validation.device.platform";
+        public const string DeviceTokenInvalid = "validation.device.token";
     }
 
     /// <summary>Error code message key equals the code itself.</summary>

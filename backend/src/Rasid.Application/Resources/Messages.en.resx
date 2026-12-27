@@ -76,4 +76,19 @@
   <data name="validation.delete.confirmation_required" xml:space="preserve"><value>You must confirm the account deletion.</value></data>
   <data name="validation.trends.range_order" xml:space="preserve"><value>The start date must not be after the end date.</value></data>
   <data name="validation.trends.range_too_long" xml:space="preserve"><value>The period is too long (max {0} days).</value></data>
+  <data name="user.last_admin_demotion" xml:space="preserve"><value>The last admin can't be demoted.</value></data>
+  <data name="user.own_role" xml:space="preserve"><value>You can't change your own role.</value></data>
+  <data name="validation.role.invalid" xml:space="preserve"><value>Role must be User, Reviewer or Admin.</value></data>
+  <data name="validation.audit.action_invalid" xml:space="preserve"><value>The action is unknown.</value></data>
+  <data name="validation.audit.range_order" xml:space="preserve"><value>The start date must not be after the end date.</value></data>
+  <data name="model_quality.duplicate" xml:space="preserve"><value>A report for this model and test set is already published.</value></data>
+  <data name="validation.model_quality.schema" xml:space="preserve"><value>The value does not match the model quality report schema.</value></data>
+  <data name="validation.model_quality.test_set" xml:space="preserve"><value>The test set must be open or egy.</value></data>
+  <data name="validation.alert.title_length" xml:space="preserve"><value>The title must be {0} to {1} characters.</value></data>
+  <data name="validation.alert.description_length" xml:space="preserve"><value>A description is required (max {0} characters).</value></data>
+  <data name="validation.alert.ends_in_past" xml:space="preserve"><value>The end time must be in the future.</value></data>
+  <data name="validation.alert.ends_before_start" xml:space="preserve"><value>The end time must not be before the start time.</value></data>
+  <data name="validation.date.time_zone_required" xml:space="preserve"><value>The date needs "Z" or a time zone offset.</value></data>
+  <data name="validation.device.platform" xml:space="preserve"><value>The platform must be Android.</value></data>
+  <data name="validation.device.token" xml:space="preserve"><value>A device token is required, without spaces (max {0} characters).</value></data>
 </root>
