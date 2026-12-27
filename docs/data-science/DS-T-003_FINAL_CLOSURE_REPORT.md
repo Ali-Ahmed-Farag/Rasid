@@ -15,7 +15,8 @@
 - Implementation merge commit:
   956c9575e9f0ce01e0949602a6f99d8c2d6bbbc4
 - Technical baseline verification: Completed.
-- Formal closure: Pending review and authorized merge.
+- Backend closure authorization: Approved.
+- Formal closure: Approved; effective upon merge of PR #165.
 
 ## 2. Logging and Privacy Baseline
 
@@ -183,7 +184,8 @@ baseline closure and is not production security acceptance.
 The closure PR changes documentation only. Automatic PR
 checks are not triggered because the workflow excludes
 docs-only changes. The manual CI run is linked to the
-exact tested commit and is submitted for reviewer acceptance.
+exact tested commit and was approved by Backend (Mohamed)
+on 2026-12-27.
 
 ## 8. Multilingual Coverage
 
@@ -239,9 +241,49 @@ The DS-T-002 dependency condition is satisfied.
 Official manual CI completed successfully with the
 coverage limitations documented above.
 
-Formal DS-T-003 closure remains pending reviewer
-acceptance of the manual CI evidence and authorized merge.
+Backend has approved the manual CI evidence and formal
+DS-T-003 closure through a merge commit.
+
+Formal closure becomes effective upon merge of PR #165.
 
 This report does not establish production readiness
 or close DS-T-019, X-12 or H-01.
 It does not modify the separately recorded X-13 decision.
+
+
+## 12. Backend Approval and Production Follow-up
+
+Approval date: 2026-12-27.
+
+Approver: Backend (Mohamed).
+
+Approved manual CI evidence:
+
+- Run ID: 52159709991.
+- Tested commit: fd1ef1d359a1628d036ba0f57f6c427b198d4b8a.
+- Subsequent changes: documentation only.
+- Targeted DS-T-003 tests: 16/16 passed.
+- Regression: 1148 passed, 13 skipped, 0 failed.
+
+Backend accepts the manual CI evidence with the thirteen
+skipped ONNX-dependent tests explicitly recorded as a
+test coverage limitation.
+
+Before any production approval, the ONNX graph security
+and vector validation tests must be executed in an
+environment containing the required dependencies.
+
+This production follow-up remains open and is not
+satisfied by the current CI evidence.
+
+Backend authorizes formal DS-T-003 closure and merging
+PR #165 using a merge commit.
+
+The task register is updated to Complete within this PR,
+effective upon its authorized merge.
+
+Production monitoring verification and production
+dependency logging remain deferred to DS-T-019.
+
+This approval does not include H-01, X-12 or production
+readiness. The separately recorded X-13 decision is unchanged.
