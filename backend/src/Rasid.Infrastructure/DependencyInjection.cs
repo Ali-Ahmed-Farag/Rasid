@@ -8,6 +8,7 @@ using Rasid.Infrastructure.Ai;
 using Rasid.Infrastructure.Images;
 using Rasid.Infrastructure.Persistence;
 using Rasid.Infrastructure.Pii;
+using Rasid.Infrastructure.Push;
 using Rasid.Infrastructure.Services;
 
 namespace Rasid.Infrastructure;
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddSingleton<ITempFileStore, TempFileStore>();
         services.AddSingleton<IDedupKeyService, DedupKeyService>();
         services.AddSingleton<IDomainExtractor, DomainExtractor>();
+        services.AddSingleton<IPushSender, FcmPushSender>();
 
         // الـ patterns بتتحمّل مرة واحدة (singleton). فشل التحميل بيظهر IsLoaded=false (D13).
         services.AddSingleton<PiiPatternsProvider>();

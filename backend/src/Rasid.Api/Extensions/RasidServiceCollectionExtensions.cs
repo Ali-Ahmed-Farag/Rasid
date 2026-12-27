@@ -41,6 +41,7 @@ public static class RasidServiceCollectionExtensions
             services.AddHostedService<ScanSweeper>();
             services.AddHostedService<JobScavenger>();
             services.AddHostedService<AiHealthProbe>();
+            services.AddHostedService<AlertPublisher>();
         }
 
         services.AddHttpContextAccessor();

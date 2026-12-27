@@ -11,6 +11,8 @@ namespace Rasid.Application.Services;
 
 public sealed class AlertService : IAlertService
 {
+    private const int MaxDeleteAttempts = 3;
+
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
@@ -102,21 +104,26 @@ public sealed class AlertService : IAlertService
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var actorId = _currentUser.UserId ?? throw new ForbiddenException();
-        var alert = await _db.Alerts.FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
-            ?? throw new NotFoundException();
 
-        alert.Delete(_clock.UtcNow);
+        for (var attempt = 1; ; attempt++)
+        {
+            // A deleted alert is filtered out, so the loser of two deletions ends here.
+            var alert = await _db.Alerts.FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
+                ?? throw new NotFoundException();
 
-        try
-        {
-            await _audit.LogAsync(
-                actorId, AuditActions.AlertDelete, nameof(Alert), alert.Id.ToString(), cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // Someone else deleted it first.
-            _db.ChangeTracker.Clear();
-            throw new NotFoundException();
+            alert.Delete(_clock.UtcNow);
+
+            try
+            {
+                await _audit.LogAsync(
+                    actorId, AuditActions.AlertDelete, nameof(Alert), alert.Id.ToString(), cancellationToken);
+                return;
+            }
+            catch (DbUpdateConcurrencyException) when (attempt < MaxDeleteAttempts)
+            {
+                // Deleted or marked as pushed meanwhile: read it again.
+                _db.ChangeTracker.Clear();
+            }
         }
     }
 
