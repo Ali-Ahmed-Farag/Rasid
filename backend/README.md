@@ -100,6 +100,7 @@ $env:RASID_SEED_DEV_PASSWORD = Read-Host "Dev accounts password"
 | `RASID_PII_PATTERNS_PATH` | | إلزامي في Production |
 | `RASID_TEMP_DIR` | فولدر `rasid-tmp` تحت temp النظام | ملفات الصور المؤقتة |
 | `RASID_TREND_HMAC_KEYS` / `RASID_TREND_HMAC_CURRENT` | | شوف «مفاتيح الاتجاهات» |
+| `RASID_FCM_PROJECT_ID` / `RASID_FCM_CREDENTIALS_PATH` | | Push. لو ناقصين أو الملف مش مقروء، التطبيق يقوم والـ push متوقف. ملف الـ service account ما يترفعش على Git |
 | `RASID_TRENDS_MIN_K` | `5` | أقل من `3` = التطبيق ما يبدأش |
 | `RASID_CORS_ORIGINS` | فاضي | مفصولة بفاصلة |
 | `RASID_SEED_ADMIN_EMAIL` / `RASID_SEED_ADMIN_PASSWORD` | | أول Admin، ومش في Production |

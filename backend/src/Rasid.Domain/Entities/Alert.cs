@@ -55,4 +55,7 @@ public class Alert : BaseEntity
     }
 
     public void Delete(DateTime now) => DeletedAt ??= now;
+
+    /// <summary>Sent, or deliberately skipped. Either way it is never picked up again.</summary>
+    public void MarkPushHandled(DateTime now) => PushSentAt ??= now;
 }
