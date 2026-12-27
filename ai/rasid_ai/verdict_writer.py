@@ -4,6 +4,11 @@ import asyncio
 import math
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.message_links import redact_message_links
+from rasid_ai.pii_gate import (
+    is_trusted_shared_scrubber,
+    SharedPiiTransform,
+)
 from rasid_ai.response_contract import BilingualDraftResponseContract
 from rasid_ai.llm_retries import generate_with_retries
 from rasid_ai.writer_evidence import (
@@ -86,6 +91,11 @@ async def _generate_verdict(
 
     def checked_scrub(text):
         return clean_writer_input(text, scrubber)
+
+    if is_trusted_shared_scrubber(scrubber):
+        checked_scrub = SharedPiiTransform(
+            scrubber, redact_message_links
+        )
 
     snapshot = prepare_writer_evidence(
         contract,
