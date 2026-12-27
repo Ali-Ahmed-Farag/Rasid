@@ -27,3 +27,115 @@ Step 464 exit code: 0
 Formal H-01 acceptance: PENDING
 Formal X-13 approval: PENDING
 Production readiness: NOT CLAIMED
+
+=== DS-T-004 Updated Closure Verification ===
+
+Verification date: 2026-12-27.
+Closure PR: #166.
+Official Data Science CI run: 52161826294.
+Tested commit: 156c6348fe26c8feebc17186366a5d301cffc293.
+Synchronized main: 2b317caefa44c7531347b3d45364ef3851ab9592.
+
+### Dependencies and shared contract
+
+- DS-T-002: Complete.
+- DS-T-003: Complete.
+- DE-T-050: Complete.
+- Shared PII patternsVersion: 1.2.0.
+- BD-95: Merged through PR #163.
+- X-13: Approved on 2026-12-26 by Backend, DE and DS.
+- Historical Python/.NET parity: 68/68 shared cases.
+- No new shared contract or implementation changes.
+
+### Latest official CI evidence
+
+- Regression tests executed: 1161.
+- Passed: 1148.
+- Skipped: 13.
+- Failures: 0.
+- Errors: 0.
+- Real OCR tests: 10/10 passed.
+- Shared PII contract cases: 68/68 passed.
+- Official CI conclusion: SUCCESS.
+
+The thirteen skipped BGE-M3 ONNX-dependent tests remain
+a documented coverage limitation. ONNX graph security
+and vector validation must be executed with the required
+dependencies before any production approval.
+
+Historical Python/.NET parity evidence is retained.
+No new .NET parity execution is claimed by this DS CI run.
+
+### BD-95 privacy finding reconciliation
+
+The following historical findings are addressed within
+the approved BD-95 detection-only normalization scope:
+
+- DS-21: embedded U+200B zero-width space.
+- DS-T-014 finding: embedded U+200E/U+200F LRM/RLM.
+
+This reconciliation applies to the specific findings,
+not to formal completion of the entire DS-T-014 task.
+
+The approved shared normalization covers the defined
+22-code-point set. It does not establish complete Unicode
+or PII detection coverage.
+
+Historical v1.1.0 findings and proposed dispositions
+remain preserved for traceability.
+
+### Remaining privacy limitations
+
+The following findings remain subject to authorized
+remediation or disposition review:
+
+- DS-03: parenthesised phone formats.
+- DS-04: hyphenated phone formats.
+- DS-05: dotted phone formats.
+- DS-07: Unicode email local parts.
+- DS-08: OTP detection.
+- DS-09: Arabic verification codes.
+- DS-10: CVV detection.
+- DS-11: PIN detection.
+- DS-15: unlabeled national IDs.
+- DS-16: alphanumeric passport identifiers.
+- DS-18: unlabeled payment cards.
+- DS-22: multiline OCR-sensitive content.
+
+No remaining disposition is approved by this document.
+
+Percent-encoded URL privacy and redirect destination
+privacy remain unresolved under H-01/H-05.
+
+Affected content must not be sent to external providers
+until the relevant remediation or authorized policy is
+established.
+
+The restriction is an operational requirement, not a
+claim that every affected input is automatically detected
+or blocked by the current implementation.
+
+Successful PII Gate execution does not establish
+complete PII detection.
+
+### Closure and acceptance boundaries
+
+The current evidence is submitted for technical closure
+review of the DS-T-004 v1 implementation.
+
+Required review:
+
+1. Backend acceptance of the official manual CI evidence.
+2. DE confirmation of shared PII v1.2.0 and the BD-95
+   finding reconciliation.
+3. Authorized decision on whether DS-T-004 technical
+   closure may proceed while formal H-01 acceptance and
+   remaining privacy dispositions stay open.
+4. Explicit authorization before merging PR #166.
+
+Formal H-01 acceptance: PENDING.
+Remaining privacy dispositions: PENDING.
+External provider activation authorization: NOT GRANTED.
+X-12: Not closed by this review.
+Production readiness: NOT ESTABLISHED.
+DS-T-004 formal closure: PENDING.
