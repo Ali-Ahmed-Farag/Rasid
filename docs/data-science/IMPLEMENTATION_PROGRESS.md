@@ -3443,3 +3443,57 @@ DS-T-014 remains In Progress.
 - PR #163 integration CI and formal X-13 approval pending.
 - No merge or formal DS task closure authorized.
 - Percent-encoded URLs and redirect privacy remain open.
+
+
+## Backend-requested Unicode link boundary correction
+
+Date: 2026-12-27
+Related PR: #163
+
+Backend requested extending the previous RLM-only
+correction to all 22 shared blocked Unicode marks.
+
+Implementation:
+
+- Reuse the existing BLOCKED_MARKS definition.
+- Remove blocked marks only from the trailing boundary
+  of locally extracted URLs.
+- Preserve internal marks for fail-closed rejection.
+- Preserve direct URL input protection.
+- Preserve clean URLs and existing API contracts.
+- Verify DS/DE Unicode mark-set parity.
+- Explicitly cover U+200E and U+2069.
+- Cover mixed trailing-mark sequences.
+
+Local locked Linux verification:
+
+- Full DS regression: 1161/1161 passed.
+- Shared PII parity: 68/68 passed.
+- Real local OCR integration: 10/10 passed.
+- Dependency consistency: passed.
+- Adjacent-mark pipeline: 528/528 scenarios.
+- Internal-mark pipeline: 264/264 scenarios.
+- Network boundary: 110/110 scenarios.
+- Total expanded scenarios: 902/902.
+
+The suite includes eight new boundary test methods,
+three new expanded pipeline test methods and seven
+inherited regression test executions.
+
+External provider and network boundaries use mocks.
+The results do not establish production readiness.
+
+Known PII gaps are consolidated in
+H01_KNOWN_PII_GAPS.md.
+
+Backend communicated X-13 approval across Backend,
+Data Engineering and Data Science, with formal
+recording planned in v1.2.5.
+
+The updated implementation remains subject to
+Backend review and GitHub CI on the new commit.
+
+H-01, percent-encoded URL privacy and redirect
+privacy remain open.
+
+No merge or formal task closure is recorded here.
