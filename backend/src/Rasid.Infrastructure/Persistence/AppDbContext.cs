@@ -41,6 +41,8 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<ModelQualityReport> ModelQualityReports => Set<ModelQualityReport>();
 
+    public DbSet<Alert> Alerts => Set<Alert>();
+
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
 
