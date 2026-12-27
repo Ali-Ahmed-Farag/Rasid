@@ -44,6 +44,8 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<Alert> Alerts => Set<Alert>();
 
+    public DbSet<Device> Devices => Set<Device>();
+
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
 

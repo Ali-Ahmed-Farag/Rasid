@@ -99,6 +99,42 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("Rasid.Domain.Entities.Device", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("UserId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Devices", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Devices_Platform", "[Platform] IN (N'Android')");
+                        });
+                });
+
             modelBuilder.Entity("Rasid.Domain.Entities.Evidence", b =>
                 {
                     b.Property<Guid>("Id")
@@ -688,6 +724,15 @@ namespace Rasid.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_Users_Status", "[Status] IN (N'Active', N'Disabled')");
                         });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.Device", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Rasid.Domain.Entities.Evidence", b =>

@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
         services.AddScoped<IModelQualityService, ModelQualityService>();
         services.AddScoped<IAlertService, AlertService>();
+        services.AddScoped<IDeviceService, DeviceService>();
         services.AddScoped<ITrendStatsService, TrendStatsService>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddSingleton<IAiResultValidator, AiResultValidator>();

@@ -136,6 +136,11 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
 
         var sessions = tokens.Where(x => x.IsActive(now)).Select(x => x.SessionId).Distinct().Count();
 
+        var devices = await _db.Devices
+            .Where(x => x.UserId == userId)
+            .ToListAsync(cancellationToken);
+
+        _db.Devices.RemoveRange(devices);
         _db.Reports.RemoveRange(reports);
         _db.Scans.RemoveRange(scans);
         _db.RefreshTokens.RemoveRange(tokens);
@@ -151,8 +156,9 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
             await _tempFiles.DeleteAsync(fileRef, CancellationToken.None);
         }
 
-        // D21: devices arrive in G8.
-        return new DeleteMyDataResponse(true, new DeletedCountsDto(scans.Count, reports.Count, 0, sessions));
+        return new DeleteMyDataResponse(
+            true,
+            new DeletedCountsDto(scans.Count, reports.Count, devices.Count, sessions));
     }
 
     // EF wraps transient errors, such as a deadlock (D31), in InvalidOperationException.

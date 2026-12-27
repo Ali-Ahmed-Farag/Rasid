@@ -42,6 +42,8 @@ public interface IAppDbContext
 
     DbSet<Alert> Alerts { get; }
 
+    DbSet<Device> Devices { get; }
+
     DatabaseFacade Database { get; }
 
     /// <summary>Used to clear the tracker after DbUpdateConcurrencyException.</summary>

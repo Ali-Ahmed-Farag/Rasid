@@ -90,6 +90,8 @@ public static class MessageKeys
         public const string AlertEndsInPast = "validation.alert.ends_in_past";
         public const string AlertEndsBeforeStart = "validation.alert.ends_before_start";
         public const string DateTimeZone = "validation.date.time_zone_required";
+        public const string DevicePlatformInvalid = "validation.device.platform";
+        public const string DeviceTokenInvalid = "validation.device.token";
     }
 
     /// <summary>Error code message key equals the code itself.</summary>
