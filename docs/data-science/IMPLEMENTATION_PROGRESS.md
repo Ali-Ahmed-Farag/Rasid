@@ -39,7 +39,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | Task | Title | Status |
 |---|---|---|
 | DS-T-001 | Contract Baseline & OpenAPI | Complete |
-| DS-T-002 | Service Skeleton + Config + Health | In progress |
+| DS-T-002 | Service Skeleton + Config + Health | Complete |
 | DS-T-003 | No-Content Logging & Observability | In progress |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | In progress |
 | DS-T-005 | Safe URL Fetcher H-05 | In progress |
@@ -3541,3 +3541,26 @@ This is not production security acceptance.
   parity and production readiness remain open.
 
 Reference: DS-T-002_FINAL_CLOSURE_REPORT.md.
+
+### DS-T-002 — Official Closure Confirmation
+
+Date: 2026-12-27
+
+- Task status: Complete.
+- Closure PR: #164.
+- PR state: MERGED.
+- Merge method: merge commit.
+- Merge commit: 89c4a6e2332cf407595dff2e28692e26ce901b20.
+- Backend approval: Confirmed.
+- Data Engineering approval: Confirmed.
+- Manual CI evidence: Accepted.
+- Task register synchronized with the official closure decision.
+
+Earlier DS-T-002 checkpoints are retained as historical evidence.
+Their previous status statements do not supersede this final
+closure confirmation.
+
+G9, production security acceptance, final model promotion,
+cross-encoder parity and production readiness remain open.
+
+No other task status is changed by this correction.
