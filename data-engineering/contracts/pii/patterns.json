@@ -1,9 +1,10 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "normalization": [
     "digits_to_ascii",
     "strip_diacritics",
-    "strip_tatweel"
+    "strip_tatweel",
+    "strip_invisible_marks"
   ],
   "patterns": [
     {

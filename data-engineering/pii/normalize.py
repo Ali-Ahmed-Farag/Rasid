@@ -1,7 +1,8 @@
 """Normalization steps for the shared PII contract (detection only).
 
-Master Spec v1.2.2 §12.1 / BD-92: the three steps run in exactly this order
-`digits_to_ascii` -> `strip_diacritics` -> `strip_tatweel`, on the detection
+Master Spec v1.2.2 §12.1 / BD-92: the four steps run in exactly this order
+`digits_to_ascii` -> `strip_diacritics` -> `strip_tatweel` ->
+`strip_invisible_marks`, on the detection
 path only. Replacement is applied to the ORIGINAL text through a mandatory
 offset map (see engine.py). Alef unification is NOT a normalization step;
 it happens inside each regex with `[اأإآ]`.
@@ -17,6 +18,7 @@ NORMALIZATION_ORDER: tuple[str, ...] = (
     "digits_to_ascii",
     "strip_diacritics",
     "strip_tatweel",
+    "strip_invisible_marks",
 )
 
 # --- step 1: digits_to_ascii (1:1 character translation) --------------------
@@ -41,6 +43,17 @@ DIACRITIC_CHARS: frozenset[str] = frozenset(
 # --- step 3: strip_tatweel --------------------------------------------------
 TATWEEL: str = "\u0640"
 
+# --- step 4: strip_invisible_marks (BD-95; detection only) -------------------
+# Exact allow-list: 22 BMP code points; do not broaden to all Unicode Cf.
+INVISIBLE_MARK_CHARS: frozenset[str] = frozenset(
+    [chr(0x00AD), chr(0x061C)]
+    + [chr(_c) for _c in range(0x200B, 0x2010)]
+    + [chr(_c) for _c in range(0x202A, 0x202F)]
+    + [chr(_c) for _c in range(0x2060, 0x2065)]
+    + [chr(_c) for _c in range(0x2066, 0x206A)]
+    + [chr(0xFEFF)]
+)
+
 
 def digits_to_ascii(text: str) -> str:
     """Convert Arabic-Indic and Persian digits to ASCII (BD-92)."""
@@ -59,10 +72,24 @@ def strip_tatweel(text: str) -> str:
     return text.replace(TATWEEL, "")
 
 
+def strip_invisible_marks(text: str) -> str:
+    """Remove the exact BD-95 invisible-mark allow-list for detection only."""
+    if not any(ch in INVISIBLE_MARK_CHARS for ch in text):
+        return text
+    return "".join(ch for ch in text if ch not in INVISIBLE_MARK_CHARS)
+
+
 _STEPS = {
     "digits_to_ascii": digits_to_ascii,
     "strip_diacritics": strip_diacritics,
     "strip_tatweel": strip_tatweel,
+    "strip_invisible_marks": strip_invisible_marks,
+}
+
+_REMOVED_CHARS_BY_STEP = {
+    "strip_diacritics": DIACRITIC_CHARS,
+    "strip_tatweel": frozenset({TATWEEL}),
+    "strip_invisible_marks": INVISIBLE_MARK_CHARS,
 }
 
 
@@ -82,7 +109,7 @@ def normalize_with_map(
     ``text`` of the original character that produced ``normalized[i]``.
     Every normalized character maps to exactly one original character
     (digit conversion is 1:1; the other steps only delete), so ``origins``
-    is strictly increasing. Deletions (diacritics, tatweel) produce no
+    is strictly increasing. Deletions (diacritics, tatweel, invisible marks) produce no
     normalized character; deleted characters that fall outside a matched
     span remain visible in the final output.
     """
@@ -94,7 +121,7 @@ def normalize_with_map(
             current = "".join(fn(ch) for ch in current)
             # origins unchanged: pure 1:1 substitution
         else:
-            remove = DIACRITIC_CHARS if step == "strip_diacritics" else frozenset({TATWEEL})
+            remove = _REMOVED_CHARS_BY_STEP[step]
             kept: list[int] = []
             chars: list[str] = []
             for idx, ch in enumerate(current):
