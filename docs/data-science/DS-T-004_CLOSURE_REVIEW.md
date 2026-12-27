@@ -2,7 +2,7 @@
 
 **Owner:** Amr Nabil — Data Science
 **Date:** 2026-12-26
-**Status:** Technical verification completed; formal acceptance pending.
+**Status upon merge:** Complete (v1 technical), H-01 Pending.
 
 ## 1. Implementation status
 
@@ -10,11 +10,11 @@ The original DS-T-004 implementation was merged through PR #61.
 The shared DE PII artifacts are now present in the repository.
 Earlier acceptance records describing their absence are historical.
 
-## 2. Current main verification
+## 2. Historical main verification — v1.1.0
 
 Source commit: `5e47b829beeba7e5699212fce4c1c34edf42c75d`.
 
-The current shared contract is patternsVersion 1.1.0,
+The historical shared contract was patternsVersion 1.1.0,
 containing 13 patterns and 56 shared cases.
 
 - PII tests: 23/23 passed.
@@ -41,7 +41,7 @@ The existing implementation and regression tests cover:
 External provider interactions are mocked.
 These results do not establish production provider readiness.
 
-## 4. BD-95 integration
+## 4. Historical pre-merge BD-95 integration
 
 PR #163 separately delivers patternsVersion 1.2.0 integration.
 
@@ -72,7 +72,7 @@ until the approved version 1.2.0 integration is merged.
 - Real external processing is not authorized by this report.
 - Raw OCR must remain separate from external processing input.
 
-## 6. Closure conditions
+## 6. Historical closure conditions (superseded)
 
 Formal closure remains conditional on:
 
@@ -98,7 +98,7 @@ closure is asserted by this document.
 
 Historical acceptance records are retained.
 
-## DS-T-004 Updated Closure Verification
+## DS-T-004 Updated Closure Verification (pre-approval record)
 
 Verification date: 2026-12-27.
 Closure PR: #166.
@@ -209,3 +209,132 @@ External provider activation authorization: NOT GRANTED.
 X-12: Not closed by this review.
 Production readiness: NOT ESTABLISHED.
 DS-T-004 formal closure: PENDING.
+
+## DS-T-004 Final Authorized Technical Closure
+
+Decision date: 2026-12-27.
+Closure PR: #166.
+
+Final task status upon merge:
+Complete (v1 technical), H-01 Pending.
+
+### Backend approval — Mohamed
+
+Backend approved official manual CI run 52161826294,
+executed on commit
+156c6348fe26c8feebc17186366a5d301cffc293.
+
+The thirteen ONNX-dependent skipped tests remain a
+documented coverage limitation. They must be addressed
+before any production approval.
+
+Backend approved DS-T-004 v1 technical closure and
+authorized merging PR #166 using a merge commit after
+the requested documentation conditions are satisfied.
+
+Formal H-01 acceptance, remaining privacy dispositions,
+percent-encoded URL privacy and redirect privacy remain open.
+
+### Data Engineering approval — Ali
+
+DE confirmed Shared PII patternsVersion 1.2.0 as the
+approved baseline for current integration.
+
+- Shared contract verification: 68/68 PASS.
+- Historical Python/.NET parity: 68/68 PASS.
+- DS-21 (U+200B): resolved within approved BD-95 scope.
+- DS-T-014 LRM/RLM finding: resolved within approved BD-95 scope.
+- The entire DS-T-014 task is not closed by this decision.
+- The remaining twelve privacy findings stay open until
+  authorized remediation or dispositions are established.
+- No additional DE deliverables are required specifically
+  for DS-T-004 v1 technical closure.
+
+### OQ-06 — Backend decision
+
+OQ-06: definition and status unverified; no recorded decision found.
+By Backend decision (Mohamed, 2026-12-27), it does not hold DS-T-004 v1
+technical closure. It remains open and must be identified and reviewed
+with H-01 before any External Provider activation.
+
+### Approved verification evidence
+
+- Official DS CI run: 52161826294.
+- Tested commit: 156c6348fe26c8feebc17186366a5d301cffc293.
+- Regression methods: 1161 total.
+- Passed: 1148.
+- Skipped: 13.
+- Failures: 0.
+- Errors: 0.
+- Real OCR tests: 10/10 PASS.
+- Shared PII cases: 68/68 PASS.
+- CI conclusion: SUCCESS.
+- Manual CI evidence: APPROVED by Backend.
+
+No new implementation changes or Python/.NET parity
+execution are claimed by this documentation update.
+
+### Related integration decisions
+
+- DE-T-050 shared PII deliverables.
+- PR #61: original DS-T-004 implementation.
+- PR #93, PR #96 and PR #110: related integration evidence.
+- PR #163: approved BD-95 integration.
+- X-13: approved on 2026-12-26.
+
+DE deliverable sufficiency is confirmed specifically for
+DS-T-004 technical closure, not as an independent declaration
+of formal DE-T-050 task completion.
+
+### Shared PII artifact references
+
+- `data-engineering/contracts/pii/cases.json`
+- `data-engineering/contracts/pii/patterns.json`
+- `data-engineering/pii-cases`
+- `data-engineering/pii/__init__.py`
+- `data-engineering/pii/__main__.py`
+- `data-engineering/pii/cli.py`
+- `data-engineering/pii/dialect.py`
+- `data-engineering/pii/engine.py`
+- `data-engineering/pii/loader.py`
+- `data-engineering/pii/normalize.py`
+
+### Historical evidence and supersession
+
+The earlier v1.1.0 baseline, 56 shared cases,
+1110-method regression, interim Unicode guards and
+pre-merge BD-95 verification are historical evidence.
+
+Earlier statements about pending X-13 approval,
+missing DE artifacts, pending DS-T-002 acceptance
+and pending DS-T-004 reviewer approval are superseded
+by subsequent merged evidence and recorded decisions.
+
+The current integration baseline is Shared PII v1.2.0.
+
+Historical results remain preserved for traceability.
+
+### Explicit exclusions and open follow-up
+
+- Formal H-01 acceptance: PENDING.
+- OQ-06: OPEN; definition and status unverified.
+- Remaining twelve privacy findings: OPEN.
+- Percent-encoded URL privacy: OPEN.
+- Redirect privacy: OPEN.
+- X-12: not closed by this decision.
+- External Provider activation: NOT AUTHORIZED.
+- Production readiness: NOT ESTABLISHED.
+- Remaining PII risk acceptance: NOT GRANTED.
+
+Affected percent-encoded URL content and redirect
+destinations must not be sent to external providers
+until the relevant remediation or authorized policy
+is established.
+
+This is an operational restriction, not a claim that
+every affected input is automatically detected or blocked.
+
+Technical closure does not establish complete PII
+detection, production security or formal H-01 acceptance.
+
+Closure becomes effective upon merging PR #166.
