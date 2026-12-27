@@ -24,6 +24,9 @@ public sealed class AlertConfiguration : IEntityTypeConfiguration<Alert>
         // So two deletions at the same time can't both succeed and be audited twice.
         builder.Property(x => x.DeletedAt).IsConcurrencyToken();
 
+        // So two publisher runs can't send the same alert twice.
+        builder.Property(x => x.PushSentAt).IsConcurrencyToken();
+
         builder.HasQueryFilter(x => x.DeletedAt == null);
         builder.HasIndex(x => x.StartsAt).IsDescending();
     }
