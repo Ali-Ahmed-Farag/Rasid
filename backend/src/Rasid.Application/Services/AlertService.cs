@@ -56,7 +56,7 @@ public sealed class AlertService : IAlertService
 
         var items = alerts
             .Select(x => new AlertSummaryDto(
-                x.Id, x.Title, x.Description, Utc(x.StartsAt), Utc(x.EndsAt), Utc(x.CreatedAt)))
+                x.Id, x.Title, x.Description, x.StartsAt, x.EndsAt, x.CreatedAt))
             .ToArray();
 
         return new PagedResult<AlertSummaryDto>(items, query.Page, query.PageSize, total);
@@ -121,10 +121,5 @@ public sealed class AlertService : IAlertService
     }
 
     private static AlertDetailDto Detail(Alert x) =>
-        new(x.Id, x.Title, x.Description, Utc(x.StartsAt), Utc(x.EndsAt), Utc(x.CreatedAt));
-
-    // SQL Server drops the kind. Without it the JSON has no "Z" and clients read local time.
-    private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
-
-    private static DateTime? Utc(DateTime? value) => value is { } date ? Utc(date) : null;
+        new(x.Id, x.Title, x.Description, x.StartsAt, x.EndsAt, x.CreatedAt);
 }

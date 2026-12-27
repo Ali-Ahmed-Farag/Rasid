@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Rasid.Application.Interfaces;
 using Rasid.Domain.Entities;
+using Rasid.Infrastructure.Persistence.Converters;
 
 namespace Rasid.Infrastructure.Persistence;
 
@@ -50,6 +51,10 @@ public sealed class AppDbContext : DbContext, IAppDbContext
         IsolationLevel isolationLevel,
         CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(isolationLevel, cancellationToken);
+
+    // Covers DateTime and DateTime?.
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
