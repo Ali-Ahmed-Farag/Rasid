@@ -89,4 +89,6 @@
   <data name="validation.alert.ends_in_past" xml:space="preserve"><value>The end time must be in the future.</value></data>
   <data name="validation.alert.ends_before_start" xml:space="preserve"><value>The end time must not be before the start time.</value></data>
   <data name="validation.date.time_zone_required" xml:space="preserve"><value>The date needs "Z" or a time zone offset.</value></data>
+  <data name="validation.device.platform" xml:space="preserve"><value>The platform must be Android.</value></data>
+  <data name="validation.device.token" xml:space="preserve"><value>A device token is required, without spaces (max {0} characters).</value></data>
 </root>

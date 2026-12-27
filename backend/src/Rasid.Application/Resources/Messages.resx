@@ -89,4 +89,6 @@
   <data name="validation.alert.ends_in_past" xml:space="preserve"><value>وقت النهاية لازم يكون في المستقبل.</value></data>
   <data name="validation.alert.ends_before_start" xml:space="preserve"><value>وقت النهاية لازم يكون بعد وقت البداية أو زيه.</value></data>
   <data name="validation.date.time_zone_required" xml:space="preserve"><value>التاريخ لازم يكون معاه Z أو فرق التوقيت.</value></data>
+  <data name="validation.device.platform" xml:space="preserve"><value>المنصة لازم تكون Android.</value></data>
+  <data name="validation.device.token" xml:space="preserve"><value>رمز الجهاز مطلوب، من غير مسافات، وبحد أقصى {0} حرف.</value></data>
 </root>
