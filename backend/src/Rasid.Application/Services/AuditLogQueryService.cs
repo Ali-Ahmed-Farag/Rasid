@@ -56,7 +56,7 @@ public sealed class AuditLogQueryService : IAuditLogQueryService
         var items = await logs
             .OrderByDescending(x => x.CreatedAt)
             .ThenBy(x => x.Id)
-            .Skip((query.Page - 1) * query.PageSize)
+            .Skip(query.Offset)
             .Take(query.PageSize)
             .Select(x => new AuditLogItem(x.Id, x.ActorId, x.Action, x.TargetType, x.TargetId, x.CreatedAt))
             .ToListAsync(cancellationToken);
