@@ -56,6 +56,24 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
             cancellationToken);
         var isolation = isAdmin ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted;
 
+        var response = await DeleteWithRetryAsync(userId, isolation, cancellationToken);
+
+        if (response is not null)
+        {
+            return response;
+        }
+
+        // The user became an admin after the check above: start again with Serializable.
+        _db.ChangeTracker.Clear();
+
+        return (await DeleteWithRetryAsync(userId, IsolationLevel.Serializable, cancellationToken))!;
+    }
+
+    private async Task<DeleteMyDataResponse?> DeleteWithRetryAsync(
+        Guid userId,
+        IsolationLevel isolation,
+        CancellationToken cancellationToken)
+    {
         try
         {
             return await DeleteOnceAsync(userId, isolation, cancellationToken);
@@ -70,7 +88,8 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
         }
     }
 
-    private async Task<DeleteMyDataResponse> DeleteOnceAsync(
+    // Null means nothing was changed, because this user needs a Serializable transaction.
+    private async Task<DeleteMyDataResponse?> DeleteOnceAsync(
         Guid userId,
         IsolationLevel isolation,
         CancellationToken cancellationToken)
@@ -79,6 +98,11 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
 
         var user = await _db.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken)
             ?? throw Unauthorized();
+
+        if (user.Role == UserRole.Admin && isolation != IsolationLevel.Serializable)
+        {
+            return null;
+        }
 
         if (user.Role == UserRole.Admin
             && !await _db.Users.AnyAsync(

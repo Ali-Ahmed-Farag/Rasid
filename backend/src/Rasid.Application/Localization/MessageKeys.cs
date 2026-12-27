@@ -33,11 +33,14 @@ public static class MessageKeys
     public static class Users
     {
         public const string LastAdmin = "user.last_admin";
+        public const string LastAdminDemotion = "user.last_admin_demotion";
+        public const string OwnRole = "user.own_role";
     }
 
     public static class Validation
     {
         public const string InvalidValue = "validation.invalid_value";
+        public const string RoleInvalid = "validation.role.invalid";
         public const string EmailRequired = "validation.email.required";
         public const string EmailTooLong = "validation.email.too_long";
         public const string EmailInvalid = "validation.email.invalid";
