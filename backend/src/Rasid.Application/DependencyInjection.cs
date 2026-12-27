@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IInternalReportsService, InternalReportsService>();
         services.AddScoped<IUserDataDeletionService, UserDataDeletionService>();
         services.AddScoped<IUserAdminService, UserAdminService>();
+        services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
         services.AddScoped<ITrendStatsService, TrendStatsService>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddSingleton<IAiResultValidator, AiResultValidator>();

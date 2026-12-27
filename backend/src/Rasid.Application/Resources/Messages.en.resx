@@ -79,4 +79,6 @@
   <data name="user.last_admin_demotion" xml:space="preserve"><value>The last admin can't be demoted.</value></data>
   <data name="user.own_role" xml:space="preserve"><value>You can't change your own role.</value></data>
   <data name="validation.role.invalid" xml:space="preserve"><value>Role must be User, Reviewer or Admin.</value></data>
+  <data name="validation.audit.action_invalid" xml:space="preserve"><value>The action is unknown.</value></data>
+  <data name="validation.audit.range_order" xml:space="preserve"><value>The start date must not be after the end date.</value></data>
 </root>

@@ -79,4 +79,6 @@
   <data name="user.last_admin_demotion" xml:space="preserve"><value>مينفعش تنزّل دور آخر Admin.</value></data>
   <data name="user.own_role" xml:space="preserve"><value>مينفعش تغيّر دور حسابك بنفسك.</value></data>
   <data name="validation.role.invalid" xml:space="preserve"><value>الدور لازم يكون User أو Reviewer أو Admin.</value></data>
+  <data name="validation.audit.action_invalid" xml:space="preserve"><value>نوع العملية غير معروف.</value></data>
+  <data name="validation.audit.range_order" xml:space="preserve"><value>تاريخ البداية لازم يكون قبل تاريخ النهاية أو زيه.</value></data>
 </root>

@@ -76,6 +76,8 @@ public static class MessageKeys
         public const string DeleteConfirmationRequired = "validation.delete.confirmation_required";
         public const string TrendsRangeOrder = "validation.trends.range_order";
         public const string TrendsRangeTooLong = "validation.trends.range_too_long";
+        public const string AuditActionInvalid = "validation.audit.action_invalid";
+        public const string AuditRangeOrder = "validation.audit.range_order";
     }
 
     /// <summary>Error code message key equals the code itself.</summary>
