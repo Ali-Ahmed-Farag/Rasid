@@ -10,7 +10,7 @@
 - Original implementation: PR #144 (merged)
 - Related DE implementation: DE-T-063, PR #147
 - Status: Technical closure verification completed.
-- Formal closure: Pending closure PR review and merge.
+- Formal closure: Approved; effective upon merge of PR #164.
 
 ## 2. Approved Initial Integration Candidate
 
@@ -153,7 +153,8 @@ The following remain outside this technical closure scope:
 - Production readiness.
 
 Previously recorded dependency and OS security findings
-remain open until their designated security review.
+are accepted for development and integration only.
+Production security acceptance remains open.
 
 This report does not grant new security exceptions
 or expand the scope of existing team decisions.
@@ -164,10 +165,72 @@ The shared configuration, model initialization,
 offline verification, runtime health and fail-closed
 startup requirements have been technically verified.
 
-Formal DS-T-002 closure is requested subject to
-closure PR review, successful CI and authorized merge.
+Formal DS-T-002 closure is approved by Backend and Data Engineering
+within the documented scope, effective upon merge of PR #164.
 
 This report does not close DS-T-003, DS-T-004,
 DS-T-014, X-12, X-13 or H-01.
 
 No production readiness claim is made.
+
+## 11. Final Cross-Track Approvals
+
+### Data Engineering approval
+
+DE (Ali), 2026-12-27: BAAI/bge-m3, revision
+5617a9f61b028005a4858fdac845db406aefb181, MIT license, confirmed for
+initial integration only. Baseline: 1024 dimensions, dense retrieval,
+cosine distance. This is not production approval or model promotion.
+
+### Backend approval
+
+Backend (Mohamed), 2026-12-27: the remaining recorded dependency and OS
+security findings are accepted for development and integration only.
+This is not production security acceptance.
+
+### Accepted official CI evidence
+
+- Reviewed commit: 7a313a5ceb34f6e075a0b199dd270e251e09125b
+- Workflow run: 52040778618
+- Trigger: workflow_dispatch
+- Conclusion: SUCCESS
+- Full DS regression: 1161/1161 passed.
+- Shared PII integration: 68/68 passed.
+- Real local OCR tests: 10/10 passed.
+- Offline failure-detection checks: 3/3 passed.
+
+Evidence:
+https://github.com/Ali-Ahmed-Farag/Rasid/actions/runs/52040778618
+
+Backend accepted the manual CI evidence for the documentation-only
+closure PR and authorized the final approval documentation update
+without an additional CI execution.
+
+The closure branch was synchronized with main revision
+5aa972152f71bab92fb5a564a18fe6ba378de07e.
+
+The upstream synchronization contained Backend files and the Backend
+CI workflow only. DS implementation, shared configuration and closure
+documentation were unchanged by that synchronization.
+
+The accepted CI evidence applies to the reviewed commit.
+It is not a claim that CI was rerun on the synchronized commit.
+
+### Authorized closure
+
+Backend and Data Engineering approvals are recorded.
+
+Backend authorized merging PR #164 using a merge commit.
+
+Formal DS-T-002 closure becomes effective upon merge of PR #164.
+
+The following remain outside the closure scope:
+
+- G9 production deployment integration.
+- Production security acceptance.
+- Final embedding model promotion.
+- Cross-encoder numerical parity.
+- Production readiness.
+
+No other DS task or cross-track acceptance gate is closed
+by this decision.
