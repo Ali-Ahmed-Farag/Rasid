@@ -169,6 +169,11 @@ def create_runtime_app(
         executors = build_offline_executors(
             contract=contract,
             token_limit=settings.llm_token_budget,
+            scrubber=(
+                app.state.shared_pii.scrub
+                if app.state.shared_pii is not None
+                else None
+            ),
         )
         if text_executor is None:
             text_executor = executors.text

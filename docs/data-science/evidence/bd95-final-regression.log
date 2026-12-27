@@ -1,0 +1,306 @@
+PASS: Fail-closed regression added
+=== BD95 TARGETED TESTS ===
+test_callbacks_receive_scrubbed_content (test_bd95_callback_privacy.CallbackPrivacyTests.test_callbacks_receive_scrubbed_content) ... Executing <Task finished name='Task-2' coro=<CallbackPrivacyTests.test_callbacks_receive_scrubbed_content() done, defined at /app/tests/test_bd95_callback_privacy.py:30> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.692 seconds
+ok
+test_fake_bound_method_is_not_trusted (test_bd95_callback_privacy.CallbackPrivacyTests.test_fake_bound_method_is_not_trusted) ... ok
+test_active_and_bilingual_writer_shared_pii (test_bd95_external_boundaries.BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii) ... Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.109 seconds
+Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.116 seconds
+Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.224 seconds
+Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.140 seconds
+Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.107 seconds
+Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.108 seconds
+Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.118 seconds
+Executing <Task pending name='Task-11' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.117 seconds
+ok
+test_fact_check_shared_pii (test_bd95_external_boundaries.BD95ExternalBoundaryTests.test_fact_check_shared_pii) ... Executing <Task finished name='Task-192' coro=<BD95ExternalBoundaryTests.test_fact_check_shared_pii() done, defined at /app/tests/test_bd95_external_boundaries.py:41> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.176 seconds
+ok
+test_retrieval_shared_pii (test_bd95_external_boundaries.BD95ExternalBoundaryTests.test_retrieval_shared_pii) ... Executing <Task finished name='Task-197' coro=<BD95ExternalBoundaryTests.test_retrieval_shared_pii() done, defined at /app/tests/test_bd95_external_boundaries.py:58> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 7.002 seconds
+ok
+test_shared_failure_blocks_external_boundaries (test_bd95_external_boundaries.BD95ExternalBoundaryTests.test_shared_failure_blocks_external_boundaries) ... Executing <Task finished name='Task-202' coro=<BD95ExternalBoundaryTests.test_shared_failure_blocks_external_boundaries() done, defined at /app/tests/test_bd95_external_boundaries.py:132> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.245 seconds
+ok
+test_missing_scrubber_fails_closed (test_bd95_pii_gate.BD95PiiGateTests.test_missing_scrubber_fails_closed) ... ok
+test_trusted_scrubber_failure_is_sanitized (test_bd95_pii_gate.BD95PiiGateTests.test_trusted_scrubber_failure_is_sanitized) ... ok
+test_trusted_scrubber_invalid_result_fails_closed (test_bd95_pii_gate.BD95PiiGateTests.test_trusted_scrubber_invalid_result_fails_closed) ... ok
+test_trusted_scrubber_preserves_non_pii (test_bd95_pii_gate.BD95PiiGateTests.test_trusted_scrubber_preserves_non_pii) ... ok
+test_trusted_scrubber_redacts_marked_pii (test_bd95_pii_gate.BD95PiiGateTests.test_trusted_scrubber_redacts_marked_pii) ... ok
+test_unverified_scrubber_remains_blocked (test_bd95_pii_gate.BD95PiiGateTests.test_unverified_scrubber_remains_blocked) ... ok
+test_marked_ocr_continues_with_shared_pii (test_bd95_pipeline_integration.BD95PipelineIntegrationTests.test_marked_ocr_continues_with_shared_pii) ... Executing <Task finished name='Task-207' coro=<BD95PipelineIntegrationTests.test_marked_ocr_continues_with_shared_pii() done, defined at /app/tests/test_bd95_pipeline_integration.py:56> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.355 seconds
+ok
+test_marked_text_continues_with_shared_pii (test_bd95_pipeline_integration.BD95PipelineIntegrationTests.test_marked_text_continues_with_shared_pii) ... Executing <Task finished name='Task-212' coro=<BD95PipelineIntegrationTests.test_marked_text_continues_with_shared_pii() done, defined at /app/tests/test_bd95_pipeline_integration.py:34> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.190 seconds
+ok
+test_marked_urls_remain_rejected (test_bd95_pipeline_integration.BD95PipelineIntegrationTests.test_marked_urls_remain_rejected) ... ok
+test_missing_shared_pii_retains_rejection (test_bd95_pipeline_integration.BD95PipelineIntegrationTests.test_missing_shared_pii_retains_rejection) ... ok
+test_shared_failure_blocks_text_and_image (test_bd95_pipeline_integration.BD95PipelineIntegrationTests.test_shared_failure_blocks_text_and_image) ... ok
+test_marked_non_pii_reaches_provider (test_bd95_provider_privacy.BD95ProviderPrivacyTests.test_marked_non_pii_reaches_provider) ... ok
+test_message_analyzer_uses_shared_pii (test_bd95_provider_privacy.BD95ProviderPrivacyTests.test_message_analyzer_uses_shared_pii) ... ok
+test_multilingual_marked_pii_never_reaches_llm (test_bd95_provider_privacy.BD95ProviderPrivacyTests.test_multilingual_marked_pii_never_reaches_llm) ... ok
+test_shared_failure_blocks_provider_and_counter (test_bd95_provider_privacy.BD95ProviderPrivacyTests.test_shared_failure_blocks_provider_and_counter) ... ok
+test_shared_failure_prevents_transform (test_bd95_wrappers.BD95WrapperTests.test_shared_failure_prevents_transform) ... ok
+test_transform_failure_remains_fail_closed (test_bd95_wrappers.BD95WrapperTests.test_transform_failure_remains_fail_closed) ... ok
+test_transform_output_is_scrubbed_again (test_bd95_wrappers.BD95WrapperTests.test_transform_output_is_scrubbed_again) ... ok
+test_transform_receives_only_scrubbed_content (test_bd95_wrappers.BD95WrapperTests.test_transform_receives_only_scrubbed_content) ... ok
+test_untrusted_scrubber_cannot_create_wrapper (test_bd95_wrappers.BD95WrapperTests.test_untrusted_scrubber_cannot_create_wrapper) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 24.468s
+
+OK
+=== FULL REGRESSION ===
+/usr/local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+..........................{"timestamp": "2026-12-26T19:17:17.792725+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "99a0a560-c3a1-42dc-8201-2ee3ae972ef2", "endpoint": "/v1/health", "latencyMs": 3.1997800001590804}
+{"timestamp": "2026-12-26T19:17:17.797892+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "69c507af-af82-405f-8b73-2e8b44263e5d", "endpoint": "/v1/health", "latencyMs": 1.9279899997854955}
+.{"timestamp": "2026-12-26T19:17:17.809933+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "4cd2d947-7093-4bdd-965b-908a66964d8d", "endpoint": "/v1/health", "latencyMs": 3.1789079998816305}
+..{"timestamp": "2026-12-26T19:17:17.826244+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "7b053f89-34ec-4ed2-a8e6-efc93e27abcf", "latencyMs": 1.1485989998618606}
+{"timestamp": "2026-12-26T19:17:17.830761+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "b8a0605e-9b2e-41b0-8412-b5c206474566", "latencyMs": 1.0589290000098117}
+{"timestamp": "2026-12-26T19:17:17.834914+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "49012c8a-2873-4f7f-95f5-c6355a39efa4", "latencyMs": 1.0956930000247667}
+.{"timestamp": "2026-12-26T19:17:17.847080+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "ed3872fd-fe90-43a3-8392-4c65cd339543", "endpoint": "/v1/health", "latencyMs": 3.219216999696073}
+{"timestamp": "2026-12-26T19:17:17.858202+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "e3b79fd5-1d78-4fb4-9ccd-7a6352b3e056", "endpoint": "/v1/health", "latencyMs": 3.0934900000829657}
+{"timestamp": "2026-12-26T19:17:17.871046+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "1ac61df6-3455-40a7-ace6-c2c4abc10e35", "endpoint": "/v1/health", "latencyMs": 5.003413999929762}
+{"timestamp": "2026-12-26T19:17:17.883881+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "cbabd73c-d8fb-45c8-aae3-27cdb310dbfa", "endpoint": "/v1/health", "latencyMs": 2.8029720001541136}
+......................Executing <Task finished name='Task-163' coro=<CallbackPrivacyTests.test_callbacks_receive_scrubbed_content() done, defined at /app/tests/test_bd95_callback_privacy.py:30> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.690 seconds
+..Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.149 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.133 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.102 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.143 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.199 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.112 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.140 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.133 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:117> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.135 seconds
+Executing <Task pending name='Task-172' coro=<BD95ExternalBoundaryTests.test_active_and_bilingual_writer_shared_pii() running at /app/tests/test_bd95_external_boundaries.py:114> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.138 seconds
+.Executing <Task finished name='Task-353' coro=<BD95ExternalBoundaryTests.test_fact_check_shared_pii() done, defined at /app/tests/test_bd95_external_boundaries.py:41> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.168 seconds
+.Executing <Task finished name='Task-358' coro=<BD95ExternalBoundaryTests.test_retrieval_shared_pii() done, defined at /app/tests/test_bd95_external_boundaries.py:58> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 7.032 seconds
+.Executing <Task finished name='Task-363' coro=<BD95ExternalBoundaryTests.test_shared_failure_blocks_external_boundaries() done, defined at /app/tests/test_bd95_external_boundaries.py:132> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.230 seconds
+.......Executing <Task finished name='Task-368' coro=<BD95PipelineIntegrationTests.test_marked_ocr_continues_with_shared_pii() done, defined at /app/tests/test_bd95_pipeline_integration.py:56> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.342 seconds
+.Executing <Task finished name='Task-373' coro=<BD95PipelineIntegrationTests.test_marked_text_continues_with_shared_pii() done, defined at /app/tests/test_bd95_pipeline_integration.py:34> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.188 seconds
+..............................................Executing <Task pending name='Task-699' coro=<BilingualBenchmarkTests.test_all_six_route_mode_groups() running at /app/tests/test_bilingual_benchmark.py:47> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.164 seconds
+....Executing <Task pending name='Task-730' coro=<BilingualBenchmarkTests.test_report_is_content_free_and_provisional() running at /app/tests/test_bilingual_benchmark.py:129> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.148 seconds
+...Executing <Task pending name='Task-759' coro=<BilingualBenchmarkTests.test_warmup_is_excluded() running at /app/tests/test_bilingual_benchmark.py:76> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.11/asyncio/base_events.py:428> cb=[_run_until_complete_cb() at /usr/local/lib/python3.11/asyncio/base_events.py:181] created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.149 seconds
+.....{"timestamp": "2026-12-26T19:17:44.075835+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4519c1e4-c3ce-48dc-b884-be8435a4672c", "endpoint": "/v1/analyze/text", "latencyMs": 4.41918100023031}
+.{"timestamp": "2026-12-26T19:17:44.164613+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "531bbf05-fb59-4d25-b56f-20809c0148d4", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.015766000113217}
+{"timestamp": "2026-12-26T19:17:44.170343+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "41ab6d39-a53d-4eae-9f6e-d87c795d4b3a", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 2.139011999588547}
+{"timestamp": "2026-12-26T19:17:44.175489+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "7b1a3829-87e5-41f6-9931-fce73267a0a2", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 1.7372870001963747}
+.{"timestamp": "2026-12-26T19:17:44.265274+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "188dbc34-a8e0-4f43-811d-b2816beac20b", "endpoint": "/v1/health", "latencyMs": 3.4704460003922577}
+.{"timestamp": "2026-12-26T19:17:44.359190+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "8849184a-88c4-45bd-b358-ac906cef22d3", "endpoint": "/v1/analyze/image", "latencyMs": 4.92153999994116}
+{"timestamp": "2026-12-26T19:17:44.451920+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "6e5ce652-ffe9-45c9-a243-7e2dbc668101", "endpoint": "/v1/analyze/image", "latencyMs": 5.335591999937606}
+{"timestamp": "2026-12-26T19:17:44.543020+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "9caae1eb-adbe-4059-80b1-568486a36bb6", "endpoint": "/v1/analyze/image", "latencyMs": 5.153046000032191}
+.{"timestamp": "2026-12-26T19:17:44.698471+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "1fe1ca45-54c4-4dd3-84b7-70e5e468545c", "endpoint": "/v1/analyze/link", "latencyMs": 4.573216000153479}
+.{"timestamp": "2026-12-26T19:17:44.791209+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "faaa0a36-c4d1-4fbd-a049-06dc42655ab4", "endpoint": "/v1/analyze/text", "latencyMs": 4.361557000265748}
+{"timestamp": "2026-12-26T19:17:44.798869+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "457e8432-8963-49cf-89b1-a1d94376f9c4", "endpoint": "/v1/analyze/text", "latencyMs": 3.8222200000745943}
+{"timestamp": "2026-12-26T19:17:44.806242+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "83b5efea-c0f4-4402-8875-e1fdbe5a8779", "endpoint": "/v1/analyze/text", "latencyMs": 3.7712260000262177}
+..................................................................................................{"timestamp": "2026-12-26T19:17:53.385906+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "96784477-9d5e-47e5-851f-e7b66e06a69a", "endpoint": "/v1/analyze/text", "latencyMs": 4.3126049999955285}
+{"timestamp": "2026-12-26T19:17:53.393343+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0809c563-74a8-473a-92fb-bd4af78a2fb6", "endpoint": "/v1/analyze/text", "latencyMs": 3.6090949997742428}
+{"timestamp": "2026-12-26T19:17:53.400624+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "250a290c-e35a-4253-b9e8-78bfe6712033", "endpoint": "/v1/analyze/text", "latencyMs": 3.6543109999911394}
+{"timestamp": "2026-12-26T19:17:53.571875+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "e619ea59-4f81-4ef0-a725-4affac523cc8", "endpoint": "/v1/analyze/text", "latencyMs": 4.569469999751163}
+{"timestamp": "2026-12-26T19:17:53.580112+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "ef0718dd-9320-473a-8c16-65d1af795cd4", "endpoint": "/v1/analyze/text", "latencyMs": 4.555504000109067}
+{"timestamp": "2026-12-26T19:17:53.587820+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-bilingual-draft", "traceId": "3d86869a-4055-4665-aa1c-0c64b20a68c9", "endpoint": "/v1/analyze/text", "latencyMs": 3.9525970000795496}
+......................................................{"timestamp": "2026-12-26T19:17:53.907094+00:00", "level": "INFO", "service": "rasid-ai", "version": "test-version", "traceId": "2a6b70a1-21dc-49ca-98c6-55e71ba17bbc", "endpoint": "/v1/health", "latencyMs": 2.8464379997785727}
+......................................................Executing <Task finished name='Task-1278' coro=<FactCheckResearchTests.test_cancellation_and_throttling_are_preserved() done, defined at /app/tests/test_fact_check_research.py:117> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.150 seconds
+.Executing <Task finished name='Task-1283' coro=<FactCheckResearchTests.test_decoder_elapsed_time_counts_toward_deadline() done, defined at /app/tests/test_fact_check_research.py:107> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.110 seconds
+.....Executing <Task finished name='Task-1308' coro=<FactCheckResearchTests.test_privacy_failure_prevents_provider_call() done, defined at /app/tests/test_fact_check_research.py:66> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.159 seconds
+.Executing <Task finished name='Task-1313' coro=<FactCheckResearchTests.test_unapproved_and_unknown_selections_cannot_become_sources() done, defined at /app/tests/test_fact_check_research.py:73> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.226 seconds
+.............Executing <Task finished name='Task-1378' coro=<FactResearchHandoffTests.test_cross_claim_duplicates_retain_each_claim_evidence() done, defined at /app/tests/test_fact_research_handoff.py:75> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.144 seconds
+....................................................................................................{"timestamp": "2026-12-26T19:18:01.366020+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "3217a28a-ad09-4dac-bbce-27c40c0cacbb", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.5870179997582454}
+{"timestamp": "2026-12-26T19:18:01.451056+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "92ef1d1d-a33a-4d9c-819e-5713b58286ff", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.319287999853259}
+{"timestamp": "2026-12-26T19:18:01.535972+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d000dc51-fb2e-46a0-b8d3-e27fbe1a9b11", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.1032179997746425}
+.{"timestamp": "2026-12-26T19:18:01.756117+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1efc085e-ac9b-43c7-bc72-5a9be233861f", "endpoint": "/v1/analyze/image", "latencyMs": 45.91423100009706}
+{"timestamp": "2026-12-26T19:18:01.910738+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4e917497-4d3d-45e1-9d91-40d1cce62373", "errorCode": "file_too_large", "endpoint": "/v1/analyze/image", "latencyMs": 41.560106000360975}
+.{"timestamp": "2026-12-26T19:18:02.068267+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "154ba6ae-e4b4-41b1-987b-01aee2788d92", "errorCode": "internal_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.4461230000270007}
+.{"timestamp": "2026-12-26T19:18:02.298153+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a750f334-33d2-4645-833d-c6931e2d6bf6", "endpoint": "/v1/analyze/image", "latencyMs": 59.10590300027252}
+.{"timestamp": "2026-12-26T19:18:02.461539+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "9204841c-3477-44c2-9919-1fb5894b4a0d", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.225502000328561}
+{"timestamp": "2026-12-26T19:18:02.613780+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "148cc017-820c-4e24-9e50-f3582e594223", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.6409659999444557}
+{"timestamp": "2026-12-26T19:18:02.699942+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a72c7a5a-7dbf-40ec-9618-14176e3c7277", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.360145999773522}
+.{"timestamp": "2026-12-26T19:18:02.861172+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "3a0ee413-106c-452c-a27a-9098e63fbb9e", "endpoint": "/v1/analyze/image", "latencyMs": 3.5243759998593305}
+{"timestamp": "2026-12-26T19:18:02.955428+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "43d0bf44-5ead-4d24-a012-24e2f964738b", "endpoint": "/v1/analyze/image", "latencyMs": 3.464222999809863}
+{"timestamp": "2026-12-26T19:18:03.041711+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "be2c7be2-bc7b-402b-be26-967690e0daed", "endpoint": "/v1/analyze/image", "latencyMs": 3.87736099992253}
+{"timestamp": "2026-12-26T19:18:03.131035+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "2bcc4178-057e-4b8f-be0f-dd5c3ad63f5c", "endpoint": "/v1/analyze/image", "latencyMs": 5.105723000269791}
+..........................{"timestamp": "2026-12-26T19:18:06.417526+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "9a5d0fb0-c66f-43f2-af1e-55d527f00675", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 2.246331000151258}
+.{"timestamp": "2026-12-26T19:18:06.503152+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ae0b2eb9-559c-41d4-be10-bbc8a03747f4", "errorCode": "image_unsupported", "endpoint": "/v1/analyze/image", "latencyMs": 2.1586309999293007}
+{"timestamp": "2026-12-26T19:18:06.587089+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "96fc8c4b-5f44-468a-bf6b-4ce844a86348", "errorCode": "unsupported_media_type", "endpoint": "/v1/analyze/image", "latencyMs": 2.432294999834994}
+{"timestamp": "2026-12-26T19:18:06.739199+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e320d2ef-dd14-4123-985a-bc27491c53db", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/image", "latencyMs": 2.7097860001958907}
+{"timestamp": "2026-12-26T19:18:06.832113+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1cdb1ffb-48c4-4233-bb9a-1cf55fa9ce88", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/image", "latencyMs": 2.1113130001140235}
+.{"timestamp": "2026-12-26T19:18:06.924474+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ccbb3a04-29b8-4c8a-bea2-a18809e8161c", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 1.7252750003535766}
+.{"timestamp": "2026-12-26T19:18:07.009211+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a516b1a7-ad1e-44f4-9429-fb9a143df3dc", "errorCode": "validation_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.405252999778895}
+.{"timestamp": "2026-12-26T19:18:07.092104+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ec5b0ff9-dc8c-4e4a-afac-ee21ff0f35cc", "errorCode": "validation_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.1963720000712783}
+.{"timestamp": "2026-12-26T19:18:07.192068+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "6ee09191-2b43-4de9-9a47-74dfa01244bd", "errorCode": "file_too_large", "endpoint": "/v1/analyze/image", "latencyMs": 10.536875000070722}
+.{"timestamp": "2026-12-26T19:18:07.277499+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "b03a1eab-469e-471e-a35f-5129baf113f1", "endpoint": "/v1/analyze/image", "latencyMs": 3.0020780000086233}
+.{"timestamp": "2026-12-26T19:18:07.365406+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e37d2a7a-4cf3-4dfb-824e-d9cf8045d3b4", "errorCode": "validation_error", "endpoint": "/v1/analyze/image", "latencyMs": 2.053437000085978}
+.{"timestamp": "2026-12-26T19:18:07.449516+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "980c6bf9-0dca-4b80-8608-18072ede3c33", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/image", "latencyMs": 2.0944270004292775}
+.{"timestamp": "2026-12-26T19:18:07.534419+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "929d1736-f914-470d-b86b-47b074d8f066", "errorCode": "unsupported_media_type", "endpoint": "/v1/analyze/image", "latencyMs": 2.236477000224113}
+.................................................................{"timestamp": "2026-12-26T19:18:11.062442+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1fbd048b-a4c8-41c6-b168-143be667a1ad", "endpoint": "/v1/analyze/link", "latencyMs": 4.921260000173788}
+.{"timestamp": "2026-12-26T19:18:11.148341+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "28eacc1a-7272-4c07-aa94-1cdc1ac2ae49", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 2.4492049997206777}
+.{"timestamp": "2026-12-26T19:18:11.237363+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "bc2a2cc7-dbe9-4a2b-a5a0-ce83ed489b2c", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.607463000003918}
+.{"timestamp": "2026-12-26T19:18:11.321554+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "9e3d2fed-6a36-4a84-b4f0-7a5b33de79b8", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/link", "latencyMs": 2.680670999779977}
+{"timestamp": "2026-12-26T19:18:11.407838+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "b79a1cce-f8b6-4584-acab-b64f84f29496", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/link", "latencyMs": 2.4430180001218105}
+{"timestamp": "2026-12-26T19:18:11.493296+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "20422ddf-817f-4440-8bd2-f74ed5859e4b", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/link", "latencyMs": 2.555031000156305}
+.{"timestamp": "2026-12-26T19:18:11.583980+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "b486add4-e47e-4887-ba29-07fb55147db0", "errorCode": "internal_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.5860280002234504}
+.{"timestamp": "2026-12-26T19:18:11.690022+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "3da722f2-45ab-42d5-9899-9826b6442cae", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.0101830000385235}
+{"timestamp": "2026-12-26T19:18:11.695767+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0d0c3131-bc79-4703-9c1c-6f5945e8a89f", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.7022749998432118}
+{"timestamp": "2026-12-26T19:18:11.701239+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "19a2e9dc-5a36-4ed3-80de-e093b39bc1ac", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.8515070000830747}
+{"timestamp": "2026-12-26T19:18:11.706358+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "accfc517-8474-4c14-9ddf-bcf074e15dbb", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.2813220000680303}
+{"timestamp": "2026-12-26T19:18:11.711211+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a4d43048-d7ac-497c-a556-2d6c5ab9e63a", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.3998800000081246}
+{"timestamp": "2026-12-26T19:18:11.716309+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "98d19205-cf3b-4231-95c8-4e3336564f94", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 1.3321370001904143}
+.{"timestamp": "2026-12-26T19:18:11.810714+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7a13abf5-810a-4d9e-b193-7acd466d0edc", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 2.2483580000880465}
+.{"timestamp": "2026-12-26T19:18:11.916134+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "66b55e63-8bb8-4747-992c-16182723f902", "errorCode": "validation_error", "endpoint": "/v1/analyze/link", "latencyMs": 2.620388000195817}
+.{"timestamp": "2026-12-26T19:18:12.161678+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1cfd4252-fe77-4fb9-a325-46c69cc01249", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/link", "latencyMs": 2.4021799999900395}
+.{"timestamp": "2026-12-26T19:18:12.250845+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d24871e6-8b1e-4045-9d3d-e2ddf6250f86", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/link", "latencyMs": 1.9484740000734746}
+....................................{"timestamp": "2026-12-26T19:18:14.038467+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-local-model-integration", "traceId": "5c623247-95ec-441a-8264-0e5d99b25bd4", "endpoint": "/v1/health", "latencyMs": 3.049360000204615}
+{"timestamp": "2026-12-26T19:18:14.138314+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-local-model-bilingual-draft", "traceId": "31b17859-e433-4081-9915-017c967c8d45", "endpoint": "/v1/health", "latencyMs": 2.88696899997376}
+........................................................................................{"timestamp": "2026-12-26T19:18:16.653220+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "9ea50382-edb8-4bf2-9a7e-2a9c905c4833", "endpoint": "/v1/health", "latencyMs": 3.155311999762489}
+..{"timestamp": "2026-12-26T19:18:16.671839+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "08b99f41-0cf1-4a4c-a958-cdd0ed0cc6cd", "endpoint": "/v1/health", "latencyMs": 2.6657379999051045}
+{"timestamp": "2026-12-26T19:18:16.676774+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "645bff53-d398-4359-86f9-d95999f68334", "endpoint": "/v1/health", "latencyMs": 1.867234999735956}
+{"timestamp": "2026-12-26T19:18:16.681787+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-model-candidate", "traceId": "54056a88-c734-4f20-80e6-661e3645853d", "endpoint": "/v1/health", "latencyMs": 1.804967000225588}
+.....................................{"timestamp": "2026-12-26T19:18:16.869706+00:00", "level": "INFO", "service": "rasid-ai", "version": "synthetic-startup-test", "traceId": "be89ed3a-5594-4a53-955c-a7b15d4bd8eb", "endpoint": "/v1/health", "latencyMs": 3.3412709999538492}
+...........................................{"timestamp": "2026-12-26T19:18:19.703263+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a8a4b97a-f7ee-483a-9e3a-34b3cf7f4c95", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.1734010001637216}
+{"timestamp": "2026-12-26T19:18:19.708336+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "8b13baae-c389-44a6-b27e-8f7c44642b13", "errorCode": "unauthorized", "endpoint": "/v1/analyze/link", "latencyMs": 1.8068760000460315}
+{"timestamp": "2026-12-26T19:18:19.713341+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "eba3bc79-8d09-4f04-a488-bc66fe8d98dc", "errorCode": "unauthorized", "endpoint": "/v1/analyze/image", "latencyMs": 1.7046080001819064}
+.{"timestamp": "2026-12-26T19:18:19.804607+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "86ab3b14-5fcc-463f-b61d-321b72e6d184", "endpoint": "/v1/health", "latencyMs": 3.235200999824883}
+.{"timestamp": "2026-12-26T19:18:19.899498+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "df450505-1d56-475b-a84b-44dd7baf70ca", "endpoint": "/v1/analyze/link", "latencyMs": 4.327914999976201}
+.{"timestamp": "2026-12-26T19:18:19.988300+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7750dfc3-c502-46fc-a46d-b24ef73915d5", "endpoint": "/v1/analyze/image", "latencyMs": 4.995296000288363}
+{"timestamp": "2026-12-26T19:18:20.081714+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1cb33156-9747-466e-9e87-39043455cf3a", "endpoint": "/v1/analyze/image", "latencyMs": 6.707624000227952}
+.{"timestamp": "2026-12-26T19:18:20.169809+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a95e585e-b64a-49a8-8e6c-df4091f24d6b", "endpoint": "/v1/analyze/image", "latencyMs": 4.489520999868546}
+.{"timestamp": "2026-12-26T19:18:20.264212+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "e34bb476-9d14-4fdd-af53-c46a038fbacf", "endpoint": "/v1/analyze/text", "latencyMs": 4.223113000080048}
+{"timestamp": "2026-12-26T19:18:20.271044+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "724f1614-f81c-49c5-9fe9-9be302b6a665", "endpoint": "/v1/analyze/text", "latencyMs": 3.9926350000314415}
+{"timestamp": "2026-12-26T19:18:20.278346+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d6f4e86c-f5ee-4b7c-b24a-46663fe5358b", "endpoint": "/v1/analyze/text", "latencyMs": 4.0214969999397}
+.........................................................................................................Executing <Task finished name='Task-2868' coro=<RetrievalEvidenceTests.asyncSetUp() done, defined at /app/tests/test_retrieval_evidence.py:29> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.157 seconds
+....................................{"timestamp": "2026-12-26T19:18:24.292068+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "4de4069b-061c-4c02-9bc2-7a37593989de", "latencyMs": 1.6064940000433126}
+{"timestamp": "2026-12-26T19:18:24.296619+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "c2bcd1eb-b725-4aff-9d45-0ed23c456bc7", "latencyMs": 1.3758059999418037}
+{"timestamp": "2026-12-26T19:18:24.300886+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "b0794ec4-44db-4acd-800c-d006cad55eb9", "latencyMs": 1.1433529998612357}
+.{"timestamp": "2026-12-26T19:18:24.387671+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "51955730-3f35-4780-aa65-f2effc0f2518", "endpoint": "/v1/health", "latencyMs": 3.3118889996330836}
+.{"timestamp": "2026-12-26T19:18:24.475326+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "c0143cd9-7edd-486d-83df-915b4efc6da4", "endpoint": "/v1/health", "latencyMs": 3.1236250001711596}
+.{"timestamp": "2026-12-26T19:18:24.560554+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "85b73d31-1c4a-48b0-b8dd-9556e37ef95f", "errorCode": "validation_error", "endpoint": "/v1/health", "latencyMs": 1.3672439999936614}
+....{"timestamp": "2026-12-26T19:18:24.651106+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "12345678-1234-4234-8234-123456789abc", "endpoint": "/v1/health", "latencyMs": 2.967434999845864}
+.{"timestamp": "2026-12-26T19:18:24.811105+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "6ab3bb8e-70b0-4581-ad8c-f778b4d0f56b", "endpoint": "/v1/health", "latencyMs": 2.9380139999375388}
+.{"timestamp": "2026-12-26T19:18:24.967119+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "533f3ef7-57b3-4b44-8bc5-a7225bfe1b07", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.6477999999769963}
+.{"timestamp": "2026-12-26T19:18:25.128841+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "dfd314de-645a-4579-bc2f-074fde862b13", "endpoint": "/v1/health", "latencyMs": 2.8834780000579485}
+{"timestamp": "2026-12-26T19:18:25.134143+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "657d0a0b-cc95-467c-b106-08da92ed3cd8", "endpoint": "/v1/health", "latencyMs": 1.9679810002344311}
+{"timestamp": "2026-12-26T19:18:25.139516+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "f1b1b1b7-2420-418a-a4f8-39e816a64ef1", "endpoint": "/v1/health", "latencyMs": 1.9790409996858216}
+..{"timestamp": "2026-12-26T19:18:25.441296+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "7c595652-120f-42e8-a3ff-03b7a8478061", "latencyMs": 1.9334980001985969}
+.......................................................................................{"timestamp": "2026-12-26T19:18:29.059322+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a6f3163c-97ac-4d27-be58-8386996bca60", "endpoint": "/v1/analyze/text", "latencyMs": 4.773627000304259}
+.{"timestamp": "2026-12-26T19:18:29.143261+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d4ee0574-06d8-4a5f-aafb-687a8496042e", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/text", "latencyMs": 2.6591800001369847}
+.{"timestamp": "2026-12-26T19:18:29.225823+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "81e13438-bbd8-4401-91c8-af4722106cff", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.1505250001609966}
+.{"timestamp": "2026-12-26T19:18:29.309788+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d000e7a7-d731-43ce-99cb-11683fa32e3d", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 3.1766340002832294}
+.{"timestamp": "2026-12-26T19:18:29.403234+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "12345678-1234-4234-8234-123456789abc", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/text", "latencyMs": 2.7946559998781595}
+.{"timestamp": "2026-12-26T19:18:29.496628+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "11d8c3bb-a888-49c9-833c-e41133a1a14b", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.2742410001228563}
+.{"timestamp": "2026-12-26T19:18:29.685070+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "588694c2-5003-475a-906c-ae1ffe1b8c21", "errorCode": "internal_error", "endpoint": "/v1/analyze/text", "latencyMs": 2.324475000023085}
+.{"timestamp": "2026-12-26T19:18:29.770275+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "f731fc19-880a-435a-97ef-27b0d068feff", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 2.515743999992992}
+.{"timestamp": "2026-12-26T19:18:29.859456+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "1ba7eee5-52c9-4a03-b933-32459ee4e9fd", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.9452030001048115}
+{"timestamp": "2026-12-26T19:18:29.864520+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "aa484b45-31d4-4418-8f81-64d1523056a4", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.4680839999527961}
+{"timestamp": "2026-12-26T19:18:29.869673+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "5062807d-7a69-4016-8795-2219d875176a", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.5080559996931697}
+{"timestamp": "2026-12-26T19:18:29.874614+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "65d89f24-5569-44a3-9811-b3ebc7e6ba53", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.3353740000638936}
+{"timestamp": "2026-12-26T19:18:29.879144+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d6d1a0de-848f-42dc-87af-17614615a475", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 1.3752049999311566}
+.{"timestamp": "2026-12-26T19:18:29.964929+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "0ca1da8d-0ff6-4987-8c66-c3390c1f64e9", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.046969999810244}
+.{"timestamp": "2026-12-26T19:18:30.049824+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ea5781eb-1177-438a-b407-edd3f7851458", "errorCode": "validation_error", "endpoint": "/v1/analyze/text", "latencyMs": 2.0903979998365685}
+.{"timestamp": "2026-12-26T19:18:30.136164+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "d422f9a1-d2d7-4407-b444-2ddf36555aa7", "errorCode": "pii_scrub_failed", "endpoint": "/v1/analyze/text", "latencyMs": 2.4728190001042094}
+..{"timestamp": "2026-12-26T19:18:30.316219+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "ac3bdd8d-b046-445d-950a-72c33faf1c5e", "errorCode": "ai_timeout", "endpoint": "/v1/analyze/text", "latencyMs": 13.073804999748972}
+.{"timestamp": "2026-12-26T19:18:30.405612+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "8ed71de8-5d60-40f3-8216-87ec5065cc53", "endpoint": "/v1/analyze/text", "latencyMs": 2.711075999741297}
+{"timestamp": "2026-12-26T19:18:30.411208+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "5a043b2e-0f49-437b-a7d5-90438c5debca", "endpoint": "/v1/analyze/text", "latencyMs": 2.2703200002069934}
+{"timestamp": "2026-12-26T19:18:30.417092+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "a0254d81-c3c9-4e2c-aea4-1f7086454227", "endpoint": "/v1/analyze/text", "latencyMs": 2.4126959997374797}
+.{"timestamp": "2026-12-26T19:18:30.502333+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "5312e35d-6e06-4874-acbe-f6d98c5a5681", "errorCode": "unauthorized", "endpoint": "/v1/analyze/text", "latencyMs": 2.1847150001121918}
+.{"timestamp": "2026-12-26T19:18:30.587615+00:00", "level": "INFO", "service": "rasid-ai", "version": "0.1.0-offline-integration", "traceId": "126f00bf-e48a-4b1e-986d-4e34caf79f03", "errorCode": "ai_unavailable", "endpoint": "/v1/analyze/text", "latencyMs": 2.4236999997810926}
+.................................................................Executing <Task finished name='Task-3469' coro=<VerdictWriterTests.test_policy_deadline_prevents_late_success() done, defined at /app/tests/test_verdict_writer.py:405> result=None created at /usr/local/lib/python3.11/asyncio/runners.py:100> took 0.252 seconds
+....................................
+----------------------------------------------------------------------
+Ran 1136 tests in 79.507s
+
+OK
+=== SHARED PII PARITY ===
+Shared PII version: 1.2.0
+Shared PII cases: 68
+PASS email_ascii
+PASS email_unicode_local_known_gap
+PASS phone_egyptian_ascii
+PASS phone_egyptian_arabic_indic
+PASS phone_egyptian_persian
+PASS phone_diacritic_inside_number
+PASS phone_tatweel_inside_number
+PASS phone_devanagari_known_gap
+PASS phone_intl_00_arabic_indic
+PASS phone_plus_arabic_indic
+PASS phone_parentheses_known_gap
+PASS phone_scammer_and_victim_both_redacted
+PASS jwt_token
+PASS token_labeled_english
+PASS token_labeled_underscore
+PASS token_labeled_arabic
+PASS password_labeled_english
+PASS password_labeled_arabic
+PASS session_labeled_english
+PASS session_labeled_arabic
+PASS secret_api_key_underscore
+PASS secret_client_secret
+PASS id_labeled_english
+PASS id_labeled_arabic_indic
+PASS id_national_english
+PASS account_iban_english
+PASS account_arabic_indic
+PASS card_labeled_english
+PASS card_labeled_overlaps_phone
+PASS address_labeled_english
+PASS address_labeled_arabic
+PASS multi_category_single_input
+PASS overlap_no_placeholder_priority
+PASS adjacent_phone_matches_stay_separate
+PASS emoji_around_phone
+PASS nbsp_separator_token
+PASS diacritics_outside_number_preserved
+PASS no_pii_input
+PASS long_input_without_pii
+PASS long_email_input
+PASS token_astral_inside_value
+PASS token_value_exact_utf16_max
+PASS address_to_end_of_line
+PASS address_long_tail_fully_redacted
+PASS address_astral_to_end_of_line
+PASS diacritic_after_guarded_value
+PASS tatweel_after_guarded_value
+PASS emoji_before_phone_offsets
+PASS token_followed_by_nbsp
+PASS id_followed_by_comma
+PASS id_followed_by_arabic_comma
+PASS national_id_arabic_label
+PASS national_id_short_arabic_label
+PASS national_id_arabic_label_nbsp
+PASS national_id_with_punctuation
+PASS national_id_overlaps_phone
+PASS phone_local_mark_lrm_english
+PASS phone_local_mark_rlm_arabic
+PASS phone_intl_plus_mark_rlm_english
+PASS phone_intl_plus_mark_lrm_arabic
+PASS email_mark_lrm_english
+PASS email_mark_rlm_arabic_context
+PASS national_id_mark_rlo_english
+PASS national_id_mark_rlo_arabic
+PASS card_mark_word_joiner_english
+PASS card_mark_zwj_arabic
+PASS invisible_marks_adjacent_to_phone_preserved
+PASS invisible_marks_without_pii_preserved
+
+=== Shared PII Integration Summary ===
+Total: 68
+Passed: 68
+Failed: 0
+SHARED PII INTEGRATION PASS
+=== GIT VALIDATION ===
+ M ai/rasid_ai/image_executor.py
+ M ai/rasid_ai/image_pipeline.py
+ M ai/rasid_ai/link_checker.py
+ M ai/rasid_ai/logging_policy.py
+ M ai/rasid_ai/message_analyzer.py
+ M ai/rasid_ai/offline_executors.py
+ M ai/rasid_ai/pii_gate.py
+ M ai/rasid_ai/runtime.py
+ M ai/rasid_ai/shared_pii.py
+ M ai/rasid_ai/text_executor.py
+ M ai/rasid_ai/text_pipeline.py
+ M ai/rasid_ai/verdict_writer.py
+ M ai/scripts/verify_shared_pii.py
+ M ai/tests/test_shared_pii.py
+?? ai/tests/test_bd95_callback_privacy.py
+?? ai/tests/test_bd95_external_boundaries.py
+?? ai/tests/test_bd95_pii_gate.py
+?? ai/tests/test_bd95_pipeline_integration.py
+?? ai/tests/test_bd95_provider_privacy.py
+?? ai/tests/test_bd95_wrappers.py
+=== STEP 435 COMPLETED ===
