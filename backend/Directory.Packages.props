@@ -42,6 +42,8 @@
   </ItemGroup>
 
   <ItemGroup Label="Validation">
+    <!-- 8.0.5 is the last release before the 9.0.0 maintenance-fee license (D51). Don't upgrade without checking. -->
+    <PackageVersion Include="JsonSchema.Net" Version="8.0.5" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
   </ItemGroup>

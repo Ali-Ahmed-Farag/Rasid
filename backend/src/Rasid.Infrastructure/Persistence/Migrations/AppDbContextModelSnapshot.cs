@@ -92,6 +92,56 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Rasid.Domain.Entities.ModelQualityReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EvaluatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PublishedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReportJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TestSetName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("TestSetVersion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModelVersion", "TestSetVersion")
+                        .IsUnique();
+
+                    b.HasIndex("TestSetName", "EvaluatedAt")
+                        .IsDescending(false, true);
+
+                    b.ToTable("ModelQualityReports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ModelQualityReports_TestSetName", "[TestSetName] IN (N'Open', N'Egy')");
+                        });
+                });
+
             modelBuilder.Entity("Rasid.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")

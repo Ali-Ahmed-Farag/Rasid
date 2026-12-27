@@ -81,4 +81,7 @@
   <data name="validation.role.invalid" xml:space="preserve"><value>الدور لازم يكون User أو Reviewer أو Admin.</value></data>
   <data name="validation.audit.action_invalid" xml:space="preserve"><value>نوع العملية غير معروف.</value></data>
   <data name="validation.audit.range_order" xml:space="preserve"><value>تاريخ البداية لازم يكون قبل تاريخ النهاية أو زيه.</value></data>
+  <data name="model_quality.duplicate" xml:space="preserve"><value>فيه تقرير منشور لنفس الموديل ونفس مجموعة الاختبار.</value></data>
+  <data name="validation.model_quality.schema" xml:space="preserve"><value>القيمة مخالفة لشكل تقرير الجودة المطلوب.</value></data>
+  <data name="validation.model_quality.test_set" xml:space="preserve"><value>مجموعة الاختبار لازم تكون open أو egy.</value></data>
 </root>
