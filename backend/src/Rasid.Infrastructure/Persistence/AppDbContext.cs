@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Rasid.Application.Interfaces;
 using Rasid.Domain.Entities;
+using Rasid.Infrastructure.Persistence.Converters;
 
 namespace Rasid.Infrastructure.Persistence;
 
@@ -39,6 +40,12 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<TrendDailyDomainCount> TrendDailyDomainCounts => Set<TrendDailyDomainCount>();
 
+    public DbSet<ModelQualityReport> ModelQualityReports => Set<ModelQualityReport>();
+
+    public DbSet<Alert> Alerts => Set<Alert>();
+
+    public DbSet<Device> Devices => Set<Device>();
+
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
 
@@ -46,6 +53,10 @@ public sealed class AppDbContext : DbContext, IAppDbContext
         IsolationLevel isolationLevel,
         CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(isolationLevel, cancellationToken);
+
+    // Covers DateTime and DateTime?.
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
