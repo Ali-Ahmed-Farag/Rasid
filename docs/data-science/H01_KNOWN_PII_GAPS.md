@@ -311,3 +311,31 @@ or production readiness approval.
 - docs/data-science/PRIVACY_DISPOSITION_REGISTER.md
 - docs/data-science/BD-95_DS_INTEGRATION_REPORT.md
 - docs/data-science/OCR_PII_FINDINGS.md
+
+
+## 2026-12-27 — Approved BD-95 finding reconciliation
+
+This section supersedes the historical finding status
+for DS-21 and the specific DS-T-014 LRM/RLM finding only.
+
+Backend (Mohamed) and DE (Ali) confirmed the following
+finding-level resolutions for Shared PII v1.2.0:
+
+| Finding | Current status |
+|---|---|
+| DS-21 (U+200B) | Resolved by approved BD-95 |
+| DS-T-014 LRM/RLM finding | Resolved by approved BD-95 |
+
+Historical reproductions and proposed dispositions
+above remain preserved for traceability. Earlier
+status entries for these two findings are historical.
+
+The remaining twelve findings stay open. No remaining
+PII risk or proposed disposition is accepted.
+
+Formal H-01 acceptance remains pending.
+The entire DS-T-014 task is not declared complete.
+External Provider activation remains unauthorized.
+Production readiness is not established.
+
+Reference: PR #163, X-13 and DS-T-004 closure PR #166.
