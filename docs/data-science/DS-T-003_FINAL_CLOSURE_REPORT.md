@@ -5,8 +5,12 @@
 - Owner: Amr Nabil
 - Track: Data Science
 - Service: rasid-ai
-- Date: 2026-12-26
-- Verified source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
+- Initial verification date: 2026-12-26
+- Updated verification date: 2026-12-27
+- Historical verified source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
+- Latest CI-verified commit: fd1ef1d359a1628d036ba0f57f6c427b198d4b8a
+- Synchronized main commit: 06e78cf60cbfe5e28aa187304729e5d12c1bda23
+- Closure PR: #165
 - Implementation PR: #139 (merged)
 - Implementation merge commit:
   956c9575e9f0ce01e0949602a6f99d8c2d6bbbc4
@@ -69,7 +73,7 @@ endpoint is introduced.
 
 ## 5. Backend v1 Monitoring Decision
 
-The existing Backend v1 agreement records:
+The existing OQ-33 / Backend v1 agreement records:
 
 - BD-30 health monitoring is sufficient for v1.
 - Degraded health does not block scan acceptance.
@@ -82,27 +86,29 @@ dependency logging remain deferred to DS-T-019.
 
 Monitoring decisions beyond v1 remain open.
 
-## 6. DS-T-002 Dependency and Closure Exception
+## 6. DS-T-002 Dependency
 
-DS-T-002 technical verification is completed and
-documented separately in closure PR #164.
+DS-T-002 is formally complete.
 
-At the time of this verification, PR #164 remains open.
+- Official closure PR #164: merged.
+- Task register correction PR #180: merged.
+- DS-T-002 task register status: Complete.
 
-The team has authorized a written closure exception
-for DS-T-003 with production monitoring verification
-and production dependency logging deferred to DS-T-019.
+The DS-T-002 dependency condition is satisfied.
 
-This report records the exception for reviewer
-confirmation. It does not independently authorize
-waiving additional dependency requirements.
+The previously recorded closure exception is no longer
+required to satisfy this dependency.
 
-Formal closure requires confirmation of the written
-exception or completion of DS-T-002.
+Production monitoring verification and production
+dependency logging remain deferred to DS-T-019 under
+the existing Backend v1 agreement.
+
+This dependency resolution does not waive any other
+acceptance requirement.
 
 ## 7. Verification Results
 
-Current Linux Docker verification, Step 461:
+Historical Linux Docker verification, Step 461 (2026-12-26):
 
 - Logging tests: 9/9 passed.
 - Observability tests: 7/7 passed.
@@ -116,7 +122,7 @@ Current Linux Docker verification, Step 461:
 Focused test groups are included in the full regression
 and must not be added to its total.
 
-The current source was mounted read-only into the
+The historical source was mounted read-only into the
 existing combined test image.
 
 Historical PR #139 evidence additionally records:
@@ -127,6 +133,57 @@ Historical PR #139 evidence additionally records:
 
 These historical results were not independently
 re-executed as separate suites during Step 461.
+
+### Latest official Data Science CI — 2026-12-27
+
+- Workflow: Data Science CI.
+- Trigger: workflow_dispatch.
+- Run ID: 52159709991.
+- Verified commit: `fd1ef1d359a1628d036ba0f57f6c427b198d4b8a`.
+- Job: ds-build-test.
+- Job conclusion: success.
+- Job duration: 2 minutes 42 seconds.
+- Evidence: https://github.com/Ali-Ahmed-Farag/Rasid/actions/runs/52159709991
+
+The locked offline regression reported:
+
+| Verification | Result |
+|---|---|
+| Discovered regression test methods | 1161 |
+| Passed regression test methods | 1148 |
+| Skipped regression test methods | 13 |
+| Failed regression test methods | 0 |
+| Regression errors | 0 |
+| Regression duration | 112.073 seconds |
+| Live server logging | 1/1 passed |
+| Logging configuration | 3/3 passed |
+| Logging policy | 5/5 passed |
+| Request observability | 4/4 passed |
+| Service observability | 3/3 passed |
+| Targeted DS-T-003 tests | 16/16 passed |
+| Shared PII version | 1.2.0 |
+| Shared PII contract cases | 68/68 passed |
+| Offline failure-detection checks | 3/3 passed |
+
+The 16 targeted tests are included in the main regression
+and must not be added to its total.
+
+The 13 skipped tests belong to test_bge_m3_adapter.py:
+
+- GraphSecurityTests: 8 skipped.
+- VectorTests: 5 skipped.
+- Recorded reason: ONNX dependencies unavailable.
+
+No targeted DS-T-003 logging or observability test was skipped.
+
+The skipped ONNX tests are not counted as successful tests.
+Their coverage limitation remains outside this logging
+baseline closure and is not production security acceptance.
+
+The closure PR changes documentation only. Automatic PR
+checks are not triggered because the workflow excludes
+docs-only changes. The manual CI run is linked to the
+exact tested commit and is submitted for reviewer acceptance.
 
 ## 8. Multilingual Coverage
 
@@ -141,17 +198,24 @@ count is claimed for this verification.
 
 ## 9. Shared PII Version Boundary
 
-The verified main branch uses patternsVersion 1.1.0.
+The latest verified source uses patternsVersion 1.2.0.
 
-The 1.2.0 integration is tracked separately in PR #163.
+BD-95 was integrated through merged PR #163.
 
-This closure does not duplicate the BD-95 changes
-or authorize their merge.
+The X-13 decision was recorded separately through the
+approved v1.2.5 update.
 
-Known PII detection gaps remain outside the logging
-baseline acceptance scope.
+DS-T-003 does not independently authorize or extend
+the scope of BD-95 or X-13.
 
-X-13 and H-01 remain open.
+Known PII detection gaps and unresolved URL privacy
+policies remain outside logging baseline acceptance.
+
+Existing restrictions on percent-encoded content and
+redirect destinations remain applicable pending the
+approved H-01/H-05 policy.
+
+H-01 and X-12 are not closed by this report.
 
 ## 10. Limitations and Deferred Verification
 
@@ -163,15 +227,21 @@ X-13 and H-01 remain open.
   not automatically sanitized by the logging formatter.
 - Third-party logging handlers require integration review.
 - Monitoring requirements beyond v1 remain open.
+- Thirteen ONNX-dependent regression tests were skipped
+  in the latest official CI environment.
 
 ## 11. Closure Request
 
 The implemented v1 logging and observability baseline
 has been verified against the current source.
 
-Formal DS-T-003 closure is requested subject to
-reviewer confirmation of the dependency condition,
-successful CI and authorized merge.
+The DS-T-002 dependency condition is satisfied.
+Official manual CI completed successfully with the
+coverage limitations documented above.
+
+Formal DS-T-003 closure remains pending reviewer
+acceptance of the manual CI evidence and authorized merge.
 
 This report does not establish production readiness
-or close DS-T-019, X-12, X-13 or H-01.
+or close DS-T-019, X-12 or H-01.
+It does not modify the separately recorded X-13 decision.

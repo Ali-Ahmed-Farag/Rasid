@@ -3583,3 +3583,38 @@ No other task status is changed by this correction.
 - Formal closure pending dependency confirmation, CI and merge.
 
 Reference: DS-T-003_FINAL_CLOSURE_REPORT.md.
+
+
+### DS-T-003 Updated Closure Verification — 2026-12-27
+
+- Closure PR: #165.
+- Original implementation PR #139: merged.
+- DS-T-002 official closure PR #164: merged.
+- DS-T-002 task register correction PR #180: merged.
+- DS-T-002 dependency condition: satisfied.
+- Dependency closure exception: no longer required.
+- Latest CI-verified commit: `fd1ef1d359a1628d036ba0f57f6c427b198d4b8a`.
+- Official manual CI run: https://github.com/Ali-Ahmed-Farag/Rasid/actions/runs/52159709991
+- Official CI conclusion: success.
+- Targeted logging tests: 9/9 passed.
+- Targeted observability tests: 7/7 passed.
+- Total targeted DS-T-003 tests: 16/16 passed.
+- Full regression: 1148 passed, 13 skipped, 0 failed.
+- Regression duration: 112.073 seconds.
+- Skipped tests: 13 ONNX-dependent BGE-M3 tests.
+- Shared PII version: 1.2.0.
+- Shared PII contract cases: 68/68 passed.
+- Offline failure-detection checks: 3/3 passed.
+- OQ-33 / BD-30 v1 monitoring agreement retained.
+- Production monitoring verification: deferred to DS-T-019.
+- Production dependency logging: deferred to DS-T-019.
+- Technical baseline verification: complete.
+- Formal closure: pending reviewer acceptance and merge.
+
+The previous closure checkpoint is retained as historical
+evidence. Its pending DS-T-002 and BD-95 statements are
+superseded by the merged PRs recorded above.
+
+No other task status or cross-track decision is changed.
+
+Reference: DS-T-003_FINAL_CLOSURE_REPORT.md.

@@ -1,4 +1,4 @@
-DS-T-003 final closure verification
+DS-T-003 historical closure verification
 
 Date: 2026-12-26
 Verified source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
@@ -18,4 +18,54 @@ BD-30 monitoring baseline: Verified
 Production monitoring: Deferred to DS-T-019
 Production dependency logging: Deferred to DS-T-019
 Formal closure: Pending
+Production readiness: Not established
+
+
+DS-T-003 updated official CI verification
+
+Date: 2026-12-27
+Closure PR: 165
+Verified commit: fd1ef1d359a1628d036ba0f57f6c427b198d4b8a
+Synchronized main: 06e78cf60cbfe5e28aa187304729e5d12c1bda23
+Workflow: Data Science CI
+Trigger: workflow_dispatch
+Run ID: 52159709991
+Run URL: https://github.com/Ali-Ahmed-Farag/Rasid/actions/runs/52159709991
+Job: ds-build-test
+Conclusion: success
+Job duration: 2m 42s
+
+Logging tests: 9/9 PASS
+Observability tests: 7/7 PASS
+Targeted DS-T-003 tests: 16/16 PASS
+Targeted DS-T-003 skipped tests: 0
+
+Regression discovered: 1161
+Regression passed: 1148
+Regression skipped: 13
+Regression failed: 0
+Regression errors: 0
+Regression duration: 112.073 seconds
+
+Skipped module: test_bge_m3_adapter.py
+Skipped graph security tests: 8
+Skipped vector tests: 5
+Skip reason: ONNX dependencies unavailable
+
+Shared PII version: 1.2.0
+Shared PII contract cases: 68/68 PASS
+Offline failure-detection checks: 3/3 PASS
+
+DS-T-002 closure PR 164: MERGED
+DS-T-002 status correction PR 180: MERGED
+DS-T-002 dependency: SATISFIED
+Dependency closure exception: NOT REQUIRED
+BD-95 integration PR 163: MERGED
+
+OQ-33 / BD-30 monitoring baseline: RETAINED
+Production monitoring: Deferred to DS-T-019
+Production dependency logging: Deferred to DS-T-019
+
+Manual CI reviewer acceptance: Pending
+Formal DS-T-003 closure: Pending
 Production readiness: Not established

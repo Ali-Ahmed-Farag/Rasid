@@ -211,15 +211,15 @@ logging are deferred to DS-T-019 by the Backend v1 agreement.
 No rasid-ai alert thresholds are required in v1.
 Monitoring decisions beyond v1 remain open.
 
-## Final v1 baseline verification — 2026-12-26
+## Historical v1 baseline verification — 2026-12-26
 
 The implemented logging, request correlation and operational
 counter baseline was reverified in Linux Docker.
 
 The full DS regression passed 1110/1110 test methods.
 
-The current verified shared PII version is 1.1.0.
-The 1.2.0 upgrade is tracked separately under BD-95.
+The shared PII version at that verification was 1.1.0.
+The 1.2.0 upgrade was subsequently merged under BD-95.
 
 Production monitoring verification and production
 dependency logging remain assigned to DS-T-019.
@@ -229,6 +229,40 @@ DS-T-003_FINAL_CLOSURE_REPORT.md for reviewer confirmation.
 
 Earlier implementation checkpoints are historical evidence.
 The final closure report records the current acceptance status.
+
+No production readiness or universal logging privacy
+guarantee is claimed.
+
+
+## Updated v1 baseline verification — 2026-12-27
+
+The DS-T-003 logging and observability baseline was
+reverified through official Data Science CI.
+
+- Verified commit: `fd1ef1d359a1628d036ba0f57f6c427b198d4b8a`.
+- CI run: https://github.com/Ali-Ahmed-Farag/Rasid/actions/runs/52159709991
+- Targeted logging and observability tests: 16/16 passed.
+- Regression: 1148 passed, 13 skipped, 0 failed.
+- Shared PII version: 1.2.0.
+- Shared PII contract cases: 68/68 passed.
+
+The skipped tests require ONNX dependencies and are
+not DS-T-003 logging or observability tests.
+
+DS-T-002 is formally complete through PR #164, with
+its task register corrected through PR #180.
+
+The previously recorded dependency exception is no
+longer required.
+
+The OQ-33 / BD-30 v1 monitoring agreement remains
+unchanged.
+
+Production monitoring verification and production
+dependency logging remain deferred to DS-T-019.
+
+Formal DS-T-003 closure remains pending reviewer
+acceptance and authorized merge of PR #165.
 
 No production readiness or universal logging privacy
 guarantee is claimed.
