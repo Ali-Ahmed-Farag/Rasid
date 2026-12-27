@@ -64,7 +64,7 @@ public sealed class UserAdminService : IUserAdminService
         var items = await users
             .OrderByDescending(x => x.CreatedAt)
             .ThenBy(x => x.Id)
-            .Skip((query.Page - 1) * query.PageSize)
+            .Skip(query.Offset)
             .Take(query.PageSize)
             .Select(x => new UserAdminSummaryDto(x.Id, x.Email, x.Role, x.Status, x.CreatedAt))
             .ToListAsync(cancellationToken);

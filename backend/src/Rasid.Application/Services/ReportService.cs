@@ -92,7 +92,7 @@ public sealed class ReportService : IReportService
         var items = await mine
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Skip((query.Page - 1) * query.PageSize)
+            .Skip(query.Offset)
             .Take(query.PageSize)
             .Select(x => new ReportSummaryDto(x.Id, x.Status, x.CreatedAt, x.ReviewedAt))
             .ToListAsync(cancellationToken);

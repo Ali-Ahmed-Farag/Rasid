@@ -158,7 +158,7 @@ public sealed class ScanService : IScanService
         var items = await baseQuery
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Skip((query.Page - 1) * query.PageSize)
+            .Skip(query.Offset)
             .Take(query.PageSize)
             .Select(x => new ScanSummaryDto(
                 x.Id,
