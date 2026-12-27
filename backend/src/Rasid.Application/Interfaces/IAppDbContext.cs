@@ -38,6 +38,8 @@ public interface IAppDbContext
 
     DbSet<TrendDailyDomainCount> TrendDailyDomainCounts { get; }
 
+    DbSet<ModelQualityReport> ModelQualityReports { get; }
+
     DatabaseFacade Database { get; }
 
     /// <summary>Used to clear the tracker after DbUpdateConcurrencyException.</summary>

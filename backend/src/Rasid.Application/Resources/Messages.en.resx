@@ -81,4 +81,7 @@
   <data name="validation.role.invalid" xml:space="preserve"><value>Role must be User, Reviewer or Admin.</value></data>
   <data name="validation.audit.action_invalid" xml:space="preserve"><value>The action is unknown.</value></data>
   <data name="validation.audit.range_order" xml:space="preserve"><value>The start date must not be after the end date.</value></data>
+  <data name="model_quality.duplicate" xml:space="preserve"><value>A report for this model and test set is already published.</value></data>
+  <data name="validation.model_quality.schema" xml:space="preserve"><value>The value does not match the model quality report schema.</value></data>
+  <data name="validation.model_quality.test_set" xml:space="preserve"><value>The test set must be open or egy.</value></data>
 </root>

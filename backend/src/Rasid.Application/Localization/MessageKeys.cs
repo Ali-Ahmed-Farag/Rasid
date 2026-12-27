@@ -30,6 +30,11 @@ public static class MessageKeys
         public const string OutcomeConflict = "report.outcome_conflict";
     }
 
+    public static class ModelQuality
+    {
+        public const string Duplicate = "model_quality.duplicate";
+    }
+
     public static class Users
     {
         public const string LastAdmin = "user.last_admin";
@@ -78,6 +83,8 @@ public static class MessageKeys
         public const string TrendsRangeTooLong = "validation.trends.range_too_long";
         public const string AuditActionInvalid = "validation.audit.action_invalid";
         public const string AuditRangeOrder = "validation.audit.range_order";
+        public const string ModelQualitySchema = "validation.model_quality.schema";
+        public const string TestSetInvalid = "validation.model_quality.test_set";
     }
 
     /// <summary>Error code message key equals the code itself.</summary>

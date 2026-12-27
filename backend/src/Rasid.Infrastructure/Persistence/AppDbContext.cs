@@ -39,6 +39,8 @@ public sealed class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<TrendDailyDomainCount> TrendDailyDomainCounts => Set<TrendDailyDomainCount>();
 
+    public DbSet<ModelQualityReport> ModelQualityReports => Set<ModelQualityReport>();
+
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
 
