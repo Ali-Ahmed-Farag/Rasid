@@ -207,7 +207,7 @@
 - اعرضه للمستخدم على إنه **حذف الحساب نهائيًا** مع تأكيد صريح.
 - بيمسح الفحوصات والبلاغات والجلسات. البلاغات اللي دخلت بيانات التدريب بتفضل من غير أي ربط بصاحبها.
 - بعد النجاح امسح التوكنات من الجهاز وارجع لشاشة التسجيل. التوكن القديم بيرجّع `401`.
-- `devices` راجعة `0` دلوقتي.
+- `devices` = عدد الأجهزة المسجلة اللي اتمسحت.
 - آخر حساب Admin ما يتحذفش، والمسار ده أصلًا لدور `User` بس.
 
 ## شاشات المراجع (دور `Reviewer` بس، و`Admin` بياخد `403`)
@@ -254,3 +254,58 @@
 - اعرض النطاقات **كنص عادي**، مش رابط.
 - مدى مقلوب أو أطول من 366 يوم = `400 validation_error`.
 - الأرقام من تجميع الـ DE، مش لحظية. قبل ما التجميع يشتغل هترجع أصفار وقوائم فاضية، فجهّز حالة «مفيش بيانات».
+
+---
+
+# ملاحظات الواجهات: الإدارة والتنبيهات والأجهزة (G8)
+
+> لـ React وFlutter وUX. قواعد الأخطاء واللغة و`401` اللي فوق بتنطبق هنا كمان.
+
+## التواريخ (مهم لكل الـ API)
+
+- كل التواريخ في الردود UTC وآخرها `Z`. حوّلها للتوقيت المحلي وقت العرض بس.
+- أي تاريخ بتبعته (`startsAt` و`endsAt`) لازم فيه `Z` أو offset زي `+02:00`، وإلا `400`.
+- القوايم كلها: `page` و`pageSize` (الافتراضي 20 والأقصى 50)، وصفحة بعد الأخيرة بترجع `200` بقائمة فاضية.
+
+## التنبيهات (من غير تسجيل دخول)
+
+| Method | Route | الرد |
+| ------ | ----- | ---- |
+| GET | `/api/alerts?page=&pageSize=` | `{ items: [{ id, title, description, startsAt, endsAt, createdAt }], page, pageSize, total }` |
+| GET | `/api/alerts/{id}` | `{ id, title, description, startsAt, endsAt, createdAt }` |
+
+- القائمة فيها النشط بس، الأحدث بداية أولًا. `endsAt` ممكن `null`.
+- `/{id}` بيفتح المنتهي كمان، والمجدول أو المحذوف `404`.
+
+## التنبيهات (دور `Reviewer` بس)
+
+| Method | Route | الجسم | الرد |
+| ------ | ----- | ----- | ---- |
+| POST | `/api/admin/alerts` | `{ title, description, startsAt?, endsAt? }` | `201` بنفس شكل التفاصيل |
+| DELETE | `/api/admin/alerts/{id}` | — | `204` |
+
+- `title` من 3 لـ 120 حرف، و`description` مطلوب لحد 2000.
+- `startsAt` الافتراضي دلوقتي. `endsAt` لازم في المستقبل ومش قبل `startsAt`.
+- **مفيش endpoint بيعرض المجدول.** احتفظ بالـ `id` من رد الـ `POST`، وإلا مش هتقدر تحذف تنبيه لسه ما بدأش.
+
+## الإدارة (دور `Admin` بس، و`Reviewer` بياخد `403`)
+
+| Method | Route | الجسم / query | الرد |
+| ------ | ----- | ------------- | ---- |
+| GET | `/api/admin/users` | `role?, page, pageSize` | `items: [{ id, email, role, status, createdAt }]`، الأحدث أولًا |
+| PUT | `/api/admin/users/{id}/role` | `{ role }` | `200 { id, role, updatedAt }` |
+| GET | `/api/admin/audit-logs` | `action?, from?, to?, page, pageSize` | `items: [{ id, actorId, action, targetType, targetId, createdAt }]` |
+| GET | `/api/admin/stats/model-quality` | `testSet?=open\|egy` | `200` التقرير، أو `404 model_quality_unavailable` |
+| POST | `/api/admin/model-quality` | تقرير JSON حسب `ai/contracts` | `201` نفس التقرير، `400` مخالف، `409` مكرر |
+
+- تغيير دورك أنت، أو شيل آخر Admin = `409`. نفس الدور = `200` من غير تغيير.
+- `from` و`to` أيام UTC بصيغة `yyyy-MM-dd` والاتنين داخلين. `action` واحد من: `role.change` و`report.review` و`alert.create` و`alert.delete` و`quality.publish` و`user.delete_data` و`auth.refresh_reuse` و`service.key_failed`، وغير كده `400`.
+- `model-quality` من غير `testSet` بيرجّع أحدث `egy`، وإلا أحدث `open`. اعرض `testSetName` للمستخدم، وجهّز حالة «مفيش تقرير» على `404`.
+
+## الأجهزة والإشعارات (Flutter، دور `User` بس)
+
+- `POST /api/devices` بـ `{ "platform": "Android", "token": "<FCM registration token>" }` ← `201 { id, registeredAt }`.
+- نادِه بعد الدخول، وكل ما FCM يغيّر الـ token. التكرار آمن وبيرجّع نفس الـ `id`، والـ token بينتقل لآخر مستخدم سجّله.
+- **احفظ الـ `id` وابعته `deviceId` في `logout`**، وإلا الإشعارات هتفضل توصل بعد الخروج.
+- الإشعار: `notification.title` = عنوان التنبيه، و`data` = `{ "type": "alert", "alertId": "<guid>" }`. افتح `GET /api/alerts/{alertId}`، واتعامل مع `404` (اتحذف).
+- الإشعار لسه ما اتجربش على جهاز حقيقي: محتاج مشروع Firebase و`google-services.json` (X-04). ثبّتوا `applicationId` قبل ما تعملوه.
