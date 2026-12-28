@@ -1,0 +1,58 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Local DE draft for review only. This schema encodes the C-DE-14 proposal (status: B1_PROPOSED_PENDING_TEAM_REVIEW); it is not an approved shared contract. The three-value non-null category enum and additionalProperties:false strictness are local proposals pending owner approval.",
+    "type": "object",
+    "required": [
+        "sourceType",
+        "title",
+        "url",
+        "text",
+        "category",
+        "sourceName",
+        "license",
+        "datasetVersion",
+        "ingestedAt"
+    ],
+    "properties": {
+        "sourceType": {
+            "type": "string",
+            "enum": [
+                "ThreatFeed",
+                "FactCheck",
+                "KnowledgeBase",
+                "UserReports",
+                "ModelAnalysis"
+            ]
+        },
+        "title": {
+            "type": "string"
+        },
+        "url": {
+            "type": ["string", "null"]
+        },
+        "text": {
+            "type": "string"
+        },
+        "category": {
+            "type": "string",
+            "enum": [
+                "Scam",
+                "Misinformation",
+                "Normal"
+            ]
+        },
+        "sourceName": {
+            "type": "string"
+        },
+        "license": {
+            "type": "string"
+        },
+        "datasetVersion": {
+            "type": "string"
+        },
+        "ingestedAt": {
+            "type": "string"
+        }
+    },
+    "additionalProperties": false
+}
