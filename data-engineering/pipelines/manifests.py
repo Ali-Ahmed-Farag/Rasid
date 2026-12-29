@@ -30,10 +30,10 @@ in DE-FR-006/C-DE-08:
 It reads only the supplied manifest files: no data files, no network.
 
 `verify_manifest_data` recomputes SHA-256 for every manifest file under an
-explicit data root and fails on missing, extra, or mismatched files. The
-exact-normalized/n-gram/embedding overlap check belongs to DE-T-032/DE-T-042
-and is NOT implemented here; callers requesting it fail closed rather than
-report a false pass.
+explicit data root and fails on missing, extra, or mismatched files. Content
+overlap evidence comes from the DE-T-032 engine and calibration framework;
+without an approved final calibration report it fails closed rather than
+reporting a false pass.
 """
 
 from __future__ import annotations
@@ -306,24 +306,35 @@ def verify_manifest_data(
     manifest_path: str | Path,
     data_root: str | Path,
     *,
-    content_overlap_verified: bool = False,
+    overlap_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Recompute every manifest file hash under an explicit data root.
+    """Recompute hashes and require an approved final DE-T-032 calibration report.
 
-    Fails on missing, unexpected, or mismatched files. Content overlap
-    (exact-normalized/n-gram/embedding) is DE-T-032/DE-T-042 work and is not
-    implemented here; unless the caller has an external verified gate
-    flagged by ``content_overlap_verified=True``, this function fails closed
-    with ``CONTENT_OVERLAP_UNVERIFIED`` instead of reporting a false pass.
+    Fails on missing, unexpected, or mismatched files. A missing report fails
+    with ``CONTENT_OVERLAP_UNVERIFIED``; a temporary, unapproved, or
+    incompatible report fails with ``CALIBRATION_NOT_APPROVED``. No boolean
+    bypass is accepted. ``--manifests-only`` never calls this function.
     """
+
+    from duplicates.calibration import CalibrationError, require_approved_calibration
 
     manifest = load_manifest(manifest_path)
     file_count = verify_hash_parity(manifest, data_root)
-    if not content_overlap_verified:
+    if overlap_report is None:
         raise ManifestVerificationError(
             "CONTENT_OVERLAP_UNVERIFIED",
             path=str(manifest_path),
         )
+    try:
+        calibration_evidence = require_approved_calibration(
+            overlap_report,
+            model_identity=overlap_report.get("modelIdentity"),
+        )
+    except CalibrationError:
+        raise ManifestVerificationError(
+            "CALIBRATION_NOT_APPROVED",
+            path=str(manifest_path),
+        ) from None
 
     return build_evidence(
         "verify-manifests",
@@ -332,6 +343,9 @@ def verify_manifest_data(
         manifestCount=1,
         fileCount=file_count,
         leakageDigestPresent=True,
+        calibrationSampleId=calibration_evidence["sampleId"],
+        calibrationSampleVersion=calibration_evidence["sampleVersion"],
+        calibrationRecall=calibration_evidence["recall"],
     )
 
 

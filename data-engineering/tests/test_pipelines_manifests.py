@@ -168,39 +168,74 @@ class ManifestCrossChecksTests(TempManifestMixin, unittest.TestCase):
 
 
 class ManifestDataVerificationTests(TempManifestMixin, unittest.TestCase):
-    def test_matching_data_hash_passes_when_overlap_gate_acknowledged(self):
+    def _approved_report(self):
+        # Framework fixture only: NOT genuine labeled calibration evidence.
+        from duplicates.calibration import (
+            CALIBRATION_FRAMEWORK_VERSION,
+            evaluate_labeled_pairs,
+        )
+        from duplicates.engine import ENGINE_VERSION, TEMPORARY_NEAR_DUPLICATE_THRESHOLD
+        from duplicates.exact import NORMALIZATION_VERSION
+        from duplicates.ngram import NGRAM_ALGORITHM_VERSION
+
+        calibration = {
+            "calibrationVersion": CALIBRATION_FRAMEWORK_VERSION,
+            "sampleId": "framework-fixture-only",
+            "sampleVersion": "v0",
+            "sourceProvenance": "synthetic framework integration test; not genuine",
+            "sampleAuthorized": True,
+            "normalizationVersion": NORMALIZATION_VERSION,
+            "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+            "engineVersion": ENGINE_VERSION,
+            "threshold": TEMPORARY_NEAR_DUPLICATE_THRESHOLD,
+            "thresholdStatus": "final",
+            "approved": True,
+        }
+        pairs = [
+            {"pairId": "p1", "label": "duplicate", "textA": "hello", "textB": "HELLO"},
+            {"pairId": "p2", "label": "non_duplicate", "textA": "hello", "textB": "unrelated"},
+        ]
+        return evaluate_labeled_pairs(pairs, calibration)
+
+    def test_matching_data_hash_passes_with_approved_calibration_report(self):
         root, digest = self._root_with_file()
         path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
         evidence = verify_manifest_data(
-            path, root, content_overlap_verified=True
+            path, root, overlap_report=self._approved_report()
         )
         self.assertEqual(evidence["mode"], "verify-data")
         self.assertEqual(evidence["fileCount"], 1)
+        self.assertEqual(evidence["calibrationSampleId"], "framework-fixture-only")
 
-    def test_default_fails_closed_for_unimplemented_overlap_check(self):
+    def test_missing_or_temporary_calibration_fails_closed(self):
         root, digest = self._root_with_file()
         path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
         with self.assertRaises(ManifestVerificationError) as caught:
             verify_manifest_data(path, root)
         self.assertEqual(caught.exception.reason, "CONTENT_OVERLAP_UNVERIFIED")
 
+        temporary = dict(self._approved_report(), status="temporary_unapproved")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_manifest_data(path, root, overlap_report=temporary)
+        self.assertEqual(caught.exception.reason, "CALIBRATION_NOT_APPROVED")
+
     def test_hash_mismatch_missing_and_unexpected_files_fail(self):
         root, digest = self._root_with_file()
         bad_hash = "f" * 64
         path = self.write_json(manifest_doc(files={"part-000.parquet": bad_hash}))
         with self.assertRaises(ManifestVerificationError) as caught:
-            verify_manifest_data(path, root, content_overlap_verified=True)
+            verify_manifest_data(path, root, overlap_report=self._approved_report())
         self.assertEqual(caught.exception.reason, "DATA_HASH_MISMATCH")
 
         path = self.write_json(manifest_doc(files={"missing.parquet": digest}))
         with self.assertRaises(ManifestVerificationError) as caught:
-            verify_manifest_data(path, root, content_overlap_verified=True)
+            verify_manifest_data(path, root, overlap_report=self._approved_report())
         self.assertEqual(caught.exception.reason, "DATA_FILE_MISSING")
 
         (root / "extra.txt").write_bytes(b"extra")
         path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
         with self.assertRaises(ManifestVerificationError) as caught:
-            verify_manifest_data(path, root, content_overlap_verified=True)
+            verify_manifest_data(path, root, overlap_report=self._approved_report())
         self.assertEqual(caught.exception.reason, "DATA_FILE_UNEXPECTED")
 
     def test_invalid_data_root_fails(self):
