@@ -8,7 +8,7 @@
 | Track | Data Science |
 | Related Task | DE-T-032 |
 | Author | Amr Nabil |
-| Version | 0.2 |
+| Version | 0.3 |
 | Date | 2026-12-29 |
 | Status | Proposed for DE and Data Owner Review |
 | Final Threshold | Pending |
@@ -547,27 +547,75 @@ No such eligibility is granted by this protocol.
 
 ## 22. Connected-Component Leakage Prevention
 
-### 22.1 Graph construction
+### 22.1 Separate leakage groups and statistical clusters
+
+Two distinct grouping systems are required.
+
+#### A. Record-overlap groups
+
+Purpose: prevent cross-split record and question leakage.
 
 Construct an undirected graph over the complete eligible
-pair inventory before any calibration or validation split.
+record inventory before assigning any split.
 
-- Each unique question or claim is a vertex.
-- Each genuine pair creates an undirected edge.
-- Include both positive and negative pair edges.
-- Include conflicting and unresolved edges during grouping.
-- Preserve the graph connectivity contributed by excluded
-  annotations unless the entire affected group is quarantined.
+- Each unique question or record is a vertex.
+- Every genuine pair contributes an undirected edge.
+- Positive and negative pairs both contribute edges.
+- Conflicting and unresolved edges retain their connectivity.
+- Versioned normalization and stable identity mappings apply.
+- Preserve material entities, dates, quantities and negation.
 
-Use stable question identifiers and a documented, versioned
-normalization policy.
+Connected components of this graph define record-overlap
+groups for split isolation.
 
-Preserve original record identity and normalization mappings.
-Do not normalize away material numbers, entities, negation,
-dates or semantic differences.
+Merge groups linked by independently established claim-family
+membership before final split assignment.
 
-Merge connected groups that share an established claim family,
-even when they have no exact question in common.
+The resulting indivisible units are called leakage groups.
+
+#### B. Claim-family statistical clusters
+
+Purpose: statistical dependence assessment and uncertainty
+estimation.
+
+Claim families represent records sharing an underlying
+semantic claim under the approved Rasid definition.
+
+Membership must be established through authorized claim
+identity evidence or independent human review.
+
+Negative pair edges do not establish shared claim-family
+membership.
+
+A record-overlap group may contain multiple independent
+claim families.
+
+A connected component must never automatically become a
+semantic label or statistical claim family.
+
+#### C. Relationship between grouping systems
+
+| Property | Leakage group | Claim-family cluster |
+|---|---|---|
+| Purpose | Split isolation | Statistical dependence |
+| Includes negative pair edges | Yes | No automatic linkage |
+| Defines semantic equivalence | No | Reviewed claim relationship |
+| Controls split assignment | Yes | Must remain within one split |
+| Default bootstrap unit | No | Yes, subject to dependence audit |
+
+Store separate leakage_group_id and claim_family_id fields.
+
+Retain endpoint-level claim-family identifiers for pairs
+spanning two distinct claim families.
+
+For genuine duplicate pairs, both endpoints must have
+consistent adjudicated family membership.
+
+Investigate inconsistent family assignments before analysis.
+
+If new family evidence creates cross-split overlap after
+assignment, invalidate the affected split and rebuild it
+before calibration or validation.
 
 ### 22.2 Repeated and reversed pairs
 
@@ -607,30 +655,72 @@ outcomes without overwriting original evidence.
 Unresolved conflicts remain excluded from binary evaluation
 and included in the exclusion report.
 
-### 22.4 Component-level assignment
+### 22.4 Leakage-group assignment and giant components
 
-All members of a connected component must remain together.
+Assign complete leakage groups before any threshold tuning.
 
 Random pair-level splitting is prohibited.
 
-The assignment procedure must:
+The procedure must:
 
-1. Construct the graph before splitting.
-2. Identify connected components.
-3. Merge components linked by known claim families.
-4. Assign stable component identifiers.
-5. Allocate complete components to one split.
-6. Verify cross-split isolation.
-7. Freeze the resulting manifest before threshold tuning.
+1. Construct the complete record-overlap graph.
+2. Identify its connected components.
+3. Merge components sharing established claim families.
+4. Generate stable leakage group identifiers.
+5. Freeze the split allocation algorithm and seed.
+6. Assign every leakage group to exactly one split.
+7. Verify cross-split isolation.
+8. Freeze the resulting split manifest.
 
-Calibration, independent validation and diagnostic sets
-must remain component-disjoint.
+Calibration, independent validation and diagnostic samples
+must remain leakage-group-disjoint.
 
-If a component is too large to permit a valid split, retain
-the component intact and obtain additional independent data,
-or quarantine it with documented justification.
+#### Predeclared giant-component policy
 
-Never break a component merely to achieve a target split ratio.
+Before accessing labels or detector outcomes, document:
+
+- Maximum planned split capacity.
+- Permitted allocation imbalance.
+- Minimum independent group requirements.
+- Allocation algorithm and deterministic tie-breaking.
+- Giant-component handling policy.
+
+Classify a component as giant for planning purposes when
+its size prevents the frozen allocation constraints from
+being satisfied.
+
+Use largest-first allocation by eligible unique pair count.
+
+Resolve equal component sizes using the frozen seeded order.
+
+Process each component as an indivisible unit.
+
+Assign it to an eligible split with the greatest remaining
+planned capacity.
+
+Use the seeded split order to resolve remaining ties.
+
+If the allocation is infeasible:
+
+1. Preserve the component intact.
+2. Document the failed allocation constraints.
+3. Obtain additional independent eligible groups or revise
+   the allocation plan through documented approval before
+   accessing outcomes.
+4. Generate a new versioned split manifest.
+
+Do not break a giant component to satisfy a split ratio.
+
+Do not exclude a component because of its labels, scores,
+difficulty or effect on measured results.
+
+Any exclusion requires a predeclared eligibility rule,
+documented rationale and a population coverage assessment.
+
+If no valid representative split can be constructed,
+report Insufficient Evidence.
+
+Post-outcome selective component exclusion is prohibited.
 
 ### 22.5 Frozen test protection
 
@@ -755,61 +845,276 @@ score-blind sampling plan.
 Do not add selected positive cases after observing
 validation performance.
 
-### 23.5 Cluster dependence
+### 23.5 Statistical dependence and effective support
 
-Pairs within a claim family or connected component may
-be statistically dependent.
+Connected leakage groups determine split isolation.
+Claim-family structure determines the primary statistical
+dependence assessment.
 
-For planning only, a preliminary equal-cluster-size
-design effect may be estimated as:
+The two identifiers must remain distinct.
+
+#### A. Raw positive support
+
+`n_positive = TP + FN`
+
+Raw positive support counts unique adjudicated positive pairs.
+
+Repeated sampling draws do not create additional independent
+ground-truth observations.
+
+#### B. Weight-adjusted support
+
+For a weighted sample, calculate Kish effective positive
+support using the positive observations only.
+
+`n_kish_positive = (sum(w_i))^2 / sum(w_i^2)`
+
+The sums include only unique genuine positive pairs.
+
+This adjustment captures unequal weighting but does not
+independently correct for within-family dependence.
+
+#### C. Cluster-adjusted support
+
+Estimate weighted recall using the approved sampling design.
+
+Let R denote estimated recall.
+
+Let V_design(R) denote the estimated variance incorporating
+the actual sampling design, weights and claim-family dependence.
+
+For a non-degenerate interior recall estimate:
+
+`n_variance_positive = R * (1 - R) / V_design(R)`
+
+Use the following conservative proposed planning rule:
+
+`n_effective_positive = min(n_positive, n_kish_positive, n_variance_positive)`
+
+Report all three values separately.
+
+When R equals zero or one, or the design variance is zero
+or unreliable, the variance-ratio expression is undefined.
+
+Do not substitute an infinite effective sample size.
+
+Use a pre-approved conservative cluster-based assessment
+or report Insufficient Evidence.
+
+#### D. Conservative family-level fallback
+
+For reviewed positive pairs grouped into independent
+claim families, define:
+
+`W_g = sum of positive pair weights within family g`
+
+A conservative family-level support diagnostic is:
+
+`n_family_positive = (sum(W_g))^2 / sum(W_g^2)`
+
+This treats within-family observations as fully dependent.
+
+Use it as a predeclared conservative support assessment
+when its assumptions are justified.
+
+It must not replace the required confidence-interval analysis.
+
+#### E. Cross-family dependence
+
+A negative pair may involve two distinct claim families.
+
+Record both endpoint family identifiers.
+
+For statistics involving cross-family pairs, including
+precision and false-positive rates, use a dependence-aware
+method supporting overlapping or dyadic observations.
+
+A naive single-family bootstrap is insufficient when
+observations share multiple family identifiers.
+
+When dependence cannot be modeled reliably, report the
+limitation and withhold the affected statistical conclusion.
+
+#### F. Pilot planning
+
+For approximately equal cluster sizes, DEFF may initially
+be estimated using:
 
 `DEFF = 1 + (mean_cluster_size - 1) * ICC`
 
-where ICC denotes the intracluster correlation estimated
-from appropriate pilot observations.
+Use pilot-based estimates and a suitable unequal-size
+method where applicable.
 
-`effective_sample_size = observed_sample_size / DEFF`
+Estimate positive and overall design effects separately.
 
-For unequal cluster sizes, use an appropriate cluster-aware
-design calculation rather than relying on the simple approximation.
+Do not assume that the number of connected leakage groups
+equals the number of independent claim families.
 
-Estimate the effective positive support separately using
-positive-bearing clusters and the positive outcome structure.
+### 23.6 Representative sampling and PPS design
 
-When no defensible dependence estimate exists, use a
-conservative design with one randomly selected eligible
-pair per independent component for the primary analysis,
-with component selection probabilities proportional to
-eligible pair counts when targeting pair-level recall.
+#### A. Target population
 
-Do not treat correlated records as independent observations.
+The proposed primary estimand is pair-level performance
+over eligible unique genuine Rasid pairs within the
+declared evaluation frame.
 
-If effective support cannot be established, report
-Insufficient Evidence.
+Define the target population, coverage and inclusion rules
+before sampling.
 
-### 23.6 Representative sampling
+An evaluation restricted to retrieved candidates must be
+reported as candidate-conditional performance.
 
-Define the target Rasid population before selection.
+#### B. Sampling method
 
-Use probability-based component sampling with documented
-selection probabilities and appropriate stratification.
+The proposed design is two-stage Probability Proportional
+to Size sampling with replacement at the leakage-group level.
 
-Relevant strata may include:
+Apply sampling only after split assignment.
 
-- Language and dialect.
-- Source category.
-- Claim domain.
-- Record length.
-- Time period.
+Sampling a leakage group does not imply that all records
+inside it belong to the same statistical claim family.
 
-Preserve the target population distribution or use
-documented inverse-probability weighting.
+Within each predeclared stratum h, let:
 
-Record inclusion probabilities and report weighted
-metrics when the sampling design requires them.
+- M_hg = eligible unique pair count in leakage group g.
+- M_h = sum of M_hg over eligible groups in stratum h.
+- d_h = fixed number of independent draws in stratum h.
 
-The primary evaluation must include eligible pairs missed
-by candidate generation when measuring end-to-end recall.
+Each pair belongs to exactly one sampling stratum.
+
+If a leakage group contributes pairs to multiple strata,
+retain its original split assignment and use the eligible
+group-by-stratum pair counts.
+
+#### C. Group selection probability
+
+For each draw:
+
+`p_hg = M_hg / M_h`
+
+For d_h independent draws with replacement, the probability
+that a group is selected at least once is:
+
+`pi_hg = 1 - (1 - p_hg)^d_h`
+
+Group draw probability and group inclusion probability
+must be reported separately.
+
+#### D. Pair selection probability
+
+After selecting group g, select one eligible unique pair
+uniformly within its stratum-specific inventory.
+
+Pool restoration applies after each draw.
+
+Conditional pair probability:
+
+`P(i | g,h) = 1 / M_hg`
+
+Unconditional per-draw pair probability:
+
+`q_hi = p_hg / M_hg = 1 / M_h`
+
+Unique pair inclusion probability after d_h draws:
+
+`pi_hi = 1 - (1 - q_hi)^d_h`
+
+The formula assumes independent draws and a frozen frame.
+
+#### E. Repeated draws and annotation
+
+Repeated selections are sampling events, not additional
+genuine pair observations.
+
+Annotate each unique pair once under the independent
+review protocol.
+
+Record draw multiplicity separately.
+
+Do not count the same pair multiple times as independent
+positive support.
+
+#### F. Sampling weights
+
+The proposed primary estimator uses unique sampled pairs
+with inverse inclusion probability weights:
+
+`w_hi = 1 / pi_hi`
+
+Apply each unique pair weight exactly once.
+
+Do not combine draw multiplicity with these weights.
+
+When all pairs have identical inclusion probabilities,
+the common weight cancels from ratio estimates.
+
+Unequal stratum sampling fractions require appropriate
+design weighting.
+
+#### G. Weighted recall
+
+Define:
+
+- y_i = 1 for an adjudicated genuine duplicate, otherwise 0.
+- a_i = 1 when the detector flags a duplicate, otherwise 0.
+
+Weighted true positives:
+
+`TP_w = sum(w_i * y_i * a_i)`
+
+Weighted false negatives:
+
+`FN_w = sum(w_i * y_i * (1 - a_i))`
+
+Weighted recall:
+
+`Recall_w = TP_w / (TP_w + FN_w)`
+
+For weighted acceptance evaluation:
+
+`100 * TP_w >= 95 * (TP_w + FN_w)`
+
+Require a positive denominator and adequate effective support.
+
+Report raw confusion counts alongside weighted estimates.
+
+Use corresponding weighted definitions for precision
+and F1-score.
+
+#### H. Sampling adequacy and unresolved labels
+
+Predeclare sampling draw counts and account for repeated
+draws, exclusions, prevalence and family dependence.
+
+For a uniform stratum, expected unique pair coverage is:
+
+`E[unique_h] = M_h * (1 - (1 - 1/M_h)^d_h)`
+
+A draw count is not equivalent to unique sample size.
+
+Document unresolved and excluded observations by stratum.
+
+Assess nonresponse and exclusion bias before applying
+the final estimator.
+
+Do not silently assume unresolved pairs are missing at random.
+
+If exclusions materially undermine representativeness,
+report Insufficient Evidence.
+
+#### I. Scope of inference
+
+The stated inclusion probabilities are conditional on the
+frozen sampling frame within each allocated split.
+
+They do not correct for biased population construction
+or unrepresentative split allocation.
+
+Claims beyond this frame require a justified selection
+design covering the intended target population.
+
+Document coverage discrepancies and limit conclusions
+when necessary.
 
 ### 23.7 Diagnostic sampling
 
@@ -827,41 +1132,126 @@ Diagnostic results must be reported separately.
 Do not combine enriched diagnostic observations with
 representative acceptance counts.
 
-### 23.8 Confidence intervals
+### 23.8 Confidence intervals and family-aware resampling
 
-For independent, self-weighted observations, report the
-two-sided 95% Wilson confidence interval.
+For independent, self-weighted validation observations,
+report a two-sided 95% Wilson confidence interval.
 
-For dependent observations:
+For dependent observations, use claim-family-aware
+uncertainty estimation.
 
-1. Resample independent connected components within strata
-   according to the declared sampling design.
-2. Preserve all sampled observations within each selected
-   component and preserve repeated selections.
-3. Recompute design weights where required.
-4. Recalculate recall and secondary metrics.
-5. Repeat 10,000 times using a recorded seed.
-6. Report the 2.5th and 97.5th percentiles.
+Leakage groups must not automatically be substituted
+for claim-family statistical clusters.
 
-Use a survey-design-compatible cluster bootstrap for
-unequal-probability samples.
+For duplicate recall:
 
-Record undefined replicates with zero positive support.
+1. Identify independent positive-bearing claim families.
+2. Preserve all sampled positive observations belonging
+   to each selected family.
+3. Resample whole independent claim families with replacement
+   under the approved analysis design.
+4. Preserve dependence across strata when a family spans
+   multiple sampling strata.
+5. Apply design-compatible replicate weights.
+6. Recompute weighted recall for every replicate.
+7. Use 10,000 replicates and a separately recorded seed.
+8. Report the 2.5th and 97.5th percentiles when the
+   percentile method is justified.
 
-If sparse positive clusters or degenerate bootstrap results
-prevent reliable interval estimation, report the limitation
-and obtain additional independent observations.
+The bootstrap implementation must account for the actual
+PPS selection and weighting scheme.
 
-Report raw support, effective support, independent cluster
-count and the realized confidence interval.
+Predeclare whether the analysis targets finite-frame
+design uncertainty or population-level family variation.
 
-The agreed project target remains observed recall >= 95%
-on an approved, adequate representative validation sample.
+A simple family bootstrap with unchanged sampling weights
+must not be assumed to reproduce complex PPS design variance.
 
-A lower confidence-bound requirement would constitute a
-separate decision and is not silently introduced here.
+For complex designs, document the selected survey-compatible
+replication method and its justification before labeling.
 
-### 23.9 Statistical references
+For cross-family negative pairs, evaluate a suitable
+dyadic or multiway dependence-aware variance estimator
+before reporting uncertainty for precision and related metrics.
+
+Report:
+
+- Raw positive support.
+- Weighted positive total.
+- Weight-adjusted effective positive support.
+- Cluster-adjusted effective positive support.
+- Number of positive-bearing claim families.
+- Number of leakage groups.
+- Sampling and bootstrap seeds.
+- Undefined bootstrap replicate count.
+- Realized confidence interval.
+- Variance estimation method.
+
+Degenerate estimates, unreliable variance estimates or
+insufficient independent family support must be documented.
+
+Do not report a degenerate bootstrap interval as proof
+of perfect population recall.
+
+The project target remains observed recall >= 95% on an
+approved adequate representative sample.
+
+No additional lower confidence-bound acceptance condition
+is introduced by this protocol.
+
+### 23.9 Separate calibration sample planning
+
+The proposed 385 effective validation pairs and 215
+effective positive observations apply specifically
+to independent validation.
+
+They are not automatically calibration sample requirements.
+
+The calibration sample size remains pending a separate
+statistical planning decision.
+
+Before any labeling begins, DS, DE and the Data Owner
+must approve and record a calibration sampling plan.
+
+The plan must specify:
+
+- Target calibration population.
+- Expected genuine duplicate prevalence.
+- Source and language coverage.
+- Candidate threshold range.
+- Number and density of candidate cutoffs.
+- Required precision of calibration estimates.
+- Minimum effective calibration positive support.
+- Minimum effective calibration negative support.
+- Expected claim-family dependence.
+- Expected exclusion and repeat-draw rates.
+- Available genuine authorized observations.
+- Sampling method and draw counts.
+- Stability assessment for the selected threshold.
+- Required independent claim-family coverage.
+- Statistical justification for the chosen sample size.
+- Any predeclared sample expansion rules.
+
+Use prior authorized evidence or conservative assumptions
+when genuine pilot estimates are unavailable.
+
+Do not derive the sample size from the original Mawdoo3
+label distribution.
+
+Any pilot requiring new annotation must itself be covered
+by a separately approved reviewer and sampling plan.
+
+Calibration sample adequacy must be evaluated separately
+from independent validation sample adequacy.
+
+An inadequate calibration sample cannot support a final
+threshold recommendation even when the numerical recall
+target appears satisfied.
+
+**Calibration sample size approval is mandatory before
+the labeling phase begins.**
+
+### 23.10 Statistical references
 
 - [NIST confidence intervals for proportions](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
 
@@ -890,7 +1280,34 @@ adjudicate a pair they originally labeled.
 Reviewer identities must be recorded in authorized
 restricted review records.
 
-### 24.3 Label freeze
+### 24.3 Operational readiness gate
+
+Labeling is blocked until all of the following are recorded:
+
+- Named first reviewer.
+- Named independent second reviewer.
+- Named independent adjudicator.
+- Confirmation of reviewer independence.
+- Confirmed Label Validation Owner.
+- Confirmed Adjudication Coordinator.
+- Approved calibration sample size and sampling plan.
+- Approved validation sampling plan.
+- Approved data eligibility and access scope.
+- Frozen leakage grouping and allocation rules.
+- Approved statistical variance methodology.
+
+Amr Nabil is confirmed as Label Validation Owner and
+Adjudication Coordinator.
+
+These responsibilities do not automatically authorize
+independent adjudication of his own labels.
+
+The Data Owner remains responsible for nominating the
+independent second reviewer.
+
+Current labeling status: BLOCKED pending readiness evidence.
+
+### 24.4 Label freeze
 
 Before calibration:
 
@@ -1054,10 +1471,22 @@ The restricted split manifest must include:
 - Canonical pair identifier.
 - Opaque question identifiers.
 - Claim-family identifier.
-- Connected-component identifier.
+- Record-overlap component identifier.
+- Leakage group identifier.
+- Endpoint claim-family identifiers.
+- Statistical cluster identifier where applicable.
+- Giant-component classification.
+- Allocation eligibility decision.
 - Split assignment.
 - Stratum.
-- Inclusion probability.
+- Stratum population size.
+- Eligible group size.
+- Fixed draw count.
+- Group per-draw probability.
+- Group inclusion probability.
+- Pair per-draw probability.
+- Pair inclusion probability.
+- Draw multiplicity.
 - Sampling weight.
 - Random seed.
 - Random generator and library version.
@@ -1096,7 +1525,25 @@ when rerun against identical frozen inputs and software versions.
 - [ ] Recall >= 95% evaluated without rounding.
 - [ ] Final decision and evidence recorded.
 
-## 28. Revision Summary
+## 28. Additional Methodology Checklist
+
+- [ ] Leakage groups separated from statistical clusters.
+- [ ] Negative edges excluded from automatic family inference.
+- [ ] Giant-component handling rules frozen before outcomes.
+- [ ] Calibration sample size independently approved.
+- [ ] Validation sample size independently approved.
+- [ ] First and second reviewers confirmed.
+- [ ] Independent adjudicator confirmed.
+- [ ] PPS replacement policy recorded.
+- [ ] Selection and inclusion probabilities verified.
+- [ ] Weighting implementation independently checked.
+- [ ] Effective positive support calculated.
+- [ ] Family-aware uncertainty estimation verified.
+- [ ] Cross-family dependence addressed.
+- [ ] Split manifest reproducibility verified.
+- [ ] Diagnostic sample isolation verified.
+
+## 29. Revision Summary
 
 Version 0.2 addresses the Data Engineering review request.
 
@@ -1112,3 +1559,38 @@ or unverified threshold approval are authorized.
 
 No actual calibration has been performed as part of
 this documentation revision.
+
+
+### Version 0.3
+
+This revision addresses the second Data Engineering review.
+
+The methodology now explicitly separates record-overlap
+leakage control from claim-family statistical dependence.
+
+It also defines:
+
+- Predeclared giant-component handling.
+- Separate calibration sample planning.
+- PPS sampling with replacement.
+- Group and pair inclusion probabilities.
+- Unique-pair inverse-probability weighting.
+- Weighted recall.
+- Effective positive support.
+- Family-aware uncertainty estimation.
+- Mandatory reviewer readiness conditions.
+
+Mawdoo3 Q2Q remains AUXILIARY BENCHMARK ONLY.
+
+No synthetic pairs, fabricated labels or frozen test
+calibration data are permitted.
+
+No actual empirical calibration has been performed.
+
+No dataset-specific statistical results are claimed.
+
+No final threshold is approved.
+
+No runtime behavior is modified.
+
+The approved project recall target remains at least 95%.
