@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rasid.Api.Extensions;
 using Rasid.Application.Common;
 using Rasid.Application.DTOs.Auth;
 using Rasid.Application.Interfaces;
@@ -21,6 +22,7 @@ public sealed class AuthController : ControllerBase
 
     /// <summary>تسجيل حساب جديد (دور User). 409 لو الإيميل مستخدم.</summary>
     [HttpPost("register")]
+    [RateLimit(RateLimitKind.Register)]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiError), StatusCodes.Status400BadRequest)]
@@ -34,6 +36,7 @@ public sealed class AuthController : ControllerBase
 
     /// <summary>دخول. بيانات غلط = 401 برسالة موحدة.</summary>
     [HttpPost("login")]
+    [RateLimit(RateLimitKind.Login)]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiError), StatusCodes.Status400BadRequest)]
@@ -45,6 +48,7 @@ public sealed class AuthController : ControllerBase
 
     /// <summary>تجديد الجلسة مع تدوير الرمز. رمز ملغي أو مستخدم قبل كده = 401 وإبطال كل الجلسات.</summary>
     [HttpPost("refresh")]
+    [RateLimit(RateLimitKind.Refresh)]
     [AllowAnonymous]
     [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiError), StatusCodes.Status400BadRequest)]

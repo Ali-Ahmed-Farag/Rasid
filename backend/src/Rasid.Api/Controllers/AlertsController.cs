@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rasid.Api.Extensions;
 using Rasid.Application.Common;
 using Rasid.Application.DTOs.Alerts;
 using Rasid.Application.Interfaces;
@@ -10,6 +11,7 @@ namespace Rasid.Api.Controllers;
 [Route("api/alerts")]
 [Produces("application/json")]
 [AllowAnonymous]
+[RateLimit(RateLimitKind.PublicAlerts)]
 public sealed class AlertsController : ControllerBase
 {
     private readonly IAlertService _alerts;
