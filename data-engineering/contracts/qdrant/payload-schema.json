@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$comment": "Frozen DE payload schema under the approved Decision Freeze: the structural constraints in this schema (exactly nine required fields, additionalProperties:false, closed sourceType enum, three-value non-null category enum, title and URL length limits, datasetVersion and ingestedAt patterns, and sourceType-dependent title/url rules in allOf) are frozen and approved. Adoption of C-DE-14 as an approved shared cross-team contract remains pending team review (B1_PROPOSED_PENDING_TEAM_REVIEW) and is not claimed here. Public-URL reachability and safety semantics remain enforced by the Python validator, not by this schema alone.",
+    "$comment": "Frozen DE payload schema under the approved Decision Freeze: the structural constraints in this schema (exactly nine required fields, additionalProperties:false, closed sourceType enum, three-value non-null category enum, title and URL length limits, datasetVersion and ingestedAt patterns, and sourceType-dependent title/url rules in allOf) are frozen and approved. C-DE-14 is approved by Data Science as a shared contract; the Data Science Independent Artifact Review of the published artifacts remains pending, and X-12 remains open. Public-URL reachability and safety semantics remain enforced by the Python validator, not by this schema alone.",
     "type": "object",
     "required": [
         "sourceType",
