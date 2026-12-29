@@ -161,9 +161,13 @@ public static class RasidServiceCollectionExtensions
     {
         configuration.GetSection(PiiOptions.SectionName).Bind(options);
 
-        options.PatternsPath = configuration["RASID_PII_PATTERNS_PATH"] ?? options.PatternsPath;
-        options.CasesPath = configuration["RASID_PII_CASES_PATH"] ?? options.CasesPath;
+        options.PatternsPath = FromAppFolder(configuration["RASID_PII_PATTERNS_PATH"] ?? options.PatternsPath);
+        options.CasesPath = FromAppFolder(configuration["RASID_PII_CASES_PATH"] ?? options.CasesPath);
     }
+
+    // A relative path is relative to the application folder: the current directory depends on the host.
+    private static string FromAppFolder(string path) =>
+        string.IsNullOrWhiteSpace(path) ? path : Path.GetFullPath(path, AppContext.BaseDirectory);
 
     /// <summary>Malformed JSON or empty body: unified error shape without internal details, localized.</summary>
     private static IActionResult InvalidModelStateResponse(ActionContext context)
