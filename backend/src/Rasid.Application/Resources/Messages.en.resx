@@ -29,7 +29,7 @@
   <!-- Scans -->
   <data name="scan.already_finished" xml:space="preserve"><value>The scan has already finished.</value></data>
   <data name="sources.model_analysis" xml:space="preserve"><value>System analysis</value></data>
-  <data name="sources.user_reports" xml:space="preserve"><value>User reports</value></data>
+  <data name="sources.user_reports" xml:space="preserve"><value>Reviewed anonymized user reports</value></data>
 
   <!-- Validation -->
   <data name="validation.invalid_value" xml:space="preserve"><value>The value is invalid.</value></data>

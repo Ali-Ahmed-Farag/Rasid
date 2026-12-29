@@ -46,7 +46,7 @@ rasid/backend/
 │   │   │   ├── 🟩 IngestionState.cs
 │   │   │   ├── 🟩 ReviewAction.cs
 │   │   │   ├── ⬜ TestSetName.cs
-│   │   │   └── ⬜ DevicePlatform.cs
+│   │   │   └── 🟩 DevicePlatform.cs
 │   │   ├── Rules/
 │   │   │   └── 🟩 ScanTransitions.cs   # الانتقالات المسموحة بين حالات الفحص
 │   │   ├── ValueObjects/   # اتبنت ومش مكتوبة في الأصل (G2-P1b)
@@ -62,10 +62,10 @@ rasid/backend/
 │   │       ├── 🟩 ScanJob.cs
 │   │       ├── 🟩 Report.cs
 │   │       ├── 🟩 ReviewDecision.cs
-│   │       ├── ⬜ Device.cs
-│   │       ├── ⬜ Alert.cs
+│   │       ├── 🟩 Device.cs
+│   │       ├── 🟩 Alert.cs
 │   │       ├── 🟩 AuditLog.cs
-│   │       ├── ⬜ ModelQualityReport.cs
+│   │       ├── 🟩 ModelQualityReport.cs
 │   │       ├── 🟩 TrendIngestionLedger.cs
 │   │       ├── 🟩 ScanTrendFact.cs
 │   │       ├── 🟩 TrendDailyCategoryCount.cs
@@ -135,12 +135,12 @@ rasid/backend/
 │   │   │   ├── 🟩 IInternalReportsService.cs
 │   │   │   ├── 🟩 IUserDataDeletionService.cs
 │   │   │   ├── 🟩 ITrendStatsService.cs
-│   │   │   ├── ⬜ IAlertService.cs
-│   │   │   ├── ⬜ IPushSender.cs
-│   │   │   ├── ⬜ IDeviceService.cs
-│   │   │   ├── ⬜ IUserAdminService.cs
+│   │   │   ├── 🟩 IAlertService.cs
+│   │   │   ├── 🟩 IPushSender.cs
+│   │   │   ├── 🟩 IDeviceService.cs
+│   │   │   ├── 🟩 IUserAdminService.cs
 │   │   │   ├── 🟩 IAuditLogger.cs
-│   │   │   └── ⬜ IModelQualityService.cs
+│   │   │   └── 🟩 IModelQualityService.cs
 │   │   ├── DTOs/
 │   │   │   ├── Auth/
 │   │   │   │   ├── 🟩 RegisterRequest.cs
@@ -184,17 +184,17 @@ rasid/backend/
 │   │   │   │   ├── ⬜ DomainCountDto.cs
 │   │   │   │   └── ⬜ DayCountDto.cs
 │   │   │   ├── Alerts/
-│   │   │   │   ├── ⬜ AlertSummaryDto.cs
-│   │   │   │   ├── ⬜ AlertDetailDto.cs
-│   │   │   │   └── ⬜ CreateAlertRequest.cs
+│   │   │   │   ├── 🟩 AlertSummaryDto.cs
+│   │   │   │   ├── 🟩 AlertDetailDto.cs
+│   │   │   │   └── 🟩 CreateAlertRequest.cs
 │   │   │   ├── Devices/
-│   │   │   │   ├── ⬜ RegisterDeviceRequest.cs
-│   │   │   │   └── ⬜ DeviceCreatedDto.cs
+│   │   │   │   ├── 🟩 RegisterDeviceRequest.cs
+│   │   │   │   └── 🟩 DeviceCreatedDto.cs
 │   │   │   ├── Admin/
-│   │   │   │   ├── ⬜ UserAdminSummaryDto.cs
-│   │   │   │   ├── ⬜ ChangeRoleRequest.cs
-│   │   │   │   ├── ⬜ RoleChangedDto.cs
-│   │   │   │   ├── ⬜ AuditLogItemDto.cs
+│   │   │   │   ├── 🟩 UserAdminSummaryDto.cs
+│   │   │   │   ├── 🟩 ChangeRoleRequest.cs
+│   │   │   │   ├── 🟩 RoleChangedDto.cs
+│   │   │   │   ├── 🟩 AuditLogItem.cs
 │   │   │   │   └── ⬜ ModelQualityReportDto.cs
 │   │   │   └── Users/
 │   │   │       ├── 🟩 DeleteMyDataRequest.cs
@@ -208,9 +208,9 @@ rasid/backend/
 │   │   │   ├── 🟩 CreateReportRequestValidator.cs
 │   │   │   ├── 🟩 ReviewReportRequestValidator.cs
 │   │   │   ├── 🟩 ReportOutcomeRequestValidator.cs
-│   │   │   ├── ⬜ CreateAlertRequestValidator.cs
-│   │   │   ├── ⬜ RegisterDeviceRequestValidator.cs
-│   │   │   ├── ⬜ ChangeRoleRequestValidator.cs
+│   │   │   ├── 🟩 CreateAlertRequestValidator.cs
+│   │   │   ├── 🟩 RegisterDeviceRequestValidator.cs
+│   │   │   ├── 🟩 ChangeRoleRequestValidator.cs
 │   │   │   ├── 🟩 DeleteMyDataRequestValidator.cs
 │   │   │   ├── 🟩 PageQueryValidator.cs
 │   │   │   ├── 🟩 TrendRangeValidator.cs
@@ -229,11 +229,11 @@ rasid/backend/
 │   │   │   ├── 🟩 InternalReportsService.cs
 │   │   │   ├── 🟩 UserDataDeletionService.cs
 │   │   │   ├── 🟩 TrendStatsService.cs
-│   │   │   ├── ⬜ AlertService.cs
-│   │   │   ├── ⬜ DeviceService.cs
-│   │   │   ├── ⬜ UserAdminService.cs
+│   │   │   ├── 🟩 AlertService.cs
+│   │   │   ├── 🟩 DeviceService.cs
+│   │   │   ├── 🟩 UserAdminService.cs
 │   │   │   ├── 🟩 AuditLogger.cs
-│   │   │   └── ⬜ ModelQualityService.cs
+│   │   │   └── 🟩 ModelQualityService.cs
 │   │   └── 🟩 DependencyInjection.cs
 │   ├── ⬜ Rasid.Infrastructure/
 │   │   ├── Persistence/
@@ -251,10 +251,10 @@ rasid/backend/
 │   │   │   │   ├── 🟩 ScanJobConfiguration.cs
 │   │   │   │   ├── 🟩 ReportConfiguration.cs
 │   │   │   │   ├── 🟩 ReviewDecisionConfiguration.cs
-│   │   │   │   ├── ⬜ DeviceConfiguration.cs
-│   │   │   │   ├── ⬜ AlertConfiguration.cs
+│   │   │   │   ├── 🟩 DeviceConfiguration.cs
+│   │   │   │   ├── 🟩 AlertConfiguration.cs
 │   │   │   │   ├── 🟩 AuditLogConfiguration.cs
-│   │   │   │   ├── ⬜ ModelQualityReportConfiguration.cs
+│   │   │   │   ├── 🟩 ModelQualityReportConfiguration.cs
 │   │   │   │   ├── 🟩 TrendIngestionLedgerConfiguration.cs
 │   │   │   │   ├── 🟩 ScanTrendFactConfiguration.cs
 │   │   │   │   ├── 🟩 TrendDailyCategoryCountConfiguration.cs
@@ -281,7 +281,7 @@ rasid/backend/
 │   │   │   ├── 🟩 PiiPatternDefinition.cs   # اتبنت ومش مكتوبة في الأصل (G5-P2)
 │   │   │   └── 🟩 PiiRegexDialect.cs   # رفض الميزات الممنوعة، يرجّع تصنيف بس (D14، اتبنت ومش مكتوبة في الأصل)
 │   │   ├── Push/
-│   │   │   └── ⬜ FcmPushSender.cs   # FirebaseAdmin (BD-81)
+│   │   │   └── 🟩 FcmPushSender.cs   # FirebaseAdmin (BD-81)
 │   │   └── 🟩 DependencyInjection.cs
 │   └── ⬜ Rasid.Api/
 │       ├── Controllers/
@@ -289,21 +289,21 @@ rasid/backend/
 │       │   ├── 🟩 ScansController.cs   # /api/scans
 │       │   ├── 🟩 UsersController.cs   # /api/users/me/data
 │       │   ├── 🟩 ReportsController.cs   # /api/reports
-│       │   ├── ⬜ AlertsController.cs   # /api/alerts (عام)
-│       │   ├── ⬜ DevicesController.cs   # /api/devices
+│       │   ├── 🟩 AlertsController.cs   # /api/alerts (عام)
+│       │   ├── 🟩 DevicesController.cs   # /api/devices
 │       │   ├── 🟩 AdminReportsController.cs   # /api/admin/reports
-│       │   ├── ⬜ AdminStatsController.cs   # /api/admin/stats/trends + model-quality
-│       │   ├── ⬜ AdminModelQualityController.cs   # POST /api/admin/model-quality (CHG-01)
-│       │   ├── ⬜ AdminUsersController.cs   # /api/admin/users
-│       │   ├── ⬜ AdminAlertsController.cs   # /api/admin/alerts
-│       │   ├── ⬜ AdminAuditLogsController.cs   # /api/admin/audit-logs
+│       │   ├── 🟩 AdminStatsController.cs   # /api/admin/stats/trends + model-quality
+│       │   ├── 🟩 AdminModelQualityController.cs   # POST /api/admin/model-quality (CHG-01)
+│       │   ├── 🟩 AdminUsersController.cs   # /api/admin/users
+│       │   ├── 🟩 AdminAlertsController.cs   # /api/admin/alerts
+│       │   ├── 🟩 AdminAuditLogsController.cs   # /api/admin/audit-logs
 │       │   ├── 🟩 InternalReportsController.cs   # /internal/reports (خارج Swagger العام)
 │       │   └── 🟩 (بدل HealthController.cs) MapHealthChecks في Program.cs: /health/live و/health/ready
 │       ├── HostedServices/
 │       │   ├── 🟩 ScanWorker.cs
 │       │   ├── 🟩 ScanSweeper.cs   # deadline → Failed ai_timeout
 │       │   ├── 🟩 JobScavenger.cs   # ملفات مؤقتة + Jobs قديمة
-│       │   ├── ⬜ AlertPublisher.cs   # Push للتنبيهات المستحقة
+│       │   ├── 🟩 AlertPublisher.cs   # Push للتنبيهات المستحقة
 │       │   └── 🟩 AiHealthProbe.cs   # لوج فقط
 │       ├── Middleware/
 │       │   ├── 🟩 ExceptionHandlingMiddleware.cs
@@ -492,6 +492,28 @@ rasid/backend/
 
 ---
 
+## 3.4) قرارات G8 — الإدارة وجودة الموديل والتنبيهات
+
+> الأرقام هنا ليها البادئة `G8-` عشان `D47` و`D48` مستخدمين كمان في خطة G7.
+
+- 🟩 **G8-D47 أ:** كل الإرسال خلف `IPushSender`، والإرسال الحقيقي يتجرب لما حساب Firebase يتوفر.
+- 🟩 **G8-D48 أ:** إعدادات FCM ناقصة: التطبيق يقوم بـ warning والـ push متوقف.
+- 🟩 **G8-D49 أ:** التنبيه المنتهي ما يتبعتش ويتعلّم إنه اتعامل معاه. وكمان اللي عدّى على بدايته 24 ساعة.
+- 🟩 **G8-D50 أ:** at-most-once: حجز `PushSentAt` قبل الإرسال.
+- 🟩 **G8-D51 أ:** `JsonSchema.Net` 8.0.5، مع التحقق من `format`.
+- 🟩 **G8-D52 أ:** الـ schema embedded resource مع test إنه مطابق لـ `ai/contracts`.
+- 🟩 **G8-D53 أ:** `Serializable` لأي تغيير بيشيل دور Admin، مع نفس retry بتاع D31.
+- 🟩 **G8-D54 أ:** `from/to` في سجل التدقيق أيام UTC شاملة.
+- 🟩 المستخدمين: الأحدث أولًا، ونفس الدور = `200` من غير تغيير أو audit.
+- 🟩 `action` غير معروف في سجل التدقيق = `400`.
+- 🟩 `POST model-quality` الناجح بيرجّع التقرير نفسه.
+- 🟩 التنبيهات: المجدول `404`، و`endsAt` في الماضي `400`، والتاريخ من غير `Z` أو offset `400`، و`description` مطلوب.
+- 🟩 الأجهزة: `logout` بـ `deviceId` بيمسح جهاز المستخدم نفسه، وإعادة التسجيل `201` بنفس `id`، ومن غير حد لعدد الأجهزة.
+- 🟩 كل التواريخ في الردود UTC بـ `Z`.
+- 🟩 `FirebaseAdmin` 3.5.0: من 3.6.0 الـ registration tokens بقت deprecated لصالح FIDs، والانتقال ليها محتاج `CHG`.
+
+---
+
 ## 4) الحزم (NuGet) و`Program.cs`
 
 |     | الحزمة                                                                | الاستخدام                                                      |
@@ -501,13 +523,13 @@ rasid/backend/
 | 🟩  | `FluentValidation` + `FluentValidation.DependencyInjectionExtensions` | التحقق من المدخلات                                             |
 | 🟩  | `Serilog.AspNetCore`                                                  | السجلات (Logging) بـ allowlist للحقول                          |
 | 🟩  | `Swashbuckle.AspNetCore`                                              | وثيقتين: `v1` للعملاء و`internal`                              |
-| ⬜  | `FirebaseAdmin`                                                       | Push لأندرويد (FCM)                                            |
+| 🟩  | `FirebaseAdmin` 3.5.0                                                       | Push لأندرويد (FCM)                                            |
 | 🟩  | بدون مكتبة: parser خاص (D8)                                           | قراءة header الصورة فقط، من غير decode (X-11 للصور اتقفل)      |
 | ⬜  | مكتبة Public Suffix List مثل `Nager.PublicSuffix`                     | استخراج النطاق المسجّل (**X-11: تحقق من الترخيص**)             |
 | ⬜  | `Microsoft.AspNetCore.RateLimiting` (مدمجة)                           | Rate limiting                                                  |
 | 🟩  | `xunit` + `Testcontainers.MsSql` + `Microsoft.AspNetCore.Mvc.Testing` | الاختبارات                                                     |
 | ⬜  | `WireMock.Net`                                                        | AI stub في الاختبارات                                          |
-| ⬜  | مكتبة JSON Schema مثل `JsonSchema.Net`                                | Contract tests وتقرير الجودة                                   |
+| 🟩  | `JsonSchema.Net` 8.0.5 (MIT)                                | Contract tests وتقرير الجودة                                   |
 
 ```csharp
 // Program.cs (مختصر)
@@ -556,7 +578,7 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `IngestionState` — None، Pending، Ingested
 - 🟩 `ReviewAction` — Accept، Reject
 - ⬜ `TestSetName` — Open، Egy
-- ⬜ `DevicePlatform` — Android
+- 🟩 `DevicePlatform` — Android
 
 ---
 
@@ -683,7 +705,7 @@ await app.MigrateAndSeedAsync();                                                
 
 ### 6.4 الأجهزة والتنبيهات والتدقيق والجودة
 
-#### ⬜ Devices
+#### 🟩 Devices
 
 | العمود       | النوع            | القيود                 | ملاحظات                                                                                                 |
 | ------------ | ---------------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -693,7 +715,7 @@ await app.MigrateAndSeedAsync();                                                
 | Token        | nvarchar(450)    | NN, UQ                 | رمز FCM (~160–250 حرف). نفس الـ token لمستخدم تاني = ينتقل للمستخدم الجديد. الحد 450 عشان الفهرس الفريد |
 | RegisteredAt | datetime2        | NN                     |                                                                                                         |
 
-#### ⬜ Alerts
+#### 🟩 Alerts
 
 | العمود      | النوع            | القيود | ملاحظات               |
 | ----------- | ---------------- | ------ | --------------------- |
@@ -718,7 +740,7 @@ await app.MigrateAndSeedAsync();                                                
 | TargetId   | nvarchar(100)    | NULL      | معرّف opaque بدون محتوى                                                                                                                                  |
 | CreatedAt  | datetime2        | NN        | Index                                                                                                                                                    |
 
-#### ⬜ ModelQualityReports
+#### 🟩 ModelQualityReports
 
 | العمود                    | النوع            | القيود | ملاحظات                                  |
 | ------------------------- | ---------------- | ------ | ---------------------------------------- |
@@ -778,7 +800,7 @@ await app.MigrateAndSeedAsync();                                                
 | --- | ------- | ------------------ | --------------------- | -------------------------------------- |
 | 🟩  | Users   | Scans              | واحد لمتعدد           | Cascade                                |
 | 🟩  | Users   | RefreshTokens      | واحد لمتعدد           | Cascade                                |
-| ⬜  | Users   | Devices            | واحد لمتعدد           | Cascade                                |
+| 🟩  | Users   | Devices            | واحد لمتعدد           | Cascade                                |
 | 🟩  | Users   | Reports            | واحد لمتعدد (اختياري) | Restrict (الحذف بقواعد قسم 8.4 صراحةً) |
 | 🟩  | Scans   | ScanResults        | واحد لواحد            | Cascade                                |
 | 🟩  | Scans   | Evidence           | واحد لمتعدد           | Cascade                                |
@@ -795,9 +817,9 @@ await app.MigrateAndSeedAsync();                                                
 - 🟩 `Scans(UserId, CreatedAt DESC)` للسجل، و`Scans(Status, DeadlineAt)` للـ sweeper.
 - 🟩 `ScanJobs(State, NextAttemptAt)` للـ claim، و`ScanJobs(ScanId)` فريد.
 - 🟩 `Reports(UserId, ScanId)` **فريد مفلتر** `WHERE UserId IS NOT NULL AND ScanId IS NOT NULL`، و`Reports(Status, IngestionState, ReviewedAt)` لـ FIFO.
-- ⬜ `Devices(Token)` فريد.
+- 🟩 `Devices(Token)` فريد.
 - 🟩 `AuditLogs(Action, CreatedAt DESC)`.
-- ⬜ `ModelQualityReports(ModelVersion, TestSetVersion)` فريد، و`(TestSetName, EvaluatedAt DESC)`.
+- 🟩 `ModelQualityReports(ModelVersion, TestSetVersion)` فريد، و`(TestSetName, EvaluatedAt DESC)`.
 - 🟩 `TrendIngestionLedger(KeyVersion, DedupKey)` فريد.
 - 🟩 `ScanTrendFacts(Day) INCLUDE (Category, Verdict, Domain)`.
 - 🟩 `TrendDailyCategoryCounts(Day, Category)` فريد، و`TrendDailyDomainCounts(Day, Domain)` فريد.
@@ -806,7 +828,7 @@ await app.MigrateAndSeedAsync();                                                
 
 - ⬜ تسجيل الـ 16 `DbSet` وتطبيق الـ Configurations عبر `ApplyConfigurationsFromAssembly`.
 - 🟩 تحويل كل الـ Enums لنصوص `HasConversion<string>()` بأطوال القسم 6. (للموجود)
-- ⬜ Global Query Filter: `Alerts.DeletedAt == null`.
+- 🟩 Global Query Filter: `Alerts.DeletedAt == null`.
 - 🟩 `RowVersion` على `Reports` (`IsRowVersion()`).
 - 🟩 التعامل مع `DbUpdateConcurrencyException` على `Reports` كـ `409 conflict`.
 - 🟩 الـ Check Constraints: `Users.Role` و`Users.Status`.
@@ -943,18 +965,19 @@ await app.MigrateAndSeedAsync();                                                
 
 - ⬜ `GetAsync(from, to)`: من جداول التجميع فقط، `byDay` من جدول الفئات، `k` على الدومين (`RASID_TRENDS_MIN_K`)
 
-#### ⬜ `IAlertService` / `IPushSender` / `IDeviceService` — Application / Infrastructure
+#### 🟩 `IAlertService` / `IPushSender` / `IDeviceService` — Application / Infrastructure
 
-- ⬜ `AlertService`: `ListActiveAsync` (النشط فقط) / `GetAsync` / `CreateAsync` / `DeleteAsync` (soft) / `GetDueForPushAsync` / `MarkPushSentAsync`
-- ⬜ `IPushSender.SendAlertAsync(alert, tokens)` ← دفعات 500، يرجّع التوكنات الغير صالحة
-- ⬜ `DeviceService.RegisterAsync(request)` (ينقل الـ token لمستخدم جديد لو موجود) / `RemoveAsync(deviceId)`
+- 🟩 `AlertService`: `ListActiveAsync` (النشط فقط) / `GetAsync` / `CreateAsync` / `DeleteAsync` (soft)
+- 🟩 `AlertPushService.PublishDueAsync`: المستحق، دفعات 500، وحذف التوكنات الغير صالحة
+- 🟩 `IPushSender.SendAlertAsync(alertId, title, tokens)` ← يرجّع المرسل والفاشل والتوكنات الغير صالحة
+- 🟩 `DeviceService.RegisterAsync(request)` (ينقل الـ token لمستخدم جديد لو موجود). مسح الجهاز مع `logout` (`deviceId`) ومع حذف الحساب
 
-#### ⬜ `IUserAdminService` / `IAuditLogger` / `IModelQualityService` — Application
+#### 🟩 `IUserAdminService` / `IAuditLogger` / `IModelQualityService` — Application
 
-- ⬜ `UserAdminService`: `ListAsync(page, pageSize, role?)` / `ChangeRoleAsync(id, role)` (ممنوع دور نفسك وآخر Admin، BD-89)
+- 🟩 `UserAdminService`: `ListAsync(page, pageSize, role?)` / `ChangeRoleAsync(id, role)` (ممنوع دور نفسك وآخر Admin، BD-89)
 - 🟩 `AuditLogger`: `LogAsync(action, targetType, targetId)`
-- ⬜ `AuditLogger`: `ListAsync(page, pageSize, action?, from?, to?)` (مع G8)
-- ⬜ `ModelQualityService`: `PublishAsync(json)` (JSON Schema، `409` للتكرار) / `GetCurrentAsync(testSet?)` (أحدث `Egy` ثم `Open` ثم `404 model_quality_unavailable`)
+- 🟩 `AuditLogQueryService.ListAsync(filter, page)`: `action?, from?, to?`
+- 🟩 `ModelQualityService`: `PublishAsync(json)` (JSON Schema، `409` للتكرار) / `GetCurrentAsync(testSet?)` (أحدث `Egy` ثم `Open` ثم `404 model_quality_unavailable`)
 
 ---
 
@@ -1017,7 +1040,7 @@ await app.MigrateAndSeedAsync();                                                
 ### حذف بيانات المستخدم
 
 - 🟩 `DELETE /api/users/me/data` بيحذف **الحساب** وكل بياناته غير المستوعبة في معاملة واحدة، وبياخد `{ confirmation: true }`.
-- 🟩 الترتيب: يلغي Jobs ويحذف الفحوصات والملفات ← الرموز والأجهزة ← بلاغات `PendingReview` و`Rejected` و`Accepted` غير المستوعبة ← صف `Users`. (الأجهزة في G8)
+- 🟩 الترتيب: يلغي Jobs ويحذف الفحوصات والملفات ← الرموز والأجهزة ← بلاغات `PendingReview` و`Rejected` و`Accepted` غير المستوعبة ← صف `Users`. (مسح الأجهزة اتضاف في G8)
 - ⬜ ما بيلمسش `Accepted` المستوعب ولا `ScanTrendFacts` ولا العدادات.
 - 🟩 آخر Admin ما يتحذفش (`409`). و`AuditLogs` بتفضل.
 
@@ -1032,16 +1055,16 @@ await app.MigrateAndSeedAsync();                                                
 
 ### التنبيهات والـ Push
 
-- ⬜ القائمة العامة بتعرض **النشط فقط** (`startsAt ≤ الآن ≤ endsAt`)، و`GET /{id}` بيعرض أي تنبيه منشور.
-- ⬜ `AlertPublisher` كل دقيقة: التنبيهات اللي `startsAt` حان و`PushSentAt IS NULL` و`DeletedAt IS NULL`.
-- ⬜ الـ payload: العنوان + `alertId` بس. التوكنات غير الصالحة بتتحذف.
-- ⬜ الحذف soft (`DeletedAt`) + `alert.delete`.
+- 🟩 القائمة العامة بتعرض **النشط فقط** (`startsAt ≤ الآن < endsAt`)، و`GET /{id}` بيعرض أي تنبيه بدأ حتى لو انتهى، والمجدول `404`.
+- 🟩 `AlertPublisher` كل دقيقة: التنبيهات اللي `startsAt` حان و`PushSentAt IS NULL` و`DeletedAt IS NULL`.
+- 🟩 الـ payload: العنوان + `alertId` بس. التوكنات غير الصالحة بتتحذف.
+- 🟩 الحذف soft (`DeletedAt`) + `alert.delete`.
 
 ### الإدارة
 
-- ⬜ تغيير الدور: Admin فقط، ممنوع دور نفسك وشيل آخر Admin (`409`)، ويتسجل `role.change`.
-- ⬜ نشر تقرير الجودة: JSON Schema ثم تخزين كما هو. `409` لو (`modelVersion`, `testSetVersion`) موجود. التقرير ما فيهوش نص من Test Set.
-- ⬜ `GET model-quality`: أحدث `Egy`، وإلا أحدث `Open`، وإلا `404 model_quality_unavailable`.
+- 🟩 تغيير الدور: Admin فقط، ممنوع دور نفسك وشيل آخر Admin (`409`)، ويتسجل `role.change`.
+- 🟩 نشر تقرير الجودة: JSON Schema ثم تخزين كما هو. `409` لو (`modelVersion`, `testSetVersion`) موجود. التقرير ما فيهوش نص من Test Set.
+- 🟩 `GET model-quality`: أحدث `Egy`، وإلا أحدث `Open`، وإلا `404 model_quality_unavailable`.
 
 ### الـ PII scrub (BD-90..93)
 
@@ -1060,7 +1083,7 @@ await app.MigrateAndSeedAsync();                                                
 ### الخصوصية والتسجيل
 
 - ⬜ الـ logs فيها فقط: `traceId, route, status, durationMs, userRole, scanStatus, errorCode, patternsVersion`.
-- ⬜ `AuditLogs` بدون محتوى ولا رموز.
+- 🟩 `AuditLogs` بدون محتوى ولا رموز.
 - ⬜ ما فيش بيانات شخصية في الاتجاهات: لا `userId` ولا `scanId`.
 
 ---
@@ -1095,7 +1118,7 @@ await app.MigrateAndSeedAsync();                                                
 |     | Method   | Route                | الصلاحية       | الوصف / الحقول                                                                                                                                  |
 | --- | -------- | -------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🟩  | `DELETE` | `/api/users/me/data` | User           | body: `{ confirmation: true }` ← `200 { deleted: true, deletedCounts: { scans, reports, devices, sessions } }`. بيحذف الحساب. آخر Admin ← `409` |
-| ⬜  | `POST`   | `/api/devices`       | User (Android) | body: `platform (Android), token` ← `201 { id, registeredAt }`                                                                                  |
+| 🟩  | `POST`   | `/api/devices`       | User (Android) | body: `platform (Android), token` ← `201 { id, registeredAt }`                                                                                  |
 
 ### 9.4 البلاغات
 
@@ -1108,8 +1131,8 @@ await app.MigrateAndSeedAsync();                                                
 
 |     | Method | Route              | الصلاحية | الوصف / الحقول                                                                                                       |
 | --- | ------ | ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| ⬜  | `GET`  | `/api/alerts`      | عام      | query اختيارية: `page, pageSize` ← النشط فقط، `AlertSummary` (`id, title, description, startsAt, endsAt, createdAt`) |
-| ⬜  | `GET`  | `/api/alerts/{id}` | عام      | `200 AlertDetail` (أي تنبيه منشور حتى المنتهي)                                                                       |
+| 🟩  | `GET`  | `/api/alerts`      | عام      | query اختيارية: `page, pageSize` ← النشط فقط، `AlertSummary` (`id, title, description, startsAt, endsAt, createdAt`) |
+| 🟩  | `GET`  | `/api/alerts/{id}` | عام      | `200 AlertDetail` (أي تنبيه منشور حتى المنتهي)                                                                       |
 
 ### 9.6 الإدارة — Reviewer
 
@@ -1119,18 +1142,18 @@ await app.MigrateAndSeedAsync();                                                
 | 🟩  | `GET`    | `/api/admin/reports/{id}`        | Reviewer | `AdminReportDetail`: `id, status, cleanedText, analysisSnapshot, category, consentGiven, decision?, note?, submittedAt, reviewedAt?` (بدون `scanId`) |
 | 🟩  | `PUT`    | `/api/admin/reports/{id}/review` | Reviewer | body: `decision (Accept\|Reject), category?, note?` ← `200 AdminReportDetail` بعد القرار. `Accept` من غير فئة ← `400`. غير `PendingReview` ← `409`   |
 | 🟩  | `GET`    | `/api/admin/stats/trends`        | Reviewer | query: `from, to` (UTC شاملين) ← `TrendsReport`                                                                                                      |
-| ⬜  | `POST`   | `/api/admin/alerts`              | Reviewer | body: `title, description, startsAt?, endsAt?` ← `201 AlertDetail`                                                                                   |
-| ⬜  | `DELETE` | `/api/admin/alerts/{id}`         | Reviewer | `204` (حذف منطقي، CHG-02)                                                                                                                            |
+| 🟩  | `POST`   | `/api/admin/alerts`              | Reviewer | body: `title, description, startsAt?, endsAt?` ← `201 AlertDetail`                                                                                   |
+| 🟩  | `DELETE` | `/api/admin/alerts/{id}`         | Reviewer | `204` (حذف منطقي، CHG-02)                                                                                                                            |
 
 ### 9.7 الإدارة — Admin
 
 |     | Method | Route                            | الصلاحية | الوصف / الحقول                                                                                                                      |
 | --- | ------ | -------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| ⬜  | `GET`  | `/api/admin/stats/model-quality` | Admin    | query: `testSet?=open\|egy` ← `200 ModelQualityReport`: أحدث `egy`، وإلا أحدث `open`، وإلا `404 model_quality_unavailable` (CHG-09) |
-| ⬜  | `POST` | `/api/admin/model-quality`       | Admin    | body: تقرير JSON (`reportSchemaVersion: 1`) ← `201`، `400` لو مخالف للـ Schema، `409` لو مكرر (CHG-01)                              |
-| ⬜  | `GET`  | `/api/admin/users`               | Admin    | query: `role?, page, pageSize` ← `UserAdminSummary` (`id, email, role, createdAt, status`)                                          |
-| ⬜  | `PUT`  | `/api/admin/users/{id}/role`     | Admin    | body: `role (User\|Reviewer\|Admin)` ← `200 { id, role, updatedAt }`. دور نفسك أو آخر Admin ← `409`                                 |
-| ⬜  | `GET`  | `/api/admin/audit-logs`          | Admin    | query: `action?, from?, to?, page, pageSize` ← `AuditLogItem` (`id, actorId, action, targetType, targetId, createdAt`)              |
+| 🟩  | `GET`  | `/api/admin/stats/model-quality` | Admin    | query: `testSet?=open\|egy` ← `200 ModelQualityReport`: أحدث `egy`، وإلا أحدث `open`، وإلا `404 model_quality_unavailable` (CHG-09) |
+| 🟩  | `POST` | `/api/admin/model-quality`       | Admin    | body: تقرير JSON (`reportSchemaVersion: 1`) ← `201`، `400` لو مخالف للـ Schema، `409` لو مكرر (CHG-01)                              |
+| 🟩  | `GET`  | `/api/admin/users`               | Admin    | query: `role?, page, pageSize` ← `UserAdminSummary` (`id, email, role, createdAt, status`)                                          |
+| 🟩  | `PUT`  | `/api/admin/users/{id}/role`     | Admin    | body: `role (User\|Reviewer\|Admin)` ← `200 { id, role, updatedAt }`. دور نفسك أو آخر Admin ← `409`                                 |
+| 🟩  | `GET`  | `/api/admin/audit-logs`          | Admin    | query: `action?, from?, to?, page, pageSize` ← `AuditLogItem` (`id, actorId, action, targetType, targetId, createdAt`)              |
 
 ### 9.8 الداخلي (`rasid-pipelines` فقط)
 
@@ -1157,7 +1180,7 @@ await app.MigrateAndSeedAsync();                                                
 | ⬜  | التسجيل والدخول والتجديد والتنبيهات العامة                                 | ✔          | ✔        | ✔                  |
 | ⬜  | فحوصاتي، الإلغاء، الحذف، بلاغاتي، الأجهزة، حذف بياناتي                     | ✔ (المالك) | —        | —                  |
 | ⬜  | قائمة البلاغات الإدارية ولقطتها ومراجعتها، الاتجاهات، إنشاء وحذف التنبيهات | —          | ✔        | —                  |
-| ⬜  | جودة النموذج (قراءة/نشر)، المستخدمون والأدوار، `AuditLogs`                 | —          | —        | ✔                  |
+| 🟩  | جودة النموذج (قراءة/نشر)، المستخدمون والأدوار، `AuditLogs`                 | —          | —        | ✔                  |
 | 🟩  | `/internal/reports/*`                                                      | —          | —        | — (مفتاح خدمة فقط) |
 
 لو الفريق قرر وراثة Admin لـ Reviewer (X-10)، بيتغير `Permissions` وSwagger وواجهة React 2 واختبارات الصلاحية مع بعض.
@@ -1175,7 +1198,7 @@ await app.MigrateAndSeedAsync();                                                
 | 🟩  | `ScanWorker`     | ~1s لو فاضي | claim ← heartbeat 10s ← `ScanProcessor` (حتى 3 تزامن: 2 نص/رابط + 1 صورة) |
 | 🟩  | `ScanSweeper`    | 5s          | أي فحص عدّى `DeadlineAt` ← `Failed ai_timeout`                            |
 | 🟩  | `JobScavenger`   | 5 دقايق     | ملفات `api-tmp` اليتيمة (أو أقدم من 15 دقيقة)، وJobs المنتهية بعد 24 ساعة |
-| ⬜  | `AlertPublisher` | دقيقة       | Push للتنبيهات المستحقة (قسم 11)                                          |
+| 🟩  | `AlertPublisher` | دقيقة       | Push للتنبيهات المستحقة (قسم 11)                                          |
 | 🟩  | `AiHealthProbe`  | 30s         | `GET /v1/health` للوج فقط. `degraded` ما بيمنعش استقبال الفحوصات          |
 
 ### الـ Polling عند العملاء
@@ -1212,9 +1235,12 @@ Reviewer ينشئ تنبيه  ←  POST /api/admin/alerts   (+ audit: alert.crea
 
 ### قواعد
 
-- ⬜ الـ payload: `title` + `data: { type: "alert", alertId }` فقط. **ممنوع** أي بيانات شخصية.
-- ⬜ التنبيه اللي `startsAt` بتاعه في المستقبل بيتأخر لحد ما يحين.
-- ⬜ التنبيه المحذوف (`DeletedAt`) ما يتبعتش ولا يظهر.
+- 🟩 الـ payload: `title` + `data: { type: "alert", alertId }` فقط. **ممنوع** أي بيانات شخصية.
+- 🟩 التنبيه اللي `startsAt` بتاعه في المستقبل بيتأخر لحد ما يحين.
+- 🟩 التنبيه المحذوف (`DeletedAt`) ما يتبعتش ولا يظهر.
+- 🟩 الإرسال مرة واحدة على الأكثر: `PushSentAt` بيتحجز قبل الإرسال. المنتهي أو اللي عدّى على بدايته 24 ساعة يتعلّم من غير إرسال.
+- 🟩 من غير إعدادات FCM الـ publisher ما يلمسش التنبيهات.
+- ⬜ الإرسال الحقيقي ما اتجربش (X-04 مفتوح).
 - ⬜ التبعية: Firebase project وservice account (X-04)، و`google-services.json` عند Flutter. بدونهم الـ Push بس هو اللي بيتوقف.
 
 ### رسائل الخطأ الافتراضية (`ScanResult.error.message`)
@@ -1485,12 +1511,12 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | الحذف      | `DELETE /api/users/me/data`                                                       | يحذف غير المستوعب ويبقي المستوعب بلا هوية، ويمنع آخر Admin                          |
 | ⬜  | الاتجاهات  | بيانات اختبار في التجميعات                                                        | `Σ byCategory + unclassified = Σ byDay`، وأي دومين تحت k مختفي                      |
 | ⬜  | الاتجاهات  | `from > to` أو أكتر من 366 يوم                                                    | `400`                                                                               |
-| ⬜  | التنبيهات  | القائمة العامة                                                                    | النشط فقط، والمحذوف مش بيظهر                                                        |
-| ⬜  | التنبيهات  | `startsAt` في المستقبل                                                            | الـ Push بيتأخر لحد ما يحين                                                         |
-| ⬜  | Push       | token غير صالح                                                                    | يتحذف من `Devices`                                                                  |
-| ⬜  | الإدارة    | Admin يغيّر دور نفسه أو يشيل آخر Admin                                            | `409`                                                                               |
-| ⬜  | الجودة     | نشر تقرير مخالف للـ Schema / مكرر                                                 | `400` / `409`                                                                       |
-| ⬜  | الجودة     | `GET` من غير تقرير `egy`                                                          | يرجّع أحدث `open` مع `testSetName`، ولو مفيش خالص `404 model_quality_unavailable`   |
+| 🟩  | التنبيهات  | القائمة العامة                                                                    | النشط فقط، والمحذوف مش بيظهر                                                        |
+| 🟩  | التنبيهات  | `startsAt` في المستقبل                                                            | الـ Push بيتأخر لحد ما يحين                                                         |
+| 🟩  | Push       | token غير صالح                                                                    | يتحذف من `Devices`                                                                  |
+| 🟩  | الإدارة    | Admin يغيّر دور نفسه أو يشيل آخر Admin                                            | `409`                                                                               |
+| 🟩  | الجودة     | نشر تقرير مخالف للـ Schema / مكرر                                                 | `400` / `409`                                                                       |
+| 🟩  | الجودة     | `GET` من غير تقرير `egy`                                                          | يرجّع أحدث `open` مع `testSetName`، ولو مفيش خالص `404 model_quality_unavailable`   |
 | 🟩  | SQL        | login `rasid_pipelines` يجرّب `SELECT` من `Reports` و`INSERT` في `ScanTrendFacts` | الاتنين بيفشلوا                                                                     |
 | 🟩  | الـ logs   | أي request فيه نص/OCR/بلاغ                                                        | sink الاختبار ما فيهوش المحتوى                                                      |
 | ⬜  | Rate limit | 11 فحص في الدقيقة لنفس المستخدم                                                   | `429` + `Retry-After`                                                               |
@@ -1576,7 +1602,7 @@ docker compose --profile ai --profile pipelines up
 | 🟩  | بلاغ ومراجعة    | بلاغ ← `Accept`                                     | `IngestionState = Pending`                   |
 | 🟩  | الـ DE          | `GET /internal/reports/accepted` بمفتاح الخدمة      | المصفوفة، و`401` بمفتاح غلط                  |
 | ⬜  | الاتجاهات       | `GET /api/admin/stats/trends`                       | الأرقام متطابقة (مصالحة)                     |
-| ⬜  | Push            | إنشاء تنبيه مع جهاز مسجل                            | إشعار على الأندرويد                          |
+| 🟩  | Push            | إنشاء تنبيه مع جهاز مسجل                            | إشعار على الأندرويد                          |
 | ⬜  | الشبكة          | من داخل `rasid-ai`: اتصال بـ `rasid-db` وبعنوان خاص | فاشل                                         |
 | ⬜  | الأسرار         | فحص الـ logs                                        | مفيش محتوى ولا مفاتيح                        |
 
