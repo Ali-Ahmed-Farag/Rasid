@@ -5,6 +5,12 @@ similarity. This package does NOT generate embeddings, use Test Sets,
 select a production threshold, or claim final calibration approval.
 """
 
+from .approval import (
+    ApprovalBindingError,
+    canonical_report_bytes,
+    canonical_report_digest,
+    verify_approval_binding,
+)
 from .config import (
     AuthoritativeConfigError,
     authoritative_embedding_config,
@@ -27,6 +33,7 @@ from .ngram import (
 )
 
 __all__ = [
+    "ApprovalBindingError",
     "AuthoritativeConfigError",
     "CALIBRATION_FRAMEWORK_VERSION",
     "COSINE_ALGORITHM_VERSION",
@@ -37,6 +44,8 @@ __all__ = [
     "character_ngrams",
     "cosine_similarity",
     "authoritative_embedding_config",
+    "canonical_report_bytes",
+    "canonical_report_digest",
     "authoritative_model_identity",
     "authoritative_vector_size",
     "evaluate_labeled_pairs",
@@ -44,4 +53,5 @@ __all__ = [
     "normalize_for_comparison",
     "ngram_similarity",
     "require_approved_calibration",
+    "verify_approval_binding",
 ]

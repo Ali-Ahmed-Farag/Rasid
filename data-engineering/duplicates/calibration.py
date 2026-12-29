@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 from typing import Any, Sequence
 
+from .approval import ApprovalBindingError, verify_approval_binding
 from .cosine import COSINE_ALGORITHM_VERSION
 from .engine import (
     ENGINE_VERSION,
@@ -268,6 +269,7 @@ def require_approved_calibration(
     *,
     model_identity: dict[str, str] | None = None,
     expected_dimension: int | None = None,
+    approved_report_digest: str | None = None,
 ) -> dict[str, Any]:
     """Fail closed unless an approved final calibration report meets all gates."""
 
@@ -275,6 +277,11 @@ def require_approved_calibration(
         raise CalibrationError("calibration report is missing")
     if type(report) is not dict:
         raise CalibrationError("calibration report must be an object")
+    if approved_report_digest is not None:
+        try:
+            verify_approval_binding(report, approved_report_digest)
+        except ApprovalBindingError as exc:
+            raise CalibrationError(str(exc)) from None
     if report.get("calibrationVersion") != CALIBRATION_FRAMEWORK_VERSION:
         raise CalibrationError("CALIBRATION_FRAMEWORK_VERSION_INCOMPATIBLE")
     if report.get("action") != "calibration-report":
