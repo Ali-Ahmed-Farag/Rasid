@@ -1,9 +1,10 @@
-"""DE-T-060 Unit 2: draft Qdrant payload validator tests.
+"""DE-T-060 Unit 2: Qdrant payload validator tests.
 
 The validator enforces the approved Decision Freeze as represented in the
-local draft schema. These synthetic tests do not establish the pending
-C-DE-14 shared contract as a whole, public reachability or safety of any
-URL, or any UUID namespace.
+DE-owned schema (C-DE-14, approved by Data Science as a shared contract;
+Independent Artifact Review and X-12 remain pending/open). These synthetic
+tests do not establish public reachability or safety of any URL, or any
+UUID namespace.
 """
 
 from __future__ import annotations
