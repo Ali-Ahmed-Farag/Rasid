@@ -8,6 +8,7 @@ Commands:
     manifest-build --purpose P --dataset-version V --source-evidence S --schema-evidence SC --processing-evidence PR --config-evidence CF --data-root PATH --leakage-report-digest SHA --manifest-out PATH [--known-manifest PATH ...]
     restore-verify --manifest PATH --restore-root PATH
     copy-version --manifest PATH --source-root PATH --target-root PATH
+    clean --source PATH --purpose P --records PATH [--patterns PATH]
 
 Exit codes:
     0 = success
@@ -33,6 +34,7 @@ from pathlib import Path
 
 from pii import cli as pii_cli
 
+from cleaning.pipeline import CleaningPipelineError, clean_records
 from duplicates.calibration import CalibrationError, evaluate_labeled_pairs
 from duplicates.config import (
     AuthoritativeConfigError,
@@ -66,7 +68,8 @@ USAGE = (
     "  manifest-build ...  (see command help in module docstring)\n"
     "  restore-verify --manifest PATH --restore-root PATH\n"
     "  copy-version --manifest PATH --source-root PATH --target-root PATH\n"
-    "  calibration-evaluate --calibration PATH --pairs PATH"
+    "  calibration-evaluate --calibration PATH --pairs PATH\n"
+    "  clean --source PATH --purpose P --records PATH"
 )
 
 
@@ -416,6 +419,59 @@ def _cmd_calibration_evaluate(args: list[str], logger: RunLogger) -> int:
     return 0
 
 
+def _cmd_clean(args: list[str], logger: RunLogger) -> int:
+    parsed = _parse_flags(args, ("--source", "--purpose", "--records"), repeatable=("--patterns",))
+    if parsed is None:
+        return 2
+    if "--patterns" in parsed and len(parsed["--patterns"]) != 1:
+        print(f"{USAGE}\n--patterns may be supplied at most once", file=sys.stderr)
+        return 2
+    try:
+        source = json.loads(Path(parsed["--source"]).read_text(encoding="utf-8"))
+        records = json.loads(Path(parsed["--records"]).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        logger.emit("clean.failed", reason="CLEAN_INPUT_UNREADABLE")
+        print("clean input error: CLEAN_INPUT_UNREADABLE", file=sys.stderr)
+        return 2
+    pattern_set = None
+    if "--patterns" in parsed:
+        from pii.loader import load_patterns
+
+        try:
+            pattern_set = load_patterns(parsed["--patterns"][0])
+        except Exception:
+            logger.emit("clean.failed", reason="PATTERNS_UNREADABLE")
+            print("clean input error: PATTERNS_UNREADABLE", file=sys.stderr)
+            return 2
+    try:
+        result = clean_records(
+            source,
+            records,
+            purpose=parsed["--purpose"],
+            pattern_set=pattern_set,
+        )
+    except CleaningPipelineError as exc:
+        logger.emit("clean.failed", reason=exc.reason)
+        print(f"cleaning failed: {exc.reason}", file=sys.stderr)
+        return 1
+    logger.emit(
+        "clean.ok",
+        purpose=result.quality_report.get("purpose"),
+        acceptedCount=result.quality_report.get("acceptedCount"),
+        rejectedCount=result.quality_report.get("rejectedCount"),
+    )
+    # Content-free stdout invariant: cleaned payloads are never printed.
+    # They remain available in-process through the typed CleaningResult
+    # returned by clean_records; no output file is written by this command.
+    _write_json(
+        {
+            "qualityReport": result.quality_report,
+            "lineage": result.lineage,
+        }
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     for stream in (sys.stdout, sys.stderr):
@@ -444,6 +500,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_copy_version(rest, logger)
     if command == "calibration-evaluate":
         return _cmd_calibration_evaluate(rest, logger)
+    if command == "clean":
+        return _cmd_clean(rest, logger)
     print(f"{USAGE}\nunknown command: {command}", file=sys.stderr)
     return 2
 

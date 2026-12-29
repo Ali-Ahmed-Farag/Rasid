@@ -1,0 +1,216 @@
+"""Enforceable DE-T-030 cleaning pipeline (source gate -> scrub -> purpose output).
+
+Stages, in order:
+1. Validate source metadata with ``sources.registry.validate_record``.
+2. Recompute source eligibility with ``sources.gate.evaluate``; require
+   ``ACCEPTED`` and ``build_eligible=True`` or fail the whole batch closed.
+3. Validate each content record against the authoritative Qdrant payload
+   contract (``qdrant.payload.validate_payload``) — including the approved
+   category enum — without mutating the input.
+4. Reject purpose mismatches: every record must carry the execution purpose.
+5. Scrub ``title``/``text`` fields with the approved DE-T-050 engine in its
+   fixed normalization order; scrub failures reject the record.
+6. Emit an immutable, purpose-bound :class:`CleaningResult` (the cleaning
+   receipt) wrapping the cleaned payloads plus a content-free quality
+   report and processing lineage. The CLI prints only the reports; the
+   payloads stay available to in-process programmatic callers through
+   the typed result and must reach Qdrant only via the receipt-checked
+   ingestion boundary.
+
+A content record in this pipeline is a Qdrant payload object with an extra
+pipeline-only ``purpose`` field. The emitted payload strips ``purpose`` and
+is re-validated, so downstream builds only ever receive contract-valid
+payloads. Source-level ``status`` is never trusted; eligibility is always
+recomputed.
+"""
+
+from __future__ import annotations
+
+import copy
+from collections import Counter
+from typing import Any
+
+from pipelines.manifests import _PURPOSES
+from pipelines.runlog import build_evidence
+from pii.engine import ScrubFailedError, scrub
+from pii.loader import load_patterns
+from qdrant.payload import PayloadValidationError, validate_payload
+from sources.gate import Decision, evaluate
+from sources.registry import REGISTRY_SCHEMA_VERSION, validate_record
+
+from .receipt import CLEANING_PIPELINE_VERSION, CleaningResult
+from .receipt import _PRODUCER_TOKEN as _CLEANING_PRODUCER_TOKEN
+_CONTENT_FIELDS = frozenset(
+    {
+        "sourceType",
+        "title",
+        "url",
+        "text",
+        "category",
+        "sourceName",
+        "license",
+        "datasetVersion",
+        "ingestedAt",
+        "purpose",
+    }
+)
+
+
+class CleaningPipelineError(ValueError):
+    """The pipeline failed closed before producing any build output."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+        super().__init__(reason)
+
+
+def validate_content_record(record: object) -> tuple[str, ...]:
+    """Validate one content record (payload fields + pipeline purpose)."""
+
+    if type(record) is not dict:
+        return ("CONTENT_NOT_OBJECT",)
+    keys = set(record)
+    if keys != _CONTENT_FIELDS:
+        reasons: list[str] = []
+        missing = sorted(_CONTENT_FIELDS - keys)
+        extra = sorted(keys - _CONTENT_FIELDS)
+        if missing:
+            reasons.append("CONTENT_MISSING_FIELD:" + ",".join(missing))
+        if extra:
+            reasons.append("CONTENT_ADDITIONAL_FIELD:" + ",".join(extra))
+        return tuple(reasons)
+    purpose = record["purpose"]
+    if type(purpose) is not str or purpose not in _PURPOSES:
+        return ("PURPOSE_INVALID",)
+    payload = {key: value for key, value in record.items() if key != "purpose"}
+    try:
+        validate_payload(payload)
+    except PayloadValidationError as exc:
+        field = exc.field or "payload"
+        return (f"{exc.reason}:{field}",)
+    return ()
+
+
+def clean_records(
+    source_record: object,
+    records: Any,
+    *,
+    purpose: str,
+    pattern_set=None,
+) -> CleaningResult:
+    """Clean content records from one source for one explicit purpose.
+
+    Returns an immutable :class:`CleaningResult` receipt binding the
+    cleaned payloads to ``purpose``, the accepted source identity and
+    revision, the ``ACCEPTED`` source decision, the patterns version
+    used, and the cleaning pipeline version. Raises
+    :class:`CleaningPipelineError` (no output) when the source is
+    ineligible or the batch shape is invalid. Per-record failures are
+    counted in the quality report and never emitted.
+    """
+
+    if type(purpose) is not str or purpose not in _PURPOSES:
+        raise CleaningPipelineError("PURPOSE_INVALID")
+    if isinstance(records, (str, bytes, dict)) or not isinstance(records, list):
+        raise CleaningPipelineError("RECORDS_NOT_LIST")
+
+    errors = validate_record(source_record)
+    if errors:
+        raise CleaningPipelineError("SOURCE_SCHEMA_INVALID")
+    assert isinstance(source_record, dict)
+
+    if pattern_set is None:
+        from sources.registry import default_patterns_path
+
+        pattern_set = load_patterns(default_patterns_path())
+    decision_record = copy.deepcopy(source_record)
+    decision_record["scrubStatus"] = {
+        "result": "passed",
+        "patternsVersion": pattern_set.version,
+    }
+    gate = evaluate(decision_record, pattern_set.version)
+    if gate.decision is not Decision.ACCEPTED or not gate.build_eligible:
+        raise CleaningPipelineError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
+
+    reason_counts: Counter[str] = Counter()
+    accepted: list[dict[str, Any]] = []
+    total = len(records)
+
+    for raw_record in records:
+        problems = validate_content_record(raw_record)
+        if problems:
+            for problem in problems:
+                reason_counts[problem] += 1
+            continue
+        assert isinstance(raw_record, dict)
+        if raw_record["purpose"] != purpose:
+            reason_counts["PURPOSE_MISMATCH"] += 1
+            continue
+
+        payload = {
+            key: value
+            for key, value in raw_record.items()
+            if key != "purpose"
+        }
+        try:
+            cleaned = copy.deepcopy(payload)
+            cleaned["title"] = scrub(payload["title"], pattern_set)
+            cleaned["text"] = scrub(payload["text"], pattern_set)
+        except ScrubFailedError:
+            reason_counts["SCRUB_FAILED"] += 1
+            continue
+        try:
+            validated = validate_payload(cleaned)
+        except PayloadValidationError as exc:
+            field = exc.field or "payload"
+            reason_counts[f"{exc.reason}:{field}"] += 1
+            continue
+        accepted.append(validated)
+
+    quality = build_evidence(
+        "quality-report",
+        "ok" if accepted and len(accepted) == total else "partial",
+        purpose=purpose,
+        inputCount=total,
+        acceptedCount=len(accepted),
+        rejectedCount=total - len(accepted),
+        rejectionReasons=dict(sorted(reason_counts.items())),
+        sourceDecision=gate.decision.value,
+        patternsVersion=pattern_set.version,
+        registrySchemaVersion=REGISTRY_SCHEMA_VERSION,
+        cleaningPipelineVersion=CLEANING_PIPELINE_VERSION,
+    )
+    lineage = build_evidence(
+        "processing-lineage",
+        "ok",
+        purpose=purpose,
+        sourceId=source_record["sourceId"],
+        sourceVersion=source_record["version"],
+        schemaVersion=REGISTRY_SCHEMA_VERSION,
+        patternsVersion=pattern_set.version,
+        cleaningPipelineVersion=CLEANING_PIPELINE_VERSION,
+        sourceDecision=gate.decision.value,
+        acceptedCount=len(accepted),
+        rejectedCount=total - len(accepted),
+    )
+    return CleaningResult(
+        purpose=purpose,
+        source_id=source_record["sourceId"],
+        source_version=source_record["version"],
+        source_decision=gate.decision.value,
+        patterns_version=pattern_set.version,
+        cleaning_pipeline_version=CLEANING_PIPELINE_VERSION,
+        payloads=accepted,
+        quality_report=quality,
+        lineage=lineage,
+        _producer_token=_CLEANING_PRODUCER_TOKEN,
+    )
+
+
+__all__ = [
+    "CLEANING_PIPELINE_VERSION",
+    "CleaningPipelineError",
+    "CleaningResult",
+    "clean_records",
+    "validate_content_record",
+]
