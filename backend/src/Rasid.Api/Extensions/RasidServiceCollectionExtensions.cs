@@ -53,6 +53,7 @@ public static class RasidServiceCollectionExtensions
         services.AddAuthentication()
             .AddScheme<AuthenticationSchemeOptions, ServiceKeyAuthHandler>(ServiceKeyAuthHandler.SchemeName, null);
         services.AddRasidAuthorization();
+        services.AddRasidRateLimiting();
 
         services
             .AddControllers(options =>

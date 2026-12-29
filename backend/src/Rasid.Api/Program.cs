@@ -9,6 +9,9 @@ builder.Services.AddRasidServices(builder.Configuration);
 
 var app = builder.Build();
 
+// First, so that everything after it sees the client address (D56).
+app.UseRasidForwardedHeaders();
+
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 
@@ -26,6 +29,9 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// After authorization: user limits need the claims, and a request without a token gets 401.
+app.UseRateLimiter();
 
 // بعد الـ auth عشان الطلب من غير توكن ياخد 401 الأول.
 app.UseMiddleware<RequestBodyLimitMiddleware>();
