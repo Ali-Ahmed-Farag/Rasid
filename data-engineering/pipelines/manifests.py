@@ -56,6 +56,9 @@ _MANIFEST_KEYS = frozenset(
     {"purpose", "datasetVersion", "evidence", "files", "leakageReportDigest"}
 )
 _EVIDENCE_KEYS = frozenset({"source", "schema", "processing", "config"})
+EVIDENCE_KEYS = _EVIDENCE_KEYS
+SHA256_RE = _SHA256_RE
+VERSION_RE = _VERSION_RE
 
 
 class ManifestError(ValueError):
@@ -96,18 +99,9 @@ def validate_relative_path(value: object) -> str:
     return value
 
 
-def load_manifest(path: str | Path) -> Manifest:
-    """Load and strictly validate one local manifest JSON file."""
+def validate_manifest_doc(doc: object) -> Manifest:
+    """Validate an in-memory manifest document using the local shape."""
 
-    manifest_path = Path(path)
-    try:
-        raw = manifest_path.read_bytes()
-    except OSError:
-        raise ManifestError("MANIFEST_UNREADABLE") from None
-    try:
-        doc = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        raise ManifestError("MANIFEST_INVALID_JSON") from None
     if type(doc) is not dict or set(doc) != _MANIFEST_KEYS:
         raise ManifestError("MANIFEST_SHAPE_INVALID")
 
@@ -138,19 +132,45 @@ def load_manifest(path: str | Path) -> Manifest:
             raise ManifestError("MANIFEST_FILES_INVALID")
         validated_files[name] = digest
     if len(set(validated_files.values())) != len(validated_files):
-        raise ManifestVerificationError("DUPLICATE_FILE_HASH", path=str(manifest_path))
+        raise ManifestVerificationError("DUPLICATE_FILE_HASH")
 
     leakage = doc["leakageReportDigest"]
     if type(leakage) is not str or _SHA256_RE.fullmatch(leakage) is None:
-        raise ManifestVerificationError("LEAKAGE_DIGEST_MISSING", path=str(manifest_path))
+        raise ManifestVerificationError("LEAKAGE_DIGEST_MISSING")
 
     return Manifest(
-        source=str(manifest_path),
+        source="<memory>",
         purpose=purpose,
         dataset_version=version,
         evidence=dict(evidence),
         files=validated_files,
         leakage_report_digest=leakage,
+    )
+
+
+def load_manifest(path: str | Path) -> Manifest:
+    """Load and strictly validate one local manifest JSON file."""
+
+    manifest_path = Path(path)
+    try:
+        raw = manifest_path.read_bytes()
+    except OSError:
+        raise ManifestError("MANIFEST_UNREADABLE") from None
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise ManifestError("MANIFEST_INVALID_JSON") from None
+    try:
+        manifest = validate_manifest_doc(doc)
+    except ManifestVerificationError as exc:
+        raise ManifestVerificationError(exc.reason, path=str(manifest_path)) from None
+    return Manifest(
+        source=str(manifest_path),
+        purpose=manifest.purpose,
+        dataset_version=manifest.dataset_version,
+        evidence=manifest.evidence,
+        files=manifest.files,
+        leakage_report_digest=manifest.leakage_report_digest,
     )
 
 
