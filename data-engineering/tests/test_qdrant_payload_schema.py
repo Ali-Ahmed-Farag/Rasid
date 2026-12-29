@@ -1,15 +1,16 @@
 """DE-T-060 Unit 1: structural tests for the DE-owned Qdrant payload schema.
 
 These tests use only the standard library. They intentionally do not depend
-on a JSON Schema validator package, and they do not invent pending contract
-details such as URL policy, date/version patterns, the generic UserReports
-title text, or any UUID namespace.
+on a JSON Schema validator package, and they do not invent contract details
+beyond the approved Decision Freeze, such as URL policy, date/version
+patterns, the generic UserReports title text, or any UUID namespace.
 
-The schema is a local DE draft implementing the C-DE-14 proposal
-(status: B1_PROPOSED_PENDING_TEAM_REVIEW), not an approved shared contract.
-In particular, the three-value non-null category enum assertion and the
-additionalProperties:false assertion encode local proposals pending owner
-approval; passing these tests does not make them approved decisions.
+The schema implements C-DE-14, which Data Science has approved as a shared
+contract; the Data Science Independent Artifact Review of the published
+artifacts remains pending, and X-12 remains open. In particular, the
+three-value non-null category enum assertion and the
+additionalProperties:false assertion encode part of the approved structural
+Decision Freeze.
 """
 
 from __future__ import annotations
