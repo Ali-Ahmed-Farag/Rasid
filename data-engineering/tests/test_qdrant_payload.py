@@ -244,6 +244,26 @@ class TitleAndFormatTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason, reason)
         self.assertEqual(caught.exception.field, field)
 
+    def test_title_empty_and_whitespace_only_rejected(self) -> None:
+        for value in ("", "   ", "\t\n\r", "\u00a0", "\u2028", " \u2003 "):
+            with self.subTest(invalid=repr(value)):
+                payload = valid_payload("FactCheck")
+                payload["title"] = value
+                self.assert_invalid(payload, REASON_INVALID_FORMAT, "title")
+
+        payload = valid_payload("FactCheck")
+        payload["title"] = "  padded title  "
+        self.assertEqual(validate_payload(payload)["title"], "  padded title  ")
+
+    def test_trailing_newline_rejected_in_version_and_timestamp(self) -> None:
+        payload = valid_payload("FactCheck")
+        payload["datasetVersion"] = "a\n"
+        self.assert_invalid(payload, REASON_INVALID_FORMAT, "datasetVersion")
+
+        payload = valid_payload("FactCheck")
+        payload["ingestedAt"] = "2026-12-26T00:00:00Z\n"
+        self.assert_invalid(payload, REASON_INVALID_FORMAT, "ingestedAt")
+
     def test_title_length_boundary_300_passes_301_fails(self) -> None:
         payload = valid_payload("FactCheck")
         payload["title"] = "a" * 300
@@ -370,6 +390,37 @@ class UrlPolicyTests(unittest.TestCase):
                 self.assert_invalid_url(source_type, "http://127.0.0.1/a")
             with self.subTest(sourceType=source_type, case="userinfo"):
                 self.assert_invalid_url(source_type, "https://user@example.org/a")
+
+    def test_url_unicode_whitespace_rejected(self) -> None:
+        for whitespace in (" ", "\t", "\n", "\r", "\u00a0", "\u2028", "\u2029", "\u2003", "\u3000"):
+            with self.subTest(whitespace=repr(whitespace)):
+                self.assert_invalid_url(
+                    "FactCheck",
+                    f"https://example.org/a{whitespace}b",
+                )
+
+    def test_url_userinfo_and_ftp_rejected(self) -> None:
+        for source_type in ("FactCheck", "KnowledgeBase", "ThreatFeed"):
+            for url in (
+                "ftp://example.org/a",
+                "FTP://example.org/a",
+                "FtP://example.org/a",
+                "https://user@example.org/a",
+                "https://user:pass@example.org/a",
+                "https://example.org/path@segment",
+            ):
+                with self.subTest(sourceType=source_type, url=url):
+                    if url.endswith("path@segment"):
+                        payload = valid_payload(source_type)
+                        payload["url"] = url
+                        self.assertEqual(validate_payload(payload)["url"], url)
+                    else:
+                        self.assert_invalid_url(source_type, url)
+
+    def test_empty_url_rejected_for_fact_check_and_knowledge_base(self) -> None:
+        for source_type in ("FactCheck", "KnowledgeBase"):
+            with self.subTest(sourceType=source_type):
+                self.assert_invalid_url(source_type, "")
 
     def test_url_length_boundary(self) -> None:
         payload = valid_payload("ThreatFeed")
