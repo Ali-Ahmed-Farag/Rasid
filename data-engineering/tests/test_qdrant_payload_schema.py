@@ -16,6 +16,7 @@ Decision Freeze.
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -120,6 +121,38 @@ class QdrantPayloadSchemaTests(unittest.TestCase):
         self.assertEqual(set(category.get("enum", [])), EXPECTED_CATEGORIES)
         self.assertNotIn("Unsure", category.get("enum", []))
         self.assertNotIn(None, category.get("enum", []))
+
+    def test_patterns_reject_trailing_newline_under_search_semantics(self) -> None:
+        global_properties = self.schema["allOf"][0]["properties"]
+
+        dataset_version_pattern = global_properties["datasetVersion"]["pattern"]
+        self.assertIsNone(re.search(dataset_version_pattern, "a\n"))
+        self.assertIsNotNone(re.search(dataset_version_pattern, "a"))
+
+        ingested_at_pattern = global_properties["ingestedAt"]["pattern"]
+        self.assertIsNone(re.search(ingested_at_pattern, "2026-12-26T00:00:00Z\n"))
+        self.assertIsNotNone(re.search(ingested_at_pattern, "2026-12-26T00:00:00Z"))
+
+        title_pattern = global_properties["title"]["pattern"]
+        for value in ("", "   ", "\u00a0"):
+            with self.subTest(title=repr(value)):
+                self.assertIsNone(re.search(title_pattern, value))
+        self.assertIsNotNone(re.search(title_pattern, "  padded  "))
+
+        url_pattern = global_properties["url"]["pattern"]
+        for value in (
+            "ftp://example.org/a",
+            "FTP://example.org/a",
+            "https://user@example.org/a",
+            "https://example.org/a b",
+            "https://example.org/a\u00a0b",
+            "https://example.org/a\u2028b",
+        ):
+            with self.subTest(url=value):
+                self.assertIsNone(re.search(url_pattern, value))
+        for value in ("https://example.org/a", "https://example.org/path@segment"):
+            with self.subTest(url=value):
+                self.assertIsNotNone(re.search(url_pattern, value))
 
     def test_no_invented_format_or_pattern_constraints(self) -> None:
         for field, subschema in self.schema["properties"].items():
