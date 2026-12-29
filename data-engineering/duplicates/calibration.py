@@ -30,10 +30,44 @@ from .ngram import NGRAM_ALGORITHM_VERSION
 CALIBRATION_FRAMEWORK_VERSION = "de-calibration-v1"
 BOUNDARY_MARGIN = 0.05
 _LABELS = frozenset({"duplicate", "non_duplicate"})
+_AUTHORITATIVE_VERSIONS: dict[str, str] = {
+    "normalizationVersion": NORMALIZATION_VERSION,
+    "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+    "engineVersion": ENGINE_VERSION,
+    "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION,
+}
 
 
 class CalibrationError(ValueError):
     """Calibration metadata or labeled-pair input is invalid or incompatible."""
+
+
+def _validate_model_identity(value: object) -> dict[str, str] | None:
+    if value is None:
+        return None
+    if (
+        type(value) is not dict
+        or set(value) != {"modelId", "revision"}
+        or any(type(item) is not str or not item.strip() for item in value.values())
+    ):
+        raise CalibrationError("malformed modelIdentity")
+    return dict(value)
+
+
+def _check_version_fields(
+    doc: dict[str, Any],
+    *,
+    required_fields: tuple[str, ...],
+) -> None:
+    """Check authoritative version fields with stable, explicit reason codes."""
+
+    for field in required_fields:
+        if field not in doc:
+            raise CalibrationError(f"CALIBRATION_VERSION_FIELD_MISSING:{field}")
+        if type(doc[field]) is not str or not doc[field].strip():
+            raise CalibrationError(f"CALIBRATION_VERSION_FIELD_INVALID:{field}")
+        if doc[field] != _AUTHORITATIVE_VERSIONS[field]:
+            raise CalibrationError(f"CALIBRATION_VERSION_INCOMPATIBLE:{field}")
 
 
 def validate_calibration(doc: object) -> dict[str, Any]:
@@ -79,14 +113,7 @@ def validate_calibration(doc: object) -> dict[str, Any]:
     if not math.isfinite(float(threshold)) or not 0.0 <= float(threshold) <= 1.0:
         raise CalibrationError("threshold must be within [0, 1]")
 
-    model_identity = doc.get("modelIdentity")
-    if model_identity is not None:
-        if (
-            type(model_identity) is not dict
-            or set(model_identity) != {"modelId", "revision"}
-            or any(type(value) is not str or not value.strip() for value in model_identity.values())
-        ):
-            raise CalibrationError("modelIdentity must contain modelId and revision")
+    _validate_model_identity(doc.get("modelIdentity"))
     return dict(doc)
 
 
@@ -98,17 +125,15 @@ def check_calibration_compatibility(
     """Fail closed when versions or model identity do not match the current code."""
 
     doc = validate_calibration(calibration)
-    checks = {
-        "normalizationVersion": (doc["normalizationVersion"], NORMALIZATION_VERSION),
-        "ngramAlgorithmVersion": (doc["ngramAlgorithmVersion"], NGRAM_ALGORITHM_VERSION),
-        "engineVersion": (doc["engineVersion"], ENGINE_VERSION),
-    }
-    for name, (recorded, current) in checks.items():
-        if recorded != current:
-            raise CalibrationError(f"calibration {name} is incompatible")
-    recorded_model = doc.get("modelIdentity")
+    _check_version_fields(
+        doc,
+        required_fields=("normalizationVersion", "ngramAlgorithmVersion", "engineVersion"),
+    )
+    if "cosineAlgorithmVersion" in doc:
+        _check_version_fields(doc, required_fields=("cosineAlgorithmVersion",))
+    recorded_model = _validate_model_identity(doc.get("modelIdentity"))
     if model_identity is not None or recorded_model is not None:
-        if recorded_model != model_identity:
+        if recorded_model != _validate_model_identity(model_identity):
             raise CalibrationError("calibration modelIdentity is incompatible")
     return {
         "action": "check-calibration-compatibility",
@@ -244,14 +269,36 @@ def require_approved_calibration(
 
     if report is None:
         raise CalibrationError("calibration report is missing")
+    if type(report) is not dict:
+        raise CalibrationError("calibration report must be an object")
+    if report.get("calibrationVersion") != CALIBRATION_FRAMEWORK_VERSION:
+        raise CalibrationError("CALIBRATION_FRAMEWORK_VERSION_INCOMPATIBLE")
+    if report.get("action") != "calibration-report":
+        raise CalibrationError("CALIBRATION_REPORT_ACTION_INVALID")
+    _check_version_fields(
+        report,
+        required_fields=(
+            "normalizationVersion",
+            "ngramAlgorithmVersion",
+            "engineVersion",
+            "cosineAlgorithmVersion",
+        ),
+    )
     if report.get("status") != "final_accepted":
         raise CalibrationError("calibration is temporary or not approved")
     if report.get("thresholdStatus") != "final" or report.get("approvalState") != "approved":
         raise CalibrationError("calibration is not final and approved")
-    if report.get("recall") is None or report["recall"] < MIN_FINAL_RECALL:
+    recall = report.get("recall")
+    if type(recall) is bool or not isinstance(recall, (int, float)):
+        raise CalibrationError("CALIBRATION_RECALL_INVALID")
+    if not math.isfinite(float(recall)) or not 0.0 <= float(recall) <= 1.0:
+        raise CalibrationError("CALIBRATION_RECALL_INVALID")
+    if recall < MIN_FINAL_RECALL:
         raise CalibrationError("calibration recall below 0.95")
-    if report.get("modelIdentity") != model_identity and (
-        model_identity is not None or report.get("modelIdentity") is not None
+    recorded_model = _validate_model_identity(report.get("modelIdentity"))
+    expected_model = _validate_model_identity(model_identity)
+    if recorded_model != expected_model and (
+        expected_model is not None or recorded_model is not None
     ):
         raise CalibrationError("calibration modelIdentity is incompatible")
     return {

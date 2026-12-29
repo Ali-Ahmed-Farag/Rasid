@@ -143,12 +143,22 @@ class CliTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("CONTENT_OVERLAP_UNVERIFIED", err)
 
+        from duplicates.calibration import CALIBRATION_FRAMEWORK_VERSION
+        from duplicates.cosine import COSINE_ALGORITHM_VERSION
+        from duplicates.engine import ENGINE_VERSION
+        from duplicates.exact import NORMALIZATION_VERSION
+        from duplicates.ngram import NGRAM_ALGORITHM_VERSION
+
         report = {
             "action": "calibration-report",
             "status": "final_accepted",
-            "calibrationVersion": "de-calibration-v1",
+            "calibrationVersion": CALIBRATION_FRAMEWORK_VERSION,
             "sampleId": "framework-fixture-only",
             "sampleVersion": "v0",
+            "normalizationVersion": NORMALIZATION_VERSION,
+            "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+            "engineVersion": ENGINE_VERSION,
+            "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION,
             "thresholdStatus": "final",
             "approvalState": "approved",
             "recall": 1.0,

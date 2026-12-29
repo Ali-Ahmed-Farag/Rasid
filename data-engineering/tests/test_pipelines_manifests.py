@@ -219,6 +219,11 @@ class ManifestDataVerificationTests(TempManifestMixin, unittest.TestCase):
             verify_manifest_data(path, root, overlap_report=temporary)
         self.assertEqual(caught.exception.reason, "CALIBRATION_NOT_APPROVED")
 
+        stale = dict(self._approved_report(), normalizationVersion="old-normalize-v0")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_manifest_data(path, root, overlap_report=stale)
+        self.assertEqual(caught.exception.reason, "CALIBRATION_NOT_APPROVED")
+
     def test_hash_mismatch_missing_and_unexpected_files_fail(self):
         root, digest = self._root_with_file()
         bad_hash = "f" * 64

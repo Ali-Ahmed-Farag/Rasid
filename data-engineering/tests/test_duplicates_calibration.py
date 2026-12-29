@@ -24,6 +24,7 @@ from duplicates.calibration import (  # noqa: E402
     check_calibration_compatibility,
     validate_calibration,
 )
+from duplicates.cosine import COSINE_ALGORITHM_VERSION  # noqa: E402
 from duplicates.engine import (  # noqa: E402
     ENGINE_VERSION,
     TEMPORARY_NEAR_DUPLICATE_THRESHOLD,
@@ -143,6 +144,136 @@ class EvaluationTests(unittest.TestCase):
             with self.subTest(pairs=pairs):
                 with self.assertRaises(CalibrationError):
                     evaluate_labeled_pairs(pairs, calibration_doc())
+
+
+class ApprovedReportVersionCompatibilityTests(unittest.TestCase):
+    def _approved_report(self):
+        return {
+            "action": "calibration-report",
+            "status": "final_accepted",
+            "calibrationVersion": CALIBRATION_FRAMEWORK_VERSION,
+            "sampleId": "framework-fixture-only",
+            "sampleVersion": "v0",
+            "normalizationVersion": NORMALIZATION_VERSION,
+            "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+            "engineVersion": ENGINE_VERSION,
+            "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION,
+            "thresholdStatus": "final",
+            "approvalState": "approved",
+            "recall": 1.0,
+            "modelIdentity": None,
+        }
+
+    def test_valid_compatible_report_still_passes(self):
+        evidence = require_approved_calibration(self._approved_report(), model_identity=None)
+        self.assertEqual(evidence["status"], "ok")
+        self.assertEqual(evidence["sampleId"], "framework-fixture-only")
+
+    def test_f01_exact_stale_version_scenario_is_rejected(self):
+        # Reproduces the exact audit F-01 probe that previously returned "ok".
+        stale = {
+            "action": "calibration-report",
+            "status": "final_accepted",
+            "calibrationVersion": "de-calibration-v0",
+            "sampleId": "old",
+            "sampleVersion": "v0",
+            "normalizationVersion": "old-normalize-v0",
+            "ngramAlgorithmVersion": "old-ngram-v0",
+            "engineVersion": "old-engine-v0",
+            "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION,
+            "thresholdStatus": "final",
+            "approvalState": "approved",
+            "recall": 1.0,
+            "modelIdentity": None,
+        }
+        with self.assertRaises(CalibrationError) as caught:
+            require_approved_calibration(stale, model_identity=None)
+        self.assertEqual(str(caught.exception), "CALIBRATION_FRAMEWORK_VERSION_INCOMPATIBLE")
+
+    def test_each_stale_version_field_is_rejected_with_stable_reason(self):
+        fields = {
+            "calibrationVersion": "de-calibration-v0",
+            "normalizationVersion": "old-normalize",
+            "ngramAlgorithmVersion": "old-ngram",
+            "engineVersion": "old-engine",
+            "cosineAlgorithmVersion": "old-cosine",
+        }
+        for field, value in fields.items():
+            with self.subTest(field=field):
+                report = dict(self._approved_report(), **{field: value})
+                with self.assertRaises(CalibrationError) as caught:
+                    require_approved_calibration(report, model_identity=None)
+                expected = (
+                    "CALIBRATION_FRAMEWORK_VERSION_INCOMPATIBLE"
+                    if field == "calibrationVersion"
+                    else f"CALIBRATION_VERSION_INCOMPATIBLE:{field}"
+                )
+                self.assertEqual(str(caught.exception), expected)
+
+    def test_missing_and_malformed_compatibility_fields_fail_closed(self):
+        for field in (
+            "calibrationVersion",
+            "normalizationVersion",
+            "ngramAlgorithmVersion",
+            "engineVersion",
+            "cosineAlgorithmVersion",
+        ):
+            with self.subTest(missing=field):
+                report = self._approved_report()
+                del report[field]
+                with self.assertRaises(CalibrationError) as caught:
+                    require_approved_calibration(report, model_identity=None)
+                expected = (
+                    "CALIBRATION_FRAMEWORK_VERSION_INCOMPATIBLE"
+                    if field == "calibrationVersion"
+                    else f"CALIBRATION_VERSION_FIELD_MISSING:{field}"
+                )
+                self.assertEqual(str(caught.exception), expected)
+
+        for field in ("normalizationVersion", "cosineAlgorithmVersion"):
+            with self.subTest(malformed=field):
+                report = dict(self._approved_report(), **{field: "   "})
+                with self.assertRaises(CalibrationError) as caught:
+                    require_approved_calibration(report, model_identity=None)
+                self.assertEqual(
+                    str(caught.exception), f"CALIBRATION_VERSION_FIELD_INVALID:{field}"
+                )
+
+        for field, value in (
+            ("action", "not-a-calibration-report"),
+            ("recall", float("nan")),
+            ("recall", 1.5),
+            ("modelIdentity", "not-an-object"),
+            ("modelIdentity", {"modelId": "m"}),
+        ):
+            with self.subTest(invalid=field):
+                report = dict(self._approved_report(), **{field: value})
+                with self.assertRaises(CalibrationError):
+                    require_approved_calibration(report, model_identity=None)
+
+    def test_incompatible_model_identity_and_unapproved_status_rejected(self):
+        model = {"modelId": "example", "revision": "rev-1"}
+        report = dict(self._approved_report(), modelIdentity=model)
+        self.assertEqual(
+            require_approved_calibration(report, model_identity=model)["status"], "ok"
+        )
+        with self.assertRaises(CalibrationError):
+            require_approved_calibration(
+                report, model_identity={"modelId": "example", "revision": "rev-2"}
+            )
+        with self.assertRaises(CalibrationError):
+            require_approved_calibration(None)
+        for overrides in (
+            {"status": "temporary_unapproved"},
+            {"approvalState": "pending"},
+            {"thresholdStatus": "temporary"},
+            {"recall": 0.90},
+        ):
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(CalibrationError):
+                    require_approved_calibration(
+                        dict(self._approved_report(), **overrides), model_identity=None
+                    )
 
 
 if __name__ == "__main__":
