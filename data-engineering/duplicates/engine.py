@@ -46,6 +46,7 @@ def compare_records(
     *,
     vector_pair: tuple[Sequence[float], Sequence[float]] | None = None,
     near_threshold: float = TEMPORARY_NEAR_DUPLICATE_THRESHOLD,
+    expected_dimension: int | None = None,
 ) -> dict[str, Any]:
     """Return deterministic, content-free comparison evidence for two records."""
 
@@ -66,7 +67,11 @@ def compare_records(
         ):
             raise DuplicateEngineError("vector_pair must be a two-element tuple")
         try:
-            methods["cosine"] = cosine_similarity(vector_pair[0], vector_pair[1])
+            methods["cosine"] = cosine_similarity(
+                vector_pair[0],
+                vector_pair[1],
+                expected_dimension=expected_dimension,
+            )
         except ValueError as exc:
             raise DuplicateEngineError("invalid vector_pair") from None
 
@@ -83,6 +88,7 @@ def compare_records(
         "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
         "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION if vector_pair is not None else None,
         "nearThreshold": threshold,
+        "expectedVectorDimension": expected_dimension,
         "thresholdStatus": THRESHOLD_STATUS,
         "classification": classification,
         "methodScores": methods,
@@ -95,6 +101,7 @@ def compare_batch(
     *,
     vectors: Mapping[int, Sequence[float]] | None = None,
     near_threshold: float = TEMPORARY_NEAR_DUPLICATE_THRESHOLD,
+    expected_dimension: int | None = None,
 ) -> dict[str, Any]:
     """Compare every unique pair in a deterministic order; return safe evidence."""
 
@@ -121,6 +128,7 @@ def compare_batch(
                 records[right],
                 vector_pair=vector_pair,
                 near_threshold=near_threshold,
+                expected_dimension=expected_dimension,
             )
             counts[result["classification"]] += 1
             pairs.append(

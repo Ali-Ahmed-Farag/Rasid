@@ -29,11 +29,24 @@ def _validate_vector(vector: object, label: str) -> tuple[float, ...]:
     return tuple(values)
 
 
-def cosine_similarity(first: Sequence[float], second: Sequence[float]) -> float:
+def cosine_similarity(
+    first: Sequence[float],
+    second: Sequence[float],
+    *,
+    expected_dimension: int | None = None,
+) -> float:
     """Return cosine similarity in [-1, 1] for two non-zero equal-length vectors."""
 
     left = _validate_vector(first, "first")
     right = _validate_vector(second, "second")
+    if expected_dimension is not None:
+        if (
+            type(expected_dimension) is not int
+            or expected_dimension <= 0
+        ):
+            raise ValueError("expected_dimension must be a positive integer")
+        if len(left) != expected_dimension or len(right) != expected_dimension:
+            raise ValueError("vector dimensions differ from expected_dimension")
     if len(left) != len(right):
         raise ValueError("vectors must have equal dimensions")
     dot = sum(a * b for a, b in zip(left, right))
