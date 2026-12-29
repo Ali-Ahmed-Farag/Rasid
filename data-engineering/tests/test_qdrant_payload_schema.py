@@ -154,6 +154,28 @@ class QdrantPayloadSchemaTests(unittest.TestCase):
             with self.subTest(url=value):
                 self.assertIsNotNone(re.search(url_pattern, value))
 
+    def test_url_pattern_accepts_only_http_and_https_schemes(self) -> None:
+        global_properties = self.schema["allOf"][0]["properties"]
+        url_pattern = global_properties["url"]["pattern"]
+
+        for value in (
+            "javascript:alert(1)",
+            "file:///etc/passwd",
+            "example.com/path",
+        ):
+            with self.subTest(rejected=value):
+                self.assertIsNone(re.search(url_pattern, value))
+
+        for value in (
+            "http://example.org/a",
+            "https://example.org/a",
+            "HTTP://example.org/a",
+        ):
+            with self.subTest(accepted=value):
+                self.assertIsNotNone(re.search(url_pattern, value))
+
+        self.assertIn("null", self.schema["properties"]["url"]["type"])
+
     def test_no_invented_format_or_pattern_constraints(self) -> None:
         for field, subschema in self.schema["properties"].items():
             with self.subTest(field=field):

@@ -64,7 +64,7 @@
                 },
                 "url": {
                     "maxLength": 2048,
-                    "pattern": "^(?![Ff][Tt][Pp]:)(?![^?#]*://[^/?#]*@)\\S*(?![\\s\\S])$"
+                    "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://(?![^/?#]*@)\\S*(?![\\s\\S])$"
                 },
                 "datasetVersion": {
                     "pattern": "^[A-Za-z0-9._-]{1,64}(?![\\s\\S])$"

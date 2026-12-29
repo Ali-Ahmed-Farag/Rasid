@@ -422,6 +422,27 @@ class UrlPolicyTests(unittest.TestCase):
             with self.subTest(sourceType=source_type):
                 self.assert_invalid_url(source_type, "")
 
+    def test_url_non_http_schemes_and_schemeless_rejected(self) -> None:
+        for source_type in ("FactCheck", "KnowledgeBase", "ThreatFeed"):
+            for url in (
+                "javascript:alert(1)",
+                "file:///etc/passwd",
+                "example.com/path",
+            ):
+                with self.subTest(sourceType=source_type, url=url):
+                    self.assert_invalid_url(source_type, url)
+
+    def test_url_http_https_and_null_accepted(self) -> None:
+        for url in ("http://example.org/a", "https://example.org/a", "HTTP://example.org/a"):
+            with self.subTest(url=url):
+                payload = valid_payload("FactCheck")
+                payload["url"] = url
+                self.assertEqual(validate_payload(payload)["url"], url)
+
+        payload = valid_payload("FactCheck")
+        payload["url"] = None
+        self.assertIsNone(validate_payload(payload)["url"])
+
     def test_url_length_boundary(self) -> None:
         payload = valid_payload("ThreatFeed")
         payload["url"] = "https://example.org/" + "a" * 2028
