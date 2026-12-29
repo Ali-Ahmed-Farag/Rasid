@@ -144,6 +144,11 @@ class CliTests(unittest.TestCase):
         self.assertIn("CONTENT_OVERLAP_UNVERIFIED", err)
 
         from duplicates.calibration import CALIBRATION_FRAMEWORK_VERSION
+        from duplicates.config import (
+            authoritative_embedding_config,
+            authoritative_model_identity,
+            authoritative_vector_size,
+        )
         from duplicates.cosine import COSINE_ALGORITHM_VERSION
         from duplicates.engine import ENGINE_VERSION
         from duplicates.exact import NORMALIZATION_VERSION
@@ -162,6 +167,8 @@ class CliTests(unittest.TestCase):
             "thresholdStatus": "final",
             "approvalState": "approved",
             "recall": 1.0,
+            "modelIdentity": authoritative_model_identity(authoritative_embedding_config()),
+            "expectedVectorDimension": authoritative_vector_size(authoritative_embedding_config()),
         }
         report_path = Path(tmp.name) / "report.json"
         report_path.write_text(_json.dumps(report), encoding="utf-8")
@@ -199,6 +206,7 @@ class CliTests(unittest.TestCase):
 
     def test_calibration_evaluate_outputs_content_free_report(self):
         from duplicates.calibration import CALIBRATION_FRAMEWORK_VERSION
+        from duplicates.config import authoritative_embedding_config, authoritative_model_identity
         from duplicates.engine import ENGINE_VERSION, TEMPORARY_NEAR_DUPLICATE_THRESHOLD
         from duplicates.exact import NORMALIZATION_VERSION
         from duplicates.ngram import NGRAM_ALGORITHM_VERSION
@@ -218,6 +226,7 @@ class CliTests(unittest.TestCase):
             "threshold": TEMPORARY_NEAR_DUPLICATE_THRESHOLD,
             "thresholdStatus": "temporary",
             "approved": False,
+            "modelIdentity": authoritative_model_identity(authoritative_embedding_config()),
         }
         pairs = [
             {"pairId": "p1", "label": "duplicate", "textA": "hello", "textB": "HELLO"},

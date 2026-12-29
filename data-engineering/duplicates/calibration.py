@@ -165,6 +165,7 @@ def evaluate_labeled_pairs(
     calibration: dict[str, Any],
     *,
     model_identity: dict[str, str] | None = None,
+    expected_dimension: int | None = None,
 ) -> dict[str, Any]:
     """Evaluate authorized genuine labeled pairs and return a content-free report."""
 
@@ -189,6 +190,7 @@ def evaluate_labeled_pairs(
                 pair["textB"],
                 vector_pair=vector_pair,
                 near_threshold=threshold,
+                expected_dimension=expected_dimension,
             )
         except ValueError as exc:
             raise CalibrationError("invalid labeled pair input") from None
@@ -251,6 +253,7 @@ def evaluate_labeled_pairs(
         "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION,
         "engineVersion": ENGINE_VERSION,
         "modelIdentity": model_identity or doc.get("modelIdentity"),
+        "expectedVectorDimension": expected_dimension,
         "minFinalRecall": MIN_FINAL_RECALL,
         "limitations": [
             "Provenance and authorization of the labeled sample are declared by the caller and are not independently verified by code.",
@@ -264,6 +267,7 @@ def require_approved_calibration(
     report: dict[str, Any] | None,
     *,
     model_identity: dict[str, str] | None = None,
+    expected_dimension: int | None = None,
 ) -> dict[str, Any]:
     """Fail closed unless an approved final calibration report meets all gates."""
 
@@ -301,6 +305,16 @@ def require_approved_calibration(
         expected_model is not None or recorded_model is not None
     ):
         raise CalibrationError("calibration modelIdentity is incompatible")
+    if expected_dimension is not None:
+        if (
+            type(expected_dimension) is not int
+            or expected_dimension <= 0
+        ):
+            raise CalibrationError("CALIBRATION_VECTOR_DIMENSION_INVALID")
+        if "expectedVectorDimension" not in report:
+            raise CalibrationError("CALIBRATION_VECTOR_DIMENSION_MISSING")
+        if report["expectedVectorDimension"] != expected_dimension:
+            raise CalibrationError("CALIBRATION_VECTOR_DIMENSION_INCOMPATIBLE")
     return {
         "action": "require-approved-calibration",
         "status": "ok",

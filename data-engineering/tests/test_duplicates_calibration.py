@@ -276,5 +276,112 @@ class ApprovedReportVersionCompatibilityTests(unittest.TestCase):
                     )
 
 
+class AuthoritativeIdentityAndDimensionTests(unittest.TestCase):
+    def setUp(self):
+        from duplicates.config import (
+            authoritative_embedding_config,
+            authoritative_model_identity,
+            authoritative_vector_size,
+        )
+
+        self.model = authoritative_model_identity(authoritative_embedding_config())
+        self.dim = authoritative_vector_size(authoritative_embedding_config())
+        self.report = {
+            "action": "calibration-report",
+            "status": "final_accepted",
+            "calibrationVersion": CALIBRATION_FRAMEWORK_VERSION,
+            "sampleId": "framework-fixture-only",
+            "sampleVersion": "v0",
+            "normalizationVersion": NORMALIZATION_VERSION,
+            "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+            "engineVersion": ENGINE_VERSION,
+            "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION,
+            "thresholdStatus": "final",
+            "approvalState": "approved",
+            "recall": 1.0,
+            "modelIdentity": self.model,
+            "expectedVectorDimension": self.dim,
+        }
+
+    def test_authoritative_model_identity_required_and_matched(self):
+        self.assertEqual(
+            require_approved_calibration(
+                self.report, model_identity=self.model, expected_dimension=self.dim
+            )["status"],
+            "ok",
+        )
+        for overrides in (
+            {"modelIdentity": None},
+            {"modelIdentity": {"modelId": "other", "revision": "rev"}},
+            {"modelIdentity": "bad"},
+        ):
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(CalibrationError):
+                    require_approved_calibration(
+                        dict(self.report, **overrides),
+                        model_identity=self.model,
+                        expected_dimension=self.dim,
+                    )
+
+    def test_authoritative_vector_dimension_required_and_matched(self):
+        for overrides, expected_reason in (
+            ({}, None),
+            ({"expectedVectorDimension": None}, "CALIBRATION_VECTOR_DIMENSION_INCOMPATIBLE"),
+            ({"expectedVectorDimension": self.dim + 1}, "CALIBRATION_VECTOR_DIMENSION_INCOMPATIBLE"),
+            ({"expectedVectorDimension": "bad"}, "CALIBRATION_VECTOR_DIMENSION_INCOMPATIBLE"),
+        ):
+            report = dict(self.report)
+            if expected_reason is None:
+                del report["expectedVectorDimension"]
+            else:
+                report.update(overrides)
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(CalibrationError) as caught:
+                    require_approved_calibration(
+                        report, model_identity=self.model, expected_dimension=self.dim
+                    )
+                if expected_reason:
+                    self.assertEqual(str(caught.exception), expected_reason)
+
+        with self.assertRaises(CalibrationError):
+            require_approved_calibration(
+                self.report,
+                model_identity=self.model,
+                expected_dimension=-1,
+            )
+
+    def test_evaluate_rejects_wrong_vector_dimension(self):
+        calibration = calibration_doc(modelIdentity=self.model)
+        valid = [0.0] * self.dim
+        valid[0] = 1.0
+        pairs = [
+            {
+                "pairId": "p1",
+                "label": "duplicate",
+                "textA": "hello",
+                "textB": "hello",
+                "vectorA": valid,
+                "vectorB": valid,
+            }
+        ]
+        report = evaluate_labeled_pairs(
+            pairs,
+            calibration,
+            model_identity=self.model,
+            expected_dimension=self.dim,
+        )
+        self.assertEqual(report["expectedVectorDimension"], self.dim)
+        self.assertEqual(report["modelIdentity"], self.model)
+
+        bad_pairs = [dict(pairs[0], vectorB=valid[:-1])]
+        with self.assertRaises(CalibrationError):
+            evaluate_labeled_pairs(
+                bad_pairs,
+                calibration,
+                model_identity=self.model,
+                expected_dimension=self.dim,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

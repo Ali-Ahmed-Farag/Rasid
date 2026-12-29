@@ -307,6 +307,8 @@ def verify_manifest_data(
     data_root: str | Path,
     *,
     overlap_report: dict[str, Any] | None = None,
+    model_identity: dict[str, str] | None = None,
+    expected_dimension: int | None = None,
 ) -> dict[str, Any]:
     """Recompute hashes and require an approved final DE-T-032 calibration report.
 
@@ -328,7 +330,8 @@ def verify_manifest_data(
     try:
         calibration_evidence = require_approved_calibration(
             overlap_report,
-            model_identity=overlap_report.get("modelIdentity"),
+            model_identity=model_identity,
+            expected_dimension=expected_dimension,
         )
     except CalibrationError:
         raise ManifestVerificationError(

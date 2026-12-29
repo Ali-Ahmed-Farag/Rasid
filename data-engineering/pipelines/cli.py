@@ -31,6 +31,12 @@ from pathlib import Path
 from pii import cli as pii_cli
 
 from duplicates.calibration import CalibrationError, evaluate_labeled_pairs
+from duplicates.config import (
+    AuthoritativeConfigError,
+    authoritative_embedding_config,
+    authoritative_model_identity,
+    authoritative_vector_size,
+)
 
 from .backfill import BackfillInputError, parse_iso_date, run_backfill
 from .manifest_toolkit import (
@@ -57,7 +63,7 @@ USAGE = (
     "  manifest-build ...  (see command help in module docstring)\n"
     "  restore-verify --manifest PATH --restore-root PATH\n"
     "  copy-version --manifest PATH --source-root PATH --target-root PATH\n"
-    "  calibration-evaluate --calibration PATH --pairs PATH [--model-id ID --model-revision REV]"
+    "  calibration-evaluate --calibration PATH --pairs PATH"
 )
 
 
@@ -147,10 +153,18 @@ def _cmd_verify(args: list[str], logger: RunLogger) -> int:
                     logger.emit("verify-manifests.failed", reason="CALIBRATION_REPORT_UNREADABLE")
                     print("verification failed: CALIBRATION_REPORT_UNREADABLE", file=sys.stderr)
                     return 1
+            try:
+                embedding_config = authoritative_embedding_config()
+            except AuthoritativeConfigError:
+                logger.emit("verify-manifests.failed", reason="AUTHORITATIVE_CONFIG_UNAVAILABLE")
+                print("verification failed: AUTHORITATIVE_CONFIG_UNAVAILABLE", file=sys.stderr)
+                return 1
             evidence = verify_manifest_data(
                 parsed["manifests"][0],
                 parsed["data_root"],
                 overlap_report=report_doc,
+                model_identity=authoritative_model_identity(embedding_config),
+                expected_dimension=authoritative_vector_size(embedding_config),
             )
     except (ManifestError, ManifestVerificationError) as exc:
         reason = getattr(exc, "reason", "VERIFICATION_FAILED")
@@ -354,15 +368,8 @@ def _cmd_copy_version(args: list[str], logger: RunLogger) -> int:
 
 
 def _cmd_calibration_evaluate(args: list[str], logger: RunLogger) -> int:
-    parsed = _parse_flags(
-        args,
-        ("--calibration", "--pairs"),
-        repeatable=("--model-id", "--model-revision"),
-    )
+    parsed = _parse_flags(args, ("--calibration", "--pairs"))
     if parsed is None:
-        return 2
-    if ("--model-id" in parsed) != ("--model-revision" in parsed):
-        print(f"{USAGE}\n--model-id and --model-revision must be supplied together", file=sys.stderr)
         return 2
     try:
         calibration = json.loads(Path(parsed["--calibration"]).read_text(encoding="utf-8"))
@@ -371,14 +378,21 @@ def _cmd_calibration_evaluate(args: list[str], logger: RunLogger) -> int:
         logger.emit("calibration-evaluate.failed", reason="INPUT_UNREADABLE")
         print("calibration input error: INPUT_UNREADABLE", file=sys.stderr)
         return 2
-    model_identity = None
-    if "--model-id" in parsed:
-        model_identity = {
-            "modelId": parsed["--model-id"],
-            "revision": parsed["--model-revision"],
-        }
     try:
-        report = evaluate_labeled_pairs(pairs, calibration, model_identity=model_identity)
+        embedding_config = authoritative_embedding_config()
+    except AuthoritativeConfigError:
+        logger.emit("calibration-evaluate.failed", reason="AUTHORITATIVE_CONFIG_UNAVAILABLE")
+        print("calibration error: AUTHORITATIVE_CONFIG_UNAVAILABLE", file=sys.stderr)
+        return 1
+    model_identity = authoritative_model_identity(embedding_config)
+    expected_dimension = authoritative_vector_size(embedding_config)
+    try:
+        report = evaluate_labeled_pairs(
+            pairs,
+            calibration,
+            model_identity=model_identity,
+            expected_dimension=expected_dimension,
+        )
     except CalibrationError as exc:
         logger.emit("calibration-evaluate.failed", reason="CALIBRATION_INVALID")
         print("calibration error: CALIBRATION_INVALID", file=sys.stderr)
