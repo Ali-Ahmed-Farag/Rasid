@@ -1,4 +1,4 @@
-"""DE-owned Qdrant payload contract helpers (DE-T-060 draft)."""
+"""DE-owned Qdrant payload contract helpers (DE-T-060)."""
 
 from .identity import (
     IdentityContractError,
