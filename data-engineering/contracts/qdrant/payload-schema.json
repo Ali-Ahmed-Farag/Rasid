@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$comment": "Local DE draft for review only. This schema encodes the C-DE-14 proposal (status: B1_PROPOSED_PENDING_TEAM_REVIEW); it is not an approved shared contract. The three-value non-null category enum and additionalProperties:false strictness are local proposals pending owner approval.",
+    "$comment": "Local DE draft for review only. This schema encodes the C-DE-14 proposal (status: B1_PROPOSED_PENDING_TEAM_REVIEW); it is not an approved shared contract. The three-value non-null category enum and additionalProperties:false are APPROVED structural constraints. The datasetVersion, title-length, URL-length, and ingestedAt shape constraints added in allOf reflect the approved Decision Freeze; sourceType-dependent public-URL semantics remain for the Python validator.",
     "type": "object",
     "required": [
         "sourceType",
@@ -54,5 +54,76 @@
             "type": "string"
         }
     },
-    "additionalProperties": false
+    "additionalProperties": false,
+    "allOf": [
+        {
+            "properties": {
+                "title": {
+                    "maxLength": 300
+                },
+                "url": {
+                    "maxLength": 2048
+                },
+                "datasetVersion": {
+                    "pattern": "^[A-Za-z0-9._-]{1,64}$"
+                },
+                "ingestedAt": {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "sourceType": {
+                        "const": "UserReports"
+                    }
+                },
+                "required": ["sourceType"]
+            },
+            "then": {
+                "properties": {
+                    "title": {
+                        "const": "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "sourceType": {
+                        "enum": ["ModelAnalysis", "UserReports"]
+                    }
+                },
+                "required": ["sourceType"]
+            },
+            "then": {
+                "properties": {
+                    "url": {
+                        "type": "null"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "sourceType": {
+                        "const": "ThreatFeed"
+                    }
+                },
+                "required": ["sourceType"]
+            },
+            "then": {
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                    }
+                }
+            }
+        }
+    ]
 }
