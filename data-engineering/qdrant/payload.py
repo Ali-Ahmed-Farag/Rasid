@@ -1,15 +1,15 @@
-"""Strict local validator for the draft DE Qdrant payload schema.
+"""Strict validator for the DE Qdrant payload schema.
 
-This module is a local DE draft validator only. It mirrors the structural
-rules in ``contracts/qdrant/payload-schema.json`` using the Python standard
-library; it is not an approved shared production contract. The schema
-encodes the C-DE-14 proposal (`B1_PROPOSED_PENDING_TEAM_REVIEW`): in
-particular, the three-value non-null category enum and
-``additionalProperties:false`` strictness remain local proposals pending
-owner approval.
+This module mirrors the structural rules in
+``contracts/qdrant/payload-schema.json`` using the Python standard library.
+The schema encodes C-DE-14, which Data Science has approved as a shared
+contract; the Data Science Independent Artifact Review of the published
+artifacts remains pending, and X-12 remains open. In particular, the
+three-value non-null category enum and ``additionalProperties:false``
+strictness are part of the approved structural Decision Freeze.
 
 Decision 29 additionally requires ``url`` to be null for ``ModelAnalysis``
-and ``UserReports``. Beyond the draft schema structure, this validator
+and ``UserReports``. Beyond the schema structure, this validator
 enforces the approved Decision Freeze constraints represented in the
 schema (title/URL lengths, datasetVersion pattern, ingestedAt UTC shape
 and calendar validity, the exact UserReports title, and conservative
@@ -50,7 +50,7 @@ _DEFAULT_SCHEMA_CACHE: dict[str, Any] | None = None
 
 
 class PayloadSchemaError(ValueError):
-    """The draft payload schema could not be loaded or is unsupported."""
+    """The payload schema could not be loaded or is unsupported."""
 
     def __init__(self, reason: str) -> None:
         self.reason = reason
@@ -58,7 +58,7 @@ class PayloadSchemaError(ValueError):
 
 
 class PayloadValidationError(ValueError):
-    """A payload does not satisfy the draft payload schema."""
+    """A payload does not satisfy the payload schema."""
 
     def __init__(self, reason: str, field: str | None = None) -> None:
         self.reason = reason
@@ -67,7 +67,7 @@ class PayloadValidationError(ValueError):
 
 
 def default_schema_path() -> Path:
-    """Return the fixed DE-owned draft schema path relative to this module."""
+    """Return the fixed DE-owned schema path relative to this module."""
 
     return Path(__file__).resolve().parent.parent / "contracts" / "qdrant" / "payload-schema.json"
 
@@ -226,7 +226,7 @@ def _validate_schema_shape(schema: object) -> dict[str, Any]:
 
 
 def load_payload_schema(path: str | Path | None = None) -> dict[str, Any]:
-    """Load and shape-check the draft payload schema, failing closed."""
+    """Load and shape-check the payload schema, failing closed."""
 
     if path is None:
         schema_path = default_schema_path()
@@ -407,7 +407,7 @@ def validate_payload(
     payload: object,
     schema: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Validate ``payload`` against the draft schema and return a detached copy.
+    """Validate ``payload`` against the schema and return a detached copy.
 
     The returned copy contains only the schema's required fields, in schema
     order. Errors carry stable reason codes and never echo payload values.
