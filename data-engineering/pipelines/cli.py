@@ -2,7 +2,7 @@
 
 Commands:
     verify-manifests --manifests-only --manifest PATH [--manifest PATH ...]
-    verify-manifests --verify-data --manifest PATH --data-root PATH --calibration-report PATH --approved-calibration-digest SHA
+    verify-manifests --verify-data --manifest PATH --data-root PATH --calibration-report PATH
     pii-cases --json [--patterns PATH] [--cases PATH]
     backfill --from YYYY-MM-DD --to YYYY-MM-DD --shorteners PATH --shortener-version VERSION
     manifest-build --purpose P --dataset-version V --source-evidence S --schema-evidence SC --processing-evidence PR --config-evidence CF --data-root PATH --leakage-report-digest SHA --manifest-out PATH [--known-manifest PATH ...]
@@ -17,8 +17,11 @@ Exit codes:
 
 No network is performed except an explicitly configured SQL Server
 connection for `backfill`, which reads RASID_PIPELINES_SQL_CONNECTION from
-the environment and never logs its value. Every command writes a single
-content-free JSON evidence object to stdout and structured logs to stderr.
+the environment and never logs its value. `verify-data` obtains the trusted
+expected calibration digest only from the Git-tracked approval pin at
+`data-engineering/contracts/calibration/approved-calibration.json`; no CLI
+digest override is accepted. Every command writes a single content-free JSON
+evidence object to stdout and structured logs to stderr.
 """
 
 from __future__ import annotations
@@ -57,7 +60,7 @@ from .runlog import RunLogger
 USAGE = (
     "usage: rasid-pipelines <command> [options]\n"
     "  verify-manifests --manifests-only --manifest PATH [--manifest PATH ...]\n"
-    "  verify-manifests --verify-data --manifest PATH --data-root PATH --calibration-report PATH --approved-calibration-digest SHA\n"
+    "  verify-manifests --verify-data --manifest PATH --data-root PATH --calibration-report PATH\n"
     "  pii-cases --json [--patterns PATH] [--cases PATH]\n"
     "  backfill --from YYYY-MM-DD --to YYYY-MM-DD --shorteners PATH --shortener-version VERSION\n"
     "  manifest-build ...  (see command help in module docstring)\n"
@@ -78,7 +81,6 @@ def _parse_verify(args: list[str]) -> dict | None:
     manifests: list[str] = []
     data_root: str | None = None
     calibration_report: str | None = None
-    approved_digest: str | None = None
     i = 0
     while i < len(args):
         arg = args[i]
@@ -112,15 +114,6 @@ def _parse_verify(args: list[str]) -> dict | None:
                 return None
             calibration_report = args[i + 1]
             i += 2
-        elif arg == "--approved-calibration-digest":
-            if i + 1 >= len(args):
-                print(f"{USAGE}\nmissing value for --approved-calibration-digest", file=sys.stderr)
-                return None
-            if approved_digest is not None:
-                print(f"{USAGE}\nduplicate --approved-calibration-digest", file=sys.stderr)
-                return None
-            approved_digest = args[i + 1]
-            i += 2
         else:
             print(f"{USAGE}\nunknown argument: {arg}", file=sys.stderr)
             return None
@@ -130,24 +123,15 @@ def _parse_verify(args: list[str]) -> dict | None:
     if not manifests:
         print(f"{USAGE}\nat least one --manifest is required", file=sys.stderr)
         return None
-    if verify_data and (
-        len(manifests) != 1
-        or not data_root
-        or not calibration_report
-        or not approved_digest
-    ):
+    if verify_data and (len(manifests) != 1 or not data_root or not calibration_report):
         print(
-            f"{USAGE}\n--verify-data requires one --manifest, --data-root, "
-            "--calibration-report, and --approved-calibration-digest",
+            f"{USAGE}\n--verify-data requires one --manifest, --data-root, and --calibration-report",
             file=sys.stderr,
         )
         return None
-    if manifests_only and (
-        data_root is not None or calibration_report is not None or approved_digest is not None
-    ):
+    if manifests_only and (data_root is not None or calibration_report is not None):
         print(
-            f"{USAGE}\n--data-root/--calibration-report/--approved-calibration-digest "
-            "are only valid with --verify-data",
+            f"{USAGE}\n--data-root/--calibration-report are only valid with --verify-data",
             file=sys.stderr,
         )
         return None
@@ -157,7 +141,6 @@ def _parse_verify(args: list[str]) -> dict | None:
         "manifests": manifests,
         "data_root": data_root,
         "calibration_report": calibration_report,
-        "approved_digest": approved_digest,
     }
 
 
@@ -191,7 +174,6 @@ def _cmd_verify(args: list[str], logger: RunLogger) -> int:
                 overlap_report=report_doc,
                 model_identity=authoritative_model_identity(embedding_config),
                 expected_dimension=authoritative_vector_size(embedding_config),
-                approved_report_digest=parsed["approved_digest"],
             )
     except (ManifestError, ManifestVerificationError) as exc:
         reason = getattr(exc, "reason", "VERIFICATION_FAILED")

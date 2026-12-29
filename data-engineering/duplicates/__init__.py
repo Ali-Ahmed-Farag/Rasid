@@ -6,9 +6,15 @@ select a production threshold, or claim final calibration approval.
 """
 
 from .approval import (
+    CANONICALIZATION_VERSION,
+    DIGEST_ALGORITHM,
     ApprovalBindingError,
+    ApprovalPin,
     canonical_report_bytes,
     canonical_report_digest,
+    default_approval_pin_path,
+    load_approval_pin,
+    require_trusted_approval,
     verify_approval_binding,
 )
 from .config import (
@@ -33,7 +39,10 @@ from .ngram import (
 )
 
 __all__ = [
+    "CANONICALIZATION_VERSION",
+    "DIGEST_ALGORITHM",
     "ApprovalBindingError",
+    "ApprovalPin",
     "AuthoritativeConfigError",
     "CALIBRATION_FRAMEWORK_VERSION",
     "COSINE_ALGORITHM_VERSION",
@@ -46,6 +55,8 @@ __all__ = [
     "authoritative_embedding_config",
     "canonical_report_bytes",
     "canonical_report_digest",
+    "default_approval_pin_path",
+    "load_approval_pin",
     "authoritative_model_identity",
     "authoritative_vector_size",
     "evaluate_labeled_pairs",
@@ -53,5 +64,6 @@ __all__ = [
     "normalize_for_comparison",
     "ngram_similarity",
     "require_approved_calibration",
+    "require_trusted_approval",
     "verify_approval_binding",
 ]

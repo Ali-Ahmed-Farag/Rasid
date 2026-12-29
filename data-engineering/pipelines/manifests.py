@@ -309,7 +309,7 @@ def verify_manifest_data(
     overlap_report: dict[str, Any] | None = None,
     model_identity: dict[str, str] | None = None,
     expected_dimension: int | None = None,
-    approved_report_digest: str | None = None,
+    approval_pin_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Recompute hashes and require an approved final DE-T-032 calibration report.
 
@@ -319,6 +319,10 @@ def verify_manifest_data(
     bypass is accepted. ``--manifests-only`` never calls this function.
     """
 
+    from duplicates.approval import (
+        ApprovalBindingError,
+        require_trusted_approval,
+    )
     from duplicates.calibration import CalibrationError, require_approved_calibration
 
     manifest = load_manifest(manifest_path)
@@ -328,18 +332,22 @@ def verify_manifest_data(
             "CONTENT_OVERLAP_UNVERIFIED",
             path=str(manifest_path),
         )
-    if approved_report_digest is None:
-        raise ManifestVerificationError("CALIBRATION_APPROVAL_DIGEST_MISSING")
     try:
+        require_trusted_approval(
+            overlap_report,
+            pin_path=approval_pin_path,
+            model_identity=model_identity,
+        )
         calibration_evidence = require_approved_calibration(
             overlap_report,
             model_identity=model_identity,
             expected_dimension=expected_dimension,
-            approved_report_digest=approved_report_digest,
         )
-    except CalibrationError as exc:
+    except (ApprovalBindingError, CalibrationError) as exc:
         reason = str(exc)
-        if not reason.startswith("CALIBRATION_APPROVAL_DIGEST"):
+        if not reason.startswith("APPROVAL_PIN") and not reason.startswith(
+            "CALIBRATION_APPROVAL_DIGEST"
+        ):
             reason = "CALIBRATION_NOT_APPROVED"
         raise ManifestVerificationError(
             reason,

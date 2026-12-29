@@ -74,7 +74,6 @@ class CliTests(unittest.TestCase):
             ["verify-manifests", "--manifests-only", "--data-root", "/x", "--manifest", "/x"],
             ["verify-manifests", "--manifests-only", "--calibration-report", "/x", "--manifest", "/x"],
             ["calibration-evaluate"],
-            ["verify-manifests", "--verify-data", "--manifest", "/m", "--data-root", "/d", "--calibration-report", "/r"],
             [
                 "verify-manifests",
                 "--verify-data",
@@ -111,15 +110,33 @@ class CliTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("MANIFEST_UNREADABLE", err)
 
-    def test_verify_data_requires_calibration_report_and_approval_digest(self):
+    def test_verify_data_requires_calibration_report_and_rejects_digest_override(self):
         code, out, err = _stdout_for(
             ["verify-manifests", "--verify-data", "--manifest", "/m", "--data-root", "/d"]
         )
         self.assertEqual(code, 2)
         self.assertEqual(out, "")
-        self.assertIn("--approved-calibration-digest", err)
+        self.assertIn("--calibration-report", err)
 
-    def test_verify_data_enforces_approval_binding_and_versions(self):
+        code, out, err = _stdout_for(
+            [
+                "verify-manifests",
+                "--verify-data",
+                "--manifest",
+                "/m",
+                "--data-root",
+                "/d",
+                "--calibration-report",
+                "/r",
+                "--approved-calibration-digest",
+                "a" * 64,
+            ]
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("unknown argument: --approved-calibration-digest", err)
+
+    def test_verify_data_uses_tracked_pin_and_fails_while_pending(self):
         import hashlib
 
         path = self._manifest()
@@ -133,18 +150,19 @@ class CliTests(unittest.TestCase):
         (data_root / "a.bin").write_bytes(b"x")
         doc["files"]["a.bin"] = hashlib.sha256(b"x").hexdigest()
         path.write_text(_json.dumps(doc), encoding="utf-8")
+        from duplicates.approval import canonical_report_digest
         from duplicates.calibration import CALIBRATION_FRAMEWORK_VERSION
         from duplicates.config import (
             authoritative_embedding_config,
             authoritative_model_identity,
             authoritative_vector_size,
         )
-        from duplicates.approval import canonical_report_digest
         from duplicates.cosine import COSINE_ALGORITHM_VERSION
         from duplicates.engine import ENGINE_VERSION
         from duplicates.exact import NORMALIZATION_VERSION
         from duplicates.ngram import NGRAM_ALGORITHM_VERSION
 
+        cfg = authoritative_embedding_config()
         report = {
             "action": "calibration-report",
             "status": "final_accepted",
@@ -158,12 +176,11 @@ class CliTests(unittest.TestCase):
             "thresholdStatus": "final",
             "approvalState": "approved",
             "recall": 1.0,
-            "modelIdentity": authoritative_model_identity(authoritative_embedding_config()),
-            "expectedVectorDimension": authoritative_vector_size(authoritative_embedding_config()),
+            "modelIdentity": authoritative_model_identity(cfg),
+            "expectedVectorDimension": authoritative_vector_size(cfg),
         }
         report_path = Path(tmp.name) / "report.json"
         report_path.write_text(_json.dumps(report), encoding="utf-8")
-        digest = canonical_report_digest(report)
         code, out, err = _stdout_for(
             [
                 "verify-manifests",
@@ -174,13 +191,13 @@ class CliTests(unittest.TestCase):
                 str(data_root),
                 "--calibration-report",
                 str(report_path),
-                "--approved-calibration-digest",
-                digest,
             ]
         )
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out)["calibrationSampleId"], "framework-fixture-only")
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("APPROVAL_PIN_PENDING", err)
 
+        # Even a modified report cannot override the pending tracked pin.
         modified = dict(report, recall=0.96)
         (Path(tmp.name) / "modified.json").write_text(_json.dumps(modified), encoding="utf-8")
         code, out, err = _stdout_for(
@@ -193,32 +210,11 @@ class CliTests(unittest.TestCase):
                 str(data_root),
                 "--calibration-report",
                 str(Path(tmp.name) / "modified.json"),
-                "--approved-calibration-digest",
-                digest,
             ]
         )
         self.assertEqual(code, 1)
-        self.assertEqual(out, "")
-        self.assertIn("CALIBRATION_APPROVAL_DIGEST_MISMATCH", err)
-
-        temporary = Path(tmp.name) / "temporary.json"
-        temporary.write_text(_json.dumps(dict(report, status="temporary_unapproved")), encoding="utf-8")
-        code, out, err = _stdout_for(
-            [
-                "verify-manifests",
-                "--verify-data",
-                "--manifest",
-                str(path),
-                "--data-root",
-                str(data_root),
-                "--calibration-report",
-                str(temporary),
-                "--approved-calibration-digest",
-                canonical_report_digest(dict(report, status="temporary_unapproved")),
-            ]
-        )
-        self.assertEqual(code, 1)
-        self.assertIn("CALIBRATION_NOT_APPROVED", err)
+        self.assertIn("APPROVAL_PIN_PENDING", err)
+        self.assertNotEqual(canonical_report_digest(report), canonical_report_digest(modified))
 
     def test_calibration_evaluate_outputs_content_free_report(self):
         from duplicates.calibration import CALIBRATION_FRAMEWORK_VERSION

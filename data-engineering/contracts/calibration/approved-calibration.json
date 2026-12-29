@@ -1,0 +1,15 @@
+{
+    "contract": "de-calibration-approval-pin",
+    "version": 1,
+    "status": "PENDING",
+    "approvalState": "UNAPPROVED",
+    "canonicalization": "duplicates.approval.canonical_report_bytes:v1",
+    "digestAlgorithm": "SHA-256",
+    "expectedReportDigest": null,
+    "sampleId": null,
+    "sampleVersion": null,
+    "modelIdentity": null,
+    "approvedBy": null,
+    "approvalReference": null,
+    "notes": "Owner approval pending; no digest populated. Canonicalization v1 = UTF-8 JSON with sorted keys, compact separators, allow_nan=false; digestAlgorithm = SHA-256 over canonical report bytes. This file is separate from the calibration report. Changing this tracked pin is the explicit owner approval event and must be reviewed through protected main-branch review; no raw records, PII, or labeled-pair text belongs here."
+}
