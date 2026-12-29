@@ -29,7 +29,7 @@
   <!-- Scans -->
   <data name="scan.already_finished" xml:space="preserve"><value>الفحص خلص بالفعل.</value></data>
   <data name="sources.model_analysis" xml:space="preserve"><value>تحليل النظام</value></data>
-  <data name="sources.user_reports" xml:space="preserve"><value>بلاغات المستخدمين</value></data>
+  <data name="sources.user_reports" xml:space="preserve"><value>بلاغات مستخدمين مجهولي الهوية تمت مراجعتها</value></data>
 
   <!-- Validation -->
   <data name="validation.invalid_value" xml:space="preserve"><value>القيمة غير صالحة.</value></data>
