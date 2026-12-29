@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Standalone DE pipelines CLI launcher (DE-T-070).
+
+Runs with the Python standard library for verify-manifests and pii-cases.
+`backfill` requires an explicitly configured SQL connection via
+RASID_PIPELINES_SQL_CONNECTION and the pyodbc driver.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from pipelines.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
