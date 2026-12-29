@@ -383,5 +383,27 @@ class AuthoritativeIdentityAndDimensionTests(unittest.TestCase):
             )
 
 
+class PairIntakeContractTests(unittest.TestCase):
+    def test_contract_matches_actual_evaluator_shape(self):
+        import json
+
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "contracts"
+            / "calibration"
+            / "pair-intake-contract.json"
+        )
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(doc["status"], "PENDING_OWNER_DECISION")
+        shape = doc["acceptedPairShape"]
+        self.assertEqual(set(shape["required"]), {"pairId", "label", "textA", "textB"})
+        self.assertEqual(shape["properties"]["label"]["enum"], ["duplicate", "non_duplicate"])
+        self.assertEqual(
+            set(shape["properties"]),
+            {"pairId", "label", "textA", "textB", "vectorA", "vectorB"},
+        )
+        self.assertTrue(doc["openOwnerDecisions"])
+
+
 if __name__ == "__main__":
     unittest.main()
