@@ -11,6 +11,12 @@ Local manifest shape (exact keys):
     {
       "purpose": "kb" | "baseline" | "prompt_examples" | "test_open" | "test_egy",
       "datasetVersion": "[A-Za-z0-9._-]{1,64}",
+      "evidence": {
+        "source": "<non-empty evidence reference/version>",
+        "schema": "<non-empty evidence reference/version>",
+        "processing": "<non-empty evidence reference/version>",
+        "config": "<non-empty evidence reference/version>"
+      },
       "files": { "<relative path>": "<64 lowercase hex sha256>", ... },
       "leakageReportDigest": "<64 lowercase hex sha256>"
     }
@@ -47,8 +53,9 @@ _PURPOSES = frozenset(
     {"kb", "baseline", "prompt_examples", "test_open", "test_egy"}
 )
 _MANIFEST_KEYS = frozenset(
-    {"purpose", "datasetVersion", "files", "leakageReportDigest"}
+    {"purpose", "datasetVersion", "evidence", "files", "leakageReportDigest"}
 )
+_EVIDENCE_KEYS = frozenset({"source", "schema", "processing", "config"})
 
 
 class ManifestError(ValueError):
@@ -73,11 +80,12 @@ class Manifest:
     source: str
     purpose: str
     dataset_version: str
+    evidence: dict[str, str]
     files: dict[str, str]
     leakage_report_digest: str
 
 
-def _validate_relative_path(value: object) -> str:
+def validate_relative_path(value: object) -> str:
     if not isinstance(value, str) or not value:
         raise ManifestError("MANIFEST_FILE_PATH_INVALID")
     if "\\" in value or value.startswith("/") or ":" in value:
@@ -111,12 +119,19 @@ def load_manifest(path: str | Path) -> Manifest:
     if type(version) is not str or _VERSION_RE.fullmatch(version) is None:
         raise ManifestError("MANIFEST_VERSION_INVALID")
 
+    evidence = doc["evidence"]
+    if type(evidence) is not dict or set(evidence) != _EVIDENCE_KEYS:
+        raise ManifestError("MANIFEST_EVIDENCE_INVALID")
+    for key, value in evidence.items():
+        if type(value) is not str or not value.strip():
+            raise ManifestError("MANIFEST_EVIDENCE_INVALID")
+
     files = doc["files"]
     if type(files) is not dict or not files:
         raise ManifestError("MANIFEST_FILES_INVALID")
     validated_files: dict[str, str] = {}
     for name, digest in files.items():
-        _validate_relative_path(name)
+        validate_relative_path(name)
         if type(digest) is not str or _SHA256_RE.fullmatch(digest) is None:
             raise ManifestError("MANIFEST_FILE_HASH_INVALID")
         if name in validated_files:
@@ -133,6 +148,7 @@ def load_manifest(path: str | Path) -> Manifest:
         source=str(manifest_path),
         purpose=purpose,
         dataset_version=version,
+        evidence=dict(evidence),
         files=validated_files,
         leakage_report_digest=leakage,
     )
@@ -186,12 +202,84 @@ def verify_manifests(
     )
 
 
+def _canonical_doc(manifest: Manifest) -> dict[str, Any]:
+    return {
+        "purpose": manifest.purpose,
+        "datasetVersion": manifest.dataset_version,
+        "evidence": manifest.evidence,
+        "files": manifest.files,
+        "leakageReportDigest": manifest.leakage_report_digest,
+    }
+
+
+def verify_version_append(
+    known_manifest_paths: Sequence[str | Path],
+    new_manifest_path: str | Path,
+) -> dict[str, Any]:
+    """Reject overwriting an existing purpose+datasetVersion with different bytes.
+
+    An identical re-submission is idempotent; a changed manifest for the same
+    identity fails closed with ``VERSION_OVERWRITE``. This detects overwrite
+    attempts against known manifests supplied by the caller; it does not claim
+    an immutable external store exists.
+    """
+
+    candidate = load_manifest(new_manifest_path)
+    identity = (candidate.purpose, candidate.dataset_version)
+    for path in known_manifest_paths:
+        known = load_manifest(path)
+        if (known.purpose, known.dataset_version) != identity:
+            continue
+        if _canonical_doc(known) != _canonical_doc(candidate):
+            raise ManifestVerificationError("VERSION_OVERWRITE", path=str(new_manifest_path))
+    return build_evidence(
+        "verify-version-append",
+        "ok",
+        mode="version-immutability",
+        manifestCount=1,
+        versions=[f"{candidate.purpose}:{candidate.dataset_version}"],
+    )
+
+
 def _hash_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def hash_directory(root: str | Path) -> dict[str, str]:
+    """Compute SHA-256 for every file under an explicit root, keyed by POSIX relative path."""
+
+    directory = Path(root)
+    if not directory.is_dir():
+        raise ManifestVerificationError("DATA_ROOT_UNREADABLE", path=str(directory))
+    result: dict[str, str] = {}
+    for candidate in sorted(directory.rglob("*")):
+        if candidate.is_file():
+            result[candidate.relative_to(directory).as_posix()] = _hash_file(candidate)
+    return result
+
+
+def verify_hash_parity(
+    manifest: Manifest,
+    data_root: str | Path,
+    *,
+    reason_prefix: str = "DATA",
+) -> int:
+    """Verify exact file-set and SHA-256 parity between a manifest and a data root."""
+
+    actual = hash_directory(data_root)
+    expected = manifest.files
+    if set(expected) - set(actual):
+        raise ManifestVerificationError(f"{reason_prefix}_FILE_MISSING", path=manifest.source)
+    if set(actual) - set(expected):
+        raise ManifestVerificationError(f"{reason_prefix}_FILE_UNEXPECTED", path=manifest.source)
+    for relative, expected_hash in sorted(expected.items()):
+        if actual[relative] != expected_hash:
+            raise ManifestVerificationError(f"{reason_prefix}_HASH_MISMATCH", path=manifest.source)
+    return len(expected)
 
 
 def verify_manifest_data(
@@ -210,27 +298,7 @@ def verify_manifest_data(
     """
 
     manifest = load_manifest(manifest_path)
-    root = Path(data_root)
-    if not root.is_dir():
-        raise ManifestVerificationError("DATA_ROOT_UNREADABLE", path=str(manifest_path))
-
-    expected = set(manifest.files)
-    actual: set[str] = set()
-    for candidate in root.rglob("*"):
-        if candidate.is_file():
-            relative = candidate.relative_to(root).as_posix()
-            actual.add(relative)
-
-    if expected - actual:
-        raise ManifestVerificationError("DATA_FILE_MISSING", path=str(manifest_path))
-    if actual - expected:
-        raise ManifestVerificationError("DATA_FILE_UNEXPECTED", path=str(manifest_path))
-
-    for relative, expected_hash in sorted(manifest.files.items()):
-        actual_hash = _hash_file(root / relative)
-        if actual_hash != expected_hash:
-            raise ManifestVerificationError("DATA_HASH_MISMATCH", path=str(manifest_path))
-
+    file_count = verify_hash_parity(manifest, data_root)
     if not content_overlap_verified:
         raise ManifestVerificationError(
             "CONTENT_OVERLAP_UNVERIFIED",
@@ -242,6 +310,26 @@ def verify_manifest_data(
         "ok",
         mode="verify-data",
         manifestCount=1,
-        fileCount=len(manifest.files),
+        fileCount=file_count,
         leakageDigestPresent=True,
+    )
+
+
+def verify_restore(manifest_path: str | Path, restored_root: str | Path) -> dict[str, Any]:
+    """Verify SHA-256 parity of a restored copy against a manifest.
+
+    This proves hash parity for the supplied copy only. It is NOT acceptance
+    of a production restore: approved external storage, encryption, and an
+    actual owner-run restore remain required.
+    """
+
+    manifest = load_manifest(manifest_path)
+    file_count = verify_hash_parity(manifest, restored_root, reason_prefix="RESTORE")
+    return build_evidence(
+        "verify-restore",
+        "ok",
+        mode="hash-parity-only",
+        manifestCount=1,
+        fileCount=file_count,
+        productionRestoreAccepted=False,
     )

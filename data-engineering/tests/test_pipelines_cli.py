@@ -49,6 +49,12 @@ class CliTests(unittest.TestCase):
         doc = doc or {
             "purpose": "kb",
             "datasetVersion": "v1",
+            "evidence": {
+                "source": "source-registry:v1",
+                "schema": "record-schema:v1",
+                "processing": "scrub:v1",
+                "config": "config/embeddings.json",
+            },
             "files": {"a.bin": "a" * 64},
             "leakageReportDigest": "c" * 64,
         }

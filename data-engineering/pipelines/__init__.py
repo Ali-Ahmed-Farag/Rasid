@@ -10,8 +10,13 @@ repository used by the backfill command.
 from .manifests import (
     ManifestError,
     ManifestVerificationError,
-    verify_manifests,
+    hash_directory,
+    validate_relative_path,
+    verify_hash_parity,
     verify_manifest_data,
+    verify_manifests,
+    verify_restore,
+    verify_version_append,
 )
 from .runlog import RunLogger, build_evidence
 
@@ -20,6 +25,11 @@ __all__ = [
     "ManifestVerificationError",
     "RunLogger",
     "build_evidence",
+    "hash_directory",
+    "validate_relative_path",
+    "verify_hash_parity",
     "verify_manifest_data",
     "verify_manifests",
+    "verify_restore",
+    "verify_version_append",
 ]
