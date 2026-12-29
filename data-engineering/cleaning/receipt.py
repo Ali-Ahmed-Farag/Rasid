@@ -1,23 +1,26 @@
 """Purpose-bound cleaning receipt for DE-T-030 (Phase 1B.2/1B.3).
 
 This module is a dependency-free leaf (standard library only) so that both
-the cleaning pipeline (sole producer) and the Qdrant ingestion boundary
+the cleaning pipeline (supported producer) and the Qdrant ingestion boundary
 (consumer) can depend on the typed result without import cycles:
 ``cleaning.pipeline`` and ``qdrant.ingestion`` both import from here, and
 this module imports neither of them.
 
 Trust model (integrity vs. authenticity):
 
-- A :class:`CleaningResult` can be constructed normally only by the
-  cleaning pipeline, which must present the module-private producer token.
-  Callers cannot mint one through the ordinary constructor, and the Qdrant
-  ingestion boundary re-validates every field (purpose, accepted source
-  decision, patterns version, pipeline version, payloads) before any
-  point is constructed or written.
-- This is an *in-process integrity / accident-prevention* mechanism, not
-  authenticity against arbitrary in-process Python code: code running in
-  the same interpreter can bypass ``__init__`` (e.g. ``object.__new__``)
-  or import the producer token. No signing key, keyed digest, or other
+- The producer token protects against *accidental* construction
+  through the supported public API: ``CleaningResult(...)`` without the
+  token raises, and the supported producer is the cleaning pipeline.
+  The Qdrant ingestion boundary additionally re-validates every field
+  (purpose, accepted source decision, patterns version, pipeline
+  version, payloads) before any point is constructed or written.
+- It is **not** cryptographic authenticity, and no protection against
+  deliberate same-process bypass is claimed: an import-capable caller
+  in the same Python process can access private module internals —
+  module-private names in Python are convention, not a security
+  boundary — e.g. ``from cleaning.receipt import _PRODUCER_TOKEN``
+  succeeds and satisfies the constructor, or ``object.__new__`` can
+  bypass ``__init__`` entirely. No signing key, keyed digest, or other
   authenticity contract exists in DE today, and none is invented here.
 - There is deliberately **no serialization/deserialization path**: an
   unsigned JSON rendering of a receipt would prove nothing about origin
@@ -62,10 +65,12 @@ from typing import Any
 
 CLEANING_PIPELINE_VERSION = "de-cleaning-pipeline-v1"
 
-# Private producer capability. Only ``cleaning.pipeline`` (same package)
-# imports this token, and only after its fail-closed gate/scrub/purpose
-# checks have passed. See the trust model above: this prevents ordinary
-# construction by callers; it is not a secret against in-process code.
+# Producer token: ``cleaning.pipeline`` (same package) is the supported
+# producer and presents this token only after its fail-closed
+# gate/scrub/purpose checks have passed. The underscore name is a
+# convention for the supported API only — it is NOT inaccessible and
+# NOT a secret: any import-capable same-process code can import it.
+# See the trust model above; no deliberate-bypass protection is claimed.
 _PRODUCER_TOKEN = object()
 
 _MAPPING_KEYS = ("payloads", "qualityReport", "lineage")
@@ -119,8 +124,10 @@ def is_qdrant_purpose(purpose: object) -> bool:
 class CleaningResult:
     """Immutable, purpose-bound result of one successful cleaning batch.
 
-    Produced exclusively by :func:`cleaning.pipeline.clean_records` after
-    the source gate returned ``ACCEPTED``. Binds the cleaned payloads to
+    Produced by :func:`cleaning.pipeline.clean_records` after the source
+    gate returned ``ACCEPTED`` (the supported producer path; see the
+    module trust model — the token is not authenticity against
+    deliberate same-process bypass). Binds the cleaned payloads to
     the execution purpose, the accepted source identity and revision
     (``sourceId``/``version`` of the registry record), the recomputed
     source decision, the PII patterns version actually used, and the

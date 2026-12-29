@@ -4,12 +4,18 @@ Stages, in order:
 1. Validate source metadata with ``sources.registry.validate_record``.
 2. Recompute source eligibility with ``sources.gate.evaluate``; require
    ``ACCEPTED`` and ``build_eligible=True`` or fail the whole batch closed.
+   Before the gate, the supplied pattern set (if any) must match the
+   authoritative contract's version and complete pattern content
+   (id/regex/replacement, in order) or the batch fails closed; the
+   verified authoritative pattern set is the one used for scrubbing.
 3. Validate each content record against the authoritative Qdrant payload
    contract (``qdrant.payload.validate_payload``) — including the approved
    category enum — without mutating the input.
 4. Reject purpose mismatches: every record must carry the execution purpose.
 5. Scrub ``title``/``text`` fields with the approved DE-T-050 engine in its
    fixed normalization order; scrub failures reject the record.
+   Metadata fields (``url``/``sourceName``/``license``) are never
+   modified: PII-shaped content detected there rejects the record.
 6. Emit an immutable, purpose-bound :class:`CleaningResult` (the cleaning
    receipt) wrapping the cleaned payloads plus a content-free quality
    report and processing lineage. The CLI prints only the reports; the
@@ -33,10 +39,14 @@ from typing import Any
 from pipelines.manifests import _PURPOSES
 from pipelines.runlog import build_evidence
 from pii.engine import ScrubFailedError, scrub
-from pii.loader import load_patterns
+from pii.loader import ContractError, load_patterns
 from qdrant.payload import PayloadValidationError, validate_payload
 from sources.gate import Decision, evaluate
-from sources.registry import REGISTRY_SCHEMA_VERSION, validate_record
+from sources.registry import (
+    REGISTRY_SCHEMA_VERSION,
+    default_patterns_path,
+    validate_record,
+)
 
 from .receipt import CLEANING_PIPELINE_VERSION, CleaningResult
 from .receipt import _PRODUCER_TOKEN as _CLEANING_PRODUCER_TOKEN
@@ -62,6 +72,56 @@ class CleaningPipelineError(ValueError):
     def __init__(self, reason: str) -> None:
         self.reason = reason
         super().__init__(reason)
+
+
+def _pattern_triples(pattern_set) -> tuple[tuple[str, str, str], ...] | None:
+    """Ordered (id, regex, replacement) triples of a pattern set, or None.
+
+    Order is semantically relevant (BD-90 merge uses pattern-file order),
+    so comparison is sequence equality, never set equality. Any missing
+    or non-string component yields None (fail closed as a mismatch).
+    """
+
+    patterns = getattr(pattern_set, "patterns", None)
+    if not isinstance(patterns, tuple):
+        return None
+    triples: list[tuple[str, str, str]] = []
+    for pattern in patterns:
+        triple = (
+            getattr(pattern, "id", None),
+            getattr(pattern, "regex", None),
+            getattr(pattern, "replacement", None),
+        )
+        if any(type(part) is not str for part in triple):
+            return None
+        triples.append(triple)  # type: ignore[arg-type]
+    return tuple(triples)
+
+
+# Metadata fields are never modified: PII-shaped content in them
+# rejects the record (preserving provenance and URL integrity).
+_METADATA_FIELDS = ("url", "sourceName", "license")
+
+
+def _metadata_pii_field(payload: dict[str, Any], pattern_set) -> str | None:
+    """Return the first metadata field with detected PII, else None.
+
+    Detection reuses the approved DE-T-050 engine: if scrubbing would
+    change the value (or fails closed), the field carries PII-shaped
+    content. Values are never logged or included in any reason string.
+    """
+
+    for field in _METADATA_FIELDS:
+        value = payload[field]
+        if value is None:
+            continue
+        try:
+            detected = scrub(value, pattern_set)
+        except ScrubFailedError:
+            return field
+        if detected != value:
+            return field
+    return None
 
 
 def validate_content_record(record: object) -> tuple[str, ...]:
@@ -119,10 +179,23 @@ def clean_records(
         raise CleaningPipelineError("SOURCE_SCHEMA_INVALID")
     assert isinstance(source_record, dict)
 
+    # Pattern content integrity (all purposes): load the authoritative
+    # approved pattern set from the contract and verify any supplied set
+    # against its version AND complete ordered pattern content. The
+    # authoritative set itself is then used for gate and scrubbing, so a
+    # caller-supplied version string is never proof of content integrity.
+    try:
+        authoritative = load_patterns(default_patterns_path())
+    except ContractError:
+        raise CleaningPipelineError("PATTERNS_CONTRACT_UNAVAILABLE") from None
     if pattern_set is None:
-        from sources.registry import default_patterns_path
-
-        pattern_set = load_patterns(default_patterns_path())
+        pattern_set = authoritative
+    else:
+        if getattr(pattern_set, "version", None) != authoritative.version:
+            raise CleaningPipelineError("PATTERNS_VERSION_MISMATCH")
+        if _pattern_triples(pattern_set) != _pattern_triples(authoritative):
+            raise CleaningPipelineError("PATTERNS_CONTENT_MISMATCH")
+        pattern_set = authoritative
     decision_record = copy.deepcopy(source_record)
     decision_record["scrubStatus"] = {
         "result": "passed",
@@ -152,6 +225,10 @@ def clean_records(
             for key, value in raw_record.items()
             if key != "purpose"
         }
+        metadata_field = _metadata_pii_field(payload, pattern_set)
+        if metadata_field is not None:
+            reason_counts[f"METADATA_PII:{metadata_field}"] += 1
+            continue
         try:
             cleaned = copy.deepcopy(payload)
             cleaned["title"] = scrub(payload["title"], pattern_set)

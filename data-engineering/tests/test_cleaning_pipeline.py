@@ -10,6 +10,7 @@ import copy
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,7 +29,7 @@ from cleaning.receipt import (  # noqa: E402
     destination_kind_for_purpose,
     is_qdrant_purpose,
 )
-from pii.loader import load_patterns  # noqa: E402
+from pii.loader import ContractError, load_patterns  # noqa: E402
 from sources.registry import load_current_patterns_version  # noqa: E402
 from test_qdrant_payload import valid_payload  # noqa: E402
 from test_source_gate import complete_record  # noqa: E402
@@ -290,6 +291,267 @@ class PurposeDestinationMappingTests(unittest.TestCase):
                 with self.assertRaises(AttributeError):
                     result.purpose = "kb"  # type: ignore[misc]
                 self.assertEqual(result.purpose, purpose)
+
+
+class PatternVersionEnforcementTests(unittest.TestCase):
+    """Phase 1B.5 Fix 1: stale/unsupported patterns never mint receipts."""
+
+    def test_stale_patterns_rejected_for_all_purposes(self):
+        from dataclasses import replace
+
+        stale = replace(PATTERNS, version="0.0.0-stale")
+        for purpose in ("kb", "baseline", "prompt_examples", "test_open", "test_egy"):
+            with self.subTest(purpose=purpose):
+                with self.assertRaises(CleaningPipelineError) as caught:
+                    clean_records(
+                        complete_record(),
+                        [content_record(purpose=purpose)],
+                        purpose=purpose,
+                        pattern_set=stale,
+                    )
+                self.assertEqual(caught.exception.reason, "PATTERNS_VERSION_MISMATCH")
+
+    def test_garbage_pattern_set_version_rejected_deterministically(self):
+        class FakePatterns:
+            version = "not-a-version"
+
+        with self.assertRaises(CleaningPipelineError) as caught:
+            clean_records(
+                complete_record(), [content_record()], purpose="kb",
+                pattern_set=FakePatterns(),  # type: ignore[arg-type]
+            )
+        self.assertEqual(caught.exception.reason, "PATTERNS_VERSION_MISMATCH")
+
+    def test_current_patterns_version_still_mints_receipt(self):
+        result = clean_records(
+            complete_record(), [content_record()], purpose="kb", pattern_set=PATTERNS
+        )
+        self.assertEqual(result.patterns_version, PATTERNS.version)
+        self.assertEqual(len(result.payloads), 1)
+
+
+class PatternContentIntegrityTests(unittest.TestCase):
+    """Phase 1B.5.1: same-version altered content never mints a receipt."""
+
+    def assert_content_rejected(self, pattern_set, purpose="kb"):
+        with self.assertRaises(CleaningPipelineError) as caught:
+            clean_records(
+                complete_record(),
+                [content_record(purpose=purpose)],
+                purpose=purpose,
+                pattern_set=pattern_set,
+            )
+        self.assertEqual(caught.exception.reason, "PATTERNS_CONTENT_MISMATCH")
+
+    def test_same_version_empty_patterns_rejected(self):
+        from dataclasses import replace
+
+        self.assert_content_rejected(replace(PATTERNS, patterns=()))
+
+    def test_same_version_weakened_regex_rejected(self):
+        from dataclasses import replace
+
+        weakened = (replace(PATTERNS.patterns[0], regex="ZZZnever"),) + PATTERNS.patterns[1:]
+        self.assert_content_rejected(replace(PATTERNS, patterns=weakened))
+
+    def test_same_version_modified_replacement_rejected(self):
+        from dataclasses import replace
+
+        original = PATTERNS.patterns[0].replacement
+        altered = "[PHONE]" if original != "[PHONE]" else "[EMAIL]"
+        modified = (replace(PATTERNS.patterns[0], replacement=altered),) + PATTERNS.patterns[1:]
+        self.assert_content_rejected(replace(PATTERNS, patterns=modified))
+
+    def test_same_version_missing_pattern_rejected(self):
+        from dataclasses import replace
+
+        self.assert_content_rejected(replace(PATTERNS, patterns=PATTERNS.patterns[1:]))
+
+    def test_same_version_additional_pattern_rejected(self):
+        from dataclasses import replace
+
+        extra = replace(PATTERNS.patterns[0], id="extra_pattern")
+        self.assert_content_rejected(
+            replace(PATTERNS, patterns=PATTERNS.patterns + (extra,))
+        )
+
+    def test_same_version_reordered_patterns_rejected(self):
+        from dataclasses import replace
+
+        # Order is semantically relevant (BD-90 pattern-file order).
+        self.assert_content_rejected(
+            replace(PATTERNS, patterns=tuple(reversed(PATTERNS.patterns)))
+        )
+
+    def test_altered_content_rejected_for_all_purposes(self):
+        from dataclasses import replace
+
+        altered = replace(PATTERNS, patterns=())
+        for purpose in ("kb", "baseline", "prompt_examples", "test_open", "test_egy"):
+            with self.subTest(purpose=purpose):
+                self.assert_content_rejected(altered, purpose=purpose)
+
+    def test_exact_authoritative_content_accepted(self):
+        # A fresh load of the contract file: different compiled objects,
+        # identical (id, regex, replacement) triples in order.
+        fresh = load_patterns(
+            Path(__file__).resolve().parents[1] / "contracts" / "pii" / "patterns.json"
+        )
+        result = clean_records(
+            complete_record(), [content_record()], purpose="kb", pattern_set=fresh
+        )
+        self.assertEqual(len(result.payloads), 1)
+        self.assertIn("[EMAIL]", result.payloads[0]["text"])
+
+    def test_scrub_uses_verified_authoritative_patterns_not_supplied_compiled(self):
+        # Triples identical but compiled regexes poisoned: acceptance plus
+        # correct redaction proves the authoritative set is the runtime set.
+        import re as _re
+        from dataclasses import replace
+
+        poisoned = tuple(
+            replace(p, compiled=_re.compile("ZZZnever")) for p in PATTERNS.patterns
+        )
+        result = clean_records(
+            complete_record(),
+            [content_record()],
+            purpose="kb",
+            pattern_set=replace(PATTERNS, patterns=poisoned),
+        )
+        self.assertEqual(len(result.payloads), 1)
+        self.assertIn("[EMAIL]", result.payloads[0]["text"])
+        self.assertIn("[PHONE]", result.payloads[0]["text"])
+
+
+class PatternContractRegressionTests(unittest.TestCase):
+    """Phase 1B.5.3: authoritative load count and contract-failure paths."""
+
+    def test_exactly_one_authoritative_load_when_pattern_set_supplied(self):
+        with mock.patch(
+            "cleaning.pipeline.load_patterns", side_effect=load_patterns
+        ) as mocked_load:
+            result = clean_records(
+                complete_record(), [content_record()], purpose="kb",
+                pattern_set=PATTERNS,
+            )
+        mocked_load.assert_called_once()
+        self.assertEqual(len(result.payloads), 1)
+
+    def test_exactly_one_authoritative_load_when_pattern_set_omitted(self):
+        with mock.patch(
+            "cleaning.pipeline.load_patterns", side_effect=load_patterns
+        ) as mocked_load:
+            result = clean_records(
+                complete_record(), [content_record()], purpose="kb"
+            )
+        mocked_load.assert_called_once()
+        self.assertEqual(len(result.payloads), 1)
+
+    def test_contract_failure_all_purposes_no_gate_evaluation_no_receipt(self):
+        with mock.patch(
+            "cleaning.pipeline.load_patterns",
+            side_effect=ContractError("simulated contract failure"),
+        ), mock.patch("cleaning.pipeline.evaluate") as gate_mock:
+            for purpose in ("kb", "baseline", "prompt_examples", "test_open", "test_egy"):
+                with self.subTest(purpose=purpose):
+                    # Raises before any CleaningResult can be produced.
+                    with self.assertRaises(CleaningPipelineError) as caught:
+                        clean_records(
+                            complete_record(),
+                            [content_record(purpose=purpose)],
+                            purpose=purpose,
+                            pattern_set=PATTERNS,
+                        )
+                    self.assertEqual(
+                        caught.exception.reason, "PATTERNS_CONTRACT_UNAVAILABLE"
+                    )
+            gate_mock.assert_not_called()
+
+
+class MetadataPiiTests(unittest.TestCase):
+    """Phase 1B.5 Fix 2: PII-shaped metadata rejects; never modified."""
+
+    def _clean_one(self, record):
+        return clean_records(
+            complete_record(), [record], purpose="kb", pattern_set=PATTERNS
+        )
+
+    def test_pii_in_url_rejected_without_exposing_value(self):
+        result = self._clean_one(
+            content_record(url="https://example.org/fact-check?contact=test@example.com")
+        )
+        self.assertEqual(result.payloads, ())
+        self.assertEqual(
+            result.quality_report["rejectionReasons"].get("METADATA_PII:url"), 1
+        )
+        rendered = str(result.quality_report) + str(result.lineage)
+        self.assertNotIn("test@example.com", rendered)
+
+    def test_pii_in_source_name_rejected_without_exposing_value(self):
+        result = self._clean_one(content_record(sourceName="test@example.com Bureau"))
+        self.assertEqual(result.payloads, ())
+        self.assertEqual(
+            result.quality_report["rejectionReasons"].get("METADATA_PII:sourceName"), 1
+        )
+        self.assertNotIn("test@example.com", str(result.quality_report))
+
+    def test_pii_in_license_rejected_without_exposing_value(self):
+        result = self._clean_one(content_record(license="Licence test@example.com"))
+        self.assertEqual(result.payloads, ())
+        self.assertEqual(
+            result.quality_report["rejectionReasons"].get("METADATA_PII:license"), 1
+        )
+        self.assertNotIn("test@example.com", str(result.quality_report))
+
+    def test_metadata_guard_vector_rejected(self):
+        source_name = "token " + "a" * 128 + "@x.com" + "_SECRET9"
+        result = self._clean_one(content_record(sourceName=source_name))
+        self.assertEqual(result.payloads, ())
+        self.assertEqual(
+            result.quality_report["rejectionReasons"].get("METADATA_PII:sourceName"), 1
+        )
+        self.assertNotIn("_SECRET9", str(result.quality_report))
+
+    def test_clean_metadata_succeeds_and_is_preserved_verbatim(self):
+        record = content_record()  # PII only in text; metadata is clean
+        result = self._clean_one(record)
+        self.assertEqual(len(result.payloads), 1)
+        payload = result.payloads[0]
+        self.assertEqual(payload["url"], record["url"])
+        self.assertEqual(payload["sourceName"], record["sourceName"])
+        self.assertEqual(payload["license"], record["license"])
+        self.assertIn("[EMAIL]", payload["text"])
+        self.assertNotIn("test@example.com", payload["text"])
+
+
+class ReceiptTrustBoundaryTests(unittest.TestCase):
+    """Phase 1B.5 Fix 3: supported-API protection, documented limits."""
+
+    def test_producer_token_is_importable_documented_limitation(self):
+        # Documented trust boundary (receipt.py): the token guards the
+        # supported public API against accidental construction; it is NOT
+        # cryptographic authenticity and private module names are not
+        # inaccessible to import-capable same-process callers. This test
+        # pins that documented limitation so any future hardening must
+        # deliberately update it.
+        from cleaning.receipt import _PRODUCER_TOKEN
+
+        payload = content_record()
+        payload["text"] = "Synthetic payload text fixture."
+        del payload["purpose"]
+        forged = CleaningResult(
+            purpose="kb",
+            source_id="synthetic-fixture-001",
+            source_version="1.0.0",
+            source_decision="ACCEPTED",
+            patterns_version=PATTERNS.version,
+            cleaning_pipeline_version=CLEANING_PIPELINE_VERSION,
+            payloads=[payload],
+            quality_report={},
+            lineage={},
+            _producer_token=_PRODUCER_TOKEN,
+        )
+        self.assertEqual(forged.purpose, "kb")
 
 
 if __name__ == "__main__":
