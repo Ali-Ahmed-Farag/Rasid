@@ -309,7 +309,10 @@ def _apply_constraint(
         if "minLength" in subschema and len(value) < subschema["minLength"]:
             raise PayloadValidationError(min_length_reason, field)
         if "pattern" in subschema and not _pattern_matches(subschema["pattern"], value):
-            raise PayloadValidationError(REASON_INVALID_FORMAT, field)
+            raise PayloadValidationError(
+                REASON_INVALID_URL if field == "url" else REASON_INVALID_FORMAT,
+                field,
+            )
     if "enum" in subschema and value not in subschema["enum"]:
         raise PayloadValidationError(REASON_INVALID_ENUM, field)
 
@@ -347,6 +350,8 @@ def _validate_public_url(value: str) -> None:
     if len(value) > 2048:
         raise PayloadValidationError(REASON_TOO_LONG, "url")
     if "\\" in value:
+        invalid()
+    if any(character.isspace() for character in value):
         invalid()
     if any(ord(character) <= 32 or ord(character) == 127 for character in value):
         invalid()
@@ -449,6 +454,12 @@ def validate_payload(
         and payload["url"] is not None
     ):
         raise PayloadValidationError(REASON_URL_NOT_NULL, "url")
+
+    if not payload["title"].strip():
+        raise PayloadValidationError(REASON_INVALID_FORMAT, "title")
+
+    if payload["sourceType"] in {"FactCheck", "KnowledgeBase"} and payload["url"] == "":
+        raise PayloadValidationError(REASON_INVALID_URL, "url")
 
     global_constraints, conditionals = _extract_constraints(validated_schema)
     for field in required:
