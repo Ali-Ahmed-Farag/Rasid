@@ -58,7 +58,18 @@ class BilingualPipelineSafetyTests(
 
         self.research = AsyncMock(
             return_value=FactResearchResult(
-                "Skipped", [], []
+                "Succeeded",
+                [{
+                    "type": "KnowledgeBase",
+                    "title": "Fictional integration evidence",
+                    "url": None,
+                }],
+                [],
+                evidence=(
+                    ResearchEvidence(
+                        0, 0, 0, "Fictional evidence"
+                    ),
+                ),
             )
         )
 

@@ -106,7 +106,7 @@ class BilingualLinkComponentTests(unittest.IsolatedAsyncioTestCase):
             "messageAnalyzer": "Skipped",
             "linkChecker": "Failed",
             "factResearcher": "Skipped",
-            "verdictWriter": "Succeeded",
+            "verdictWriter": "Skipped",
         })
         response = result.outcomes[-1][1].value.response
         self.assertEqual(response["verdict"], "Unsure")
@@ -116,8 +116,8 @@ class BilingualLinkComponentTests(unittest.IsolatedAsyncioTestCase):
             set(response["summary"]), {"ar", "en"}
         )
         self.contract.validate(response, input_type="link")
-        self.assertEqual(self.client.call_count, 1)
-        self.assertEqual(self.budget.charged, 5)
+        self.assertEqual(self.client.call_count, 0)
+        self.assertEqual(self.budget.charged, 0)
         self.feed.lookup.assert_not_called()
         return result
 
