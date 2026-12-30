@@ -29,7 +29,7 @@
   <!-- Scans -->
   <data name="scan.already_finished" xml:space="preserve"><value>الفحص خلص بالفعل.</value></data>
   <data name="sources.model_analysis" xml:space="preserve"><value>تحليل النظام</value></data>
-  <data name="sources.user_reports" xml:space="preserve"><value>بلاغات المستخدمين</value></data>
+  <data name="sources.user_reports" xml:space="preserve"><value>بلاغات مستخدمين مجهولي الهوية تمت مراجعتها</value></data>
 
   <!-- Validation -->
   <data name="validation.invalid_value" xml:space="preserve"><value>القيمة غير صالحة.</value></data>
@@ -76,4 +76,19 @@
   <data name="validation.delete.confirmation_required" xml:space="preserve"><value>لازم تأكد حذف الحساب.</value></data>
   <data name="validation.trends.range_order" xml:space="preserve"><value>تاريخ البداية لازم يكون قبل تاريخ النهاية أو زيه.</value></data>
   <data name="validation.trends.range_too_long" xml:space="preserve"><value>المدة طويلة أوي (الحد {0} يوم).</value></data>
+  <data name="user.last_admin_demotion" xml:space="preserve"><value>مينفعش تنزّل دور آخر Admin.</value></data>
+  <data name="user.own_role" xml:space="preserve"><value>مينفعش تغيّر دور حسابك بنفسك.</value></data>
+  <data name="validation.role.invalid" xml:space="preserve"><value>الدور لازم يكون User أو Reviewer أو Admin.</value></data>
+  <data name="validation.audit.action_invalid" xml:space="preserve"><value>نوع العملية غير معروف.</value></data>
+  <data name="validation.audit.range_order" xml:space="preserve"><value>تاريخ البداية لازم يكون قبل تاريخ النهاية أو زيه.</value></data>
+  <data name="model_quality.duplicate" xml:space="preserve"><value>فيه تقرير منشور لنفس الموديل ونفس مجموعة الاختبار.</value></data>
+  <data name="validation.model_quality.schema" xml:space="preserve"><value>القيمة مخالفة لشكل تقرير الجودة المطلوب.</value></data>
+  <data name="validation.model_quality.test_set" xml:space="preserve"><value>مجموعة الاختبار لازم تكون open أو egy.</value></data>
+  <data name="validation.alert.title_length" xml:space="preserve"><value>العنوان لازم يكون من {0} لـ {1} حرف.</value></data>
+  <data name="validation.alert.description_length" xml:space="preserve"><value>الوصف مطلوب، وبحد أقصى {0} حرف.</value></data>
+  <data name="validation.alert.ends_in_past" xml:space="preserve"><value>وقت النهاية لازم يكون في المستقبل.</value></data>
+  <data name="validation.alert.ends_before_start" xml:space="preserve"><value>وقت النهاية لازم يكون بعد وقت البداية أو زيه.</value></data>
+  <data name="validation.date.time_zone_required" xml:space="preserve"><value>التاريخ لازم يكون معاه Z أو فرق التوقيت.</value></data>
+  <data name="validation.device.platform" xml:space="preserve"><value>المنصة لازم تكون Android.</value></data>
+  <data name="validation.device.token" xml:space="preserve"><value>رمز الجهاز مطلوب، من غير مسافات، وبحد أقصى {0} حرف.</value></data>
 </root>

@@ -1,10 +1,10 @@
-# Rasid | راصد — مواصفة الـ Backend الشاملة (Backend Master Spec) v1.2.3
+# Rasid | راصد — مواصفة الـ Backend الشاملة (Backend Master Spec) v1.2.5
 
 | الحقل | القيمة |
 |---|---|
 | المسار | Backend كامل: Backend 1 (النواة) + Backend 2 (البوابة والمهام والتشغيل) |
 | صاحب القرار | **Backend 1 (Backend Lead)** — يحسم كل القرارات الخاصة بالـ Backend والعقود المشتركة معه |
-| التاريخ | 2026-11-04 (v1.0) · 2026-11-05 (v1.1 وv1.1.1: ردود DS/DE) · **2026-11-06 (v1.2: مراجعة نهائية وتنظيف)** · 2026-12-18 (v1.2.2: قرارات PII المتفق عليها مع DE) · 2026-12-25 (v1.2.3: BD-94 وX-13 وتوضيحات G6) |
+| التاريخ | 2026-11-04 (v1.0) · 2026-11-05 (v1.1 وv1.1.1: ردود DS/DE) · **2026-11-06 (v1.2: مراجعة نهائية وتنظيف)** · 2026-12-18 (v1.2.2: قرارات PII المتفق عليها مع DE) · 2026-12-25 (v1.2.3: BD-94 وX-13 وتوضيحات G6) · 2026-12-26 (v1.2.4: BD-95 وتوضيحات G7) · 2026-12-27 (v1.2.5: اعتماد X-13) |
 | المصادر | `Rasid-Architecture-v1.0-Final.md` + `Rasid-Team-Decisions-Register.md` + ملفات الـ Data Science الثلاثة + ملفات الـ Data Engineer (project/design) + ردود DS/DE على الـ Backend (2026-11-05 و2026-11-06) |
 | الملف المكمّل | `Rasid-Backend-Requests-to-DE-and-DS.md` (اللي لازم الـ DE والـ DS يعدّلوه عندهم عشان يتوافق مع الـ Backend) |
 
@@ -47,6 +47,8 @@
 - **v1.2.1 (مطابقة العقد الرسمي):** اتضاف `Users.DisplayName` (طلب `register` بياخده والعقد ما فيهوش عمود)، وكود الخطأ `model_quality_unavailable` (404) بدل `not_found` لتقرير الجودة، وشكل `user` في ردود Auth.
 - **v1.2.2 (قرارات الـ PII المتفق عليها مع DE، 2026-12-18):** BD-90 (سياسة تداخل المطابقات)، BD-91 (عقد مرجع Python `pii-cases --json`)، BD-92 (نطاق `digits_to_ascii`)، BD-93 (منع المطابقات بطول صفر)، وتفصيلهم في 3.9 و12.1. **القيم `C-DE-01..07` لسه `B1_PROPOSED_PENDING_TEAM_REVIEW`** لحد المراجعة والاعتماد الرسمي من الفريق، فده تسجيل للاتفاق مش اعتماد نهائي. مرجع Python و`cases.json` لسه بيتحدّثوا عند DE، والمراجعة قبل كتابة أي كود.
 - **v1.2.3 (2026-12-25):** BD-94 (قايمة الـ placeholders مغلقة في v1، وده القرار النهائي لـ `C-DE-04`)، وتحديث BD-91 (أي patterns غير صالحة = exit `2`)، وبند **X-13** (الاعتماد الرسمي لـ `C-DE-01..07` وBD-90..94، وX-12 ما بيشملهمش)، وتوضيح `Discarded` في 8.3 وروابط اللقطة في 8.1 حسب المنفذ في G6.
+- **v1.2.4 (2026-12-26):** BD-95 (خطوة `strip_invisible_marks` و`patternsVersion 1.2.0`)، ونطاق X-13 بقى BD-90..95، وتوضيحات المنفذ في G7: القسم الخاص في الـ PSL محسوب (D32)، و`byDay` فيها الأيام اللي ليها بيانات بس (D40)، و`from` أو `to` الناقص بيتحسب من التاني (D41).
+- **v1.2.5 (2026-12-27):** اعتماد **X-13**: `C-DE-01..07` وBD-90..95 و`patternsVersion 1.2.0` بقوا معتمدين. Backend: Mohamed (2026-12-26)، وDE: Ali Ahmed Farag (2026-12-26)، وDS: Amr Nabil (2026-12-26). الاعتماد ما بيشملش X-12 ولا H-01 ولا Production Readiness.
 
 ## 1. ملخص تنفيذي
 
@@ -175,7 +177,7 @@ Backend 1 هو **Backend Lead**. بيحسم:
 |---|---|---|---|
 | BD-50 | تبنّي H-03 (بانتظار X-12) | Ledger بـ `HMAC-SHA-256` (رسالة = `keyVersion + ":" + scanId`)، فريد `(KeyVersion, DedupKey)`، في معاملة الإكمال نفسها. مفتاح واحد حالي + السابقة محفوظة | TD-BE-02 |
 | BD-51 | احتفاظ الـ Ledger | **ما فيش purge في v1** (الصف صغير، والـ facts بتفضل). دوران المفتاح بيضيف إصدارًا جديدًا ويبقي القديم | H-03 |
-| BD-52 | النطاق | registrable domain بمكتبة PSL، حروف صغيرة. `Link` من الرابط المدخل، وإلا أول `extracted.links`، وإلا `null` | AD-23 |
+| BD-52 | النطاق | registrable domain بمكتبة PSL (والقسم الخاص محسوب، D32)، حروف صغيرة. `Link` من الرابط المدخل، وإلا أول `extracted.links`، وإلا `null` | AD-23 |
 | BD-53 | تبنّي H-07 (جهة Backend، بانتظار X-12) | `byCategory` الفئات الـ 3 بس، و`unclassifiedCount` منفصل، و`byDay` من جدول الفئات نفسه، و`topDomains` أعلى 10 | TD-DS-01 |
 | BD-54 | نطاق التقرير | `from/to` شاملين UTC · أقصى 366 يوم · الافتراضي آخر 30 يوم · `from ≤ to` وإلا `400` | OQ |
 | BD-55 | قيمة k | `RASID_TRENDS_MIN_K=5` والـ API يرفض التشغيل لو أقل من 3 | TD-DE-03 |
@@ -227,7 +229,7 @@ Backend 1 هو **Backend Lead**. بيحسم:
 
 ### 3.9 الـ PII scrub (اتفاق مع DE)
 
-> الحالة: متفق عليه تقنيًا مع DE (2026-12-18). `C-DE-01..07` وBD-90..94 تفضل `B1_PROPOSED_PENDING_TEAM_REVIEW` لحد الاعتماد الرسمي في **X-13** (قسم 17). أي تغيير بعد الاعتماد = `CHG`.
+> الحالة: `C-DE-01..07` وBD-90..95 **معتمدين في X-13** (2026-12-26). أي تغيير = `CHG`.
 
 | ID | القرار | التفصيل | يقفل |
 |---|---|---|---|
@@ -236,6 +238,7 @@ Backend 1 هو **Backend Lead**. بيحسم:
 | BD-92 | نطاق `digits_to_ascii` | v1: ASCII (`0-9`) وعربية-هندية (`٠-٩`) وفارسية (`۰-۹`) **فقط**. الديفاناجارية (`०-९`) خارج v1 كـ **known gap** بحالة false-negative في `cases.json` | رد DE 2026-12 |
 | BD-93 | منع المطابقات بطول صفر | أي pattern بيطابق نص فاضي = فشل تحميل برسالة فيها الـ `id` بس (والـ API يرفض يبدأ في Production). ولو ظهرت مطابقة بطول صفر وقت التشغيل = `ScrubFailedException` (fail-closed)، مش تجاهل صامت | رد DE 2026-12 |
 | BD-94 | قايمة الـ placeholders (C-DE-04) | القايمة **مغلقة** في v1 وفيها 8 قيم بس: `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]`. أي `replacement` خارجها = فشل تحميل (في .NET وفي مرجع Python). عبارة "or others as needed" في وثائق DE صياغة قديمة بتتشال. **إضافة أي placeholder = `CHG`**: تعديل 12.1 وBD-94 وقايمة الـ provider ومرجع Python و`cases.json` والـ Reference مع بعض، ومفيش قيمة جديدة بتتشحن قبل كده | رد DE 2026-12، X-13 |
+| BD-95 | علامات Unicode المخفية | خطوة تطبيع رابعة `strip_invisible_marks` بعد `strip_tatweel`، **للكشف فقط**، وبتشيل 22 code point بالظبط: `U+00AD`، `U+061C`، `U+200B..U+200F`، `U+202A..U+202E`، `U+2060..U+2064`، `U+2066..U+2069`، `U+FEFF`. الاستبدال على النص الأصلي: العلامة جوه المطابقة بتتشال معاها، واللي براها بتفضل. القايمة مغلقة وأي إضافة = `CHG` | CHG (BD-95) |
 | — | Partial Redaction Guard (`patternsVersion 1.1.0`) | على الـ merged span مع الاحتفاظ بكل guarded contributors. النطاق: `token_labeled` `password_labeled` `session_labeled` `secret_labeled` `id_labeled` `account_labeled` `card_labeled`. المستثنى: `address_labeled` و`email` و`phone_*` و`token_jwt`. أول حرف بعد الـ span في النص المطبّع لازم يكون space أو tab أو NBSP أو LF أو CR أو `، . ; : ! ؟ , ?` أو نهاية النص، وإلا `ScrubFailedException`. القايمة ثابتة في الكود والـ Spec، مش حقل في `patterns.json` | اتفاق مع DE (G5) |
 
 ## 4. بنية المشروع والبيئة
@@ -619,6 +622,7 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 ```
 
 - **المصالحة مضمونة بالبناء:** `Σ byCategory + unclassifiedCount = Σ byDay`، لأن الثلاثة من نفس الجدول.
+- `byDay` فيها الأيام اللي ليها بيانات بس (D40)، و`from` أو `to` الناقص بيتحسب من التاني بفترة 30 يوم (D41).
 - `from/to` شاملين، UTC، حد أقصى 366 يوم، والافتراضي آخر 30 يوم، وإلا `400`.
 - الـ Backend بيقرأ التجميعات فقط ولا يعدّل facts.
 - ما فيش بيانات حتى الآن → قوائم فاضية وأصفار.
@@ -695,14 +699,14 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 ## 12. الأمن والخصوصية والتشغيل
 
 ### 12.1 الـ scrub على .NET (`IScrubber`)
-- يقرأ الأنماط من `patterns.json`. **التطبيع للكشف فقط** (بالترتيب ده بالظبط: `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel`. الأرقام: عربية-هندية وفارسية → ASCII، BD-92. توحيد الألف مش خطوة تطبيع، بيتعمل جوه الـ regex بـ `[اأإآ]`): الـ regex بتشتغل على النص المطبّع، والاستبدال بيتم على **النص الأصلي** عبر offset map (فهرس مطبّع → فهرس أصلي). الـ offset map **إلزامي في v1**، لأن الرجوع للنص المطبّع بيغيّر النص الرايح للـ LLM والـ embeddings، وده ما ينفعش غير بـ `CHG` وموافقة الفريق.
+- يقرأ الأنماط من `patterns.json`. **التطبيع للكشف فقط** (بالترتيب ده بالظبط: `digits_to_ascii` ثم `strip_diacritics` ثم `strip_tatweel` ثم `strip_invisible_marks` (BD-95). الأرقام: عربية-هندية وفارسية → ASCII، BD-92. توحيد الألف مش خطوة تطبيع، بيتعمل جوه الـ regex بـ `[اأإآ]`): الـ regex بتشتغل على النص المطبّع، والاستبدال بيتم على **النص الأصلي** عبر offset map (فهرس مطبّع → فهرس أصلي). الـ offset map **إلزامي في v1**، لأن الرجوع للنص المطبّع بيغيّر النص الرايح للـ LLM والـ embeddings، وده ما ينفعش غير بـ `CHG` وموافقة الفريق.
 - placeholders ثابتة، واحد لكل pattern، من غير ترقيم ولا mapping بيتحفظ: `[EMAIL]` `[PHONE]` `[ID]` `[ACCOUNT]` `[CARD]` `[ADDRESS]` `[TOKEN]` `[SECRET]`. **القايمة مغلقة في v1** (BD-94). **كل أرقام التليفون بتتخفي في v1** (نصّاب أو ضحية).
 - fail-closed: أي استثناء أو عدم تحميل = `pii_scrub_failed`.
 - `Regex` بـ `RegexOptions.NonBacktracking` (يمنع ReDoS). ومعناه إن `patterns.json` لازم تفضل في **المجموعة المدعومة**: بدون lookahead/lookbehind، backreferences، atomic groups، conditionals، balancing groups، possessive quantifiers (REQ-DE-02). parity في CI هو الحكم، وأي pattern يحتاج ميزة ممنوعة = `CHG`.
 - `patterns.json` = `{ version, normalization[], patterns[{ id, regex, replacement }] }`. بلا `flags` (إلا `(?i)` المضمّن). الـ Backend بيتحقق عند التحميل إن `normalization` هي الخطوات التلاتة بنفس الترتيب، وإن كل pattern فيه `id` و`regex` و`replacement` من القايمة المسموحة، ويفشل لو لأ. و`cases.json`: كل حالة `{ id, input, expected, patternIds }` والمقارنة حرفية.
 - تداخل المطابقات: دمج متعدّي وplaceholder أول مطابقة (BD-90). المطابقات بطول صفر ممنوعة تحميلًا وتشغيلًا (BD-93).
 - **Partial Redaction Guard** (تفصيله في 3.9): قطع جزئي لقيمة حساسة بعد نمط `_labeled` = `ScrubFailedException`.
-- **إصدار الأنماط:** `patternsVersion = 1.1.0`. أي تغيير في pattern = version bump وتحديث اختبارات .NET في نفس الـ PR. `address_labeled` لنهاية السطر، و`id_labeled` فيها «الرقم القومي» و«رقم قومي» (الرقم القومي من غير label = known gap).
+- **إصدار الأنماط:** `patternsVersion = 1.2.0`. أي تغيير في pattern = version bump وتحديث اختبارات .NET في نفس الـ PR. `address_labeled` لنهاية السطر، و`id_labeled` فيها «الرقم القومي» و«رقم قومي» (الرقم القومي من غير label = known gap).
 - العدّ بوحدات UTF-16 في Python و.NET.
 - الـ regex في **المجموعة المشتركة** بين Python `re` و.NET `NonBacktracking`: ممنوع `\d` و`\s` و`\w` (نطاقات صريحة زي `[0-9٠-٩۰-۹]`)، و`\p{...}` و`\Z`، و`$` و`\b` على نص متعدد الأسطر، والـ named groups بصيغة Python، وأي flags غير `(?i)`. اختبارات ReDoS إلزامية.
 - ممنوع تسجيل النص الداخل أو الخارج أو أي match في اللوج. المسموح `patternsVersion` و`errorCode` بس.
@@ -853,7 +857,7 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 | X-10 | تأكيد فصل Reviewer/Admin (BD-70) | الفريق | واجهة React 2 |
 | X-11 | ترخيص مكتبة قراءة الصور ومكتبة PSL | B1 | BD-41/52 |
 | X-12 | اعتماد H-04 وH-07 (وH-02/H-03 من جهتنا) رسميًا من الفريق. التنفيذ بيبني الواجهات قبلها لكن التفعيل بعدها | الفريق | تفعيل مسارات البلاغات والاتجاهات |
-| X-13 | الاعتماد الرسمي لـ `C-DE-01..07` وBD-90..94 (عقد الـ PII). **نطاق X-12 ما بيشملهمش.** يتسجل في الـ Spec وفي `Rasid-Team-Decisions-Register.md` ويتاخد في اجتماع القرارات (BE-T-001) | الفريق + DE + Backend | الاعتماد الرسمي لعقد الـ PII. التنفيذ الفني ماشي على الاتفاق المسجل في 3.9، وأي تغيير بعد الاعتماد = `CHG` |
+| X-13 | ✅ **معتمد (2026-12-26):** `C-DE-01..07` وBD-90..95 و`patternsVersion 1.2.0` (PR #163). Backend: Mohamed (2026-12-26)، وDE: Ali Ahmed Farag (2026-12-26)، وDS: Amr Nabil (2026-12-26). ما بيشملش X-12 ولا H-01 ولا Production Readiness | الفريق + DE + Backend | مقفول |
 
 ## 18. خطة البناء
 

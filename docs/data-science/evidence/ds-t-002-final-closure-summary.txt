@@ -1,0 +1,51 @@
+Verified source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
+
+DS-T-002 final closure verification
+
+Date: 2026-12-26
+Environment: Google Cloud Shell / Linux Docker
+Step 454: Model initialization and offline verification PASS
+Step 455: Real runtime health and read-only mounts PASS
+Step 456.1: Six negative container startup cases PASS
+Step 457: Direct lifespan and mismatch validation PASS
+
+Model: BAAI/bge-m3
+Revision: 5617a9f61b028005a4858fdac845db406aefb181
+Vector size: 1024
+Health HTTP status: 200
+Active model: bge-m3
+Health state: degraded (expected integration mode)
+OCR languages: ara, eng
+Runtime memory: 1.475 GiB / 3 GiB
+OOMKilled: false
+Negative startup cases: 6/6 PASS
+Full DS regression: 1110/1110 PASS
+Regression duration: 54.601 seconds
+Git diff check: PASS
+Production readiness: Not established
+Formal task closure: Approved; effective upon PR #164 merge
+
+Final approval date: 2026-12-27
+Backend approval: Mohamed
+Data Engineering approval: Ali
+Embedding model: BAAI/bge-m3
+Model slug: bge-m3
+Pinned revision: 5617a9f61b028005a4858fdac845db406aefb181
+License: MIT
+Vector size: 1024
+Retrieval baseline: Dense retrieval
+Distance metric: Cosine distance
+Model approval scope: Initial integration only
+Security acceptance: Development and integration only
+Reviewed CI commit: 7a313a5ceb34f6e075a0b199dd270e251e09125b
+Official CI run: 52040778618
+CI conclusion: SUCCESS
+Manual CI acceptance: Approved
+Final integrated DS regression: 1161/1161 PASS
+Shared PII integration: 68/68 PASS
+Real local OCR tests: 10/10 PASS
+Offline failure-detection checks: 3/3 PASS
+Upstream synchronization: Backend-only changes verified
+CI rerun on synchronized commit: Not performed
+Authorized merge method: Merge commit
+Production readiness: Not established

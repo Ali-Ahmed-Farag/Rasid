@@ -1,0 +1,99 @@
+RASID G9 DATA SCIENCE DEPLOYMENT EVIDENCE
+Owner: Amr Nabil
+Date: 2026-12-28
+Revision: 0abf94dfb9f546f8c847e161dab293222c174382
+Environment: Google Cloud Shell
+
+=== SOURCE EVIDENCE SHA256 ===
+initialization: 14c6456f3214774b2b322591b7055399174248e07de293b88938bd1a0a9244bc  ds-step-524-g9-model-initialization.txt
+pii_integration: 745ca0409c98b102b77e3a0962e904f8903e5bde3442e767d319b4db879aa9a7  ds-step-525-2-g9-pii-integration.txt
+runtime: c9a1008aa3778ae2cdf30a83a907c139ac77b49ea3aa842a6e8b614081e7b580  ds-step-525-3-g9-runtime-verified.txt
+benchmark: e5b2154def0fad34ccadbd8f7f99458261bc78236119bd4f0482d02e5bf4e378  ds-step-526-g9-concurrent-benchmark.txt
+raw_benchmark: 4a42b96fce3dc3146c669bf4d8d8d6b281bcc79c76a11542179486699cf01e56  ds-g9-combined-benchmark-raw.log
+
+=== MODEL INITIALIZATION ===
+Download: PASS
+Offline verification: PASS
+Model files: 13
+OCR files: 2
+Acquisition: 60 seconds
+Verification: 9 seconds
+
+=== SHARED PII ===
+Version: 1.2.0
+Shared cases: 68/68 PASS
+Read-only reference implementation: PASS
+
+=== HTTP RUNTIME ===
+Startup: 21.718 seconds
+Health: HTTP 200
+Status: degraded
+Active model: bge-m3
+
+=== IDLE MEASUREMENTS ===
+{
+  "samples": 30,
+  "sampling_interval_seconds": 1,
+  "idle_memory_min_mib": 1722.15,
+  "idle_memory_mean_mib": 1722.28,
+  "idle_memory_median_mib": 1722.26,
+  "idle_memory_max_mib": 1722.51,
+  "container_lifetime_peak_mib": 1726.64,
+  "memory_limit_mib": 3072.0,
+  "idle_memory_utilization_percent": 56.07,
+  "idle_memory_headroom_mib": 1349.49,
+  "idle_cpu_mean_percent_one_core": 0.34,
+  "idle_cpu_max_percent_one_core": 0.42,
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}
+
+=== CONCURRENT BENCHMARK ===
+{
+  "completed_pairs": 24,
+  "short_pairs": 12,
+  "long_pairs": 12,
+  "startup_seconds": 13.995,
+  "memory_limit_mib": 3072.0,
+  "peak_memory_mib": 1806.9,
+  "headroom_mib": 1265.1,
+  "peak_memory_percent": 58.82,
+  "max_embedding_ms": 7388.01,
+  "max_ocr_ms": 2552.6,
+  "max_combined_ms": 7388.18,
+  "ocr_exact_matches": 18,
+  "memory_events": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  }
+}
+
+=== OCR EXACT MATCHES ===
+English: 6/6
+Arabic: 6/6
+Egyptian Arabic: 0/6
+Mixed: 6/6
+
+=== POST-BENCHMARK ===
+HTTP runtime restored: PASS
+Immediate Docker Stats: 2.141 GiB / 3 GiB
+
+=== LIMITATIONS ===
+Separate HTTP and component benchmark containers.
+Lifetime peak includes initialization.
+Repeated synthetic inputs.
+Not a full HTTP analysis or production load test.
+Final PII packaging pending coordination.
+Target deployment validation pending.
+Production readiness not established.
+Security gates and task statuses unchanged.

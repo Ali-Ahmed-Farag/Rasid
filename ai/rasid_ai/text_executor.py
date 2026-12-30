@@ -23,6 +23,7 @@ async def execute_text_analysis(
     research_agent,
     writer_agent,
     token_limit,
+    scrubber=None,
 ):
     """Execute explicitly configured text analysis adapters."""
     budget = ScanTokenBudget(token_limit)
@@ -38,6 +39,7 @@ async def execute_text_analysis(
                 writer_agent=writer_agent,
                 budget=budget,
                 timeout_seconds=TEXT_TIMEOUT_SECONDS,
+                scrubber=scrubber,
             )
 
             return extract_pipeline_response(

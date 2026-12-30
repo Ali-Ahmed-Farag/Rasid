@@ -165,11 +165,11 @@ public sealed class ScanServiceTests : IClassFixture<SqlServerFixture>
         var completedEn = await InCultureAsync("en", () => service.GetAsync(completed.Id));
         completedEn.Summary.Should().Be("English summary");
         completedEn.Reasons.Should().Equal("Reason 1");
-        completedEn.Sources.Select(s => s.Title).Should().Equal("PhishTank", "System analysis", "User reports");
+        completedEn.Sources.Select(s => s.Title).Should().Equal("PhishTank", "System analysis", "Reviewed anonymized user reports");
 
         var completedAr = await InCultureAsync("ar", () => service.GetAsync(completed.Id));
         completedAr.Summary.Should().Be("ملخص عربي");
-        completedAr.Sources.Select(s => s.Title).Should().Equal("PhishTank", "تحليل النظام", "بلاغات المستخدمين");
+        completedAr.Sources.Select(s => s.Title).Should().Equal("PhishTank", "تحليل النظام", "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها");
 
         var failedEn = await InCultureAsync("en", () => service.GetAsync(failed.Id));
         var failedAr = await InCultureAsync("ar", () => service.GetAsync(failed.Id));

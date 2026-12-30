@@ -1,7 +1,7 @@
 # OCR Dependency License Review
 
 Task: DS-T-014
-Status: Preliminary review; production approval pending.
+Status: Accepted for development and integration. Production and redistribution approval pending.
 
 | Component | Version | Declared license |
 |---|---|---|
@@ -24,3 +24,16 @@ Status: Preliminary review; production approval pending.
 - Review transitive dependencies before distribution.
 - Tesseract remains a provisional engine candidate.
 - Final production and redistribution approval is pending.
+
+
+## OQ-09 decision — 2026-12-30
+
+Backend accepts the recorded components and licenses
+for development and integration within DS-T-014 v1.
+
+The existing inventory and license notice obligations
+remain applicable.
+
+Production and redistribution acceptance remain pending.
+
+See DS-T-014_CLOSURE_REVIEW.md.
