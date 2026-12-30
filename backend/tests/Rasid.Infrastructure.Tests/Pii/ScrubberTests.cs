@@ -8,7 +8,7 @@ namespace Rasid.Infrastructure.Tests.Pii;
 
 public class ScrubberTests
 {
-    private static readonly string[] Steps = { "digits_to_ascii", "strip_diacritics", "strip_tatweel" };
+    private static readonly string[] Steps = { "digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks" };
 
     private static PiiPatternsProvider ProviderFromPath(string path) =>
         new(Microsoft.Extensions.Options.Options.Create(new PiiOptions { PatternsPath = path }));
@@ -65,7 +65,7 @@ public class ScrubberTests
         var result = RealScrubber().Scrub(item.GetProperty("input").GetString()!);
 
         result.Text.Should().Be(item.GetProperty("expected").GetString(), "case {0}", id);
-        result.PatternsVersion.Should().Be("1.1.0");
+        result.PatternsVersion.Should().Be("1.2.0");
     }
 
     [Fact]

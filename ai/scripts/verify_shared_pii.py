@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from pii import load_patterns, scrub
+from rasid_ai.shared_pii import SharedPii
 from rasid_ai.pii_gate import scrub_text
 
 
@@ -14,7 +14,7 @@ def main():
     parser.add_argument("--contracts", type=Path, required=True)
     args = parser.parse_args()
 
-    patterns = load_patterns(args.contracts / "patterns.json")
+    shared_pii = SharedPii(args.contracts / "patterns.json")
     cases = json.loads(
         (args.contracts / "cases.json").read_text(encoding="utf-8")
     )
@@ -22,13 +22,10 @@ def main():
     if not isinstance(cases, list) or not cases:
         raise RuntimeError("Shared PII cases must be a non-empty list.")
 
-    def reference_scrubber(text):
-        return scrub(text, patterns)
-
     passed = 0
     failed = 0
 
-    print("Shared PII version:", patterns.version)
+    print("Shared PII version:", shared_pii.version)
     print("Shared PII cases:", len(cases))
 
     for case in cases:
@@ -37,7 +34,7 @@ def main():
         try:
             actual = scrub_text(
                 case["input"],
-                reference_scrubber,
+                shared_pii.scrub,
             )
 
             if actual != case["expected"]:

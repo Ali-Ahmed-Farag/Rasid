@@ -21,6 +21,7 @@ async def execute_image_analysis(
     ocr,
     analyze_text,
     token_limit,
+    scrubber=None,
 ):
     """Run trusted OCR and analysis adapters with one token budget."""
     budget = ScanTokenBudget(token_limit)
@@ -34,6 +35,7 @@ async def execute_image_analysis(
                 contract=contract,
                 budget=budget,
                 timeout_seconds=IMAGE_TIMEOUT_SECONDS,
+                scrubber=scrubber,
             )
 
             if result.response is not None:

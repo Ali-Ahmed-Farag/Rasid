@@ -7,6 +7,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.fetch_addresses import (
     FetchPolicyError, FetchTransportError, FetchTimeoutError,
     FetchDestinationBlocked, FetchURLRejected, FetchResponseRejected,
@@ -88,6 +89,12 @@ async def check_links(
             )
         ):
             raise ServiceError("internal_error")
+
+        if input_url is not None:
+            reject_invisible_marks(input_url)
+
+        for extracted_url in extracted_links:
+            reject_invisible_marks(extracted_url)
 
         selected = select_links(
             input_url=input_url, extracted_links=extracted_links

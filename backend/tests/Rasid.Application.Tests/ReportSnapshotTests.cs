@@ -88,8 +88,8 @@ public class ReportSnapshotTests
     }
 
     [Theory]
-    [InlineData("ar", "تحليل النظام", "بلاغات المستخدمين")]
-    [InlineData("en", "System analysis", "User reports")]
+    [InlineData("ar", "تحليل النظام", "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها")]
+    [InlineData("en", "System analysis", "Reviewed anonymized user reports")]
     public void System_source_titles_follow_the_request_language(string language, string model, string reports)
     {
         var evidence = new[]

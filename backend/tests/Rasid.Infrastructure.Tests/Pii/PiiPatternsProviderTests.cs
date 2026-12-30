@@ -7,7 +7,7 @@ namespace Rasid.Infrastructure.Tests.Pii;
 
 public class PiiPatternsProviderTests
 {
-    private static readonly string[] Steps = { "digits_to_ascii", "strip_diacritics", "strip_tatweel" };
+    private static readonly string[] Steps = { "digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks" };
 
     private static PiiPatternsProvider LoadFromPath(string? path) =>
         new(Microsoft.Extensions.Options.Options.Create(new PiiOptions { PatternsPath = path ?? string.Empty }));
@@ -63,7 +63,7 @@ public class PiiPatternsProviderTests
 
         provider.LoadError.Should().BeNull();
         provider.IsLoaded.Should().BeTrue();
-        provider.PatternsVersion.Should().Be("1.1.0");
+        provider.PatternsVersion.Should().Be("1.2.0");
         provider.Patterns.Should().HaveCount(13);
         provider.Patterns.Select(p => p.Id).Should().OnlyHaveUniqueItems()
             .And.Contain(new[] { "email", "phone_eg_local", "token_labeled", "address_labeled" });
@@ -152,7 +152,15 @@ public class PiiPatternsProviderTests
     [Fact]
     public void Normalization_in_the_wrong_order_is_rejected()
     {
-        var provider = LoadFromJson(Json(normalization: new[] { "strip_diacritics", "digits_to_ascii", "strip_tatweel" }));
+        var provider = LoadFromJson(Json(normalization: new[] { "strip_diacritics", "digits_to_ascii", "strip_tatweel", "strip_invisible_marks" }));
+
+        provider.LoadError.Should().Be("schema_normalization_invalid");
+    }
+
+    [Fact]
+    public void Normalization_without_strip_invisible_marks_is_rejected()
+    {
+        var provider = LoadFromJson(Json(normalization: new[] { "digits_to_ascii", "strip_diacritics", "strip_tatweel" }));
 
         provider.LoadError.Should().Be("schema_normalization_invalid");
     }
@@ -160,7 +168,7 @@ public class PiiPatternsProviderTests
     [Fact]
     public void Normalization_with_an_extra_step_is_rejected()
     {
-        var provider = LoadFromJson(Json(normalization: new[] { "digits_to_ascii", "strip_diacritics", "strip_tatweel", "unify_alef_forms" }));
+        var provider = LoadFromJson(Json(normalization: new[] { "digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks", "unify_alef_forms" }));
 
         provider.LoadError.Should().Be("schema_normalization_invalid");
     }
