@@ -1,0 +1,102 @@
+{
+  "note": "DE-local committed source store (provisional; not a shared registry schema). Records follow the DE-T-020 registry contract; 'record' is the trusted source metadata, 'approvedPurposes'/'pins' record the owner-approved source roles (task.md DE-T-021 closure 2026-12-25). scrubStatus/patternsVersion carry no claim: the gate recomputes eligibility and clean_records enforces the current patterns contract.",
+  "sources": [
+    {
+      "adapter": "arafacts",
+      "approvedPurposes": [
+        "kb"
+      ],
+      "pins": [
+        {
+          "byteLength": null,
+          "file": "data/train-00000-of-00001-09119bcab074e0b9.parquet",
+          "sha256": "01e06be3ca6d28124102c00f36006f00a1870e728a00dd414b5a9189cecded61"
+        }
+      ],
+      "record": {
+        "approvalEvidence": "task.md DE-T-021 closure (2026-12-25): owner-approved selection as primary Knowledge Base source",
+        "attribution": {
+          "evidenceRef": "DE-T-021 review: attribution implementation recorded as outstanding",
+          "required": true,
+          "satisfied": null
+        },
+        "collectionDate": "2026-12-25",
+        "language": "ar",
+        "license": {
+          "allowsUse": true,
+          "evidenceRef": "task.md DE-T-021 closure 2026-12-25 owner-approved selection; DE-T-021 review dataset LICENSE",
+          "name": "CC BY-NC 4.0"
+        },
+        "provenance": {
+          "documented": true,
+          "evidenceRef": "DE-T-021 review: claims/articles from five named fact-checking sites, professionally annotated",
+          "origin": "human_arabic_original"
+        },
+        "quality": {
+          "assessed": true,
+          "evidenceRef": "task.md DE-T-021 closure 2026-12-25: field/component scrub audits; URL provenance validator",
+          "suitable": true
+        },
+        "scrubStatus": {
+          "patternsVersion": null,
+          "result": "passed"
+        },
+        "sourceId": "arafacts",
+        "sourceName": "AraFacts (pinned HF copy of authors' release)",
+        "sourceUrl": "https://huggingface.co/datasets/asas-ai/AraFacts",
+        "status": "ACCEPTED",
+        "version": "a33b6be24c79b6df9b472ee1bbc57bf9a40b4917"
+      },
+      "sourceId": "arafacts"
+    },
+    {
+      "adapter": "afnd",
+      "approvedPurposes": [
+        "baseline"
+      ],
+      "pins": [
+        {
+          "byteLength": 463990491,
+          "file": "AFND.zip",
+          "sha256": "4cc898f134a0b8c714c108fa2ea757c13b029ae97a0c8cc1ce84f4a8e16a2e1b"
+        }
+      ],
+      "record": {
+        "approvalEvidence": "task.md DE-T-021 closure (2026-12-25): owner-approved selection for Baseline use only",
+        "attribution": {
+          "evidenceRef": "DE-T-021 review: per-publisher attribution unresolved under anonymized source_N IDs",
+          "required": true,
+          "satisfied": null
+        },
+        "collectionDate": "2026-12-25",
+        "language": "ar",
+        "license": {
+          "allowsUse": true,
+          "evidenceRef": "task.md DE-T-021 closure 2026-12-25 owner-approved selection; Mendeley dataset page",
+          "name": "CC BY 4.0"
+        },
+        "provenance": {
+          "documented": true,
+          "evidenceRef": "DE-T-021 review: human-written published news scraped Feb-Jul 2021 from 134 sources",
+          "origin": "human_arabic_original"
+        },
+        "quality": {
+          "assessed": true,
+          "evidenceRef": "task.md DE-T-021 closure 2026-12-25 owner-approved Baseline-only selection; DE-T-021 full-corpus structural/scrub scan",
+          "suitable": true
+        },
+        "scrubStatus": {
+          "patternsVersion": null,
+          "result": "passed"
+        },
+        "sourceId": "afnd",
+        "sourceName": "Arabic Fake News Dataset (AFND) V1",
+        "sourceUrl": "https://data.mendeley.com/datasets/67mhx6hhzd/1",
+        "status": "ACCEPTED",
+        "version": "1"
+      },
+      "sourceId": "afnd"
+    }
+  ],
+  "storeVersion": "de-sources-store-v1"
+}

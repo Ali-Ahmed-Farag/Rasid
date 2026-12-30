@@ -1,0 +1,278 @@
+"""Trusted in-process build chain (Alternative C, DE-T-030 Subtask 5/6).
+
+The build executes the complete chain in one process:
+
+    committed store -> pin byte verification -> adapter (deterministic
+    order) -> authoritative clean_records() -> artifact bytes -> Manifest
+
+Origin trust comes from executing the chain, never from files: an
+external ``CleaningResult``/receipt is not accepted as input (there is
+no parameter for one), and neither an existing artifact nor its
+``artifact-evidence.json`` sidecar is trusted as proof of origin — the
+sidecar is written for inspection/review and explicitly carries
+``trustAnchor: false``. The store is read only from the committed
+default path by the build entry point.
+
+Fail-closed, all-or-nothing: any pin mismatch, adapter failure, or a
+single rejected record aborts the build; output is staged and renamed
+into place only after every batch succeeds, so no partial artifact or
+manifest is ever left eligible. No quarantine and no silent drop.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Any, Iterator
+
+from pipelines.manifests import _PURPOSES
+from sources.adapters import AdapterError, get_adapter
+from sources.registry import REGISTRY_SCHEMA_VERSION
+from sources.store import (
+    STORE_VERSION,
+    SourceStoreError,
+    get_approved_source,
+    default_store_path,
+    verify_pin_bytes,
+)
+
+from .pipeline import CLEANING_PIPELINE_VERSION, clean_records
+from .receipt import CleaningResult
+
+ARTIFACT_FILENAME = "artifact.jsonl"
+EVIDENCE_FILENAME = "artifact-evidence.json"
+
+RECORD_CHUNK = 5000
+
+
+class ArtifactBuildError(ValueError):
+    """The trusted build failed closed; stable reason code only."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+        super().__init__(reason)
+
+
+def _canonical_line(payload: dict) -> bytes:
+    return (
+        json.dumps(
+            payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _iter_batches(rows: Iterator[dict], size: int) -> Iterator[list[dict]]:
+    batch: list[dict] = []
+    for row in rows:
+        if type(row) is not dict:
+            raise ArtifactBuildError("ADAPTER_ROW_INVALID")
+        batch.append(row)
+        if len(batch) >= size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+
+def _clean_batch(source_record: dict, rows: list[dict], purpose: str) -> CleaningResult:
+    # The trusted path attaches the store-approved purpose here, never
+    # trusting one supplied inside the rows.
+    records = [dict(row, purpose=purpose) for row in rows]
+    result = clean_records(source_record, records, purpose=purpose)
+    quality = result.quality_report
+    if (
+        quality.get("acceptedCount") != len(rows)
+        or quality.get("rejectedCount") != 0
+        or quality.get("rejectionReasons") != {}
+        or result.source_decision != "ACCEPTED"
+        or result.source_id != source_record["sourceId"]
+        or result.purpose != purpose
+    ):
+        # Rule: no record that fails validation may reach an artifact.
+        raise ArtifactBuildError("BUILD_RECORD_REJECTED")
+    return result
+
+
+def build_cleaned_artifact(
+    source_id: str,
+    dataset_path: str | Path,
+    out_root: str | Path,
+    *,
+    batch_size: int = RECORD_CHUNK,
+    store_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Run the full trusted chain and publish an artifact atomically.
+
+    Returns a content-free summary. ``store_path`` is a test seam only:
+    the CLI build entry point never passes it, so production builds
+    always read the committed store.
+    """
+
+    if type(batch_size) is not int or batch_size < 1:
+        raise ArtifactBuildError("BUILD_ARGUMENT_INVALID")
+    entry = get_approved_source(source_id, store_path)
+    purposes = entry["approvedPurposes"]
+    if len(purposes) != 1 or purposes[0] not in _PURPOSES:
+        raise ArtifactBuildError("SOURCE_PURPOSE_AMBIGUOUS")
+    purpose = purposes[0]
+    record = entry["record"]
+    dataset = Path(dataset_path)
+    pins = entry["pins"]
+    if len(pins) != 1:
+        raise ArtifactBuildError("SOURCE_PIN_AMBIGUOUS")
+    try:
+        verify_pin_bytes(pins[0], dataset)
+    except SourceStoreError as exc:
+        raise ArtifactBuildError(f"BUILD_{exc.reason}") from None
+
+    adapter = get_adapter(entry["adapter"])
+    root = Path(out_root)
+    final_dir = root / f"{source_id}-{record['version']}"
+    if final_dir.exists():
+        raise ArtifactBuildError("BUILD_TARGET_EXISTS")
+    root.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=root))
+    try:
+        artifact_path = staging / ARTIFACT_FILENAME
+        digest = hashlib.sha256()
+        size = 0
+        record_count = 0
+        batch_receipts: list[dict] = []
+        with artifact_path.open("wb") as handle:
+            rows = adapter(str(dataset))
+            for batch in _iter_batches(rows, batch_size):
+                receipt = _clean_batch(record, batch, purpose)
+                for payload in receipt.payloads:
+                    line = _canonical_line(payload)
+                    handle.write(line)
+                    digest.update(line)
+                    size += len(line)
+                record_count += len(batch)
+                batch_receipts.append(
+                    {
+                        "acceptedCount": receipt.quality_report["acceptedCount"],
+                        "patternsVersion": receipt.patterns_version,
+                        "cleaningPipelineVersion": receipt.cleaning_pipeline_version,
+                    }
+                )
+            handle.flush()
+            os.fsync(handle.fileno())
+        evidence = {
+            "evidenceVersion": "de-cleaned-artifact-evidence-v1",
+            "trustAnchor": False,
+            "note": "Inspection metadata regenerated by trusted builds; not accepted as proof of origin anywhere.",
+            "storeVersion": STORE_VERSION,
+            "sourceId": source_id,
+            "sourceVersion": record["version"],
+            "purpose": purpose,
+            "sourceDecision": "ACCEPTED",
+            "recordCount": record_count,
+            "batchCount": len(batch_receipts),
+            "batches": batch_receipts,
+            "registrySchemaVersion": REGISTRY_SCHEMA_VERSION,
+            "artifact": {
+                "file": ARTIFACT_FILENAME,
+                "sha256": digest.hexdigest(),
+                "byteLength": size,
+            },
+        }
+        (staging / EVIDENCE_FILENAME).write_text(
+            json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(staging, final_dir)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    return {
+        "action": "build-cleaned-artifact",
+        "status": "ok",
+        "sourceId": source_id,
+        "sourceVersion": record["version"],
+        "purpose": purpose,
+        "recordCount": record_count,
+        "artifactSha256": evidence["artifact"]["sha256"],
+        "artifactByteLength": evidence["artifact"]["byteLength"],
+        "artifactDir": str(final_dir),
+    }
+
+
+def build_manifest_for_artifact(
+    build_summary: dict[str, Any],
+    manifest_out: str | Path,
+    *,
+    dataset_version: str,
+    leakage_report_digest: str,
+    patterns_version: str,
+    known_manifest_paths=(),
+) -> dict[str, Any]:
+    """Manifest the just-built artifact directory from this run's bytes."""
+
+    from pipelines.manifest_toolkit import build_manifest, write_manifest
+
+    doc = build_manifest(
+        purpose=build_summary["purpose"],
+        dataset_version=dataset_version,
+        evidence={
+            "source": f"{STORE_VERSION}:{build_summary['sourceId']}@{build_summary['sourceVersion']}",
+            "schema": "contracts/qdrant/payload-schema.json",
+            "processing": f"cleaning:{CLEANING_PIPELINE_VERSION}:{patterns_version}",
+            "config": "config/embeddings.json",
+        },
+        data_root=build_summary["artifactDir"],
+        leakage_report_digest=leakage_report_digest,
+    )
+    return write_manifest(
+        doc, manifest_out, known_manifest_paths=list(known_manifest_paths)
+    )
+
+
+def guard_manifest_data_root(data_root: str | Path) -> None:
+    """Reject manifesting a cleaned-artifact directory whose bytes no
+    longer match its recorded artifact digests.
+
+    This is a consistency guard for trusted-build outputs (integrity),
+    never an origin proof: origin is established only by re-running
+    ``build_cleaned_artifact`` from the committed store and pinned bytes.
+    """
+
+    root = Path(data_root)
+    evidence_path = root / EVIDENCE_FILENAME
+    if not evidence_path.is_file() or evidence_path.is_symlink():
+        return
+    try:
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ArtifactBuildError("ARTIFACT_EVIDENCE_UNREADABLE") from None
+    if type(evidence) is not dict:
+        raise ArtifactBuildError("ARTIFACT_EVIDENCE_UNREADABLE")
+    artifact = evidence.get("artifact")
+    if type(artifact) is not dict or set(artifact) != {"file", "sha256", "byteLength"}:
+        raise ArtifactBuildError("ARTIFACT_EVIDENCE_SHAPE_INVALID")
+    target = root / str(artifact["file"])
+    if not target.is_file() or target.is_symlink():
+        raise ArtifactBuildError("ARTIFACT_EVIDENCE_FILE_MISSING")
+    digest = hashlib.sha256()
+    size = 0
+    with target.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+            size += len(chunk)
+    if digest.hexdigest() != artifact["sha256"] or size != artifact["byteLength"]:
+        raise ArtifactBuildError("ARTIFACT_EVIDENCE_MISMATCH")
+
+
+__all__ = [
+    "ARTIFACT_FILENAME",
+    "ArtifactBuildError",
+    "EVIDENCE_FILENAME",
+    "RECORD_CHUNK",
+    "build_cleaned_artifact",
+    "build_manifest_for_artifact",
+    "guard_manifest_data_root",
+]

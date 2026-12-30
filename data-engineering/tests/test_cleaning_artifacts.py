@@ -1,0 +1,477 @@
+"""DE-T-030 (1C.2 Subtasks 5-7): trusted in-process build chain tests.
+
+SYNTHETIC fixtures only. The synthetic source record, synthetic dataset
+rows, and injected synthetic adapter prove CHAIN MECHANICS (pin
+verification, ordering, cleaning enforcement, atomic publication,
+manifest generation, determinism, fail-closed aborts). They are NOT
+genuine-data acceptance: real AraFacts/AFND acceptance additionally
+requires owner-approved bytes, verified column/mapping decisions, and
+attribution evidence (see ADAPTER_MAPPING_APPROVAL_REQUIRED).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sources.adapters as ad  # noqa: E402
+from cleaning.artifacts import (  # noqa: E402
+    ARTIFACT_FILENAME,
+    EVIDENCE_FILENAME,
+    ArtifactBuildError,
+    build_cleaned_artifact,
+    guard_manifest_data_root,
+)
+from cleaning.receipt import CLEANING_PIPELINE_VERSION  # noqa: E402
+from sources.store import STORE_VERSION, SourceStoreError  # noqa: E402
+from test_qdrant_payload import valid_payload  # noqa: E402
+from test_source_gate import complete_record  # noqa: E402
+
+from pii.loader import load_patterns  # noqa: E402
+
+PATTERNS = load_patterns(Path(__file__).resolve().parents[1] / "contracts" / "pii" / "patterns.json")
+
+SYN_ROW_CLEAN = {
+    "sourceType": "FactCheck",
+    "title": "Synthetic title",
+    "url": "https://example.org/fact-check",
+    "text": "Synthetic body fixture.",
+    "category": "Scam",
+    "sourceName": "Synthetic Source",
+    "license": "Synthetic License Fixture",
+    "datasetVersion": "synthetic-v1",
+    "ingestedAt": "2026-12-26T00:00:00Z",
+}
+
+
+def synthetic_rows(n=3, *, bad_at=None):
+    def adapter(dataset_path):
+        for i in range(n):
+            row = dict(SYN_ROW_CLEAN)
+            if bad_at is not None and i == bad_at:
+                row["category"] = "Unsure"  # contract-invalid: must abort
+            yield row
+
+    return adapter
+
+
+class TrustedBuildTestCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        # dataset bytes + real pin
+        self.dataset = self.base / "synthetic.parquet"
+        self.dataset.write_bytes(b"synthetic dataset bytes for chain tests")
+        self.pin = {
+            "file": "data/synthetic.parquet",
+            "sha256": hashlib.sha256(self.dataset.read_bytes()).hexdigest(),
+            "byteLength": self.dataset.stat().st_size,
+        }
+        record = complete_record()
+        record["sourceId"] = "synthetic-source"
+        self.store_path = self.base / "store.json"
+        self.store_path.write_text(
+            json.dumps(
+                {
+                    "storeVersion": STORE_VERSION,
+                    "note": "synthetic",
+                    "sources": [
+                        {
+                            "sourceId": "synthetic-source",
+                            "approvedPurposes": ["kb"],
+                            "adapter": "synthetic-test",
+                            "pins": [self.pin],
+                            "record": record,
+                        }
+                    ],
+                },
+                sort_keys=True,
+            ),
+            encoding="utf-8",
+        )
+        ad.ADAPTERS["synthetic-test"] = synthetic_rows()
+        self.addCleanup(ad.ADAPTERS.pop, "synthetic-test", None)
+        self.out = self.base / "out"
+
+    def build(self, **kwargs):
+        kwargs.setdefault("batch_size", 2)
+        return build_cleaned_artifact(
+            "synthetic-source", self.dataset, self.out,
+            store_path=self.store_path, **kwargs,
+        )
+
+
+class TrustedChainTests(TrustedBuildTestCase):
+    def test_valid_build_produces_ordered_cleaned_artifact_and_evidence(self):
+        summary = self.build()
+        final = Path(summary["artifactDir"])
+        lines = (final / ARTIFACT_FILENAME).read_bytes().splitlines(keepends=True)
+        self.assertEqual(len(lines), 3)
+        payloads = [json.loads(line) for line in lines]
+        self.assertEqual([p["title"] for p in payloads], [SYN_ROW_CLEAN["title"]] * 3)
+        for p in payloads:
+            self.assertNotIn("purpose", p)
+            self.assertEqual(set(p), set(SYN_ROW_CLEAN))
+        evidence = json.loads((final / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+        self.assertEqual(evidence["purpose"], "kb")
+        self.assertEqual(evidence["recordCount"], 3)
+        self.assertEqual(evidence["batchCount"], 2)
+        self.assertIs(evidence["trustAnchor"], False)
+        artifact_bytes = (final / ARTIFACT_FILENAME).read_bytes()
+        self.assertEqual(evidence["artifact"]["sha256"], hashlib.sha256(artifact_bytes).hexdigest())
+        self.assertEqual(evidence["artifact"]["byteLength"], len(artifact_bytes))
+        self.assertEqual(summary["artifactSha256"], hashlib.sha256(artifact_bytes).hexdigest())
+
+    def test_deterministic_repeat_builds_identical_bytes(self):
+        first = self.build()
+        # rebuild into a second out root with the same inputs
+        out2 = self.base / "out2"
+        second = build_cleaned_artifact(
+            "synthetic-source", self.dataset, out2, batch_size=2, store_path=self.store_path
+        )
+        self.assertEqual(first["artifactSha256"], second["artifactSha256"])
+        b1 = (Path(first["artifactDir"]) / ARTIFACT_FILENAME).read_bytes()
+        b2 = (Path(second["artifactDir"]) / ARTIFACT_FILENAME).read_bytes()
+        self.assertEqual(b1, b2)
+        # manifest over the artifact bytes is deterministic too
+        from pipelines.manifest_toolkit import build_manifest
+
+        evidence = {"source": "s", "schema": "sc", "processing": "p", "config": "c"}
+        m1 = build_manifest(
+            purpose="kb", dataset_version="v1", evidence=evidence,
+            data_root=Path(first["artifactDir"]), leakage_report_digest="c" * 64,
+        )
+        m2 = build_manifest(
+            purpose="kb", dataset_version="v1", evidence=evidence,
+            data_root=Path(second["artifactDir"]), leakage_report_digest="c" * 64,
+        )
+        self.assertEqual(json.dumps(m1, sort_keys=True), json.dumps(m2, sort_keys=True))
+
+    def test_dataset_bytes_and_store_untouched(self):
+        before_bytes = self.dataset.read_bytes()
+        before_store = self.store_path.read_text(encoding="utf-8")
+        self.build()
+        self.assertEqual(self.dataset.read_bytes(), before_bytes)
+        self.assertEqual(self.store_path.read_text(encoding="utf-8"), before_store)
+
+    def test_scrubbed_output_only_no_raw_pii_bytes(self):
+        ad.ADAPTERS["synthetic-test"] = synthetic_rows(1)
+        rows = [dict(SYN_ROW_CLEAN, text="اتصل على test@example.com")]
+
+        def pii_adapter(_path):
+            for row in rows:
+                yield row
+
+        ad.ADAPTERS["synthetic-test"] = pii_adapter
+        summary = self.build(batch_size=1)
+        artifact = (Path(summary["artifactDir"]) / ARTIFACT_FILENAME).read_bytes().decode("utf-8")
+        self.assertIn("[EMAIL]", artifact)
+        self.assertNotIn("test@example.com", artifact)
+        self.assertNotIn("test@example.com", json.dumps(summary))
+
+
+class FailClosedTests(TrustedBuildTestCase):
+    def test_one_invalid_record_aborts_and_leaves_no_output(self):
+        ad.ADAPTERS["synthetic-test"] = synthetic_rows(3, bad_at=1)
+        with self.assertRaises(ArtifactBuildError) as caught:
+            self.build()
+        self.assertEqual(caught.exception.reason, "BUILD_RECORD_REJECTED")
+        self.assertEqual(list(self.out.iterdir()), [])  # no partial artifact, no staging
+
+    def test_tampered_dataset_bytes_rejected(self):
+        same_length = b"X" * len(self.dataset.read_bytes())
+        self.dataset.write_bytes(same_length)  # length matches, hash must not
+        with self.assertRaises(ArtifactBuildError) as caught:
+            self.build()
+        self.assertEqual(caught.exception.reason, "BUILD_SOURCE_PIN_HASH_MISMATCH")
+        self.assertFalse(self.out.exists() and any(self.out.iterdir()))
+
+    def test_wrong_filename_rejected(self):
+        moved = self.base / "other.parquet"
+        self.dataset.rename(moved)
+        with self.assertRaises(ArtifactBuildError) as caught:
+            build_cleaned_artifact("synthetic-source", moved, self.out, store_path=self.store_path)
+        self.assertEqual(caught.exception.reason, "BUILD_SOURCE_PIN_FILE_MISMATCH")
+
+    def test_unknown_source_rejected(self):
+        with self.assertRaises(SourceStoreError) as caught:
+            build_cleaned_artifact("not-committed", self.dataset, self.out, store_path=self.store_path)
+        self.assertEqual(caught.exception.reason, "SOURCE_NOT_APPROVED")
+
+    def test_target_version_dir_is_immutable(self):
+        self.build()
+        with self.assertRaises(ArtifactBuildError) as caught:
+            self.build()
+        self.assertEqual(caught.exception.reason, "BUILD_TARGET_EXISTS")
+
+    def test_ambiguous_purpose_store_rejected(self):
+        doc = json.loads(self.store_path.read_text(encoding="utf-8"))
+        doc["sources"][0]["approvedPurposes"] = ["kb", "baseline"]
+        self.store_path.write_text(json.dumps(doc), encoding="utf-8")
+        with self.assertRaises(ArtifactBuildError) as caught:
+            self.build()
+        self.assertEqual(caught.exception.reason, "SOURCE_PURPOSE_AMBIGUOUS")
+
+    def test_adapter_error_propagates_reason(self):
+        def boom(_path):
+            raise ad.AdapterError("ADAPTER_MAPPING_APPROVAL_REQUIRED:x")
+            yield  # generator
+
+        ad.ADAPTERS["synthetic-test"] = boom
+        with self.assertRaises(ad.AdapterError) as caught:
+            self.build()
+        self.assertEqual(
+            caught.exception.reason, "ADAPTER_MAPPING_APPROVAL_REQUIRED:x"
+        )
+        self.assertEqual(list(self.out.iterdir()), [])
+
+
+class NonTrustTests(TrustedBuildTestCase):
+    """Origin is the executed chain; files are never origin proof."""
+
+    def test_external_cleaning_result_is_not_a_build_input(self):
+        import inspect
+
+        from cleaning.pipeline import clean_records
+        from test_source_gate import complete_record as cr
+
+        receipt = clean_records(cr(), [dict(SYN_ROW_CLEAN, purpose="kb")], purpose="kb")
+        params = inspect.signature(build_cleaned_artifact).parameters
+        for forbidden in ("cleaning_result", "receipt", "result", "payloads"):
+            self.assertNotIn(forbidden, params)
+        # A forged artifact+evidence pair cannot make a directory a
+        # trusted build: build writes only its own freshly derived dir.
+        forged_dir = self.out / "synthetic-source-1.0.0"
+        forged_dir.mkdir(parents=True)
+        (forged_dir / ARTIFACT_FILENAME).write_bytes(b"forged\n")
+        (forged_dir / EVIDENCE_FILENAME).write_text(
+            json.dumps({"trustAnchor": True}), encoding="utf-8"
+        )
+        with self.assertRaises(ArtifactBuildError) as caught:
+            self.build()
+        self.assertEqual(caught.exception.reason, "BUILD_TARGET_EXISTS")
+        # ...and the forged evidence never grants anything: the guard
+        # only checks consistency, and a build ignores it entirely.
+
+    def test_guard_detects_modified_artifact_bytes(self):
+        summary = self.build()
+        final = Path(summary["artifactDir"])
+        (final / ARTIFACT_FILENAME).write_bytes(b"tampered after build\n")
+        with self.assertRaises(ArtifactBuildError) as caught:
+            guard_manifest_data_root(final)
+        self.assertEqual(caught.exception.reason, "ARTIFACT_EVIDENCE_MISMATCH")
+
+    def test_guard_accepts_intact_build_output(self):
+        summary = self.build()
+        guard_manifest_data_root(Path(summary["artifactDir"]))
+
+    def test_guard_ignores_plain_directories(self):
+        plain = self.base / "plain"
+        plain.mkdir()
+        (plain / "file.bin").write_bytes(b"generic")
+        guard_manifest_data_root(plain)  # no-op for non-artifact roots
+
+    def test_guard_rejects_unreadable_or_shaped_invalid_evidence(self):
+        d = self.base / "weird"
+        d.mkdir()
+        (d / EVIDENCE_FILENAME).write_text("{bad", encoding="utf-8")
+        with self.assertRaises(ArtifactBuildError) as caught:
+            guard_manifest_data_root(d)
+        self.assertEqual(caught.exception.reason, "ARTIFACT_EVIDENCE_UNREADABLE")
+        (d / EVIDENCE_FILENAME).write_text(json.dumps({"artifact": {}}), encoding="utf-8")
+        with self.assertRaises(ArtifactBuildError) as caught:
+            guard_manifest_data_root(d)
+        self.assertEqual(caught.exception.reason, "ARTIFACT_EVIDENCE_SHAPE_INVALID")
+
+
+class RealSourceBlockTests(TrustedBuildTestCase):
+    """AraFacts/AFND run the chain to their documented evidence limits."""
+
+    def _store_for(self, source_id, adapter_name, pin):
+        sources = {
+            "arafacts": ("kb",),
+            "afnd": ("baseline",),
+        }
+        record = complete_record()
+        record["sourceId"] = source_id
+        path = self.base / f"store-{source_id}.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "storeVersion": STORE_VERSION,
+                    "note": "synthetic pointer to real adapter for mechanics only",
+                    "sources": [
+                        {
+                            "sourceId": source_id,
+                            "approvedPurposes": list(sources[source_id]),
+                            "adapter": adapter_name,
+                            "pins": [pin],
+                            "record": record,
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        return path
+
+    def test_arafacts_stops_at_dependency_or_mapping_block(self):
+        import importlib.util
+
+        dataset = self.base / "train-00000-of-00001-09119bcab074e0b9.parquet"
+        dataset.write_bytes(b"fake pinned ara bytes")
+        pin = {
+            "file": "data/train-00000-of-00001-09119bcab074e0b9.parquet",
+            "sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
+            "byteLength": None,
+        }
+        store = self._store_for("arafacts", "arafacts", pin)
+        try:
+            build_cleaned_artifact("arafacts", dataset, self.base / "ar", store_path=store)
+            self.fail("blocked adapter must not complete")
+        except (ArtifactBuildError, ad.AdapterError) as exc:
+            reason = getattr(exc, "reason", "")
+            expected = (
+                "PARQUET_DEPENDENCY_UNAVAILABLE"
+                if importlib.util.find_spec("pyarrow") is None
+                else "ADAPTER_MAPPING_APPROVAL_REQUIRED:arafacts"
+            )
+            self.assertEqual(reason, expected)
+
+    def test_afnd_mapping_block_is_named_and_content_free(self):
+        # Valid tiny AFND-shaped synthetic zip (counts patched for the
+        # fixture) so structural validation passes and the NAMED mapping
+        # block is what stops the build — not a parse failure.
+        inner = self.base / "inner.zip"
+        with zipfile.ZipFile(inner, "w") as z:
+            z.writestr("AFND/sources.json", json.dumps({"source_1": "credible"}))
+            z.writestr(
+                "AFND/Dataset/source_1/scraped_articles.json",
+                json.dumps({"articles": [{"title": "Synthetic title", "text": "synthetic body", "published date": "2021-03-01"}]}),
+            )
+        dataset = self.base / "AFND.zip"
+        with zipfile.ZipFile(dataset, "w") as z:
+            z.write(inner, "67mhx6hhzd-1/AFND.zip")
+        original_sources, original_total = ad.AFND_EXPECTED_SOURCES, ad.AFND_EXPECTED_TOTAL
+        ad.AFND_EXPECTED_SOURCES = 1
+        ad.AFND_EXPECTED_TOTAL = 1
+        self.addCleanup(setattr, ad, "AFND_EXPECTED_SOURCES", original_sources)
+        self.addCleanup(setattr, ad, "AFND_EXPECTED_TOTAL", original_total)
+        pin = {
+            "file": "AFND.zip",
+            "sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
+            "byteLength": dataset.stat().st_size,
+        }
+        store = self._store_for("afnd", "afnd", pin)
+        with self.assertRaises(ad.AdapterError) as caught:
+            build_cleaned_artifact("afnd", dataset, self.base / "af", store_path=store)
+        self.assertEqual(caught.exception.reason, "ADAPTER_MAPPING_APPROVAL_REQUIRED:afnd")
+        self.assertFalse((self.base / "af" / "afnd-1").exists())
+
+    def test_afnd_bad_archive_structural_fail_closed(self):
+        dataset = self.base / "AFND.zip"
+        dataset.write_bytes(b"fake")
+        pin = {"file": "AFND.zip", "sha256": hashlib.sha256(b"fake").hexdigest(), "byteLength": 4}
+        store = self._store_for("afnd", "afnd", pin)
+        with self.assertRaises(ad.AdapterError) as caught:
+            build_cleaned_artifact("afnd", dataset, self.base / "af2", store_path=store)
+        self.assertEqual(caught.exception.reason, "SOURCE_ARCHIVE_INVALID")
+
+
+class CliBuildArtifactTests(unittest.TestCase):
+    def _run(self, argv):
+        from pipelines import cli
+
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, "stdout", out), mock.patch.object(sys, "stderr", err):
+            code = cli.main(["rasid-pipelines", *argv])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_build_artifact_rejects_caller_purpose_override(self):
+        code, out, err = self._run(
+            ["build-artifact", "--source-id", "afnd", "--dataset-path", "/x",
+             "--out-root", "/y", "--manifest-out", "/z", "--dataset-version", "1",
+             "--leakage-report-digest", "c" * 64, "--purpose", "kb"]
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("unknown argument: --purpose", err)
+
+    def test_build_artifact_missing_flags_usage_exit(self):
+        code, out, err = self._run(["build-artifact"])
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+
+    def test_build_artifact_fails_closed_on_missing_bytes(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        # Basename must match the committed AFND pin so the missing-file
+        # branch (not the filename branch) is what fails closed.
+        code, out, err = self._run(
+            ["build-artifact", "--source-id", "afnd",
+             "--dataset-path", str(base / "AFND.zip"),
+             "--out-root", str(Path(tmp.name) / "o"),
+             "--manifest-out", str(Path(tmp.name) / "m.json"),
+             "--dataset-version", "1", "--leakage-report-digest", "c" * 64]
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("BUILD_SOURCE_BYTES_UNREADABLE", err)
+
+    def test_manifest_build_guard_blocks_tampered_artifact_dir(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        root = base / "data"
+        root.mkdir()
+        (root / "artifact.jsonl").write_bytes(b"forged\n")
+        (root / EVIDENCE_FILENAME).write_text(
+            json.dumps({"artifact": {"file": ARTIFACT_FILENAME, "sha256": "a" * 64, "byteLength": 7}}),
+            encoding="utf-8",
+        )
+        code, out, err = self._run(
+            ["manifest-build", "--purpose", "kb", "--dataset-version", "v1",
+             "--source-evidence", "s", "--schema-evidence", "s", "--processing-evidence", "s",
+             "--config-evidence", "s", "--data-root", str(root),
+             "--leakage-report-digest", "c" * 64, "--manifest-out", str(base / "m.json")]
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("ARTIFACT_EVIDENCE_MISMATCH", err)
+        self.assertFalse((base / "m.json").exists())
+
+    def test_legacy_manifest_path_still_works_for_plain_dirs(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        root = base / "data"
+        root.mkdir()
+        (root / "plain.bin").write_bytes(b"generic")
+        code, out, err = self._run(
+            ["manifest-build", "--purpose", "baseline", "--dataset-version", "v9",
+             "--source-evidence", "s", "--schema-evidence", "s", "--processing-evidence", "s",
+             "--config-evidence", "s", "--data-root", str(root),
+             "--leakage-report-digest", "c" * 64, "--manifest-out", str(base / "m.json")]
+        )
+        self.assertEqual(code, 0)
+        doc = json.loads((base / "m.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            sorted(doc),
+            ["datasetVersion", "evidence", "files", "leakageReportDigest", "purpose"],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

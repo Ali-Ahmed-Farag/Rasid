@@ -9,6 +9,7 @@ Commands:
     restore-verify --manifest PATH --restore-root PATH
     copy-version --manifest PATH --source-root PATH --target-root PATH
     clean --source PATH --purpose P --records PATH [--patterns PATH]
+    build-artifact --source-id ID --dataset-path PATH --out-root PATH --manifest-out PATH --dataset-version V --leakage-report-digest SHA [--known-manifest PATH ...]
 
 Exit codes:
     0 = success
@@ -35,6 +36,14 @@ from pathlib import Path
 from pii import cli as pii_cli
 
 from cleaning.pipeline import CleaningPipelineError, clean_records
+from cleaning.artifacts import (
+    ArtifactBuildError,
+    build_cleaned_artifact,
+    build_manifest_for_artifact,
+    guard_manifest_data_root,
+)
+from sources.adapters import AdapterError
+from sources.store import SourceStoreError
 from duplicates.calibration import CalibrationError, evaluate_labeled_pairs
 from duplicates.config import (
     AuthoritativeConfigError,
@@ -69,7 +78,8 @@ USAGE = (
     "  restore-verify --manifest PATH --restore-root PATH\n"
     "  copy-version --manifest PATH --source-root PATH --target-root PATH\n"
     "  calibration-evaluate --calibration PATH --pairs PATH\n"
-    "  clean --source PATH --purpose P --records PATH"
+    "  clean --source PATH --purpose P --records PATH\n"
+    "  build-artifact --source-id ID --dataset-path PATH --out-root PATH --manifest-out PATH --dataset-version V --leakage-report-digest SHA"
 )
 
 
@@ -316,6 +326,12 @@ def _cmd_manifest_build(args: list[str], logger: RunLogger) -> int:
     if parsed is None:
         return 2
     try:
+        guard_manifest_data_root(parsed["--data-root"])
+    except ArtifactBuildError as exc:
+        logger.emit("manifest-build.failed", reason=exc.reason)
+        print(f"manifest build failed: {exc.reason}", file=sys.stderr)
+        return 1
+    try:
         doc = build_manifest(
             purpose=parsed["--purpose"],
             dataset_version=parsed["--dataset-version"],
@@ -472,6 +488,48 @@ def _cmd_clean(args: list[str], logger: RunLogger) -> int:
     return 0
 
 
+def _cmd_build_artifact(args: list[str], logger: RunLogger) -> int:
+    parsed = _parse_flags(
+        args, ("--source-id", "--dataset-path", "--out-root", "--manifest-out", "--dataset-version", "--leakage-report-digest"),
+        repeatable=("--known-manifest",),
+    )
+    if parsed is None:
+        return 2
+    try:
+        # Trusted chain, same process: committed store -> pin verify ->
+        # adapter -> clean_records -> artifact. The store path is never
+        # caller-supplied here; --purpose does not exist (purpose comes
+        # from the committed approved roles).
+        summary = build_cleaned_artifact(
+            parsed["--source-id"],
+            parsed["--dataset-path"],
+            parsed["--out-root"],
+        )
+        from sources.registry import load_current_patterns_version
+
+        evidence = build_manifest_for_artifact(
+            summary,
+            parsed["--manifest-out"],
+            dataset_version=parsed["--dataset-version"],
+            leakage_report_digest=parsed["--leakage-report-digest"],
+            patterns_version=load_current_patterns_version(),
+            known_manifest_paths=parsed.get("--known-manifest", []),
+        )
+    except (SourceStoreError, AdapterError, ArtifactBuildError, CleaningPipelineError) as exc:
+        reason = getattr(exc, "reason", "BUILD_FAILED")
+        logger.emit("build-artifact.failed", reason=reason)
+        print(f"build failed: {reason}", file=sys.stderr)
+        return 1
+    except (ManifestToolkitError, ManifestError, ManifestVerificationError) as exc:
+        reason = getattr(exc, "reason", "MANIFEST_BUILD_FAILED")
+        logger.emit("build-artifact.failed", reason=reason)
+        print(f"build failed: {reason}", file=sys.stderr)
+        return 1
+    logger.emit("build-artifact.ok", sourceId=summary["sourceId"], recordCount=summary["recordCount"])
+    _write_json({"build": summary, "manifest": evidence})
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     for stream in (sys.stdout, sys.stderr):
@@ -502,6 +560,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_calibration_evaluate(rest, logger)
     if command == "clean":
         return _cmd_clean(rest, logger)
+    if command == "build-artifact":
+        return _cmd_build_artifact(rest, logger)
     print(f"{USAGE}\nunknown command: {command}", file=sys.stderr)
     return 2
 
