@@ -47,10 +47,10 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-007 | RAG Retriever + Alias/VectorSize | Complete (v1 technical) |
 | DS-T-008 | LLM Provider Adapter | Complete (v1 technical) |
 | DS-T-009 | messageAnalyzer | Complete (v1 technical) |
-| DS-T-010 | linkChecker | In progress |
-| DS-T-011 | factResearcher | In progress |
-| DS-T-012 | verdictWriter + Unsure Policy | In progress |
-| DS-T-013 | Orchestrator + Agent Isolation | In progress |
+| DS-T-010 | linkChecker | Complete (v1 technical) |
+| DS-T-011 | factResearcher | Complete (v1 technical) |
+| DS-T-012 | verdictWriter + Unsure Policy | Complete (v1 technical) |
+| DS-T-013 | Orchestrator + Agent Isolation | Complete (v1 technical) |
 | DS-T-014 | OCR Module | Complete (v1 technical) |
 | DS-T-015 | Baselines | Not started |
 | DS-T-016 | Embedding Retrieval Evaluation | Not started |
@@ -581,51 +581,55 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-010 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-005/008
 - Original deliverable: agent + H-05 integration tests + feed stub
 - Original acceptance criteria: H-05 tests pass. No internal connection. No content/identity to provider. isolated failure. agent status correct.
 - Original blocking decisions: OQ-14/31 — OQ-14 open, OQ-31 closed by a B1 decision (initial, awaiting X-12) [B1: BD-29] 3 links
-- Tests: Latest locked Linux runner passed 398 methods without failures, errors or skips, including ten new rejection-classification methods. Three failure-detection checks and pip check passed.
+- Historical tests: Latest locked Linux runner passed 398 methods without failures, errors or skips, including ten new rejection-classification methods. Three failure-detection checks and pip check passed.
 - Evidence: FETCH_REJECTIONS.md and the dated classification record below supplement the existing fetcher and link-agent evidence.
-- Current blockers: Real feed integration and source provenance, minimum-indicator privacy policy, approved destination-block label semantics, production wiring, deployment network evidence and operational measurements remain.
+- Historical blockers at initial review: Real feed integration and source provenance, minimum-indicator privacy policy, approved destination-block label semantics, production wiring, deployment network evidence and operational measurements remain.
 - Git commits: The isolation correction is recorded under `fix(ds): isolate optional link failures within agent deadline`. Resolve its resulting hash from Git history.
+- Current technical acceptance: DS-T-010_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-011 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-007/008
 - Original deliverable: agent + retrieval tests + provider stub
 - Original acceptance criteria: each citation from retrieved evidence. Send only scrubbed claims. isolated failure. Never invent evidence.
 - Original blocking decisions: OQ-14
-- Tests: Latest locked Codespaces Docker runner passed 487 tests in 13.760 seconds without failures, errors or skips. Three offline failure-detection checks passed. Eight new methods cover explicit ranking and source-approval integration.
+- Historical tests: Latest locked Codespaces Docker runner passed 487 tests in 13.760 seconds without failures, errors or skips. Three offline failure-detection checks passed. Eight new methods cover explicit ranking and source-approval integration.
 - Evidence: FACT_RESEARCHER.md records RAG/Fact Check branch integration, scrubbed evidence handoff and explicit caller-score ranking. Integration tests preserve candidate/source positions and demonstrate that ranking cannot bypass source approval.
-- Current blockers: The ranking mechanism exists, but a real scoring model, calibrated selection thresholds and semantic support evaluation remain unprovided. Concrete provider client/decoder, verified provenance/license policy and privacy approval remain pending OQ-14/X-02. DE artifacts, PII parity and runtime/orchestrator/writer integration remain outstanding.
+- Historical blockers at initial review: The ranking mechanism exists, but a real scoring model, calibrated selection thresholds and semantic support evaluation remain unprovided. Concrete provider client/decoder, verified provenance/license policy and privacy approval remain pending OQ-14/X-02. DE artifacts, PII parity and runtime/orchestrator/writer integration remain outstanding.
 - Git commits: Scaffold: 26f2776442eb0b6d81ff74a1367835e3c085674c (PR #81). Inspection/handoff: 81839e428023151b255d1a1a6a4923e230353b57 (PR #82). Fact Check integration checkpoint is pending commit.
+- Current technical acceptance: DS-T-011_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-012 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-009/010/011
 - Original deliverable: agent + policy module + schema/citation tests
 - Original acceptance criteria: `category=null` only with Unsure. confidence 0..1. Each reason/supported source. Never invent evidence. Unsure Completed.
 - Original blocking decisions: OQ-12/13/19
-- Tests: Locked Codespaces Docker runner passed 516 tests in 15.386 seconds without failures, errors or skips. Three offline failure-detection checks passed. This checkpoint adds 29 methods.
+- Historical tests: Locked Codespaces Docker runner passed 516 tests in 15.386 seconds without failures, errors or skips. Three offline failure-detection checks passed. This checkpoint adds 29 methods.
 - Evidence: VERDICT_WRITER.md documents strict internal output parsing, request-bound evidence snapshots, citation resolution, explicit support/sufficiency policy assessment and existing-contract assembly.
-- Current blockers: Writer provider invocation, registered draft prompt and explicit insufficient-evidence abstention flow remain unimplemented. Real support/sufficiency policy, confidence semantics and writer-failure behavior remain pending OQ-12/13/19. DE rules/parity, provider approval, Egyptian Arabic/PII output evaluation and actual orchestrator/Backend Completed integration remain outstanding.
+- Historical blockers at initial review: Writer provider invocation, registered draft prompt and explicit insufficient-evidence abstention flow remain unimplemented. Real support/sufficiency policy, confidence semantics and writer-failure behavior remain pending OQ-12/13/19. DE rules/parity, provider approval, Egyptian Arabic/PII output evaluation and actual orchestrator/Backend Completed integration remain outstanding.
 - Git commits: Implementation is on feat/ds-t-012-verdict-output; output-validation checkpoint is pending commit.
+- Current technical acceptance: DS-T-012_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-013 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-009..012
 - Original deliverable: orchestrator + failure-path tests
 - Original acceptance criteria: agent failure does not halt path. No persistent state. `agents` reflects statuses. Each path has a test.
 - Original blocking decisions: PD-02/03
-- Tests: Locked Codespaces Docker runner passed 611 tests in 19.792 seconds without failures, errors or skips. This adds 58 methods. Three failure-detection checks and all 40 shared PII v1.0.0 cases passed.
+- Historical tests: Locked Codespaces Docker runner passed 611 tests in 19.792 seconds without failures, errors or skips. This adds 58 methods. Three failure-detection checks and all 40 shared PII v1.0.0 cases passed.
 - Evidence: ORCHESTRATOR.md records sequential agent coordination, text/link/image paths, short-OCR bypass and offline component integration.
-- Current blockers: PD-02/03 details, Threat Feed evidence conversion, production adapters and routes, real OCR/H-06, semantic policies and Backend integration remain outstanding. OQ-19 and OQ-30 remain unresolved.
+- Historical blockers at initial review: PD-02/03 details, Threat Feed evidence conversion, production adapters and routes, real OCR/H-06, semantic policies and Backend integration remain outstanding. OQ-19 and OQ-30 remain unresolved.
 - Git commits: Implementation is on feat/ds-t-013-orchestrator; commit not yet recorded.
+- Current technical acceptance: DS-T-013_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-014 acceptance record — Historical
 
@@ -4321,7 +4325,7 @@ Date: 2026-12-30
 - References: DS-T-010 through DS-T-013 acceptance review reports.
 
 
-## DS-T-010 through DS-T-013 — Backend decision update
+## DS-T-010 through DS-T-013 — Backend decision update (historical)
 
 Date: 2026-12-30
 
@@ -4345,7 +4349,7 @@ External providers remain disabled pending applicable
 authorization and privacy requirements.
 
 
-## DS-T-012 and DS-T-013 — Writer policy implementation
+## DS-T-012 and DS-T-013 — Writer policy implementation (historical)
 
 - Date: 2026-12-30.
 - PR: #171.
@@ -4369,3 +4373,44 @@ DS-T-012 awaits official CI and final acceptance recording.
 DS-T-013 awaits DS-T-009 through DS-T-012 closure.
 
 No other task status is changed by this update.
+
+## DS-T-010 through DS-T-013 — Final technical closure
+
+Date: 2026-12-30
+PR: #171
+
+| Task | Status | Technical acceptance basis |
+|---|---|---|
+| DS-T-010 | Complete (v1 technical) | DS-T-005 and DS-T-008 complete |
+| DS-T-011 | Complete (v1 technical) | DS-T-007 complete and DE payload compatibility confirmed |
+| DS-T-012 | Complete (v1 technical) | Approved writer policies implemented and verified |
+| DS-T-013 | Complete (v1 technical) | DS-T-009 through DS-T-012 dependencies satisfied |
+
+The Backend conditions are satisfied within the original
+component acceptance scope.
+
+This record supersedes earlier pending component statuses.
+Search policy, semantic support, confidence calibration,
+real providers, deployment wiring, PD-02/03 and operational
+acceptance remain separate follow-ups.
+
+### Verification evidence
+
+Verified implementation head:
+`f2f076d07406abdfbe8a81f8cbd2dada11a85b15`
+
+- Backend CI: 52709382943 — SUCCESS.
+- Data Engineering CI: 52709382991 — SUCCESS.
+- Data Science CI: 52709383048 — SUCCESS.
+- Shared PII integration baseline: 1.2.0.
+- Shared PII 1.1.0 evidence is historical.
+- The recorded 13 ONNX-dependent skips remain a coverage limitation.
+
+### Acceptance boundaries
+
+H-01, H-04, H-05, H-06, X-12, applicable X-13 decisions,
+source governance, licensing, privacy, G9 and Production
+Readiness retain their existing status.
+
+No real network fetching, external provider activation,
+model promotion or production quality approval is granted.

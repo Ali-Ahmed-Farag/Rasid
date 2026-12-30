@@ -1,12 +1,65 @@
 # DS-T-012 — Verdict Writer Acceptance Review
 
+Status: Complete (v1 technical)
+Date: 2026-12-30
+
+## Final v1 technical closure
+
+The recorded Backend technical acceptance conditions
+are satisfied for the original component scope.
+
+Backend-approved OQ-12, OQ-13 and OQ-19 v1 policies
+were implemented and verified.
+
+- Request-bound evidence references.
+- Unsupported reason filtering.
+- Fixed summaries after filtering or insufficient evidence.
+- Safe abstention with Unsure, null category and zero confidence.
+- Technical writer failures remain service errors.
+- Successful writer execution remains Succeeded.
+- No-evidence local abstention uses Skipped.
+
+Semantic support verification, confidence calibration
+and real provider evaluation remain open.
+
+
+### Verification evidence
+
+Verified implementation head:
+`f2f076d07406abdfbe8a81f8cbd2dada11a85b15`
+
+- Backend CI: 52709382943 — SUCCESS.
+- Data Engineering CI: 52709382991 — SUCCESS.
+- Data Science CI: 52709383048 — SUCCESS.
+- Shared PII integration baseline: 1.2.0.
+- Shared PII 1.1.0 evidence is historical.
+- The recorded 13 ONNX-dependent skips remain a coverage limitation.
+
+### Acceptance boundaries
+
+H-01, H-04, H-05, H-06, X-12, applicable X-13 decisions,
+source governance, licensing, privacy, G9 and Production
+Readiness retain their existing status.
+
+No real network fetching, external provider activation,
+model promotion or production quality approval is granted.
+
+
+## Historical review and implementation records
+
+The following records preserve earlier verification,
+conditional decisions and implementation history.
+Earlier pending component statuses are superseded
+by the final technical closure above.
+Operational exclusions and outstanding obligations remain valid.
+
 Owner: Amr Nabil — Data Science
 Date: 2026-12-26
 Service: rasid-ai
 Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 
-Status: Technical regression passed.
-Formal acceptance remains pending.
+Historical status: Technical regression passed.
+Formal acceptance was pending at this checkpoint.
 
 ## 1. Implementation history — Historical
 
@@ -78,7 +131,7 @@ semantic support or confidence calibration.
 No real provider-based verdict quality evaluation
 was performed in this review.
 
-DS-T-012 remains In Progress.
+Historical checkpoint: DS-T-012 remained In Progress.
 
 ## 6. Evidence — Historical
 
@@ -179,7 +232,7 @@ Real provider evaluation, semantic quality verification,
 confidence calibration and production retrieval thresholds
 remain separate obligations.
 
-Status: In Progress pending policy implementation
+Historical status: In Progress pending policy implementation
 and verification.
 
 
@@ -283,7 +336,7 @@ The benchmark group is included in the focused regression.
 The 13 skipped tests remain a coverage follow-up
 before production acceptance.
 
-### Current disposition
+### Historical disposition
 
 Backend-approved implementation requirements have
 been implemented and locally verified.

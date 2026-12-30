@@ -1,12 +1,57 @@
 # DS-T-010 — Link Checker Acceptance Review
 
+Status: Complete (v1 technical)
+Date: 2026-12-30
+
+## Final v1 technical closure
+
+The recorded Backend technical acceptance conditions
+are satisfied for the original component scope.
+
+DS-T-005 and DS-T-008 are technically complete.
+
+Real Threat Feed access and real network fetching remain
+disabled pending H-05 and Indicator Privacy approval,
+implementation and verification.
+
+
+### Verification evidence
+
+Verified implementation head:
+`f2f076d07406abdfbe8a81f8cbd2dada11a85b15`
+
+- Backend CI: 52709382943 — SUCCESS.
+- Data Engineering CI: 52709382991 — SUCCESS.
+- Data Science CI: 52709383048 — SUCCESS.
+- Shared PII integration baseline: 1.2.0.
+- Shared PII 1.1.0 evidence is historical.
+- The recorded 13 ONNX-dependent skips remain a coverage limitation.
+
+### Acceptance boundaries
+
+H-01, H-04, H-05, H-06, X-12, applicable X-13 decisions,
+source governance, licensing, privacy, G9 and Production
+Readiness retain their existing status.
+
+No real network fetching, external provider activation,
+model promotion or production quality approval is granted.
+
+
+## Historical review and implementation records
+
+The following records preserve earlier verification,
+conditional decisions and implementation history.
+Earlier pending component statuses are superseded
+by the final technical closure above.
+Operational exclusions and outstanding obligations remain valid.
+
 Owner: Amr Nabil — Data Science
 Date: 2026-12-26
 Service: rasid-ai
 Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 
-Status: Technical regression passed.
-Formal acceptance remains pending.
+Historical status: Technical regression passed.
+Formal acceptance was pending at this checkpoint.
 
 ## 1. Implementation history — Historical
 
@@ -67,7 +112,7 @@ A successful feed lookup is not a safety verdict.
 Offline tests do not establish production network
 isolation or actual provider privacy behavior.
 
-DS-T-010 remains In Progress.
+Historical checkpoint: DS-T-010 remained In Progress.
 
 ## 6. Evidence — Historical
 
@@ -108,7 +153,7 @@ network restrictions and applicable URL privacy decisions.
 Percent-encoded URL and redirect privacy follow-ups
 remain open.
 
-Status: In Progress pending dependency closure.
+Historical status: In Progress pending dependency closure.
 
 
 ### Approval boundaries
