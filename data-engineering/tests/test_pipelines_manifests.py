@@ -15,8 +15,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipelines.manifests import (  # noqa: E402
     ManifestError,
     ManifestVerificationError,
+    hash_directory,
+    load_manifest,
+    verify_hash_parity,
     verify_manifest_data,
     verify_manifests,
+    verify_restore,
+    verify_version_append,
 )
 
 HASH_A = "a" * 64
@@ -28,6 +33,12 @@ def manifest_doc(**overrides):
     doc = {
         "purpose": "kb",
         "datasetVersion": "v1",
+        "evidence": {
+            "source": "source-registry:v1",
+            "schema": "record-schema:v1",
+            "processing": "scrub:v1",
+            "config": "config/embeddings.json",
+        },
         "files": {"part-000.parquet": HASH_A},
         "leakageReportDigest": HASH_C,
     }
@@ -42,6 +53,14 @@ class TempManifestMixin:
         path = Path(tmp.name) / name
         path.write_text(json.dumps(doc), encoding="utf-8")
         return path
+
+    def _root_with_file(self, content=b"hello"):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "part-000.parquet").write_bytes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        return root, digest
 
 
 class ManifestStructureTests(TempManifestMixin, unittest.TestCase):
@@ -79,6 +98,18 @@ class ManifestStructureTests(TempManifestMixin, unittest.TestCase):
                 path = self.write_json(manifest_doc(files=bad_files))
                 with self.assertRaises((ManifestError, ManifestVerificationError)):
                     verify_manifests([path])
+
+    def test_invalid_evidence_rejected(self):
+        for evidence in (
+            None,
+            {"source": "s"},
+            {"source": "s", "schema": "x", "processing": "p", "config": " "},
+        ):
+            with self.subTest(evidence=evidence):
+                path = self.write_json(manifest_doc(evidence=evidence))
+                with self.assertRaises(ManifestError) as caught:
+                    verify_manifests([path])
+                self.assertEqual(caught.exception.reason, "MANIFEST_EVIDENCE_INVALID")
 
     def test_missing_leakage_digest_rejected(self):
         path = self.write_json(manifest_doc(leakageReportDigest=None))
@@ -137,14 +168,6 @@ class ManifestCrossChecksTests(TempManifestMixin, unittest.TestCase):
 
 
 class ManifestDataVerificationTests(TempManifestMixin, unittest.TestCase):
-    def _root_with_file(self, content=b"hello"):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
-        (root / "part-000.parquet").write_bytes(content)
-        digest = hashlib.sha256(content).hexdigest()
-        return root, digest
-
     def test_matching_data_hash_passes_when_overlap_gate_acknowledged(self):
         root, digest = self._root_with_file()
         path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
@@ -185,6 +208,61 @@ class ManifestDataVerificationTests(TempManifestMixin, unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ManifestVerificationError) as caught:
                 verify_manifest_data(path, Path(directory) / "missing")
+        self.assertEqual(caught.exception.reason, "DATA_ROOT_UNREADABLE")
+
+
+class VersionImmutabilityAndRestoreTests(TempManifestMixin, unittest.TestCase):
+    def test_identical_version_resubmission_is_idempotent(self):
+        first = self.write_json(manifest_doc(), "one.json")
+        second = self.write_json(manifest_doc(), "two.json")
+        evidence = verify_version_append([first], second)
+        self.assertEqual(evidence["action"], "verify-version-append")
+        self.assertEqual(evidence["versions"], ["kb:v1"])
+
+    def test_changed_manifest_for_same_version_is_overwrite(self):
+        first = self.write_json(manifest_doc(), "one.json")
+        second = self.write_json(manifest_doc(files={"other.bin": HASH_B}), "two.json")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_version_append([first], second)
+        self.assertEqual(caught.exception.reason, "VERSION_OVERWRITE")
+
+    def test_hash_directory_and_restore_parity(self):
+        root, digest = self._root_with_file(b"restored")
+        path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
+        self.assertEqual(hash_directory(root), {"part-000.parquet": digest})
+        self.assertEqual(verify_hash_parity(load_manifest(path), root), 1)
+        evidence = verify_restore(path, root)
+        self.assertEqual(evidence["action"], "verify-restore")
+        self.assertEqual(evidence["mode"], "hash-parity-only")
+        self.assertFalse(evidence["productionRestoreAccepted"])
+
+    def test_restore_detects_modification_and_replacement(self):
+        root, digest = self._root_with_file(b"original")
+        path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
+        (root / "part-000.parquet").write_bytes(b"modified")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_restore(path, root)
+        self.assertEqual(caught.exception.reason, "RESTORE_HASH_MISMATCH")
+
+        (root / "part-000.parquet").write_bytes(b"original")
+        (root / "unexpected.parquet").write_bytes(b"original")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_restore(path, root)
+        self.assertEqual(caught.exception.reason, "RESTORE_FILE_UNEXPECTED")
+
+        (root / "part-000.parquet").rename(root / "renamed.parquet")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_restore(path, root)
+        self.assertEqual(caught.exception.reason, "RESTORE_FILE_MISSING")
+
+    def test_restore_missing_file_and_unreadable_root_fail(self):
+        root, digest = self._root_with_file()
+        path = self.write_json(manifest_doc(files={"absent.bin": digest}))
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_restore(path, root)
+        self.assertEqual(caught.exception.reason, "RESTORE_FILE_MISSING")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_restore(path, Path(root) / "missing-root")
         self.assertEqual(caught.exception.reason, "DATA_ROOT_UNREADABLE")
 
 

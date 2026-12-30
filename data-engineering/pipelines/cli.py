@@ -5,6 +5,9 @@ Commands:
     verify-manifests --verify-data --manifest PATH --data-root PATH
     pii-cases --json [--patterns PATH] [--cases PATH]
     backfill --from YYYY-MM-DD --to YYYY-MM-DD --shorteners PATH --shortener-version VERSION
+    manifest-build --purpose P --dataset-version V --source-evidence S --schema-evidence SC --processing-evidence PR --config-evidence CF --data-root PATH --leakage-report-digest SHA --manifest-out PATH [--known-manifest PATH ...]
+    restore-verify --manifest PATH --restore-root PATH
+    copy-version --manifest PATH --source-root PATH --target-root PATH
 
 Exit codes:
     0 = success
@@ -27,11 +30,18 @@ import sys
 from pii import cli as pii_cli
 
 from .backfill import BackfillInputError, parse_iso_date, run_backfill
+from .manifest_toolkit import (
+    ManifestToolkitError,
+    build_manifest,
+    copy_version,
+    write_manifest,
+)
 from .manifests import (
     ManifestError,
     ManifestVerificationError,
     verify_manifest_data,
     verify_manifests,
+    verify_restore,
 )
 from .runlog import RunLogger
 
@@ -40,7 +50,10 @@ USAGE = (
     "  verify-manifests --manifests-only --manifest PATH [--manifest PATH ...]\n"
     "  verify-manifests --verify-data --manifest PATH --data-root PATH\n"
     "  pii-cases --json [--patterns PATH] [--cases PATH]\n"
-    "  backfill --from YYYY-MM-DD --to YYYY-MM-DD --shorteners PATH --shortener-version VERSION"
+    "  backfill --from YYYY-MM-DD --to YYYY-MM-DD --shorteners PATH --shortener-version VERSION\n"
+    "  manifest-build ...  (see command help in module docstring)\n"
+    "  restore-verify --manifest PATH --restore-root PATH\n"
+    "  copy-version --manifest PATH --source-root PATH --target-root PATH"
 )
 
 
@@ -196,6 +209,121 @@ def _cmd_backfill(args: list[str], logger: RunLogger) -> int:
     return 0
 
 
+def _parse_flags(
+    args: list[str],
+    required: tuple[str, ...],
+    *,
+    repeatable: tuple[str, ...] = (),
+) -> dict[str, str | list[str]] | None:
+    allowed = set(required) | set(repeatable)
+    values: dict[str, str | list[str]] = {}
+    i = 0
+    while i < len(args):
+        flag = args[i]
+        if flag not in allowed:
+            print(f"{USAGE}\nunknown argument: {flag}", file=sys.stderr)
+            return None
+        if i + 1 >= len(args):
+            print(f"{USAGE}\nmissing value for {flag}", file=sys.stderr)
+            return None
+        value = args[i + 1]
+        if flag in repeatable:
+            values.setdefault(flag, []).append(value)
+        else:
+            if flag in values:
+                print(f"{USAGE}\nduplicate {flag}", file=sys.stderr)
+                return None
+            values[flag] = value
+        i += 2
+    missing = [flag for flag in required if flag not in values]
+    if missing:
+        print(f"{USAGE}\nmissing required: {' '.join(missing)}", file=sys.stderr)
+        return None
+    return values
+
+
+def _cmd_manifest_build(args: list[str], logger: RunLogger) -> int:
+    parsed = _parse_flags(
+        args,
+        (
+            "--purpose",
+            "--dataset-version",
+            "--source-evidence",
+            "--schema-evidence",
+            "--processing-evidence",
+            "--config-evidence",
+            "--data-root",
+            "--leakage-report-digest",
+            "--manifest-out",
+        ),
+        repeatable=("--known-manifest",),
+    )
+    if parsed is None:
+        return 2
+    try:
+        doc = build_manifest(
+            purpose=parsed["--purpose"],
+            dataset_version=parsed["--dataset-version"],
+            evidence={
+                "source": parsed["--source-evidence"],
+                "schema": parsed["--schema-evidence"],
+                "processing": parsed["--processing-evidence"],
+                "config": parsed["--config-evidence"],
+            },
+            data_root=parsed["--data-root"],
+            leakage_report_digest=parsed["--leakage-report-digest"],
+        )
+        evidence = write_manifest(
+            doc,
+            parsed["--manifest-out"],
+            known_manifest_paths=parsed.get("--known-manifest", []),
+        )
+    except (ManifestToolkitError, ManifestError, ManifestVerificationError) as exc:
+        reason = getattr(exc, "reason", "MANIFEST_BUILD_FAILED")
+        logger.emit("manifest-build.failed", reason=reason)
+        print(f"manifest build failed: {reason}", file=sys.stderr)
+        return 1
+    logger.emit("manifest-build.ok", versions=evidence["versions"])
+    _write_json(evidence)
+    return 0
+
+
+def _cmd_restore_verify(args: list[str], logger: RunLogger) -> int:
+    parsed = _parse_flags(args, ("--manifest", "--restore-root"))
+    if parsed is None:
+        return 2
+    try:
+        evidence = verify_restore(parsed["--manifest"], parsed["--restore-root"])
+    except (ManifestError, ManifestVerificationError) as exc:
+        reason = getattr(exc, "reason", "RESTORE_VERIFY_FAILED")
+        logger.emit("restore-verify.failed", reason=reason)
+        print(f"restore verification failed: {reason}", file=sys.stderr)
+        return 1
+    logger.emit("restore-verify.ok", fileCount=evidence["fileCount"])
+    _write_json(evidence)
+    return 0
+
+
+def _cmd_copy_version(args: list[str], logger: RunLogger) -> int:
+    parsed = _parse_flags(args, ("--manifest", "--source-root", "--target-root"))
+    if parsed is None:
+        return 2
+    try:
+        evidence = copy_version(
+            manifest_path=parsed["--manifest"],
+            source_root=parsed["--source-root"],
+            target_root=parsed["--target-root"],
+        )
+    except (ManifestToolkitError, ManifestError, ManifestVerificationError) as exc:
+        reason = getattr(exc, "reason", "COPY_VERSION_FAILED")
+        logger.emit("copy-version.failed", reason=reason)
+        print(f"copy failed: {reason}", file=sys.stderr)
+        return 1
+    logger.emit("copy-version.ok", fileCount=evidence["fileCount"])
+    _write_json(evidence)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     for stream in (sys.stdout, sys.stderr):
@@ -216,6 +344,12 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_pii(rest)
     if command == "backfill":
         return _cmd_backfill(rest, logger)
+    if command == "manifest-build":
+        return _cmd_manifest_build(rest, logger)
+    if command == "restore-verify":
+        return _cmd_restore_verify(rest, logger)
+    if command == "copy-version":
+        return _cmd_copy_version(rest, logger)
     print(f"{USAGE}\nunknown command: {command}", file=sys.stderr)
     return 2
 

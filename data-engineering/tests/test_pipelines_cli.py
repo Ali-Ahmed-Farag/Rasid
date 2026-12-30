@@ -49,6 +49,12 @@ class CliTests(unittest.TestCase):
         doc = doc or {
             "purpose": "kb",
             "datasetVersion": "v1",
+            "evidence": {
+                "source": "source-registry:v1",
+                "schema": "record-schema:v1",
+                "processing": "scrub:v1",
+                "config": "config/embeddings.json",
+            },
             "files": {"a.bin": "a" * 64},
             "leakageReportDigest": "c" * 64,
         }
@@ -192,6 +198,100 @@ class CliTests(unittest.TestCase):
             )
         self.assertEqual(code, 2)
         self.assertEqual(out, "")
+
+
+class ToolkitCliTests(unittest.TestCase):
+    def _data_root(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "data"
+        root.mkdir()
+        (root / "part.bin").write_bytes(b"payload")
+        return tmp.name, root
+
+    def _build_args(self, base, root, manifest_out):
+        return [
+            "manifest-build",
+            "--purpose",
+            "kb",
+            "--dataset-version",
+            "v1",
+            "--source-evidence",
+            "source-registry:v1",
+            "--schema-evidence",
+            "record-schema:v1",
+            "--processing-evidence",
+            "scrub:v1",
+            "--config-evidence",
+            "config/embeddings.json",
+            "--data-root",
+            str(root),
+            "--leakage-report-digest",
+            "c" * 64,
+            "--manifest-out",
+            str(manifest_out),
+        ]
+
+    def test_manifest_build_restore_verify_and_copy_version(self):
+        base, root = self._data_root()
+        manifest = Path(base) / "manifest.json"
+        code, out, err = _stdout_for(self._build_args(base, root, manifest))
+        self.assertEqual(code, 0)
+        evidence = json.loads(out)
+        self.assertEqual(evidence["action"], "write-manifest")
+        self.assertEqual(evidence["versions"], ["kb:v1"])
+
+        code, out, err = _stdout_for(
+            ["restore-verify", "--manifest", str(manifest), "--restore-root", str(root)]
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["mode"], "hash-parity-only")
+
+        target = Path(base) / "copy"
+        code, out, err = _stdout_for(
+            [
+                "copy-version",
+                "--manifest",
+                str(manifest),
+                "--source-root",
+                str(root),
+                "--target-root",
+                str(target),
+            ]
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["action"], "copy-version")
+
+        (target / "part.bin").write_bytes(b"tampered")
+        code, out, err = _stdout_for(
+            ["restore-verify", "--manifest", str(manifest), "--restore-root", str(target)]
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("RESTORE_HASH_MISMATCH", err)
+
+    def test_manifest_build_usage_errors_exit_2(self):
+        for argv in (
+            ["manifest-build"],
+            ["restore-verify", "--manifest", "/x"],
+            ["copy-version", "--manifest", "/x", "--source-root", "/y"],
+        ):
+            with self.subTest(argv=argv):
+                code, out, err = _stdout_for(argv)
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+
+    def test_manifest_build_rejects_version_overwrite(self):
+        base, root = self._data_root()
+        first = Path(base) / "first.json"
+        self.assertEqual(_stdout_for(self._build_args(base, root, first))[0], 0)
+        second = Path(base) / "second.json"
+        args = self._build_args(base, root, second) + ["--known-manifest", str(first)]
+        args[args.index("c" * 64)] = "d" * 64
+        code, out, err = _stdout_for(args)
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("VERSION_OVERWRITE", err)
 
 
 if __name__ == "__main__":
