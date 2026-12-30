@@ -277,3 +277,48 @@ Final consolidated closure: PENDING.
 
 DS-T-007 remains In Progress until the remaining
 closure conditions are satisfied.
+
+## Published DE contract compatibility verification
+
+Date: 2026-12-30.
+
+Verified synchronized source commit:
+fdb184fb2723e2043690b96a1d1570528138f21a.
+
+The published DE-T-060 payload schema is now available on main.
+This supersedes the earlier pending schema-delivery requirement.
+
+Verification results:
+
+- Actual published DE schema compatibility: 46/46 passed.
+- Retrieval regression: 43/43 passed.
+- Embedding regression: 32/32 passed.
+- BGE-M3 adapter: 5 passed, 13 ONNX-dependent tests skipped.
+- Fact research regression: 33/33 passed.
+- Sources regression: 7/7 passed.
+- UserReports contract: 4/4 passed.
+- Total focused regression: 124 passed, 13 skipped.
+- Shared embedding identity and pinned revision: PASS.
+- Vector dimension 1024: PASS.
+- Dependency consistency: PASS.
+
+All compatibility tests used synthetic payloads.
+No real Qdrant connection or external provider was used.
+
+The published schema was consumed without modifying DE artifacts.
+
+### Remaining acceptance
+
+- DE confirmation of C-DE-14 compatibility.
+- DE confirmation of claims_current as the fixed read alias.
+- DE confirmation of remaining search/filter requirements.
+- Authorized technical closure and final-head review.
+
+Actual Qdrant client, startup wiring and integration remain
+assigned to DS-T-019 under the recorded Backend decision.
+
+Collection initialization, read-only permissions, G9 wiring,
+independent encoder parity, ONNX coverage, H-04, privacy,
+source governance and production readiness remain open.
+
+DS-T-007 remains In Progress.
