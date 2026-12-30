@@ -51,7 +51,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-011 | factResearcher | In progress |
 | DS-T-012 | verdictWriter + Unsure Policy | In progress |
 | DS-T-013 | Orchestrator + Agent Isolation | In progress |
-| DS-T-014 | OCR Module | In progress |
+| DS-T-014 | OCR Module | Complete (v1 technical) |
 | DS-T-015 | Baselines | Not started |
 | DS-T-016 | Embedding Retrieval Evaluation | Not started |
 | DS-T-017 | Evaluation Harness + ModelQualityReport | Not started |
@@ -619,7 +619,7 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 - Current blockers: PD-02/03 details, Threat Feed evidence conversion, production adapters and routes, real OCR/H-06, semantic policies and Backend integration remain outstanding. OQ-19 and OQ-30 remain unresolved.
 - Git commits: Implementation is on feat/ds-t-013-orchestrator; commit not yet recorded.
 
-### DS-T-014 acceptance record
+### DS-T-014 acceptance record — Historical
 
 - Status: In progress
 - Original dependencies: DS-T-002/003. H-06 values
@@ -3311,7 +3311,7 @@ integration only, subject to G9 production review.
 DS-T-002 remains In progress pending DE approval,
 shared configuration and Backend Compose integration.
 
-### DS-T-014 Multilingual OCR Evaluation Checkpoint
+### DS-T-014 Multilingual OCR Evaluation Checkpoint — Historical
 
 - Status: In Progress.
 - Three synthetic multilingual datasets evaluated.
@@ -3329,7 +3329,7 @@ shared configuration and Backend Compose integration.
 - Earlier evaluation checkpoint: `ea6a7fe`.
 - Formal task closure remains pending.
 
-### DS-T-014 — Interim Unicode Privacy Checkpoint
+### DS-T-014 — Interim Unicode Privacy Checkpoint — Historical
 
 Status: In Progress — cross-track acceptance pending.
 
@@ -3361,9 +3361,9 @@ The interim restriction does not establish complete PII detection
 or production privacy compliance. Existing component regressions
 do not prove Unicode-specific enforcement at every external boundary.
 
-DS-T-014 and H-01 remain open.
+Historical checkpoint: DS-T-014 and H-01 were open.
 
-### DS-T-014 — Representative synthetic evaluation checkpoint
+### DS-T-014 — Representative synthetic evaluation checkpoint — Historical
 
 - Completed 100 additional OCR operations.
 - Evaluated English, Arabic, Egyptian Arabic and mixed text.
@@ -3431,7 +3431,7 @@ Backend merge approval does not constitute approval of:
 - Production deployment readiness.
 - Official DS-T-014 completion.
 
-DS-T-014 remains In Progress.
+Historical status at this checkpoint: DS-T-014 was In Progress.
 
 ### DS-T-002 Final Closure Verification — 2026-12-26
 
@@ -3910,7 +3910,7 @@ detection, production security or formal H-01 acceptance.
 
 Closure becomes effective upon merging PR #166.
 
-## DS-T-014 — Final Technical Acceptance Verification
+## DS-T-014 — Final Technical Acceptance Verification — Historical
 
 - Date: 2026-12-26.
 - Real OCR integration: 10/10 passed.
@@ -3924,5 +3924,32 @@ Closure becomes effective upon merging PR #166.
 - Current baseline retained provisionally.
 - Technical verification completed.
 - Formal acceptance conditions remain open.
-- DS-T-014 remains In Progress.
+- Historical status at this checkpoint: DS-T-014 was In Progress.
 - Reference: DS-T-014_CLOSURE_REVIEW.md.
+
+
+## DS-T-014 — Final v1 technical closure
+
+- Date: 2026-12-30.
+- Status: Complete (v1 technical).
+- PR: #167.
+- Backend approval: Mohamed, Backend 1 and Backend 2.
+- OQ-03: BD-40 values accepted by Backend and DS for v1.
+- OQ-09: development and integration licensing accepted.
+- OQ-41: resolved through BD-28.
+- Shared PII: 1.2.0.
+- Real OCR integration: 10/10 passed.
+- Local synchronized regression: 1148 passed, 13 skipped.
+- Formal H-01: Pending.
+- Formal H-06: Pending Flutter acceptance, blocks production.
+- UX accuracy warning: Pending.
+- Real screenshot evaluation and quality thresholds: Pending.
+- Production licensing and redistribution: Pending.
+- Target deployment verification: G9 / DS-T-019.
+
+Earlier DS-T-014 status records are historical.
+
+See DS-T-014_CLOSURE_REVIEW.md for the complete decision,
+privacy limitations, quality evidence and follow-ups.
+
+No Production Readiness approval is implied.
