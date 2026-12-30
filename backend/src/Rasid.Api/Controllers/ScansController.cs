@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rasid.Api.Extensions;
 using Rasid.Api.Swagger;
 using Rasid.Api.Uploads;
 using Rasid.Application.Common;
@@ -25,6 +26,7 @@ public sealed class ScansController : ControllerBase
 
     /// <summary>Creates a new text or link scan and enqueues it for background processing.</summary>
     [HttpPost]
+    [RateLimit(RateLimitKind.TextScan)]
     [ProducesResponseType(typeof(ScanAcceptedDto), StatusCodes.Status202Accepted)]
     [ProducesResponseType(typeof(ApiError), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiError), StatusCodes.Status401Unauthorized)]
@@ -39,6 +41,7 @@ public sealed class ScansController : ControllerBase
     /// <summary>Uploads one image (multipart field "file") and enqueues it for background processing.</summary>
     /// <remarks>The body is read manually (no model binding) so that every rejection uses the API error shape.</remarks>
     [HttpPost("image")]
+    [RateLimit(RateLimitKind.ImageScan)]
     [ImageUpload]
     [RequestSizeLimit(RequestBodyLimits.ImageBytes)]
     [ProducesResponseType(typeof(ScanAcceptedDto), StatusCodes.Status202Accepted)]

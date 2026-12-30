@@ -210,3 +210,81 @@ Production monitoring verification and production dependency
 logging are deferred to DS-T-019 by the Backend v1 agreement.
 No rasid-ai alert thresholds are required in v1.
 Monitoring decisions beyond v1 remain open.
+
+## Historical v1 baseline verification — 2026-12-26
+
+The implemented logging, request correlation and operational
+counter baseline was reverified in Linux Docker.
+
+The full DS regression passed 1110/1110 test methods.
+
+The shared PII version at that verification was 1.1.0.
+The 1.2.0 upgrade was subsequently merged under BD-95.
+
+Production monitoring verification and production
+dependency logging remain assigned to DS-T-019.
+
+The written DS-T-003 closure exception is recorded in
+DS-T-003_FINAL_CLOSURE_REPORT.md for reviewer confirmation.
+
+Earlier implementation checkpoints are historical evidence.
+The final closure report records the current acceptance status.
+
+No production readiness or universal logging privacy
+guarantee is claimed.
+
+
+## Updated v1 baseline verification — 2026-12-27
+
+The DS-T-003 logging and observability baseline was
+reverified through official Data Science CI.
+
+- Verified commit: `fd1ef1d359a1628d036ba0f57f6c427b198d4b8a`.
+- CI run: https://github.com/Ali-Ahmed-Farag/Rasid/actions/runs/52159709991
+- Targeted logging and observability tests: 16/16 passed.
+- Regression: 1148 passed, 13 skipped, 0 failed.
+- Shared PII version: 1.2.0.
+- Shared PII contract cases: 68/68 passed.
+
+The skipped tests require ONNX dependencies and are
+not DS-T-003 logging or observability tests.
+
+DS-T-002 is formally complete through PR #164, with
+its task register corrected through PR #180.
+
+The previously recorded dependency exception is no
+longer required.
+
+The OQ-33 / BD-30 v1 monitoring agreement remains
+unchanged.
+
+Production monitoring verification and production
+dependency logging remain deferred to DS-T-019.
+
+Backend approved the manual CI evidence and formal
+DS-T-003 closure on 2026-12-27.
+
+Closure becomes effective upon the authorized merge
+of PR #165 using a merge commit.
+
+No production readiness or universal logging privacy
+guarantee is claimed.
+
+
+## Backend closure approval — 2026-12-27
+
+Backend (Mohamed) approved manual CI run 52159709991
+on commit fd1ef1d359a1628d036ba0f57f6c427b198d4b8a.
+
+The thirteen skipped ONNX-dependent tests remain a
+documented test coverage limitation.
+
+The ONNX graph security and vector validation tests
+must be executed with the required dependencies
+before any production approval.
+
+Production monitoring verification and production
+dependency logging remain deferred to DS-T-019.
+
+H-01, X-12 and production readiness are not included
+in this approval.

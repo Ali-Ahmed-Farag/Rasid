@@ -58,9 +58,14 @@ class ShippedPatternsTests(unittest.TestCase):
         version = self.raw["version"]
         self.assertIsInstance(version, str)
         self.assertTrue(version.strip())
+        self.assertEqual(version, "1.2.0")
         self.assertEqual(self.pattern_set.version, version)
 
-    def test_normalization_is_the_three_contract_steps_in_order(self) -> None:
+    def test_normalization_is_the_four_contract_steps_in_order(self) -> None:
+        self.assertEqual(
+            self.raw["normalization"],
+            ["digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"],
+        )
         self.assertEqual(self.raw["normalization"], list(NORMALIZATION_ORDER))
 
     def test_patterns_is_a_non_empty_array(self) -> None:
@@ -188,12 +193,8 @@ class EveryCasePassesTests(unittest.TestCase):
         self.assertEqual(failures, [])
 
     def test_case_count_matches_coverage_claim(self) -> None:
-        # 56 hand-computed cases (40 original, 11 from the 2026-12-20
-        # Partial Redaction Guard / UTF-16 / address update, 5 National ID
-        # cases from the 2026-12-21 v1.1.0 update); a drop in count means a
-        # coverage claim in HANDOFF.md / task.md is now stale and must be
-        # re-verified.
-        self.assertEqual(len(self.cases), 56)
+        # 68 hand-computed cases: the 56-case v1.1.0 baseline plus 12 BD-95 regressions.
+        self.assertEqual(len(self.cases), 68)
 
     def test_digit_scripts_are_covered(self) -> None:
         blob = "".join(c.input for c in self.cases)
@@ -220,6 +221,19 @@ class EveryCasePassesTests(unittest.TestCase):
         self.assertIn("phone_devanagari_known_gap", ids)
         self.assertIn("email_unicode_local_known_gap", ids)
         self.assertIn("phone_parentheses_known_gap", ids)
+
+    def test_bd95_cases_cover_arabic_and_english_pii_categories(self) -> None:
+        ids = {case.id for case in self.cases}
+        required = {
+            "phone_local_mark_lrm_english", "phone_local_mark_rlm_arabic",
+            "phone_intl_plus_mark_rlm_english", "phone_intl_plus_mark_lrm_arabic",
+            "email_mark_lrm_english", "email_mark_rlm_arabic_context",
+            "national_id_mark_rlo_english", "national_id_mark_rlo_arabic",
+            "card_mark_word_joiner_english", "card_mark_zwj_arabic",
+            "invisible_marks_adjacent_to_phone_preserved",
+            "invisible_marks_without_pii_preserved",
+        }
+        self.assertTrue(required.issubset(ids))
 
     def test_scammer_and_victim_phones_are_both_redacted(self) -> None:
         case = next(c for c in self.cases if c.id == "phone_scammer_and_victim_both_redacted")

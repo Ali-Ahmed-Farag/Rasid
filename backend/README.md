@@ -100,6 +100,7 @@ $env:RASID_SEED_DEV_PASSWORD = Read-Host "Dev accounts password"
 | `RASID_PII_PATTERNS_PATH` | | إلزامي في Production |
 | `RASID_TEMP_DIR` | فولدر `rasid-tmp` تحت temp النظام | ملفات الصور المؤقتة |
 | `RASID_TREND_HMAC_KEYS` / `RASID_TREND_HMAC_CURRENT` | | شوف «مفاتيح الاتجاهات» |
+| `RASID_FCM_PROJECT_ID` / `RASID_FCM_CREDENTIALS_PATH` | | Push. لو ناقصين أو الملف مش مقروء، التطبيق يقوم والـ push متوقف. ملف الـ service account ما يترفعش على Git |
 | `RASID_TRENDS_MIN_K` | `5` | أقل من `3` = التطبيق ما يبدأش |
 | `RASID_CORS_ORIGINS` | فاضي | مفصولة بفاصلة |
 | `RASID_SEED_ADMIN_EMAIL` / `RASID_SEED_ADMIN_PASSWORD` | | أول Admin، ومش في Production |
@@ -142,9 +143,23 @@ dotnet run --project src/Rasid.Api             # http://localhost:64495
 powershell -ExecutionPolicy Bypass -File tools\smoke.ps1
 powershell -ExecutionPolicy Bypass -File tools\smoke.ps1 -Reports
 powershell -ExecutionPolicy Bypass -File tools\smoke.ps1 -Trends
+powershell -ExecutionPolicy Bypass -File tools\smoke.ps1 -Admin
 ```
 
 ‏`-Reports` و`-Trends` محتاجين `RASID_SEED_DEV_PASSWORD` في terminal السكربت، و`-Reports` محتاج كمان `RASID_INTERNAL_SERVICE_KEY`، وبنفس قيم الـ API.
+
+‏`-Admin` محتاج `RASID_SEED_ADMIN_EMAIL` و`RASID_SEED_ADMIN_PASSWORD` في الـ terminalين. اضبطهم **قبل** تشغيل الـ API عشان يعمل الحساب (كلمة السر: من 8 لـ 64 حرف وفيها حرف ورقم). لو الإيميل موجود قبل كده، كلمة سره القديمة هي اللي شغالة. السكربت بينشر تقرير جودة `smoke` بتاريخ قديم وبيفضل في القاعدة، ولو الـ push متفعل ممكن التنبيه التجريبي يتبعت، فشغّله على dev بس.
+
+### Push (FCM)
+
+محتاج مشروع Firebase وملف service account (لسه معلق: X-04). حط الملف **برّه الريبو** واضبط:
+
+```powershell
+$env:RASID_FCM_PROJECT_ID       = Read-Host "Firebase project id"
+$env:RASID_FCM_CREDENTIALS_PATH = Read-Host "Path to service account json"
+```
+
+من غيرهم التنبيهات شغالة، والإرسال بس هو اللي متوقف. **الإرسال الحقيقي لسه ما اتجربش.**
 
 ## 6) Login للـ pipelines (الـ DE)
 

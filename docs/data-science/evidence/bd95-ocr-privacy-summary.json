@@ -1,0 +1,11 @@
+{
+  "evaluated": 100,
+  "marked_passed": 27,
+  "by_language": {
+    "arabic": 3,
+    "egyptian": 4,
+    "mixed": 20
+  },
+  "scrubbing_changed_outputs": 8,
+  "patterns_version": "1.2.0"
+}

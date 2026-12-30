@@ -1,0 +1,14 @@
+BD-95 RLM regression evidence
+Date: 2026-12-26
+Environment: Google Cloud Shell / Linux Docker
+Network: disabled
+RLM test methods: 7/7 PASS
+Full DS test methods: 1143/1143 PASS
+Shared PII parity (Step 448.3): 68/68 PASS
+Adjacent message scenarios: 32/32 PASS
+Link checker scenarios: 12/12 PASS
+Full pipeline adjacent scenarios: 24/24 PASS
+Full pipeline internal rejection: 12/12 PASS
+External services: mocked
+Git diff check: PASS
+Step 450 exit code: 0
