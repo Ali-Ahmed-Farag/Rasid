@@ -33,6 +33,7 @@ from pipelines.manifests import _PURPOSES
 from sources.adapters import AdapterError, get_adapter
 from sources.registry import REGISTRY_SCHEMA_VERSION
 from sources.store import (
+    ARTIFACT_MODES,
     STORE_VERSION,
     SourceStoreError,
     get_approved_source,
@@ -40,6 +41,7 @@ from sources.store import (
     verify_pin_bytes,
 )
 
+from .baseline import BASELINE_PURPOSE, clean_baseline_records
 from .pipeline import CLEANING_PIPELINE_VERSION, clean_records
 from .receipt import CleaningResult
 
@@ -79,12 +81,25 @@ def _iter_batches(rows: Iterator[dict], size: int) -> Iterator[list[dict]]:
         yield batch
 
 
-def _clean_batch(source_record: dict, rows: list[dict], purpose: str) -> CleaningResult:
-    # The trusted path attaches the store-approved purpose here, never
-    # trusting one supplied inside the rows.
-    records = [dict(row, purpose=purpose) for row in rows]
-    result = clean_records(source_record, records, purpose=purpose)
-    quality = result.quality_report
+def _clean_batch(mode: str, source_record: dict, rows: list[dict], purpose: str):
+    """Run the authoritative in-process cleaner for one batch.
+
+    ``qdrant-payload`` uses ``clean_records`` (nine-field contract);
+    ``baseline-record`` uses ``clean_baseline_records``. Both enforce the
+    source gate and authoritative patterns; rejected records abort the
+    whole build (no partial acceptance, no quarantine).
+    """
+
+    if mode == "baseline-record":
+        # Baseline records carry their own shape; no purpose is injected.
+        result = clean_baseline_records(source_record, rows, purpose=purpose)
+        quality = result.quality_report
+        emitted = result.records
+    else:
+        records = [dict(row, purpose=purpose) for row in rows]
+        result = clean_records(source_record, records, purpose=purpose)
+        quality = result.quality_report
+        emitted = result.payloads
     if (
         quality.get("acceptedCount") != len(rows)
         or quality.get("rejectedCount") != 0
@@ -95,7 +110,7 @@ def _clean_batch(source_record: dict, rows: list[dict], purpose: str) -> Cleanin
     ):
         # Rule: no record that fails validation may reach an artifact.
         raise ArtifactBuildError("BUILD_RECORD_REJECTED")
-    return result
+    return result, emitted
 
 
 def build_cleaned_artifact(
@@ -110,7 +125,8 @@ def build_cleaned_artifact(
 
     Returns a content-free summary. ``store_path`` is a test seam only:
     the CLI build entry point never passes it, so production builds
-    always read the committed store.
+    always read the committed store. Artifact mode (Qdrant-shaped vs
+    baseline-shaped) comes from the committed store, never from callers.
     """
 
     if type(batch_size) is not int or batch_size < 1:
@@ -120,6 +136,11 @@ def build_cleaned_artifact(
     if len(purposes) != 1 or purposes[0] not in _PURPOSES:
         raise ArtifactBuildError("SOURCE_PURPOSE_AMBIGUOUS")
     purpose = purposes[0]
+    mode = entry["artifactMode"]
+    if mode not in ARTIFACT_MODES:
+        raise ArtifactBuildError("BUILD_MODE_INVALID")
+    if mode == "baseline-record" and purpose != BASELINE_PURPOSE:
+        raise ArtifactBuildError("BASELINE_MODE_PURPOSE_INVALID")
     record = entry["record"]
     dataset = Path(dataset_path)
     pins = entry["pins"]
@@ -142,12 +163,18 @@ def build_cleaned_artifact(
         digest = hashlib.sha256()
         size = 0
         record_count = 0
+        stats: dict[str, int] = {}
         batch_receipts: list[dict] = []
         with artifact_path.open("wb") as handle:
-            rows = adapter(str(dataset))
+            rows = adapter(
+                str(dataset),
+                stats,
+                {"acquiredAt": pins[0]["acquiredAt"]},
+                record["version"],
+            )
             for batch in _iter_batches(rows, batch_size):
-                receipt = _clean_batch(record, batch, purpose)
-                for payload in receipt.payloads:
+                result, emitted = _clean_batch(mode, record, batch, purpose)
+                for payload in emitted:
                     line = _canonical_line(payload)
                     handle.write(line)
                     digest.update(line)
@@ -155,9 +182,9 @@ def build_cleaned_artifact(
                 record_count += len(batch)
                 batch_receipts.append(
                     {
-                        "acceptedCount": receipt.quality_report["acceptedCount"],
-                        "patternsVersion": receipt.patterns_version,
-                        "cleaningPipelineVersion": receipt.cleaning_pipeline_version,
+                        "acceptedCount": result.quality_report["acceptedCount"],
+                        "patternsVersion": result.patterns_version,
+                        "cleaningPipelineVersion": result.cleaning_pipeline_version,
                     }
                 )
             handle.flush()
@@ -170,10 +197,12 @@ def build_cleaned_artifact(
             "sourceId": source_id,
             "sourceVersion": record["version"],
             "purpose": purpose,
+            "artifactMode": mode,
             "sourceDecision": "ACCEPTED",
             "recordCount": record_count,
             "batchCount": len(batch_receipts),
             "batches": batch_receipts,
+            "adapterStats": dict(sorted(stats.items())),
             "registrySchemaVersion": REGISTRY_SCHEMA_VERSION,
             "artifact": {
                 "file": ARTIFACT_FILENAME,
@@ -195,7 +224,9 @@ def build_cleaned_artifact(
         "sourceId": source_id,
         "sourceVersion": record["version"],
         "purpose": purpose,
+        "artifactMode": mode,
         "recordCount": record_count,
+        "adapterStats": dict(sorted(stats.items())),
         "artifactSha256": evidence["artifact"]["sha256"],
         "artifactByteLength": evidence["artifact"]["byteLength"],
         "artifactDir": str(final_dir),

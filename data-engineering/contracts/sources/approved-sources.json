@@ -1,13 +1,15 @@
 {
-  "note": "DE-local committed source store (provisional; not a shared registry schema). Records follow the DE-T-020 registry contract; 'record' is the trusted source metadata, 'approvedPurposes'/'pins' record the owner-approved source roles (task.md DE-T-021 closure 2026-12-25). scrubStatus/patternsVersion carry no claim: the gate recomputes eligibility and clean_records enforces the current patterns contract.",
+  "note": "DE-local committed source store (provisional; not a shared registry schema). 'record' follows the DE-T-020 registry contract; 'approvedPurposes'/'adapter'/'artifactMode'/'pins' record owner-approved roles and file identity from task.md DE-T-021 closure (2026-12-25). acquiredAt stays null until the owner-approved acquisition step stores its immutable date here; ingestedAt values derive ONLY from it. scrubStatus/patternsVersion carry no claim: the gate recomputes and clean_* paths enforce the current patterns contract.",
   "sources": [
     {
       "adapter": "arafacts",
       "approvedPurposes": [
         "kb"
       ],
+      "artifactMode": "qdrant-payload",
       "pins": [
         {
+          "acquiredAt": null,
           "byteLength": null,
           "file": "data/train-00000-of-00001-09119bcab074e0b9.parquet",
           "sha256": "01e06be3ca6d28124102c00f36006f00a1870e728a00dd414b5a9189cecded61"
@@ -54,8 +56,10 @@
       "approvedPurposes": [
         "baseline"
       ],
+      "artifactMode": "baseline-record",
       "pins": [
         {
+          "acquiredAt": null,
           "byteLength": 463990491,
           "file": "AFND.zip",
           "sha256": "4cc898f134a0b8c714c108fa2ea757c13b029ae97a0c8cc1ce84f4a8e16a2e1b"
@@ -98,5 +102,5 @@
       "sourceId": "afnd"
     }
   ],
-  "storeVersion": "de-sources-store-v1"
+  "storeVersion": "de-sources-store-v2"
 }

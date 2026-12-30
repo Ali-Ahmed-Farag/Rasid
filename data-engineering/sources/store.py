@@ -24,21 +24,26 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from .registry import validate_record
 
-STORE_VERSION = "de-sources-store-v1"
+STORE_VERSION = "de-sources-store-v2"
 _SOURCE_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 # Mirrors pipelines.manifests._PURPOSES without importing pipelines
 # (store must stay a leaf); the build entry point cross-checks.
 _STORE_PURPOSES = frozenset(
     {"kb", "baseline", "prompt_examples", "test_open", "test_egy"}
 )
-_ENTRY_KEYS = frozenset({"sourceId", "approvedPurposes", "adapter", "pins", "record"})
-_PIN_KEYS = frozenset({"file", "sha256", "byteLength"})
+ARTIFACT_MODES = frozenset({"qdrant-payload", "baseline-record"})
+_ENTRY_KEYS = frozenset(
+    {"sourceId", "approvedPurposes", "adapter", "pins", "record", "artifactMode"}
+)
+_PIN_KEYS = frozenset({"file", "sha256", "byteLength", "acquiredAt"})
 
 
 class SourceStoreError(ValueError):
@@ -104,6 +109,9 @@ def load_approved_sources(path: str | Path | None = None) -> dict[str, dict]:
         adapter = entry["adapter"]
         if type(adapter) is not str or not _SOURCE_ID_RE.fullmatch(adapter):
             raise SourceStoreError("SOURCE_STORE_ADAPTER_INVALID")
+        mode = entry["artifactMode"]
+        if mode not in ARTIFACT_MODES:
+            raise SourceStoreError("SOURCE_STORE_MODE_INVALID")
         pins = entry["pins"]
         if type(pins) is not list or not pins:
             raise SourceStoreError("SOURCE_STORE_PINS_INVALID")
@@ -118,6 +126,16 @@ def load_approved_sources(path: str | Path | None = None) -> dict[str, dict]:
                 or not (pin["byteLength"] is None or (type(pin["byteLength"]) is int and pin["byteLength"] >= 0))
             ):
                 raise SourceStoreError("SOURCE_STORE_PINS_INVALID")
+            acquired = pin["acquiredAt"]
+            if acquired is not None:
+                # Immutable acquisition date: strict shape AND calendar
+                # validity (same rule style as the registry contract).
+                if type(acquired) is not str or _DATE_RE.fullmatch(acquired) is None:
+                    raise SourceStoreError("SOURCE_STORE_PINS_INVALID")
+                try:
+                    date.fromisoformat(acquired)
+                except ValueError:
+                    raise SourceStoreError("SOURCE_STORE_PINS_INVALID") from None
         record = entry["record"]
         if validate_record(record):
             raise SourceStoreError("SOURCE_STORE_RECORD_INVALID")
@@ -172,6 +190,7 @@ def verify_pin_bytes(pin: dict, file_path: str | Path) -> None:
 
 
 __all__ = [
+    "ARTIFACT_MODES",
     "STORE_VERSION",
     "SourceStoreError",
     "default_store_path",

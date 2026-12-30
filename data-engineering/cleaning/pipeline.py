@@ -151,6 +151,30 @@ def validate_content_record(record: object) -> tuple[str, ...]:
     return ()
 
 
+def _authoritative_pattern_set(pattern_set):
+    """Verify a supplied set against the authoritative contract; return it.
+
+    The committed contract set is ALWAYS the returned runtime object: a
+    caller-supplied version string is never proof of content integrity
+    (version mismatch -> PATTERNS_VERSION_MISMATCH; ordered
+    (id, regex, replacement) triple mismatch -> PATTERNS_CONTENT_MISMATCH;
+    contract unreadable -> PATTERNS_CONTRACT_UNAVAILABLE). Shared by the
+    Qdrant-shaped and baseline-shaped cleaning paths.
+    """
+
+    try:
+        authoritative = load_patterns(default_patterns_path())
+    except ContractError:
+        raise CleaningPipelineError("PATTERNS_CONTRACT_UNAVAILABLE") from None
+    if pattern_set is None:
+        return authoritative
+    if getattr(pattern_set, "version", None) != authoritative.version:
+        raise CleaningPipelineError("PATTERNS_VERSION_MISMATCH")
+    if _pattern_triples(pattern_set) != _pattern_triples(authoritative):
+        raise CleaningPipelineError("PATTERNS_CONTENT_MISMATCH")
+    return authoritative
+
+
 def clean_records(
     source_record: object,
     records: Any,
@@ -179,23 +203,10 @@ def clean_records(
         raise CleaningPipelineError("SOURCE_SCHEMA_INVALID")
     assert isinstance(source_record, dict)
 
-    # Pattern content integrity (all purposes): load the authoritative
-    # approved pattern set from the contract and verify any supplied set
-    # against its version AND complete ordered pattern content. The
-    # authoritative set itself is then used for gate and scrubbing, so a
-    # caller-supplied version string is never proof of content integrity.
-    try:
-        authoritative = load_patterns(default_patterns_path())
-    except ContractError:
-        raise CleaningPipelineError("PATTERNS_CONTRACT_UNAVAILABLE") from None
-    if pattern_set is None:
-        pattern_set = authoritative
-    else:
-        if getattr(pattern_set, "version", None) != authoritative.version:
-            raise CleaningPipelineError("PATTERNS_VERSION_MISMATCH")
-        if _pattern_triples(pattern_set) != _pattern_triples(authoritative):
-            raise CleaningPipelineError("PATTERNS_CONTENT_MISMATCH")
-        pattern_set = authoritative
+    # Pattern content integrity (all purposes): the authoritative
+    # contract set is loaded and verified, and is always the runtime set
+    # (shared guarantee with the baseline path).
+    pattern_set = _authoritative_pattern_set(pattern_set)
     decision_record = copy.deepcopy(source_record)
     decision_record["scrubStatus"] = {
         "result": "passed",

@@ -32,6 +32,7 @@ from cleaning.artifacts import (  # noqa: E402
     build_cleaned_artifact,
     guard_manifest_data_root,
 )
+from cleaning.baseline import BASELINE_FIELDS  # noqa: E402
 from cleaning.receipt import CLEANING_PIPELINE_VERSION  # noqa: E402
 from sources.store import STORE_VERSION, SourceStoreError  # noqa: E402
 from test_qdrant_payload import valid_payload  # noqa: E402
@@ -55,7 +56,7 @@ SYN_ROW_CLEAN = {
 
 
 def synthetic_rows(n=3, *, bad_at=None):
-    def adapter(dataset_path):
+    def adapter(dataset_path, stats=None, acquisition=None, dataset_version=None):
         for i in range(n):
             row = dict(SYN_ROW_CLEAN)
             if bad_at is not None and i == bad_at:
@@ -77,6 +78,7 @@ class TrustedBuildTestCase(unittest.TestCase):
             "file": "data/synthetic.parquet",
             "sha256": hashlib.sha256(self.dataset.read_bytes()).hexdigest(),
             "byteLength": self.dataset.stat().st_size,
+            "acquiredAt": "2026-12-30",
         }
         record = complete_record()
         record["sourceId"] = "synthetic-source"
@@ -91,6 +93,7 @@ class TrustedBuildTestCase(unittest.TestCase):
                             "sourceId": "synthetic-source",
                             "approvedPurposes": ["kb"],
                             "adapter": "synthetic-test",
+                            "artifactMode": "qdrant-payload",
                             "pins": [self.pin],
                             "record": record,
                         }
@@ -169,7 +172,7 @@ class TrustedChainTests(TrustedBuildTestCase):
         ad.ADAPTERS["synthetic-test"] = synthetic_rows(1)
         rows = [dict(SYN_ROW_CLEAN, text="اتصل على test@example.com")]
 
-        def pii_adapter(_path):
+        def pii_adapter(_path, stats=None, acquisition=None, dataset_version=None):
             for row in rows:
                 yield row
 
@@ -224,7 +227,7 @@ class FailClosedTests(TrustedBuildTestCase):
         self.assertEqual(caught.exception.reason, "SOURCE_PURPOSE_AMBIGUOUS")
 
     def test_adapter_error_propagates_reason(self):
-        def boom(_path):
+        def boom(_path, stats=None, acquisition=None, dataset_version=None):
             raise ad.AdapterError("ADAPTER_MAPPING_APPROVAL_REQUIRED:x")
             yield  # generator
 
@@ -300,9 +303,12 @@ class RealSourceBlockTests(TrustedBuildTestCase):
 
     def _store_for(self, source_id, adapter_name, pin):
         sources = {
-            "arafacts": ("kb",),
-            "afnd": ("baseline",),
+            "arafacts": ("kb", "qdrant-payload"),
+            "afnd": ("baseline", "baseline-record"),
         }
+        purposes, mode = sources[source_id]
+        pin = dict(pin)
+        pin.setdefault("acquiredAt", None)
         record = complete_record()
         record["sourceId"] = source_id
         path = self.base / f"store-{source_id}.json"
@@ -314,8 +320,9 @@ class RealSourceBlockTests(TrustedBuildTestCase):
                     "sources": [
                         {
                             "sourceId": source_id,
-                            "approvedPurposes": list(sources[source_id]),
+                            "approvedPurposes": [purposes],
                             "adapter": adapter_name,
+                            "artifactMode": mode,
                             "pins": [pin],
                             "record": record,
                         }
@@ -349,16 +356,17 @@ class RealSourceBlockTests(TrustedBuildTestCase):
             )
             self.assertEqual(reason, expected)
 
-    def test_afnd_mapping_block_is_named_and_content_free(self):
-        # Valid tiny AFND-shaped synthetic zip (counts patched for the
-        # fixture) so structural validation passes and the NAMED mapping
-        # block is what stops the build — not a parse failure.
+    def test_afnd_baseline_build_succeeds_with_synthetic_bytes(self):
+        # SYNTHETIC mechanics proof only (patched counts, synthetic zip):
+        # the AFND baseline mode runs the trusted chain end to end.
         inner = self.base / "inner.zip"
         with zipfile.ZipFile(inner, "w") as z:
-            z.writestr("AFND/sources.json", json.dumps({"source_1": "credible"}))
+            z.writestr("AFND/sources.json", json.dumps({"source_1": "undecided"}))
             z.writestr(
                 "AFND/Dataset/source_1/scraped_articles.json",
-                json.dumps({"articles": [{"title": "Synthetic title", "text": "synthetic body", "published date": "2021-03-01"}]}),
+                json.dumps({"articles": [
+                    {"title": "Synthetic title", "text": "اتصل على test@example.com", "published date": "2021-03-01"},
+                ]}),
             )
         dataset = self.base / "AFND.zip"
         with zipfile.ZipFile(dataset, "w") as z:
@@ -374,10 +382,25 @@ class RealSourceBlockTests(TrustedBuildTestCase):
             "byteLength": dataset.stat().st_size,
         }
         store = self._store_for("afnd", "afnd", pin)
-        with self.assertRaises(ad.AdapterError) as caught:
-            build_cleaned_artifact("afnd", dataset, self.base / "af", store_path=store)
-        self.assertEqual(caught.exception.reason, "ADAPTER_MAPPING_APPROVAL_REQUIRED:afnd")
-        self.assertFalse((self.base / "af" / "afnd-1").exists())
+        summary = build_cleaned_artifact("afnd", dataset, self.base / "af", store_path=store, batch_size=1)
+        self.assertEqual(summary["purpose"], "baseline")
+        self.assertEqual(summary["artifactMode"], "baseline-record")
+        lines = (Path(summary["artifactDir"]) / ARTIFACT_FILENAME).read_bytes().decode("utf-8").splitlines()
+        self.assertEqual(len(lines), 1)
+        record = json.loads(lines[0])
+        self.assertEqual(set(record), set(BASELINE_FIELDS))
+        self.assertEqual(record["label"], "undecided")  # never dropped/mapped
+        self.assertEqual(record["labelScope"], "source_level_inherited")
+        self.assertEqual(record["sourceId"], "source_1")  # anonymized id preserved
+        self.assertNotIn("url", record)
+        self.assertNotIn("ingestedAt", record)
+        self.assertIn("[EMAIL]", record["text"])  # PII scrubbed by the shared engine
+        self.assertNotIn("test@example.com", record["text"])
+        evidence = json.loads((Path(summary["artifactDir"]) / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+        self.assertEqual(evidence["adapterStats"]["afnd_label_undecided"], 1)
+        # Deterministic: a second run into a fresh root yields identical bytes.
+        summary2 = build_cleaned_artifact("afnd", dataset, self.base / "af2", store_path=store, batch_size=1)
+        self.assertEqual(summary["artifactSha256"], summary2["artifactSha256"])
 
     def test_afnd_bad_archive_structural_fail_closed(self):
         dataset = self.base / "AFND.zip"

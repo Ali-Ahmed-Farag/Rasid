@@ -33,14 +33,15 @@ def make_store(sources, *, version=STORE_VERSION):
     return {"storeVersion": version, "note": "synthetic test store", "sources": sources}
 
 
-def make_entry(source_id="synthetic-fixture-001", purposes=("kb",), adapter="synthetic", pins=None):
+def make_entry(source_id="synthetic-fixture-001", purposes=("kb",), adapter="synthetic", pins=None, mode="qdrant-payload"):
     record = complete_record()
     record["sourceId"] = source_id
     return {
         "sourceId": source_id,
         "approvedPurposes": list(purposes),
         "adapter": adapter,
-        "pins": pins if pins is not None else [{"file": "data/x.parquet", "sha256": SHA_A, "byteLength": None}],
+        "artifactMode": mode,
+        "pins": pins if pins is not None else [{"file": "data/x.parquet", "sha256": SHA_A, "byteLength": None, "acquiredAt": None}],
         "record": record,
     }
 
@@ -137,16 +138,37 @@ class StoreValidationTests(unittest.TestCase):
     def test_rejects_bad_pin_shapes_and_truncated_hashes(self):
         for pins in (
             [],
-            [{"file": "x", "sha256": "abc123", "byteLength": None}],
-            [{"file": "", "sha256": SHA_A, "byteLength": None}],
-            [{"file": "x", "sha256": SHA_A, "byteLength": -1}],
+            [{"file": "x", "sha256": "abc123", "byteLength": None, "acquiredAt": None}],
+            [{"file": "", "sha256": SHA_A, "byteLength": None, "acquiredAt": None}],
+            [{"file": "x", "sha256": SHA_A, "byteLength": -1, "acquiredAt": None}],
             [{"file": "x"}],
+            [{"file": "x", "sha256": SHA_A, "byteLength": None}],
+            [{"file": "x", "sha256": SHA_A, "byteLength": None, "acquiredAt": "2026/12/30"}],
+            [{"file": "x", "sha256": SHA_A, "byteLength": None, "acquiredAt": "2026-13-01"}],
         ):
             with self.subTest(pins=pins):
                 path = write_store(self.base, make_store([make_entry(pins=pins)]))
                 with self.assertRaises(SourceStoreError) as caught:
                     load_approved_sources(path)
                 self.assertEqual(caught.exception.reason, "SOURCE_STORE_PINS_INVALID")
+
+    def test_valid_acquisition_date_accepted(self):
+        entry = make_entry(
+            pins=[{"file": "data/x.parquet", "sha256": SHA_A, "byteLength": None, "acquiredAt": "2026-12-30"}]
+        )
+        path = write_store(self.base, make_store([entry]))
+        loaded = load_approved_sources(path)
+        self.assertEqual(
+            loaded["synthetic-fixture-001"]["pins"][0]["acquiredAt"], "2026-12-30"
+        )
+
+    def test_rejects_unknown_artifact_mode(self):
+        for mode in ("caller-mode", None, "payload"):
+            with self.subTest(mode=mode):
+                path = write_store(self.base, make_store([make_entry(mode=mode)]))
+                with self.assertRaises(SourceStoreError) as caught:
+                    load_approved_sources(path)
+                self.assertEqual(caught.exception.reason, "SOURCE_STORE_MODE_INVALID")
 
     def test_unapproved_source_lookup_fails_closed(self):
         path = write_store(self.base, make_store([make_entry()]))
