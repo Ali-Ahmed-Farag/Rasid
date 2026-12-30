@@ -1,0 +1,16 @@
+digraph G { graph [dpi=220, fontname="Liberation Serif", pad=0.2, rankdir=TB, nodesep=0.45, ranksep=0.8]; node [fontname="Liberation Serif", fontsize=13, color="#2F5496", style=filled, fillcolor="#EAF1FB"]; edge [fontname="Liberation Serif", fontsize=11, color="#333333"];
+node [shape=record];
+User [label="{User|Email\lDisplayName\lPasswordHash\lRole\lStatus\l|ChangeRole()\l}"];
+Scan [label="{Scan|InputType\lStatus\lContent\lDeadlineAt\l|StartProcessing()\lComplete()\lFail()\lCancel()\l}"];
+ScanJob [label="{ScanJob|State\lAttemptCount\lNextAttemptAt\l|Complete()\lFail()\lCancel()\l}"];
+ScanResult [label="{ScanResult|Verdict\lCategory\lConfidence\lSummary\lReasons\l}"];
+Evidence [label="{Evidence|Type\lTitle\lUrl\lOrdinal\l}"];
+Report [label="{Report|Status\lCleanedText\lCategory\lConsentGiven\l|Accept()\lReject()\lMarkIngested()\l}"];
+ReviewDecision [label="{ReviewDecision|ReviewerId\lDecision\lDecidedAt\l}"];
+Device [label="{Device|Platform\lToken\l|Register()\l}"];
+RefreshToken [label="{RefreshToken|TokenHash\lExpiresAt\lRevokedAt\l|IsActive()\lRevoke()\l}"];
+edge [arrowhead=none];
+User -> Scan [taillabel="1", headlabel="*"]; User -> Report [taillabel="0..1", headlabel="*"]; User -> Device [taillabel="1", headlabel="*"]; User -> RefreshToken [taillabel="1", headlabel="*"];
+Scan -> ScanResult [taillabel="1", headlabel="0..1", arrowtail=diamond, dir=back]; Scan -> ScanJob [taillabel="1", headlabel="0..1", arrowtail=diamond, dir=back];
+Scan -> Evidence [taillabel="1", headlabel="*", arrowtail=diamond, dir=back]; Scan -> Report [taillabel="0..1", headlabel="*"]; Report -> ReviewDecision [taillabel="1", headlabel="*"];
+}

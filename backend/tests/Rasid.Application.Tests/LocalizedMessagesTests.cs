@@ -147,6 +147,18 @@ public class LocalizedMessagesTests
             .Should().Be(Messages.Get(ErrorCodes.ModelQualityUnavailable, ui));
     }
 
+    // The limit comes from configuration (Image:MaxBytes), so the text must not promise a number.
+    [Theory]
+    [InlineData("ar")]
+    [InlineData("en")]
+    public void File_too_large_message_does_not_state_a_size(string culture)
+    {
+        var message = Messages.Get(ErrorCodes.FileTooLarge, new CultureInfo(culture));
+
+        message.Should().NotBe(ErrorCodes.FileTooLarge);
+        message.Any(char.IsDigit).Should().BeFalse();
+    }
+
     [Fact]
     public void An_explicit_message_always_wins_over_the_default()
     {
