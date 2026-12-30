@@ -1,10 +1,10 @@
-# Rasid | راصد — مواصفة الـ Backend الشاملة (Backend Master Spec) v1.2.5
+# Rasid | راصد — مواصفة الـ Backend الشاملة (Backend Master Spec) v1.2.6
 
 | الحقل | القيمة |
 |---|---|
 | المسار | Backend كامل: Backend 1 (النواة) + Backend 2 (البوابة والمهام والتشغيل) |
 | صاحب القرار | **Backend 1 (Backend Lead)** — يحسم كل القرارات الخاصة بالـ Backend والعقود المشتركة معه |
-| التاريخ | 2026-11-04 (v1.0) · 2026-11-05 (v1.1 وv1.1.1: ردود DS/DE) · **2026-11-06 (v1.2: مراجعة نهائية وتنظيف)** · 2026-12-18 (v1.2.2: قرارات PII المتفق عليها مع DE) · 2026-12-25 (v1.2.3: BD-94 وX-13 وتوضيحات G6) · 2026-12-26 (v1.2.4: BD-95 وتوضيحات G7) · 2026-12-27 (v1.2.5: اعتماد X-13) |
+| التاريخ | 2026-11-04 (v1.0) · 2026-11-05 (v1.1 وv1.1.1: ردود DS/DE) · **2026-11-06 (v1.2: مراجعة نهائية وتنظيف)** · 2026-12-18 (v1.2.2: قرارات PII المتفق عليها مع DE) · 2026-12-25 (v1.2.3: BD-94 وX-13 وتوضيحات G6) · 2026-12-26 (v1.2.4: BD-95 وتوضيحات G7) · 2026-12-27 (v1.2.5: اعتماد X-13) · 2026-12-30 (v1.2.6: CHG-11) |
 | المصادر | `Rasid-Architecture-v1.0-Final.md` + `Rasid-Team-Decisions-Register.md` + ملفات الـ Data Science الثلاثة + ملفات الـ Data Engineer (project/design) + ردود DS/DE على الـ Backend (2026-11-05 و2026-11-06) |
 | الملف المكمّل | `Rasid-Backend-Requests-to-DE-and-DS.md` (اللي لازم الـ DE والـ DS يعدّلوه عندهم عشان يتوافق مع الـ Backend) |
 
@@ -49,6 +49,7 @@
 - **v1.2.3 (2026-12-25):** BD-94 (قايمة الـ placeholders مغلقة في v1، وده القرار النهائي لـ `C-DE-04`)، وتحديث BD-91 (أي patterns غير صالحة = exit `2`)، وبند **X-13** (الاعتماد الرسمي لـ `C-DE-01..07` وBD-90..94، وX-12 ما بيشملهمش)، وتوضيح `Discarded` في 8.3 وروابط اللقطة في 8.1 حسب المنفذ في G6.
 - **v1.2.4 (2026-12-26):** BD-95 (خطوة `strip_invisible_marks` و`patternsVersion 1.2.0`)، ونطاق X-13 بقى BD-90..95، وتوضيحات المنفذ في G7: القسم الخاص في الـ PSL محسوب (D32)، و`byDay` فيها الأيام اللي ليها بيانات بس (D40)، و`from` أو `to` الناقص بيتحسب من التاني (D41).
 - **v1.2.5 (2026-12-27):** اعتماد **X-13**: `C-DE-01..07` وBD-90..95 و`patternsVersion 1.2.0` بقوا معتمدين. Backend: Mohamed (2026-12-26)، وDE: Ali Ahmed Farag (2026-12-26)، وDS: Amr Nabil (2026-12-26). الاعتماد ما بيشملش X-12 ولا H-01 ولا Production Readiness.
+- **v1.2.6 (2026-12-30):** تسجيل **CHG-11** (تشديد عقد `Source` في `rasid-ai`)، من غير تغيير في كود أو API الـ Backend.
 
 ## 1. ملخص تنفيذي
 
@@ -830,6 +831,7 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 | CHG-07 | إضافة `reportSchemaVersion: 1` لـ `ModelQualityReport` | H-07، يسمح بالتطور | DS، React 2 |
 | CHG-08 | استخدام `pii_scrub_failed (422)` أيضًا على `POST /api/reports` | نفس المبدأ fail-closed | React، Flutter |
 | CHG-09 | `GET /api/admin/stats/model-quality?testSet=open\|egy` (من غير `testSet`: أحدث `egy`، وإلا أحدث `open`، وإلا `404 model_quality_unavailable`) + حقل `testSetName` في التقرير + فرادة (`modelVersion`, `testSetVersion`) | عندنا `test_open` و`test_egy` والعقد كان فيه `testSetVersion` واحدة، و`test_egy` مش متاح قبل TD-DE-02 | DS، React 2 |
+| CHG-11 | تشديد عقد `Source` في `rasid-ai`: ‏`additionalProperties: false`، وعنوان `UserReports` ثابت «بلاغات مستخدمين مجهولي الهوية تمت مراجعتها» و`url = null`. مفيش تغيير في API الـ Backend، وهو بيعرض العنوان المترجم من عنده (PR #169) | تثبيت شكل المصدر العام وعنوان البلاغات (C-DE-14). معتمد من Backend وDE | DS، DE |
 
 ### 16.1 ثغرات في العقد **مش** هتتضاف في v1 (قرارات صريحة)
 
