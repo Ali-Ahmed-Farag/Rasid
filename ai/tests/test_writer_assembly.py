@@ -73,25 +73,123 @@ class WriterAssemblyTests(unittest.TestCase):
         }]
         self.assertEqual(self.assemble().response["sources"], [self.source])
 
-    def test_insufficient_proposed_verdict_is_not_silently_rewritten(self):
-        with self.assertRaises(EvidenceInsufficient):
-            self.assemble(evidence_is_sufficient=lambda evidence, verdict: False)
+    def test_insufficient_evidence_returns_safe_abstention(self):
+        result = self.assemble(
+            evidence_is_sufficient=lambda evidence, verdict: False
+        )
+        response = result.response
+        self.assertEqual(response["verdict"], "Unsure")
+        self.assertIsNone(response["category"])
+        self.assertEqual(response["confidence"], 0)
+        self.assertEqual(response["reasons"], [])
+        self.assertEqual(response["sources"], [])
+        self.assertNotEqual(response["summary"], self.value["summary"])
         self.assertEqual(self.value["verdict"], "Suspicious")
+        self.assertEqual(result.reason_source_indices, ())
+        self.contract.validate(response, input_type="text")
 
     def test_explicit_unsure_passes_existing_success_contract(self):
-        self.value.update(verdict="Unsure", category=None, reasons=[])
+        self.value.update(
+            verdict="Unsure", category=None, reasons=[]
+        )
         result = self.assemble(
             evidence_is_sufficient=lambda evidence, verdict: False
         )
         self.assertEqual(result.response["verdict"], "Unsure")
         self.assertIsNone(result.response["category"])
-        self.assertEqual(result.response["confidence"], 0.5)
+        self.assertEqual(result.response["confidence"], 0)
         self.assertEqual(result.response["sources"], [])
+        self.assertEqual(result.response["reasons"], [])
         self.contract.validate(result.response, input_type="text")
 
-    def test_unsupported_reason_prevents_response_assembly(self):
-        with self.assertRaises(InvalidModelOutput):
-            self.assemble(reason_is_supported=lambda reason, evidence: False)
+    def test_unsupported_reason_returns_unsure(self):
+        result = self.assemble(
+            reason_is_supported=lambda reason, evidence: False
+        )
+        self.assertEqual(result.response["verdict"], "Unsure")
+        self.assertEqual(result.response["confidence"], 0)
+        self.assertEqual(result.response["sources"], [])
+        self.assertEqual(result.response["reasons"], [])
+        self.assertEqual(result.reason_source_indices, ())
+
+    def test_removed_reason_forces_fixed_summary(self):
+        self.value["summary"] = "Fictional unsupported conclusion."
+
+        self.value["reasons"].append({
+            "text": "Unsupported reason",
+            "evidence_indices": [0],
+        })
+
+        result = self.assemble(
+            reason_is_supported=lambda text, evidence: (
+                text != "Unsupported reason"
+            )
+        )
+
+        response = result.response
+
+        self.assertEqual(response["verdict"], "Suspicious")
+        self.assertEqual(
+            response["reasons"], ["Fictional supported reason"]
+        )
+        from rasid_ai.writer_assembly import FILTERED_SUMMARY_AR
+
+        self.assertEqual(
+            response["summary"], FILTERED_SUMMARY_AR
+        )
+        self.assertNotEqual(
+            response["summary"], self.value["summary"]
+        )
+        self.assertEqual(result.reason_source_indices, ((0,),))
+
+        self.contract.validate(response, input_type="text")
+
+    def test_filtered_sources_are_rebuilt_from_retained_evidence(self):
+        second = {
+            "type": "KnowledgeBase",
+            "title": "Removed fictional source",
+            "url": None,
+        }
+
+        research = FactResearchResult(
+            "Succeeded",
+            [self.source, second],
+            [],
+            evidence=(
+                ResearchEvidence(0, 0, 0, "Retained evidence"),
+                ResearchEvidence(0, 1, 1, "Removed evidence"),
+            ),
+        )
+
+        self.snapshot = prepare_writer_evidence(
+            self.contract,
+            research,
+            evidence_scrubber=lambda text: text,
+            max_evidence=3,
+        )
+
+        self.value["reasons"].append({
+            "text": "Remove this reason",
+            "evidence_indices": [1],
+        })
+
+        observed = []
+
+        def sufficient(evidence, verdict):
+            observed.extend(evidence)
+            return True
+
+        result = self.assemble(
+            reason_is_supported=lambda text, evidence: (
+                text != "Remove this reason"
+            ),
+            evidence_is_sufficient=sufficient,
+        )
+
+        self.assertEqual(result.response["sources"], [self.source])
+        self.assertEqual(len(observed), 1)
+        self.assertEqual(observed[0]["text"], "Retained evidence")
+        self.assertEqual(result.reason_source_indices, ((0,),))
 
     def test_input_fields_are_not_mutated(self):
         original = copy.deepcopy(self.fields)

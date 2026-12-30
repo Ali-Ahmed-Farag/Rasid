@@ -77,13 +77,16 @@ class VerdictPolicyTests(unittest.TestCase):
             self.assertFalse(decision.evidence_sufficient)
             self.assertEqual(decision.proposed_verdict_allowed, verdict == "Unsure")
 
-    def test_unsupported_reason_is_invalid_model_output(self):
+    def test_unsupported_reason_is_removed(self):
         snapshot = self.snapshot()
-        with self.assertRaises(InvalidModelOutput):
-            self.assess(
-                snapshot, self.bound(snapshot),
-                reason_is_supported=lambda reason, evidence: False,
-            )
+        decision = self.assess(
+            snapshot,
+            self.bound(snapshot),
+            reason_is_supported=lambda reason, evidence: False,
+        )
+        self.assertFalse(decision.evidence_sufficient)
+        self.assertFalse(decision.proposed_verdict_allowed)
+        self.assertEqual(decision.retained_reason_indices, ())
 
     def test_missing_invalid_and_failing_policies_fail_without_content(self):
         snapshot = self.snapshot()
