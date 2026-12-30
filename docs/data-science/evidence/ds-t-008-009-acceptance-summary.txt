@@ -1,3 +1,8 @@
+HISTORICAL VERIFICATION SNAPSHOT — 2026-12-26
+Shared PII 1.1.0 evidence is historical.
+Current integration baseline: Shared PII 1.2.0.
+See the acceptance reports for current decisions.
+
 DS-T-008 and DS-T-009 technical acceptance verification
 Date: 2026-12-26
 Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d

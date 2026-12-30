@@ -3954,7 +3954,7 @@ privacy limitations, quality evidence and follow-ups.
 
 No Production Readiness approval is implied.
 
-## DS-T-008 and DS-T-009 — Technical Acceptance Verification
+## DS-T-008 and DS-T-009 — Technical Acceptance Verification — Historical
 
 - Date: 2026-12-26.
 - Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d.
@@ -3972,3 +3972,41 @@ No Production Readiness approval is implied.
 - Real provider wiring and multilingual semantic evaluation remain pending.
 - Both tasks remain In Progress.
 - References: DS-T-008_ACCEPTANCE_REVIEW.md and DS-T-009_ACCEPTANCE_REVIEW.md.
+
+
+## DS-T-008 and DS-T-009 — Backend decision update
+
+- Date: 2026-12-30.
+- Reviewer: Mohamed — Backend.
+- PR: #170.
+- Current Shared PII baseline: 1.2.0.
+- Earlier Shared PII 1.1.0 evidence is historical.
+
+### DS-T-008 — LLM Adapter
+
+- Backend technical closure: APPROVED.
+- BD-32 remains the provisional token budget reference.
+- Initial budget: 6000 combined input and output tokens.
+- Credentials: environment secrets only.
+- Provider, model, TD-SP-03 and tokenizer integration deferred.
+- No external provider activation.
+- Consolidated PR closure pending remaining dependencies.
+
+### DS-T-009 — Message Analyzer
+
+- Backend technical closure: CONDITIONAL.
+- Required dependency: DS-T-006 closure.
+- OQ-10 and OQ-11 follow BD-26 and BD-35.
+- X-12 remains open.
+- Shared phone extraction and real provider evaluation deferred.
+- Status: In Progress pending dependency closure.
+
+### Boundaries
+
+No H-01, H-04, H-05, H-06, X-12 or production
+readiness approval is implied.
+
+References:
+
+- DS-T-008_ACCEPTANCE_REVIEW.md
+- DS-T-009_ACCEPTANCE_REVIEW.md

@@ -5,10 +5,10 @@ Date: 2026-12-26
 Service: rasid-ai
 Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 
-Status: Technical regression passed.
-Formal acceptance remains pending.
+Historical status: Technical regression passed.
+Formal acceptance was pending at this checkpoint.
 
-## 1. Implementation history
+## 1. Implementation history — Historical
 
 - Original implementation: PR #66.
 - Merge commit: c065015a244f53aceff6187269fd8ff96c5bac08.
@@ -16,7 +16,7 @@ Formal acceptance remains pending.
 - Correction merge: eb8d5b05743c97a4f8f576d7cca34a1e3c596599.
 - Existing implementation remains unchanged.
 
-## 2. Verified extraction controls
+## 2. Verified extraction controls — Historical
 
 - Local phone extraction before provider access.
 - Invalid or unavailable phone extraction fails closed.
@@ -35,7 +35,7 @@ Formal acceptance remains pending.
 - Ordinary provider failure isolation.
 - Privacy and cancellation errors preserved.
 
-## 3. Prompt integrity
+## 3. Prompt integrity — Historical
 
 - Registered message-analyzer v1 and v2 assets.
 - Reviewed prompt hashes verified.
@@ -46,7 +46,7 @@ Formal acceptance remains pending.
 Prompt structure and lexical validation do not prove
 resistance to all prompt-injection attacks.
 
-## 4. Language compatibility
+## 4. Language compatibility — Historical
 
 The implementation retains the intended support for:
 
@@ -64,7 +64,7 @@ The bilingual draft remains separate and inactive.
 Real extraction quality for each language remains
 subject to provider-based evaluation.
 
-## 5. Verification results
+## 5. Verification results — Historical
 
 - Message analysis and prompt group: 68/68 passed.
 - Shared privacy and Unicode: 32/32 passed.
@@ -79,7 +79,7 @@ and writer-prompt methods.
 The full 1110-method regression was previously
 verified on the same source commit in Step 475.
 
-## 6. Remaining acceptance requirements
+## 6. Remaining acceptance requirements — Historical
 
 - Applicable OQ-10 and OQ-11 B1 decisions.
 - X-12 approval.
@@ -92,7 +92,7 @@ verified on the same source commit in Step 475.
 - Prompt-injection and adversarial evaluation.
 - Orchestrator dependency and failure acceptance.
 
-## 7. Limitations
+## 7. Limitations — Historical
 
 Lexical extraction does not establish semantic accuracy.
 
@@ -111,11 +111,67 @@ while preventing unsanitized external provider input.
 No external provider or real semantic evaluation
 was executed in this review.
 
-DS-T-009 remains In Progress.
+Historical status: DS-T-009 was In Progress.
 
-## 8. Evidence
+## 8. Evidence — Historical
 
 - MESSAGE_ANALYZER.md
 - PROMPT_REGISTRY.md
 - PRIVACY_DISPOSITION_REGISTER.md
 - evidence/ds-t-008-009-acceptance-summary.txt
+
+
+## Backend technical closure decision
+
+Decision date: 2026-12-30
+
+Reviewer: Mohamed — Backend
+
+PR: #170
+
+Backend decision: APPROVED subject to DS-T-006 closure.
+
+### Decision references
+
+- OQ-10 and OQ-11 follow BD-26 and BD-35.
+- X-12 remains open.
+- DS-T-006 technical closure is a prerequisite.
+
+### Privacy baseline
+
+Shared PII 1.2.0 is the current integration baseline
+following PR #163.
+
+Historical 1.1.0 verification evidence is retained
+for traceability.
+
+Local extraction and privacy enforcement remain subject
+to the existing fail-closed requirements.
+
+### Deferred follow-ups
+
+Backend confirms the following do not block v1
+technical closure once DS-T-006 is closed:
+
+- Shared phone extraction integration and parity.
+- Real provider evaluation.
+
+The remaining evaluation obligations include:
+
+- Representative multilingual evaluation.
+- Claim extraction precision and recall.
+- Prompt injection and adversarial evaluation.
+- Real provider wiring and prompt evaluation.
+
+No new production threshold or external provider
+activation is authorized.
+
+### Current disposition
+
+Backend technical approval: CONDITIONAL.
+
+Blocking dependency: DS-T-006 technical closure.
+
+DS-T-009 remains In Progress pending DS-T-006 closure.
+
+Formal H-01, X-12 and production readiness remain open.
