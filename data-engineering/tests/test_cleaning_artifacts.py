@@ -56,7 +56,7 @@ SYN_ROW_CLEAN = {
 
 
 def synthetic_rows(n=3, *, bad_at=None):
-    def adapter(dataset_path, stats=None, acquisition=None, dataset_version=None):
+    def adapter(dataset_path, stats=None, acquisition=None, dataset_version=None, metadata=None):
         for i in range(n):
             row = dict(SYN_ROW_CLEAN)
             if bad_at is not None and i == bad_at:
@@ -172,7 +172,7 @@ class TrustedChainTests(TrustedBuildTestCase):
         ad.ADAPTERS["synthetic-test"] = synthetic_rows(1)
         rows = [dict(SYN_ROW_CLEAN, text="اتصل على test@example.com")]
 
-        def pii_adapter(_path, stats=None, acquisition=None, dataset_version=None):
+        def pii_adapter(_path, stats=None, acquisition=None, dataset_version=None, metadata=None):
             for row in rows:
                 yield row
 
@@ -182,6 +182,48 @@ class TrustedChainTests(TrustedBuildTestCase):
         self.assertIn("[EMAIL]", artifact)
         self.assertNotIn("test@example.com", artifact)
         self.assertNotIn("test@example.com", json.dumps(summary))
+
+
+    def test_synth_adapter_metadata_published_deterministically_with_manifest(self):
+        from cleaning.artifacts import METADATA_FILENAME
+        from pipelines.manifest_toolkit import build_manifest
+
+        def meta_adapter(path, stats=None, acquisition=None, dataset_version=None, metadata=None):
+            for i in range(3):
+                yield dict(SYN_ROW_CLEAN)
+                metadata.append({"claimId": f"C{i}", "normalizedLabel": "False",
+                                 "normalizedCategory": "Finance", "sourceLabel": None})
+
+        ad.ADAPTERS["synthetic-test"] = meta_adapter
+        summary = self.build()
+        final = Path(summary["artifactDir"])
+        meta_lines = (final / METADATA_FILENAME).read_bytes().splitlines()
+        self.assertEqual(len(meta_lines), 3)
+        self.assertEqual(json.loads(meta_lines[0])["claimId"], "C0")
+        evidence = json.loads((final / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+        meta_bytes = (final / METADATA_FILENAME).read_bytes()
+        self.assertEqual(
+            evidence["metadata"],
+            {
+                "file": METADATA_FILENAME,
+                "sha256": hashlib.sha256(meta_bytes).hexdigest(),
+                "byteLength": len(meta_bytes),
+                "recordCount": 3,
+            },
+        )
+        doc = build_manifest(
+            purpose="kb", dataset_version="v1",
+            evidence={"source": "s", "schema": "sc", "processing": "p", "config": "c"},
+            data_root=final, leakage_report_digest="c" * 64,
+        )
+        self.assertEqual(
+            sorted(doc),
+            ["datasetVersion", "evidence", "files", "leakageReportDigest", "purpose"],
+        )
+        self.assertEqual(
+            sorted(doc["files"]),
+            sorted([ARTIFACT_FILENAME, EVIDENCE_FILENAME, METADATA_FILENAME]),
+        )
 
 
 class FailClosedTests(TrustedBuildTestCase):
@@ -227,7 +269,7 @@ class FailClosedTests(TrustedBuildTestCase):
         self.assertEqual(caught.exception.reason, "SOURCE_PURPOSE_AMBIGUOUS")
 
     def test_adapter_error_propagates_reason(self):
-        def boom(_path, stats=None, acquisition=None, dataset_version=None):
+        def boom(_path, stats=None, acquisition=None, dataset_version=None, metadata=None):
             raise ad.AdapterError("ADAPTER_MAPPING_APPROVAL_REQUIRED:x")
             yield  # generator
 
@@ -333,9 +375,10 @@ class RealSourceBlockTests(TrustedBuildTestCase):
         )
         return path
 
-    def test_arafacts_stops_at_dependency_or_mapping_block(self):
-        import importlib.util
-
+    def test_arafacts_never_completes_on_synthetic_stand_in_bytes(self):
+        # The real pinned bytes are NOT local: any synthetic stand-in
+        # must fail closed (missing dependency, schema, count, pin, or
+        # acquisition), and no eligible artifact may be produced.
         dataset = self.base / "train-00000-of-00001-09119bcab074e0b9.parquet"
         dataset.write_bytes(b"fake pinned ara bytes")
         pin = {
@@ -344,17 +387,21 @@ class RealSourceBlockTests(TrustedBuildTestCase):
             "byteLength": None,
         }
         store = self._store_for("arafacts", "arafacts", pin)
-        try:
+        with self.assertRaises((ad.AdapterError, ArtifactBuildError)) as caught:
             build_cleaned_artifact("arafacts", dataset, self.base / "ar", store_path=store)
-            self.fail("blocked adapter must not complete")
-        except (ArtifactBuildError, ad.AdapterError) as exc:
-            reason = getattr(exc, "reason", "")
-            expected = (
-                "PARQUET_DEPENDENCY_UNAVAILABLE"
-                if importlib.util.find_spec("pyarrow") is None
-                else "ADAPTER_MAPPING_APPROVAL_REQUIRED:arafacts"
-            )
-            self.assertEqual(reason, expected)
+        reason = getattr(caught.exception, "reason", "")
+        self.assertIn(
+            reason,
+            {
+                "PARQUET_DEPENDENCY_UNAVAILABLE",
+                "SOURCE_SCHEMA_MISMATCH",
+                "SOURCE_ROW_COUNT_MISMATCH",
+                "SOURCE_ACQUISITION_METADATA_MISSING",
+            },
+        )
+        self.assertFalse(
+            (self.base / "ar").exists() and any((self.base / "ar").iterdir())
+        )
 
     def test_afnd_baseline_build_succeeds_with_synthetic_bytes(self):
         # SYNTHETIC mechanics proof only (patched counts, synthetic zip):
@@ -390,7 +437,7 @@ class RealSourceBlockTests(TrustedBuildTestCase):
         record = json.loads(lines[0])
         self.assertEqual(set(record), set(BASELINE_FIELDS))
         self.assertEqual(record["label"], "undecided")  # never dropped/mapped
-        self.assertEqual(record["labelScope"], "source_level_inherited")
+        self.assertEqual(record["labelScope"], "source")
         self.assertEqual(record["sourceId"], "source_1")  # anonymized id preserved
         self.assertNotIn("url", record)
         self.assertNotIn("ingestedAt", record)

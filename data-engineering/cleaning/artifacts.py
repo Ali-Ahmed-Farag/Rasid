@@ -47,6 +47,7 @@ from .receipt import CleaningResult
 
 ARTIFACT_FILENAME = "artifact.jsonl"
 EVIDENCE_FILENAME = "artifact-evidence.json"
+METADATA_FILENAME = "claim-metadata.jsonl"
 
 RECORD_CHUNK = 5000
 
@@ -164,6 +165,7 @@ def build_cleaned_artifact(
         size = 0
         record_count = 0
         stats: dict[str, int] = {}
+        metadata_rows: list[dict] = []
         batch_receipts: list[dict] = []
         with artifact_path.open("wb") as handle:
             rows = adapter(
@@ -171,6 +173,7 @@ def build_cleaned_artifact(
                 stats,
                 {"acquiredAt": pins[0]["acquiredAt"]},
                 record["version"],
+                metadata_rows,
             )
             for batch in _iter_batches(rows, batch_size):
                 result, emitted = _clean_batch(mode, record, batch, purpose)
@@ -189,6 +192,27 @@ def build_cleaned_artifact(
                 )
             handle.flush()
             os.fsync(handle.fileno())
+        metadata_entry = None
+        if metadata_rows:
+            # DE-local per-record metadata (outside the Qdrant payload):
+            # one line per emitted payload, same deterministic order.
+            metadata_digest = hashlib.sha256()
+            metadata_size = 0
+            metadata_path = staging / METADATA_FILENAME
+            with metadata_path.open("wb") as mhandle:
+                for row in metadata_rows:
+                    line = _canonical_line(row)
+                    mhandle.write(line)
+                    metadata_digest.update(line)
+                    metadata_size += len(line)
+                mhandle.flush()
+                os.fsync(mhandle.fileno())
+            metadata_entry = {
+                "file": METADATA_FILENAME,
+                "sha256": metadata_digest.hexdigest(),
+                "byteLength": metadata_size,
+                "recordCount": len(metadata_rows),
+            }
         evidence = {
             "evidenceVersion": "de-cleaned-artifact-evidence-v1",
             "trustAnchor": False,
@@ -210,6 +234,8 @@ def build_cleaned_artifact(
                 "byteLength": size,
             },
         }
+        if metadata_entry is not None:
+            evidence["metadata"] = metadata_entry
         (staging / EVIDENCE_FILENAME).write_text(
             json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
@@ -302,6 +328,7 @@ __all__ = [
     "ARTIFACT_FILENAME",
     "ArtifactBuildError",
     "EVIDENCE_FILENAME",
+    "METADATA_FILENAME",
     "RECORD_CHUNK",
     "build_cleaned_artifact",
     "build_manifest_for_artifact",

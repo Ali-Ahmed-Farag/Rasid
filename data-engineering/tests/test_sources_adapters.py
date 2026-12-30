@@ -1,9 +1,10 @@
-"""DE-T-030 (1C.2/1C.4 Subtask 4): approved-source adapter tests.
+"""DE-T-030 (1C.2/1C.4/1C.5): approved-source adapter tests.
 
-Every fixture is SYNTHETIC (temp zip/parquet stand-ins via injected fake
-readers); none is genuine acceptance data. These tests prove structural
-validation, the approved DE-owned mapping decisions, and the named
-DS-blocked mapping failures — not real-data acceptance.
+Every fixture is SYNTHETIC (temp zip / injected fake-parquet stand-ins);
+none is genuine acceptance data. These tests prove structural
+validation, the DS-approved semantic mappings, and fail-closed behavior
+— NOT real-data acceptance (pinned bytes remain UNVERIFIED until
+acquisition).
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import sources.adapters as ad  # noqa: E402
 from cleaning.baseline import BASELINE_FIELDS  # noqa: E402
@@ -30,6 +32,8 @@ from sources.adapters import (  # noqa: E402
 from test_qdrant_payload import valid_payload  # noqa: E402
 
 SYN_BASE_PAYLOAD = valid_payload("FactCheck")
+REV = "a33b6be24c79b6df9b472ee1bbc57bf9a40b4917"
+ACQ = {"acquiredAt": "2026-12-30"}
 
 
 def build_afnd_fixture(base: Path, *, sources=3, records_per_source=2,
@@ -95,11 +99,9 @@ class AfndStructureTests(unittest.TestCase):
         stats: dict = {}
         records = list(ad.iter_afnd_baseline_records(outer, stats))
         self.assertEqual(len(records), 6)
-        # All three labels preserved exactly; nothing dropped or mapped.
         self.assertEqual(
             {r["label"] for r in records}, {"credible", "not credible", "undecided"}
         )
-        # Deterministic order: source_1, source_2, source_3; file order within.
         self.assertEqual([r["sourceId"] for r in records], [f"source_{i}" for i in (1, 1, 2, 2, 3, 3)])
         for r in records:
             self.assertEqual(set(r), set(BASELINE_FIELDS))
@@ -107,7 +109,7 @@ class AfndStructureTests(unittest.TestCase):
             self.assertNotIn("ingestedAt", r)
             self.assertNotIn("category", r)
             self.assertNotIn("sourceType", r)
-            self.assertEqual(r["labelScope"], ad.BASELINE_LABEL_SCOPE)
+            self.assertEqual(r["labelScope"], "source")  # DS-approved constant
         self.assertEqual(stats["afnd_included"], 6)
         self.assertEqual(stats["afnd_label_credible"], 2)
         self.assertEqual(stats["afnd_label_not_credible"], 2)
@@ -211,131 +213,198 @@ class AfndStructureTests(unittest.TestCase):
         self.assertNotIn("SENTINEL-ROW-CONTENT", caught.exception.reason)
 
 
-class AraFactsAdapterTests(unittest.TestCase):
+class AraFactsMappingTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
+        self._fraud = ad.ARAFCTS_INDEPENDENT_FRAUD_INDICATORS
+
+    def tearDown(self):
+        ad.ARAFCTS_INDEPENDENT_FRAUD_INDICATORS = self._fraud
 
     def _fake_parquet(self, rows):
-        fake_table = types.SimpleNamespace(to_pylist=lambda: rows)
+        fake_table = types.SimpleNamespace(
+            to_pylist=lambda: rows,
+            num_rows=len(rows),
+            column=lambda name: types.SimpleNamespace(to_pylist=lambda: [r.get(name) for r in rows]),
+            schema=[types.SimpleNamespace(name=c, type="string") for c in (rows[0] if rows else {})],
+        )
         fake_parquet = types.SimpleNamespace(read_table=lambda _p: fake_table)
         fake_pyarrow = types.ModuleType("pyarrow")
         fake_pyarrow.parquet = fake_parquet
         return fake_pyarrow, fake_parquet
 
-    def _ara_row(self, **overrides):
+    def _ara_row(self, claim_id="C1", **overrides):
         row = {c: "v" for c in ad.ARAFCTS_DOCUMENTED_COLUMNS}
         row.update({
+            "ClaimID": claim_id,
             "claim": "Synthetic claim text",
-            "source_url": "https://example.org/fact-check",
+            "description": "Synthetic claim description",
             "source": "Misbar",
-            "normalized_category": "v",
+            "source_url": "https://example.org/fact-check",
+            "normalized_label": "False",
+            "normalized_category": "Finance",
+            "source_label": "باطل",
             "claim_type": 0,
         })
         row.update(overrides)
         return row
 
-    def test_source_type_is_an_allowed_payload_enum_member(self):
-        candidate = dict(SYN_BASE_PAYLOAD, sourceType=ad.ARAFCTS_SOURCE_TYPE)
-        self.assertEqual(validate_payload(candidate)["sourceType"], "FactCheck")
-
-    def test_missing_parquet_dependency_fails_closed(self):
-        import importlib.util
-
-        if importlib.util.find_spec("pyarrow") is not None:
-            self.skipTest("pyarrow present; dependency-absent path not applicable here")
-        fixture = self.base / "train-00000-of-00001-09119bcab074e0b9.parquet"
-        fixture.write_bytes(b"fake parquet bytes")
-        with self.assertRaises(AdapterError) as caught:
-            list(ad.iter_arafacts_payload_rows(fixture))
-        self.assertEqual(caught.exception.reason, "PARQUET_DEPENDENCY_UNAVAILABLE")
-
-    def test_claim_type_policy_text_in_modalities_excluded_unknown_rejected(self):
-        self.assertEqual(ad.arafacts_claim_type_class(0), "text")
-        self.assertEqual(ad.arafacts_claim_type_class(1), "excluded_modality")
-        self.assertEqual(ad.arafacts_claim_type_class(2), "excluded_modality")
-        for unknown in (3, -1, "0", None, True):
-            with self.subTest(claim_type=unknown):
-                with self.assertRaises(AdapterError) as caught:
-                    ad.arafacts_claim_type_class(unknown)
-                self.assertEqual(caught.exception.reason, "ARAFCTS_CLAIM_TYPE_UNKNOWN")
-
-    def test_title_limit_exact_boundary_and_reject_never_truncate(self):
-        fields = ad.arafacts_payload_fields(
-            self._ara_row(claim="x" * 300),
-            "a33b6be24c79b6df9b472ee1bbc57bf9a40b4917",
-            {"acquiredAt": "2026-12-30"},
-        )
-        self.assertEqual(len(fields["title"]), 300)
-        with self.assertRaises(AdapterError) as caught:
-            ad.arafacts_payload_fields(
-                self._ara_row(claim="x" * 301), "rev", {"acquiredAt": "2026-12-30"}
-            )
-        self.assertEqual(caught.exception.reason, "ARAFCTS_TITLE_LIMIT_EXCEEDED")
-
-    def test_acquisition_timestamp_required_never_wall_clock_or_claim_date(self):
-        row = self._ara_row(date="2021-03-01")
-        for acquisition in (None, {"acquiredAt": None}, {"acquiredAt": ""}):
-            with self.subTest(acquisition=acquisition):
-                with self.assertRaises(AdapterError) as caught:
-                    ad.arafacts_payload_fields(row, "rev", acquisition)
-                self.assertEqual(
-                    caught.exception.reason, "SOURCE_ACQUISITION_METADATA_MISSING"
-                )
-        fields = ad.arafacts_payload_fields(row, "rev", {"acquiredAt": "2026-12-30"})
-        # Derived ONLY from the stored acquisition date, never the claim date.
-        self.assertEqual(fields["ingestedAt"], "2026-12-30T00:00:00Z")
-        self.assertNotEqual(fields["ingestedAt"], row["date"])
-        # datasetVersion is the committed pin value, deterministic.
-        self.assertEqual(fields["datasetVersion"], "rev")
-        self.assertEqual(fields["license"], "CC BY-NC 4.0")
-        self.assertEqual(fields["url"], "https://example.org/fact-check")
-        self.assertEqual(fields["sourceName"], "Misbar")
-
-    def _drive_iteration(self, rows, *, acquisition, version="rev"):
+    def _drive(self, rows, *, acquisition=ACQ, metadata=None, stats=None):
+        if stats is None:
+            stats = {}
         fake_pyarrow, fake_parquet = self._fake_parquet(rows)
         fixture = self.base / "train-00000-of-00001-09119bcab074e0b9.parquet"
         fixture.write_bytes(b"synthetic stand-in")
+        # Patch expected rows to the fixture size for iteration tests.
+        original = ad.ARAFCTS_EXPECTED_ROWS
+        ad.ARAFCTS_EXPECTED_ROWS = len(rows)
+        self.addCleanup(setattr, ad, "ARAFCTS_EXPECTED_ROWS", original)
         with mock.patch.dict(
             sys.modules, {"pyarrow": fake_pyarrow, "pyarrow.parquet": fake_parquet}
         ):
             return list(
-                ad.iter_arafacts_payload_rows(fixture, {}, acquisition, version)
+                ad.iter_arafacts_payload_rows(fixture, stats, acquisition, REV, metadata)
             )
 
-    def test_ds_blocked_slots_unset_fail_closed_after_approved_validation(self):
-        self.assertIsNone(ad.ARAFCTS_CATEGORY_MAPPING)
-        self.assertIsNone(ad.ARAFCTS_TEXT_SOURCE_FIELD)
-        rows = [self._ara_row() for _ in range(ad.ARAFCTS_EXPECTED_ROWS)]
-        with self.assertRaises(AdapterError) as caught:
-            self._drive_iteration(rows, acquisition={"acquiredAt": "2026-12-30"})
-        self.assertEqual(
-            caught.exception.reason, "ADAPTER_MAPPING_APPROVAL_REQUIRED:arafacts"
-        )
+    def test_claim_to_title_and_description_to_text(self):
+        out = self._drive([self._ara_row()])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["title"], "Synthetic claim text")
+        self.assertEqual(out[0]["text"], "Synthetic claim description")
+        self.assertNotIn("AraFacts_content", json.dumps(out[0]))
+        self.assertEqual(out[0]["sourceType"], "FactCheck")
+        self.assertEqual(out[0]["url"], "https://example.org/fact-check")
+        self.assertEqual(out[0]["datasetVersion"], REV)
+        self.assertEqual(out[0]["ingestedAt"], "2026-12-30T00:00:00Z")
 
-    def test_unknown_claim_type_blocks_before_mapping_check(self):
-        rows = [self._ara_row(claim_type=7) for _ in range(ad.ARAFCTS_EXPECTED_ROWS)]
-        with self.assertRaises(AdapterError) as caught:
-            self._drive_iteration(rows, acquisition={"acquiredAt": "2026-12-30"})
-        self.assertEqual(caught.exception.reason, "ARAFCTS_CLAIM_TYPE_UNKNOWN")
+    def test_factual_label_mapping(self):
+        rows = [
+            self._ara_row("C1", normalized_label="False"),
+            self._ara_row("C2", normalized_label="Partly-False"),
+            self._ara_row("C3", normalized_label="Partly-false"),
+            self._ara_row("C4", normalized_label="True"),
+        ]
+        stats = {}
+        out = self._drive(rows, stats=stats)
+        self.assertEqual([r["category"] for r in out], ["Misinformation"] * 3 + ["Normal"])
+        self.assertNotIn("Scam", {r["category"] for r in out})
 
-    def test_missing_acquisition_blocks_before_mapping_check(self):
-        rows = [self._ara_row() for _ in range(ad.ARAFCTS_EXPECTED_ROWS)]
+    def test_sarcasm_excluded_deterministically_and_counted(self):
+        rows = [
+            self._ara_row("C1", normalized_label="Sarcasm"),
+            self._ara_row("C2", normalized_label="False"),
+        ]
+        stats = {}
+        out = self._drive(rows, stats=stats)
+        self.assertEqual([r["title"] for r in out], ["Synthetic claim text"])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(stats["arafacts_excluded_sarcasm"], 1)
+        self.assertEqual(stats["arafacts_included_text"], 1)
+
+    def test_unknown_or_missing_label_rejects_build(self):
+        for bad in ("Partly-True", "", None, 42):
+            with self.subTest(label=bad):
+                rows = [self._ara_row(normalized_label=bad)]
+                with self.assertRaises(AdapterError) as caught:
+                    self._drive(rows)
+                self.assertIn(
+                    caught.exception.reason, {"ARAFCTS_LABEL_UNKNOWN", "ARAFCTS_LABEL_INVALID"}
+                )
+
+    def test_topical_categories_never_mapped_into_payload(self):
+        rows = [self._ara_row(normalized_category="Politics", normalized_label="False")]
+        out = self._drive(rows)
+        self.assertEqual(out[0]["category"], "Misinformation")  # from label, not topic
+        self.assertNotIn("normalized_category", out[0])
+        self.assertNotIn("Politics", json.dumps(out[0]))
+
+    def test_metadata_preserves_topical_and_factual_values_unmapped(self):
+        metadata: list = []
+        stats = {}
+        rows = [
+            self._ara_row("C1", normalized_label="Partly-False", normalized_category="Health"),
+            self._ara_row("C2", normalized_label="True", normalized_category="Politics"),
+        ]
+        out = self._drive(rows, metadata=metadata, stats=stats)
+        self.assertEqual(len(out), 2)
+        self.assertEqual(len(metadata), 2)
+        self.assertEqual(metadata[0], {
+            "claimId": "C1", "normalizedLabel": "Partly-False",
+            "normalizedCategory": "Health", "sourceLabel": "باطل",
+        })
+        self.assertEqual(metadata[1]["normalizedCategory"], "Politics")
+        # association order matches emitted payload order
+        self.assertEqual([m["claimId"] for m in metadata], ["C1", "C2"])
+
+    def test_claim_id_uniqueness_required_for_stable_association(self):
         with self.assertRaises(AdapterError) as caught:
-            self._drive_iteration(rows, acquisition={"acquiredAt": None})
+            self._drive([self._ara_row("DUP"), self._ara_row("DUP")])
+        self.assertEqual(caught.exception.reason, "ARAFCTS_METADATA_ID_INVALID")
+
+    def test_missing_claim_id_rejects_build(self):
+        with self.assertRaises(AdapterError) as caught:
+            self._drive([self._ara_row(claim_id="   ")])
+        self.assertEqual(caught.exception.reason, "ARAFCTS_METADATA_ID_INVALID")
+
+    def test_modality_policy_zero_included_one_two_excluded(self):
+        rows = [
+            self._ara_row("C0", claim_type=0),
+            self._ara_row("C1", claim_type=1),
+            self._ara_row("C2", claim_type=2),
+        ]
+        stats = {}
+        out = self._drive(rows, stats=stats)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(stats["arafacts_excluded_modality"], 2)
+        self.assertEqual(stats["arafacts_included_text"], 1)
+
+    def test_unknown_or_missing_claim_type_rejects_build(self):
+        for bad in (3, None, "0"):
+            with self.subTest(claim_type=bad):
+                with self.assertRaises(AdapterError) as caught:
+                    self._drive([self._ara_row(claim_type=bad)])
+                self.assertEqual(caught.exception.reason, "ARAFCTS_CLAIM_TYPE_UNKNOWN")
+
+    def test_no_independent_fraud_indicator_in_approved_schema(self):
+        # Documented reality: the approved field list has NO fraud
+        # indicator column; True -> Normal therefore applies.
+        self.assertEqual(self._fraud, frozenset())
+        out = self._drive([self._ara_row("C1", normalized_label="True")])
+        self.assertEqual(out[0]["category"], "Normal")
+
+    def test_future_fraud_indicator_presence_fails_closed(self):
+        ad.ARAFCTS_INDEPENDENT_FRAUD_INDICATORS = frozenset({"claim"})
+        with self.assertRaises(AdapterError) as caught:
+            self._drive([self._ara_row("C1", normalized_label="True", claim="Suspicious")])
+        self.assertEqual(caught.exception.reason, "ARAFCTS_FRAUD_INDICATOR_PRESENT")
+
+    def test_missing_description_rejects_build(self):
+        with self.assertRaises(AdapterError) as caught:
+            self._drive([self._ara_row(description="   ")])
+        self.assertEqual(caught.exception.reason, "ARAFCTS_TEXT_INVALID")
+
+    def test_title_limit_boundary_and_no_truncation(self):
+        out = self._drive([self._ara_row(claim="x" * 300)])
+        self.assertEqual(len(out[0]["title"]), 300)
+        with self.assertRaises(AdapterError) as caught:
+            self._drive([self._ara_row(claim="x" * 301)])
+        self.assertEqual(caught.exception.reason, "ARAFCTS_TITLE_LIMIT_EXCEEDED")
+
+    def test_acquisition_date_only_source_of_ingested_at(self):
+        rows = [self._ara_row("C1", date="2021-03-01")]
+        out = self._drive(rows, acquisition=ACQ)
+        self.assertEqual(out[0]["ingestedAt"], "2026-12-30T00:00:00Z")
+        with self.assertRaises(AdapterError) as caught:
+            self._drive(rows, acquisition={"acquiredAt": None})
         self.assertEqual(
             caught.exception.reason, "SOURCE_ACQUISITION_METADATA_MISSING"
         )
 
-    def test_documented_columns_cover_provenance_fields(self):
-        self.assertTrue(
-            {"source", "source_url", "date", "normalized_label",
-             "normalized_category", "claim_type"} <= ad.ARAFCTS_DOCUMENTED_COLUMNS
-        )
-
-    def test_row_count_expected_matches_approval_evidence(self):
-        self.assertEqual(ad.ARAFCTS_EXPECTED_ROWS, 6222)
+    def test_payload_output_is_contract_valid(self):
+        out = self._drive([self._ara_row()])
+        self.assertEqual(validate_payload(out[0]), out[0])
 
 
 class AdapterRegistryTests(unittest.TestCase):

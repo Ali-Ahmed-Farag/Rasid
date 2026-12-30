@@ -18,9 +18,9 @@ set that preserves source semantics exactly:
   ``credible | not credible | undecided``. These values are NEVER
   mapped to the payload ``category`` enum and no class may be dropped
   or balanced by the cleaner.
-- ``labelScope``: the constant ``source_level_inherited``, recording
-  explicitly that each article inherits its label from its source
-  classification (weak supervision), not per-article verification.
+- ``labelScope``: the constant ``source``, recording explicitly that
+  each article inherits its label from its source classification (weak
+  supervision), not per-article verification.
 
 Trust and integrity guarantees mirror ``cleaning.pipeline``: the same
 authoritative source gate (``sources.gate.evaluate``, ``ACCEPTED`` +
@@ -53,7 +53,7 @@ from .receipt import CLEANING_PIPELINE_VERSION
 
 BASELINE_PURPOSE = "baseline"
 BASELINE_LABELS = frozenset({"credible", "not credible", "undecided"})
-BASELINE_LABEL_SCOPE = "source_level_inherited"
+BASELINE_LABEL_SCOPE = "source"  # DS-approved constant (Phase 1C.5)
 BASELINE_FIELDS = (
     "title",
     "text",

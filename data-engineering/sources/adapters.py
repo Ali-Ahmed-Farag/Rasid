@@ -1,7 +1,8 @@
 """Raw-to-record adapters for the committed approved sources (1C.4).
 
 Adapters are called by ``cleaning.artifacts.build_cleaned_artifact``
-with the signature ``adapter(dataset_path, stats, acquisition)``:
+with the signature ``adapter(dataset_path, stats, acquisition,
+dataset_version, metadata)``:
 
 - ``stats``: a mutable dict for content-free aggregate counts (integers
   only) contributed by the adapter and reported in the build evidence.
@@ -10,31 +11,32 @@ with the signature ``adapter(dataset_path, stats, acquisition)``:
   values may ONLY be derived from it — never from wall-clock, never
   from publication/claim dates.
 
-AraFacts (qdrant-payload mode, purpose ``kb``) — approved DE decisions
-implemented here: ``sourceType=FactCheck`` (verified enum member),
-``title`` from ``claim`` (over-limit title aborts the ENTIRE build —
-never truncated), ``url`` from ``source_url``, ``sourceName`` from
-``source``, ``license`` = ``CC BY-NC 4.0``, ``datasetVersion`` derived
-from the committed revision pin, ``ingestedAt`` derived only from the
-stored acquisition date, image/video claim types 1/2 deterministically
-excluded from the text-only output with aggregate counts (no retention,
-no quarantine, no silent drop), and unknown claim types rejected.
-STILL BLOCKED pending DS approval: ``category`` mapping (payload enum
-``Scam/Misinformation/Normal`` vs the 8 documented-but-unenumerated
-``normalized_category`` values and 4 factual ``normalized_label``
-values) and ``text`` semantics of ``description``. The adapter fails
-closed with ``ADAPTER_MAPPING_APPROVAL_REQUIRED:arafacts`` before any
-eligible artifact — after running all approved validations so their
-errors surface first.
+AraFacts (qdrant-payload mode, purpose ``kb``) — DS-approved semantic
+mappings (Phase 1C.5) implemented here: ``sourceType=FactCheck``;
+``title`` from ``claim`` (over-limit aborts the ENTIRE build — never
+truncated); ``text`` from ``description`` (Claim Description semantics
+only: not article content, not verification evidence, never joined with
+``AraFacts_content.csv``); ``url`` from ``source_url``; ``sourceName``
+from ``source``; ``license`` = ``CC BY-NC 4.0``; ``datasetVersion`` from
+the committed revision pin; ``ingestedAt`` ONLY from the stored
+immutable acquisition date. Payload ``category`` maps the FACTUAL
+``normalized_label``: False/Partly-False -> ``Misinformation``,
+True -> ``Normal`` (the approved schema has no independent fraud
+indicator; the guard fails closed if one is ever introduced), Sarcasm ->
+deterministic exclusion with aggregate counts; unknown/missing labels
+or claim types reject the whole build. Topical ``normalized_category``
+values are preserved UNMAPPED in DE-local per-record metadata keyed by
+the verified-unique ``ClaimID`` — never added to the Qdrant payload.
 
 AFND (baseline-record mode, purpose ``baseline``) yields the dedicated
 baseline contract (``cleaning.baseline``), NOT the Qdrant payload
 contract: title/text/publishedAt verbatim, anonymized ``source_N``
 identity preserved with NO fabricated URL, the exact source-level label
 (``credible``/``not credible``/``undecided``) never mapped to payload
-categories, and explicit ``labelScope`` inheritance provenance. No
-class is dropped or balanced by the adapter; invalid records fail
-closed. AFND never touches ``prepare_point``/Qdrant ingestion.
+categories, and ``labelScope = "source"`` recording that each article
+inherits a source-level weak label. No class is dropped or balanced by
+the adapter; invalid records fail closed. AFND never touches
+``prepare_point``/Qdrant ingestion.
 
 Errors never echo row content or file paths.
 """
@@ -91,11 +93,27 @@ ARAFCTS_TITLE_MAX = 300  # existing payload contract title limit
 ARAFCTS_TEXT_CLAIM_TYPE = 0
 ARAFCTS_MODALITY_CLAIM_TYPES = frozenset({1, 2})
 
-# DS-blocked mapping slots: must remain None until DS approves the
-# semantic mapping; the adapter checks them after all approved
-# validations and fails closed. Do not populate without DS approval.
-ARAFCTS_CATEGORY_MAPPING: dict[str, str] | None = None
-ARAFCTS_TEXT_SOURCE_FIELD: str | None = None
+# DS-approved factual-label mapping (Phase 1C.5). Source review records
+# the Partly-False verdict as "Partly-false"; both approved spellings
+# carry the same semantics and map to Misinformation. Topical values
+# (normalized_category / source_category) are NEVER mapped here.
+# Scam is never derived from topic, text, source name, or falsity.
+ARAFCTS_LABEL_CATEGORY_MAP = {
+    "False": "Misinformation",
+    "Partly-False": "Misinformation",
+    "Partly-false": "Misinformation",
+    "True": "Normal",
+}
+ARAFCTS_SARCASM_LABEL = "Sarcasm"  # deterministic exclusion, counted
+# The approved AraFacts schema (DE-T-021 review field list) contains NO
+# independent fraud indicator: every documented column is identity,
+# claim/description text, site name, date, factual label, topical
+# category, URL(s), or modality. ``True -> Normal`` therefore applies
+# under the DS-approved no-independent-fraud-indicator condition. If a
+# future verified schema introduces fraud-indicator columns, name them
+# here; any PRESENT indicator value then fails the build closed rather
+# than being forced to Normal or invented into Scam.
+ARAFCTS_INDEPENDENT_FRAUD_INDICATORS: frozenset[str] = frozenset()
 
 AFND_RECORD_KEYS = frozenset({"title", "text", "published date"})
 AFND_EXPECTED_TOTAL = 606912
@@ -191,36 +209,88 @@ def arafacts_payload_fields(row: dict, dataset_version: str, acquisition: dict |
     }
 
 
+def arafacts_category_for_label(normalized_label: object) -> str | None:
+    """Map the FACTUAL label to a payload category; None = Sarcasm.
+
+    Unknown, missing, or non-string labels raise: they reject the whole
+    build (no silent drop, no quarantine). Returns None only for the
+    approved deterministic Sarcasm exclusion.
+    """
+
+    if type(normalized_label) is not str:
+        raise AdapterError("ARAFCTS_LABEL_INVALID")
+    if normalized_label == ARAFCTS_SARCASM_LABEL:
+        return None
+    try:
+        category = ARAFCTS_LABEL_CATEGORY_MAP[normalized_label]
+    except KeyError:
+        raise AdapterError("ARAFCTS_LABEL_UNKNOWN") from None
+    return category
+
+
+def _arafacts_text_from_description(row: dict) -> str:
+    # DS-approved: ``description`` is the Claim Description — NOT full
+    # article content, NOT independent verification evidence, and never
+    # joined with AraFacts_content.csv (no content fetch exists here).
+    text = row.get("description")
+    if type(text) is not str or not text.strip():
+        raise AdapterError("ARAFCTS_TEXT_INVALID")
+    return text
+
+
 def iter_arafacts_payload_rows(
     dataset_path: str | Path,
     stats: dict | None = None,
     acquisition: dict | None = None,
     dataset_version: str | None = None,
+    metadata: list | None = None,
 ) -> Iterator[dict]:
+    """Yield Qdrant-shaped payload rows; append DE-local claim metadata.
+
+    ``metadata`` (when provided by the trusted build) receives one
+    content-safe dict per emitted payload, in the same deterministic
+    order: the stable ``ClaimID`` (verified unique non-empty string —
+    the association stops the build if unsafe), the ORIGINAL topical
+    ``normalized_category`` (never mapped), and the ORIGINAL factual
+    ``normalized_label``/``source_label`` preserved as recorded.
+    """
+
     rows = _validate_arafacts_structure(Path(dataset_path))
     if type(dataset_version) is not str or not dataset_version:
         raise AdapterError("SOURCE_PIN_VERSION_MISSING")
-    if ARAFCTS_CATEGORY_MAPPING is None or ARAFCTS_TEXT_SOURCE_FIELD is None:
-        # Approved mappings validated first per row is impossible without
-        # emitting partial state; validate modality/acquisition/title on
-        # the first text row, then fail closed on the DS-blocked slots.
-        for row in rows:
-            if arafacts_claim_type_class(row["claim_type"]) == "text":
-                arafacts_payload_fields(row, dataset_version, acquisition)
-                break
-        raise AdapterError("ADAPTER_MAPPING_APPROVAL_REQUIRED:arafacts")
+    seen_ids: set[str] = set()
     for row in rows:
-        kind = arafacts_claim_type_class(row["claim_type"])
+        kind = arafacts_claim_type_class(row.get("claim_type"))
         if kind == "excluded_modality":
             _bump(stats, "arafacts_excluded_modality")
             continue
+        # Fraud-indicator guard: none exist in the approved schema; a
+        # future-listed indicator present on a row fails the build.
+        for indicator in ARAFCTS_INDEPENDENT_FRAUD_INDICATORS:
+            if row.get(indicator) is not None:
+                raise AdapterError("ARAFCTS_FRAUD_INDICATOR_PRESENT")
         fields = arafacts_payload_fields(row, dataset_version, acquisition)
-        category = ARAFCTS_CATEGORY_MAPPING.get(str(row["normalized_category"]))
-        if category is None:
-            raise AdapterError("ARAFCTS_CATEGORY_UNMAPPED")
-        text = row[ARAFCTS_TEXT_SOURCE_FIELD]
-        if type(text) is not str or not text:
-            raise AdapterError("ARAFCTS_TEXT_INVALID")
+        category = arafacts_category_for_label(row.get("normalized_label"))
+        if category is None:  # approved deterministic Sarcasm exclusion
+            _bump(stats, "arafacts_excluded_sarcasm")
+            continue
+        text = _arafacts_text_from_description(row)
+        claim_id = row.get("ClaimID")
+        if type(claim_id) is not str or not claim_id.strip() or claim_id in seen_ids:
+            # No safe stable association -> stop instead of ambiguous metadata.
+            raise AdapterError("ARAFCTS_METADATA_ID_INVALID")
+        seen_ids.add(claim_id)
+        if metadata is not None:
+            topical = row.get("normalized_category")
+            source_label = row.get("source_label")
+            metadata.append(
+                {
+                    "claimId": claim_id,
+                    "normalizedLabel": row["normalized_label"],
+                    "normalizedCategory": topical if type(topical) is str else None,
+                    "sourceLabel": source_label if type(source_label) is str else None,
+                }
+            )
         _bump(stats, "arafacts_included_text")
         yield {**fields, "category": category, "text": text}
 
@@ -321,8 +391,13 @@ def iter_afnd_baseline_records(
     stats: dict | None = None,
     acquisition: dict | None = None,
     dataset_version: str | None = None,
+    metadata: list | None = None,
 ) -> Iterator[dict]:
     """Yield baseline-contract records preserving source semantics.
+
+    The baseline contract already carries its full provenance per
+    record; ``metadata`` is accepted for build-signature compatibility
+    and intentionally unused (no separate Qdrant-shaped payload exists).
 
     Order is deterministic: sources by numeric ``source_N`` ascending,
     records in file order. Labels are inherited verbatim from
@@ -380,18 +455,20 @@ __all__ = [
     "AFND_EXPECTED_TOTAL",
     "AFND_RECORD_KEYS",
     "AFND_SOURCE_LABELS",
-    "ARAFCTS_CATEGORY_MAPPING",
     "ARAFCTS_DOCUMENTED_COLUMNS",
     "ARAFCTS_EXPECTED_ROWS",
+    "ARAFCTS_INDEPENDENT_FRAUD_INDICATORS",
+    "ARAFCTS_LABEL_CATEGORY_MAP",
     "ARAFCTS_LICENSE",
     "ARAFCTS_MODALITY_CLAIM_TYPES",
+    "ARAFCTS_SARCASM_LABEL",
     "ARAFCTS_SOURCE_TYPE",
     "ARAFCTS_TEXT_CLAIM_TYPE",
-    "ARAFCTS_TEXT_SOURCE_FIELD",
     "ARAFCTS_TITLE_MAX",
     "AdapterError",
     "PAYLOAD_FIELDS",
     "arafacts_claim_type_class",
+    "arafacts_category_for_label",
     "arafacts_payload_fields",
     "get_adapter",
     "iter_afnd_baseline_records",
