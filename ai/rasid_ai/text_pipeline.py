@@ -3,6 +3,10 @@
 import copy
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.pii_gate import (
+    is_trusted_shared_scrubber,
+    scrub_text,
+)
 from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.fact_researcher import FactResearchResult
 from rasid_ai.link_checker import LinkAnalysis
@@ -34,6 +38,7 @@ async def run_text_pipeline(
     writer_agent,
     budget,
     timeout_seconds,
+    scrubber=None,
 ):
     """Coordinate trusted async adapters for the text path.
 
@@ -53,11 +58,16 @@ async def run_text_pipeline(
     ):
         raise ServiceError("internal_error")
 
-    reject_invisible_marks(content)
+    analysis_content = content
+
+    if is_trusted_shared_scrubber(scrubber):
+        analysis_content = scrub_text(content, scrubber)
+    else:
+        reject_invisible_marks(content)
 
     async def message(*, previous, budget, timeout_seconds):
         result = await message_agent(
-            content,
+            analysis_content,
             budget=budget,
             timeout_seconds=timeout_seconds,
         )
@@ -94,7 +104,7 @@ async def run_text_pipeline(
         agents["verdictWriter"] = "Succeeded"
 
         result = await writer_agent(
-            content,
+            analysis_content,
             extracted=extracted_from(previous),
             link_analysis=previous["linkChecker"].value,
             research=previous["factResearcher"].value,

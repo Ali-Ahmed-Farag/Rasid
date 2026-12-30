@@ -15,6 +15,14 @@
     <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>
 
+  <!-- The PII patterns are shipped with the app for hosts that cannot mount them (G9 A3). -->
+  <ItemGroup>
+    <None Include="..\..\..\data-engineering\contracts\pii\*.json">
+      <Link>contracts\pii\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Rasid.Application\Rasid.Application.csproj" />
     <ProjectReference Include="..\Rasid.Infrastructure\Rasid.Infrastructure.csproj" />

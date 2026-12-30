@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from rasid_ai.pii_gate import scrub_text
+from rasid_ai.errors import ServiceError
 
-EXPECTED_PATTERNS_VERSION = "1.1.0"
+EXPECTED_PATTERNS_VERSION = "1.2.0"
 
 
 class SharedPiiLoadError(RuntimeError):
@@ -42,10 +42,21 @@ class SharedPii:
         return "<SharedPii validated patterns>"
 
     def scrub(self, content):
-        return scrub_text(
-            content,
-            lambda text: self._scrub(text, self._patterns),
-        )
+        if not isinstance(content, str):
+            raise ServiceError("pii_scrub_failed")
+
+        failed = False
+        result = None
+
+        try:
+            result = self._scrub(content, self._patterns)
+        except Exception:
+            failed = True
+
+        if failed or not isinstance(result, str):
+            raise ServiceError("pii_scrub_failed") from None
+
+        return result
 
 
 def initialize_shared_pii(path, *, logger):

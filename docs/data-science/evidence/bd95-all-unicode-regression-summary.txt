@@ -1,0 +1,33 @@
+BD-95 Unicode link boundary regression
+Date: 2026-12-27
+PR: #163
+
+Base commit:
+a1e431b4e3c40200d746964136aa47ec8fd7ff2c
+
+Environment: Locked Linux Docker test runner
+
+Full DS regression: 1161/1161 PASS
+Shared PII parity: 68/68 PASS
+Real local OCR: 10/10 PASS
+Dependency consistency: PASS
+
+Adjacent pipeline scenarios: 528/528 PASS
+Internal pipeline scenarios: 264/264 PASS
+Network boundary scenarios: 110/110 PASS
+Total expanded scenarios: 902/902 PASS
+
+New test methods: 11
+Inherited regression executions: 7
+
+Languages:
+English, Arabic, Egyptian Arabic, mixed.
+
+External provider/network operations: Mocked.
+
+Local runner exit code: 0
+
+GitHub CI on updated commit: Pending
+Backend correction review: Pending
+H-01 acceptance: Pending
+Production readiness: Not established

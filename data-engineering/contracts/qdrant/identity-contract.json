@@ -1,0 +1,49 @@
+{
+    "contract": "qdrant-uuidv5-identity",
+    "version": 1,
+    "status": "frozen",
+    "serialization": {
+        "algorithm": "UUIDv5 (RFC 9562)",
+        "namespace_bytes": "16 raw UUID bytes (hyphens removed, hex decoded)",
+        "name_bytes": "name_string.encode('utf-8') without BOM",
+        "trimming": "none",
+        "case_normalization": "none",
+        "preserve_exact_input_bytes": true
+    },
+    "namespaces": [
+        {
+            "label": "RasidReportNamespace",
+            "kind": "report",
+            "uuid": "16dee9a1-5b6c-4112-a05f-6f323ff0441a",
+            "name_construction": "reportId",
+            "canonical_input": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "normalization": "none; non-canonical representations are rejected"
+        },
+        {
+            "label": "RasidKbNamespace",
+            "kind": "knowledge_base",
+            "uuid": "2410ed76-05e7-4124-be8f-5faabf946553",
+            "name_construction": "sourceId + \":\" + recordId",
+            "canonical_input": "sourceId must not contain ':'",
+            "normalization": "none; no trimming and no case normalization"
+        }
+    ],
+    "test_vectors": [
+        {
+            "kind": "report",
+            "namespace_label": "RasidReportNamespace",
+            "namespace_uuid": "16dee9a1-5b6c-4112-a05f-6f323ff0441a",
+            "name_string": "00000000-0000-4000-8000-000000000001",
+            "name_utf8_hex": "30303030303030302d303030302d343030302d383030302d303030303030303030303031",
+            "expected_uuidv5": "785094e0-64fa-5b91-9bb8-bd348d1bf290"
+        },
+        {
+            "kind": "knowledge_base",
+            "namespace_label": "RasidKbNamespace",
+            "namespace_uuid": "2410ed76-05e7-4124-be8f-5faabf946553",
+            "name_string": "synthetic-source:record-001",
+            "name_utf8_hex": "73796e7468657469632d736f757263653a7265636f72642d303031",
+            "expected_uuidv5": "cd2e1f55-2560-578a-af5c-3c091479dd36"
+        }
+    ]
+}

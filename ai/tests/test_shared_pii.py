@@ -35,7 +35,7 @@ class SharedPiiTests(unittest.TestCase):
             (CONTRACTS / "cases.json").read_text(encoding="utf-8")
         )
 
-        self.assertEqual(instance.version, "1.1.0")
+        self.assertEqual(instance.version, "1.2.0")
         self.assertTrue(cases)
 
         for case in cases:
@@ -67,8 +67,8 @@ class SharedPiiTests(unittest.TestCase):
 
         record = json.loads(self.output.getvalue())
 
-        self.assertEqual(instance.version, "1.1.0")
-        self.assertEqual(record["patternsVersion"], "1.1.0")
+        self.assertEqual(instance.version, "1.2.0")
+        self.assertEqual(record["patternsVersion"], "1.2.0")
         self.assertNotIn("regex", record)
 
     def test_missing_file_fails_closed(self):
@@ -165,13 +165,13 @@ class SharedPiiTests(unittest.TestCase):
 
                 self.assertEqual(
                     app.state.shared_pii.version,
-                    "1.1.0",
+                    "1.2.0",
                 )
 
                 record = json.loads(output.getvalue())
                 self.assertEqual(
                     record["patternsVersion"],
-                    "1.1.0",
+                    "1.2.0",
                 )
 
                 for sample in (
@@ -187,75 +187,52 @@ class SharedPiiTests(unittest.TestCase):
                     )
 
 
-    def test_interim_unicode_policy_with_real_shared_pii(self):
+    def test_bd95_email_redaction_preserves_original_offsets(self):
+        from rasid_ai.unicode_privacy import BLOCKED_MARKS
+
         instance = SharedPii(CONTRACTS / "patterns.json")
-
-        marks = (
-            0x00AD, 0x061C,
-            *range(0x200B, 0x2010),
-            *range(0x202A, 0x202F),
-            *range(0x2060, 0x2065),
-            *range(0x2066, 0x206A),
-            0xFEFF,
-        )
-
-        self.assertEqual(len(marks), 22)
+        self.assertEqual(len(BLOCKED_MARKS), 22)
 
         email = "synthetic@example.com"
 
-        for prefix in ("Contact ", "تواصل عبر ", "تواصل Contact "):
-            clean = prefix + email
-
-            self.assertEqual(
-                instance.scrub(clean),
-                prefix + "[EMAIL]",
-            )
-
-            for codepoint in marks:
-                mark = chr(codepoint)
-
-                for position in range(len(clean) + 1):
+        for prefix in ("Contact ", "تواصل عبر ", "Rasid تواصل "):
+            for mark in BLOCKED_MARKS:
+                for position in range(1, len(email)):
                     affected = (
-                        clean[:position] + mark + clean[position:]
+                        email[:position] + mark + email[position:]
                     )
 
                     with self.subTest(
-                        codepoint=hex(codepoint),
+                        codepoint=hex(ord(mark)),
                         position=position,
                     ):
-                        with self.assertRaises(ServiceError) as error:
-                            instance.scrub(affected)
-
                         self.assertEqual(
-                            error.exception.code,
-                            "pii_scrub_failed",
-                        )
-                        self.assertNotIn(
-                            email, str(error.exception)
+                            instance.scrub(prefix + affected),
+                            prefix + "[EMAIL]",
                         )
 
-    def test_interim_unicode_policy_rejects_non_pii_text(self):
+                self.assertEqual(
+                    instance.scrub(prefix + mark + email + mark),
+                    prefix + mark + "[EMAIL]" + mark,
+                )
+
+    def test_bd95_preserves_marked_non_pii_text(self):
+        from rasid_ai.unicode_privacy import BLOCKED_MARKS
+
         instance = SharedPii(CONTRACTS / "patterns.json")
 
         for sample in (
             "Ordinary message",
             "رسالة عادية",
-            "رسالة Rasid عادية",
+            "Rasid رسالة عادية",
         ):
-            self.assertEqual(instance.scrub(sample), sample)
+            for mark in BLOCKED_MARKS:
+                for position in range(len(sample) + 1):
+                    affected = (
+                        sample[:position] + mark + sample[position:]
+                    )
 
-            for codepoint in (
-                0x00AD, 0x061C,
-                *range(0x200B, 0x2010),
-                *range(0x202A, 0x202F),
-                *range(0x2060, 0x2065),
-                *range(0x2066, 0x206A),
-                0xFEFF,
-            ):
-                with self.assertRaises(ServiceError) as error:
-                    instance.scrub(sample + chr(codepoint))
-
-                self.assertEqual(
-                    error.exception.code,
-                    "pii_scrub_failed",
-                )
+                    self.assertEqual(
+                        instance.scrub(affected),
+                        affected,
+                    )

@@ -5,6 +5,10 @@ import math
 from dataclasses import dataclass
 
 from rasid_ai.errors import ServiceError
+from rasid_ai.pii_gate import (
+    is_trusted_shared_scrubber,
+    scrub_text,
+)
 from rasid_ai.unicode_privacy import reject_invisible_marks
 from rasid_ai.orchestrator import PipelineResult
 from rasid_ai.response_contract import ResponseContract
@@ -32,11 +36,13 @@ async def run_image_pipeline(
     contract,
     budget,
     timeout_seconds,
+    scrubber=None,
 ):
     """Run OCR, apply the short-text bypass and analyze readable text.
 
     The trusted OCR adapter owns image validation and temporary-file cleanup.
-    analyze_text receives full raw OCR and must retain the existing PII gates.
+    Configured shared PII protects the text analysis callback.
+    Raw OCR remains available only for the internal response contract.
     Returned ocrText is internal and capped independently of analysis input.
     """
     if (
@@ -78,7 +84,12 @@ async def run_image_pipeline(
     if response is not None:
         return ImagePipelineResult(response, None)
 
-    reject_invisible_marks(text)
+    analysis_text = text
+
+    if is_trusted_shared_scrubber(scrubber):
+        analysis_text = scrub_text(text, scrubber)
+    else:
+        reject_invisible_marks(text)
 
     remaining = deadline - loop.time()
     error_code = None
@@ -86,7 +97,7 @@ async def run_image_pipeline(
     try:
         async with asyncio.timeout(remaining):
             pipeline = await analyze_text(
-                text,
+                analysis_text,
                 budget=budget,
                 timeout_seconds=remaining,
             )

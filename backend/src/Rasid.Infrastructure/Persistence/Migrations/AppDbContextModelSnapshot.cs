@@ -22,6 +22,52 @@ namespace Rasid.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Rasid.Domain.Entities.Alert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("EndsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PushSentAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartsAt")
+                        .IsDescending();
+
+                    b.ToTable("Alerts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Alerts_Dates", "[EndsAt] IS NULL OR [EndsAt] >= [StartsAt]");
+                        });
+                });
+
             modelBuilder.Entity("Rasid.Domain.Entities.AuditLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -52,6 +98,42 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                         .IsDescending(false, true);
 
                     b.ToTable("AuditLogs", (string)null);
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.Device", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("UserId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Devices", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Devices_Platform", "[Platform] IN (N'Android')");
+                        });
                 });
 
             modelBuilder.Entity("Rasid.Domain.Entities.Evidence", b =>
@@ -89,6 +171,56 @@ namespace Rasid.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Evidence_Ordinal", "[Ordinal] >= 0 AND [Ordinal] <= 7");
 
                             t.HasCheckConstraint("CK_Evidence_Type", "[Type] IN (N'ThreatFeed', N'FactCheck', N'KnowledgeBase', N'UserReports', N'ModelAnalysis')");
+                        });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.ModelQualityReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EvaluatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PublishedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReportJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TestSetName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("TestSetVersion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModelVersion", "TestSetVersion")
+                        .IsUnique();
+
+                    b.HasIndex("TestSetName", "EvaluatedAt")
+                        .IsDescending(false, true);
+
+                    b.ToTable("ModelQualityReports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ModelQualityReports_TestSetName", "[TestSetName] IN (N'Open', N'Egy')");
                         });
                 });
 
@@ -593,6 +725,15 @@ namespace Rasid.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_Users_Status", "[Status] IN (N'Active', N'Disabled')");
                         });
+                });
+
+            modelBuilder.Entity("Rasid.Domain.Entities.Device", b =>
+                {
+                    b.HasOne("Rasid.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Rasid.Domain.Entities.Evidence", b =>

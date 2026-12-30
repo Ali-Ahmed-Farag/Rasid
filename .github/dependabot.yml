@@ -5,6 +5,16 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # 9.0.0+ is under a maintenance-fee license (D51)
+      - dependency-name: "JsonSchema.Net"
+        versions: [">= 9.0.0"]
+      # 8.0.0+ needs a commercial license
+      - dependency-name: "FluentAssertions"
+        versions: [">= 8.0.0"]
+      # Newer versions deprecate MulticastMessage.Tokens (CS0618); upgrade with a code change
+      - dependency-name: "FirebaseAdmin"
+        versions: [">= 3.6.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
