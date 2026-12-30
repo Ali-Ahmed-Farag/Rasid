@@ -8,7 +8,7 @@
 | Track | Data Science |
 | Related Task | DE-T-032 |
 | Author | Amr Nabil |
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-29 |
 | Status | Proposed for DE and Data Owner Review |
 | Final Threshold | Pending |
@@ -798,6 +798,25 @@ representative validation pairs.
 This calculation concerns general proportion estimation.
 Recall additionally requires sufficient genuine positive support.
 
+#### Overall effective validation requirement
+
+Two independent proposed adequacy requirements apply:
+
+- Overall effective validation pairs >= 385.
+- Effective genuine positive support >= 215.
+
+Both gates must pass independently.
+
+The overall requirement concerns representative validation
+coverage. The positive requirement concerns recall estimation.
+
+Neither requirement substitutes for the other.
+
+Section 23.5 defines the reproducible calculation.
+
+The proposed floors remain subject to approval of the
+executable sampling and analysis plan.
+
 ### 23.3 Minimum positive support
 
 Recall is conditional on genuine positive labels.
@@ -852,6 +871,177 @@ Claim-family structure determines the primary statistical
 dependence assessment.
 
 The two identifiers must remain distinct.
+
+#### Overall effective validation sample size
+
+##### 1. Required inputs
+
+Freeze and retain:
+
+- Sampling-frame version and split manifest.
+- Unique eligible adjudicated validation pair identifiers.
+- Stratum and leakage-group identifiers.
+- Claim-family and statistical dependence-block identifiers.
+- Sampling inventory sizes and allocated draw counts.
+- Pair inclusion probabilities and final analysis weights.
+- Sampling seed, exclusions and nonresponse records.
+- Dependence assumptions and sensitivity parameters.
+
+Use representative validation observations only.
+Exclude diagnostic samples and repeated draw duplicates.
+
+Let I denote the eligible analysis set.
+
+`n_raw = |I|`
+
+Require finite, strictly positive analysis weights.
+
+Under the proposed complete-response design:
+
+`w_i = 1 / pi_hi`
+
+Any approved nonresponse adjustment must be documented,
+reproducible and included in the final analysis weights.
+
+##### 2. Overall Kish effective sample size
+
+Calculate across all unique eligible validation pairs:
+
+`W = sum_i(w_i)`
+
+`Q = sum_i(w_i^2)`
+
+`n_kish_all = W^2 / Q`
+
+The unequal-weight design effect is:
+
+`DEFF_weight = n_raw / n_kish_all`
+
+Kish effective sample size captures unequal weighting.
+Statistical dependence requires a separate adjustment.
+
+##### 3. Cluster-adjusted effective sample size
+
+Use a conservative outcome-independent planning rule
+unless an alternative is approved before evaluation.
+
+Construct mutually exclusive statistical dependence blocks
+from reviewed claim-family membership.
+
+Combine overlapping family dependencies into a single
+analysis block unless an approved multiway dependence
+method explicitly accounts for those relationships.
+
+Leakage groups must not automatically become statistical
+dependence blocks.
+
+Assume independent blocks and full within-block correlation
+for this conservative planning calculation.
+
+For each dependence block c:
+
+`W_c = sum(w_i for i in block c)`
+
+Calculate:
+
+`Q_cluster = sum_c(W_c^2)`
+
+`DEFF_cluster = Q_cluster / Q`
+
+`n_cluster_all = n_kish_all / DEFF_cluster`
+
+Equivalently:
+
+`n_cluster_all = W^2 / Q_cluster`
+
+This accounts for unequal block sizes and unequal
+observation weights without applying the weight
+adjustment twice.
+
+The calculation is a conservative planning proxy under
+the stated dependence model.
+
+It does not establish the actual design-based variance
+of every estimated outcome.
+
+If independence between blocks cannot be justified,
+require an approved alternative dependence model or
+report Insufficient Evidence.
+
+##### 4. Final effective sample size
+
+Calculate:
+
+`n_effective_all = min(n_raw, n_kish_all, n_cluster_all)`
+
+Under the stated conservative block model:
+
+`n_effective_all = W^2 / Q_cluster`
+
+The proposed overall adequacy gate is:
+
+`n_effective_all >= 385`
+
+Equivalent unrounded comparison:
+
+`W^2 >= 385 * Q_cluster`
+
+Never round effective sample sizes upward.
+
+##### 5. Reproducible calculation procedure
+
+1. Freeze the eligible validation analysis set.
+2. Deduplicate repeated selections by pair identifier.
+3. Verify exactly one sampling stratum per pair.
+4. Reconstruct pair inclusion probabilities.
+5. Validate final analysis weights.
+6. Validate the dependence-block manifest.
+7. Calculate W, Q and each W_c.
+8. Calculate Q_cluster and both design effects.
+9. Calculate raw, Kish and cluster-adjusted support.
+10. Apply the 385 overall effective-pair requirement.
+11. Calculate positive-only support separately.
+12. Apply the 215 effective-positive requirement.
+13. Record both independent outcomes and calculation inputs.
+
+Verify the following mathematical bounds:
+
+`0 < n_effective_all <= n_kish_all <= n_raw`
+
+`n_effective_all <= number_of_independent_blocks`
+
+If every observation forms its own independent block,
+the cluster design effect equals one.
+
+If all observations form a single dependence block,
+the conservative effective sample size equals one.
+
+##### 6. Reporting requirements
+
+Report:
+
+- Raw unique eligible pair count.
+- Overall Kish effective sample size.
+- Independent statistical block count.
+- Weight and cluster design effects.
+- Cluster-adjusted effective sample size.
+- Final effective validation sample size.
+- Raw and effective genuine positive support.
+- Both adequacy gate outcomes.
+- Exclusions, unresolved observations and limitations.
+
+The approximate ICC-based design effect in Section 23.5.F
+is for preliminary planning and sensitivity analysis.
+
+Do not apply it again to the conservative block-adjusted
+calculation.
+
+These calculations do not replace confidence intervals,
+representativeness assessment or design-compatible
+variance estimation.
+
+The 385 and 215 floors remain planning requirements.
+No observed statistical adequacy is claimed.
 
 #### A. Raw positive support
 
@@ -999,6 +1189,165 @@ that a group is selected at least once is:
 
 Group draw probability and group inclusion probability
 must be reported separately.
+
+#### C.1 Combined leakage-group inclusion across strata
+
+Let H_g denote the set of strata containing eligible
+pairs belonging to leakage group g.
+
+Within each stratum h:
+
+`p_hg = M_hg / M_h`
+
+Where:
+
+- M_hg is the eligible unique pair count for group g in h.
+- M_h is the total eligible unique pair count in h.
+- d_h is the fixed number of independent draws in h.
+
+For strata where group g is absent, p_hg equals zero.
+
+Under sampling with replacement:
+
+`P(no selection of g in h) = (1 - p_hg)^d_h`
+
+Under independent sampling across strata:
+
+`P(group g never selected) = product_h((1 - p_hg)^d_h)`
+
+Therefore, the combined inclusion probability is:
+
+`pi_g = 1 - product_h((1 - p_hg)^d_h)`
+
+Equivalently:
+
+`pi_g = 1 - product_h(1 - pi_hg)`
+
+A zero-draw stratum contributes a factor of one.
+
+A single-stratum leakage group reduces to its original
+stratum-specific inclusion probability.
+
+The calculation requires a frozen inventory, fixed draw
+allocations and independent with-replacement sampling.
+
+Adaptive allocation or dependent sampling across strata
+requires an approved joint-selection derivation.
+
+#### C.2 Group and pair weighting
+
+For an estimand concerning uniquely included groups
+with observable group-level attributes:
+
+`w_g = 1 / pi_g`
+
+For pair-level estimands, including duplicate recall,
+retain the inclusion probability from the pair's
+own sampling stratum:
+
+`pi_hi = 1 - (1 - 1/M_h)^d_h`
+
+`w_hi = 1 / pi_hi`
+
+Never replace the unconditional pair inclusion probability
+with the combined leakage-group inclusion probability.
+
+Never multiply group weights by unconditional pair
+inclusion weights.
+
+Doing so would double-count the group selection stage.
+
+Group inclusion does not imply observation of every
+eligible pair belonging to that group.
+
+The primary recall estimator retains unique sampled
+pairs and their pair-level weights.
+
+#### C.3 Variance estimation and resampling
+
+Record stratum-specific and combined leakage-group
+inclusion probabilities in the audit manifest.
+
+For group-level estimands, use combined inclusion
+probabilities and their joint-inclusion structure
+or design-compatible replicate weights.
+
+For distinct groups g and k:
+
+`A_g = product_h((1 - p_hg)^d_h)`
+
+`A_k = product_h((1 - p_hk)^d_h)`
+
+`A_gk = product_h((1 - p_hg - p_hk)^d_h)`
+
+Their joint inclusion probability is:
+
+`pi_gk = 1 - A_g - A_k + A_gk`
+
+This assumes one selected group per draw and the
+specified sampling independence assumptions.
+
+For distinct pairs i and j within stratum h:
+
+`pi_hij = 1 - (1 - q_hi)^d_h - (1 - q_hj)^d_h + (1 - q_hi - q_hj)^d_h`
+
+For pairs from independently sampled distinct strata h and k:
+
+`pi_ij = pi_hi * pi_kj`
+
+Sampling-design dependence and claim-family statistical
+dependence must be assessed separately.
+
+Preserve the original global leakage-group identifier
+across strata.
+
+Do not count the same group as independent merely
+because it contributes observations to multiple strata.
+
+For family-aware resampling:
+
+1. Preserve original stratum allocation information.
+2. Preserve global group and claim-family identifiers.
+3. Preserve cross-stratum statistical dependence blocks.
+4. Construct design-compatible replicate weights.
+5. Recompute weighted metrics within every replicate.
+6. Document the target of statistical inference.
+
+Combined group inclusion weights cannot substitute
+for claim-family-aware pair-level variance estimation.
+
+Verify positive joint inclusion probabilities wherever
+required by the selected variance estimator.
+
+When the required joint probabilities are zero,
+unsupported or numerically unstable, require an approved
+alternative variance procedure or report Insufficient Evidence.
+
+#### C.4 Reproducibility checks
+
+Retain the following audit inputs:
+
+- M_hg, M_h and d_h.
+- p_hg and pi_hg.
+- Combined pi_g.
+- Pair probabilities q_hi and pi_hi.
+- Group and pair weighting definitions.
+- Frozen frame version and sampling seed.
+- Draw multiplicities.
+- Replicate-weight construction and analysis seed.
+
+Verify:
+
+`max_h(pi_hg) <= pi_g <= min(1, sum_h(pi_hg))`
+
+For every sampled pair i belonging to group g:
+
+`0 < pi_hi <= pi_g <= 1`
+
+Use numerically stable probability calculations.
+
+These inclusion rules preserve the original split
+assignment and cross-split leakage restrictions.
 
 #### D. Pair selection probability
 
@@ -1594,3 +1943,23 @@ No final threshold is approved.
 No runtime behavior is modified.
 
 The approved project recall target remains at least 95%.
+
+### Version 0.4
+
+- Explicit overall Kish effective sample size.
+- Conservative cluster-adjusted effective support.
+- Reproducible 385 effective validation-pair verification.
+- Separate 215 effective-positive support requirement.
+- Combined cross-stratum leakage-group inclusion.
+- Distinct group-level and pair-level weights.
+- Joint inclusion and variance estimation requirements.
+
+This revision provides methodological clarification only.
+
+Data Owner authorization, independent reviewer nomination,
+adjudicator appointment and executable sampling-plan
+approval remain pending.
+
+No labeling, empirical calibration, measured recall,
+final threshold, DE-T-032 closure or production
+readiness is approved by this revision.
