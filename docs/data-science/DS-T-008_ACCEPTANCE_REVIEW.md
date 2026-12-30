@@ -1,5 +1,7 @@
 # DS-T-008 — Technical Acceptance Review
 
+Status: Complete (v1 technical)
+
 Owner: Amr Nabil — Data Science
 Date: 2026-12-26
 Service: rasid-ai
@@ -164,9 +166,38 @@ No external provider is activated by this decision.
 Formal privacy acceptance, production readiness and
 real provider quality evaluation remain outside this scope.
 
-### Current disposition
+### Historical disposition
 
 Backend technical approval: APPROVED.
 
 Final consolidated PR closure is deferred until the
 remaining DS-T-009 dependency and merge conditions are met.
+
+## DS-T-008 — Final technical closure
+
+Date: 2026-12-30
+Status: Complete (v1 technical)
+
+This decision supersedes earlier pending component acceptance statements.
+
+Backend technical approval: APPROVED.
+
+The original v1 LLM Adapter component criteria are accepted.
+
+- BD-32 remains the provisional token budget reference.
+- Initial combined input/output budget: 6000 tokens.
+- Credentials must use environment secrets only.
+- Provider/model selection, TD-SP-03, real tokenizer,
+  usage verification and credential injection remain deferred
+  to authorized external-provider activation.
+- Existing OQ-01, OQ-25 and OQ-30 decisions retain their status.
+
+### Acceptance boundaries
+
+- Shared PII 1.2.0 remains the current integration baseline.
+- Shared PII 1.1.0 verification is historical.
+- External provider activation remains unauthorized.
+- Real provider evaluation and production wiring remain deferred.
+- H-01, H-04, H-05, H-06, X-12 and applicable X-13
+  decisions retain their existing status.
+- Production Readiness is outside this closure.

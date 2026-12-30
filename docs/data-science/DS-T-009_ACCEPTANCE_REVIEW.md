@@ -1,5 +1,7 @@
 # DS-T-009 — Technical Acceptance Review
 
+Status: Complete (v1 technical)
+
 Owner: Amr Nabil — Data Science
 Date: 2026-12-26
 Service: rasid-ai
@@ -166,7 +168,7 @@ The remaining evaluation obligations include:
 No new production threshold or external provider
 activation is authorized.
 
-### Current disposition
+### Historical disposition
 
 Backend technical approval: CONDITIONAL.
 
@@ -175,3 +177,31 @@ Blocking dependency: DS-T-006 technical closure.
 DS-T-009 remains In Progress pending DS-T-006 closure.
 
 Formal H-01, X-12 and production readiness remain open.
+
+## DS-T-009 — Final technical closure
+
+Date: 2026-12-30
+Status: Complete (v1 technical)
+
+This decision supersedes earlier pending component acceptance statements.
+
+Backend technical approval: APPROVED following DS-T-006 closure.
+
+The original v1 Message Analyzer component criteria are accepted.
+
+- DS-T-006 technical closure was completed through PR #169.
+- DS-T-008 technical closure is recorded in this review.
+- OQ-10 and OQ-11 follow BD-26 and BD-35.
+- X-12 remains open.
+- Shared phone extraction parity, real provider evaluation,
+  multilingual quality and adversarial evaluation remain follow-ups.
+
+### Acceptance boundaries
+
+- Shared PII 1.2.0 remains the current integration baseline.
+- Shared PII 1.1.0 verification is historical.
+- External provider activation remains unauthorized.
+- Real provider evaluation and production wiring remain deferred.
+- H-01, H-04, H-05, H-06, X-12 and applicable X-13
+  decisions retain their existing status.
+- Production Readiness is outside this closure.
