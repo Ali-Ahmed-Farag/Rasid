@@ -1,6 +1,6 @@
 # Response Validation and Assembly
 
-Task: DS-T-006. Status: In progress.
+Task: DS-T-006. Status: Complete (v1 technical), effective upon authorized PR #169 merge.
 
 ## Current behavior
 
@@ -17,7 +17,7 @@ Task: DS-T-006. Status: In progress.
 - Deduplicate sources by (type, url or title), preserving selection order.
   Retain at most eight after deduplication.
 - Enforce the five source-type URL policies from the contract.
-- Require an explicit generic UserReports title; no production title is chosen.
+- Use the approved fixed UserReports title `بلاغات مستخدمين مجهولي الهوية تمت مراجعتها`.
 - Normalize extracted links: lowercase scheme/host, remove userinfo and
   fragment, preserve path/query, deduplicate in appearance order and keep five.
   Normalization does not authorize fetching; H-05 remains mandatory.
@@ -56,7 +56,12 @@ The implementation checkpoint is recorded under the Git commit subject
 - Display checks deliberately accept a conservative text subset. They do not
   prove absence of every URL representation or establish factual support,
   explanation language quality or completeness.
-- The final generic UserReports title remains TBD.
+- UserReports requires a null URL and the approved Arabic title.
+- Backend selects the localized title using Accept-Language.
+- UI displays the title received from Backend.
+- Public sources contain only type, title and url.
+- Internal evidence identifiers and report content remain private.
+- Source provenance, licensing and display permissions remain mandatory.
 - Upstream rephrasing and real agent/retriever integration remain pending.
 - Production analysis routes are not wired to these components yet.
 - Empty-OCR orchestration belongs to the OCR/orchestrator tasks.
@@ -113,7 +118,7 @@ Review any schema tightening with the contract owners under DS-T-001.
 This record does not claim a contract freeze or team approval.
 
 DS-T-006 remains In progress. Trusted retrieval-to-source conversion,
-real cleaning integration, the generic UserReports title and upstream
+real cleaning integration and upstream
 explanation handling remain outstanding.
 
 Empty-OCR routing remains with DS-T-013/014.
@@ -131,3 +136,47 @@ The locked Linux run passed 372 tests without failures, errors or skips.
 Actual governance approval, DE contracts, model/adapter integration and
 semantic support of explanations remain outstanding.
 The task remains In progress.
+
+## 2026-12-30 — Authorized v1 technical closure
+
+Backend and Data Engineering approved the scoped
+DS-T-006 v1 technical closure.
+
+CHG-11 records the approved public Source schema
+tightening and fixed UserReports title.
+
+DE confirmed compatibility with DE-T-060 and
+C-DE-14, with no objection to CHG-11.
+
+Public sources contain only type, title and url.
+
+UserReports uses the approved canonical Arabic title
+and a null URL.
+
+Internal identifiers and private report content
+remain excluded.
+
+Source approval remains fail-closed.
+
+The DE Qdrant payload contract and Point identity
+are not changed by CHG-11.
+
+Source provenance, licensing, attribution and
+display permission remain mandatory per source.
+
+Actual rights/display evidence is required before
+real sources are admitted or displayed.
+
+Real DE cleaning, Retrieval/Agent integration,
+semantic evidence support and B1/X-12 remain
+separate follow-ups.
+
+Earlier In Progress records are historical.
+
+See DS-T-006_ACCEPTANCE_REVIEW.md and the final
+closure record in IMPLEMENTATION_PROGRESS.md.
+
+Closure is effective upon authorized merge of
+PR #169 following final CI and reviewer confirmation.
+
+No production-readiness approval is implied.

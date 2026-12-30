@@ -46,19 +46,23 @@ class SourceBuilderTests(unittest.TestCase):
                 with self.assertRaises(ServiceError):
                     build_sources(
                         self.contract, [source], [0],
-                        user_reports_title="Fictional generic title",
+                        user_reports_title="بلاغات مستخدمين مجهولي الهوية تمت مراجعتها",
                     )
 
-    def test_reports_require_explicit_generic_title(self):
+    def test_reports_use_approved_generic_title(self):
         evidence = [self.evidence("fictional-private-title", kind="UserReports")]
+        default = build_sources(self.contract, evidence, [0])
+        self.assertEqual(default[0]["title"], "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها")
         with self.assertRaises(ServiceError):
-            build_sources(self.contract, evidence, [0])
+            build_sources(
+                self.contract, evidence, [0], user_reports_title="private"
+            )
 
         result = build_sources(
             self.contract, evidence, [0],
-            user_reports_title="Fictional generic title",
+            user_reports_title="بلاغات مستخدمين مجهولي الهوية تمت مراجعتها",
         )
-        self.assertEqual(result[0]["title"], "Fictional generic title")
+        self.assertEqual(result[0]["title"], "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها")
         self.assertEqual(evidence[0]["title"], "fictional-private-title")
 
     def test_sources_are_trimmed_after_ordered_deduplication(self):

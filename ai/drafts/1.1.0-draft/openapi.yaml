@@ -308,6 +308,7 @@ components:
         - Skipped
     Source:
       type: object
+      additionalProperties: false
       required:
       - type
       - title
@@ -318,7 +319,7 @@ components:
 
         UserReports uses a fixed generic title without quoting reports.
 
-        Exact generic title remains TBD.
+        The fixed Arabic title is بلاغات مستخدمين مجهولي الهوية تمت مراجعتها. Backend handles localization.
 
         '
       properties:
@@ -339,6 +340,14 @@ components:
           - string
           - 'null'
       allOf:
+      - if:
+          properties:
+            type:
+              const: UserReports
+        then:
+          properties:
+            title:
+              const: "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
       - if:
           properties:
             type:

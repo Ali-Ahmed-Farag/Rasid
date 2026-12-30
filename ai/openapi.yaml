@@ -270,12 +270,13 @@ components:
 
     Source:
       type: object
+      additionalProperties: false
       required: [type, title, url]
       description: |
         Use retrieved evidence only.
         ThreatFeed URLs identify public source pages, never malicious links.
         UserReports uses a fixed generic title without quoting reports.
-        Exact generic title remains TBD.
+        The fixed Arabic title is بلاغات مستخدمين مجهولي الهوية تمت مراجعتها. Backend handles localization.
       properties:
         type:
           enum: [ThreatFeed, FactCheck, KnowledgeBase, UserReports, ModelAnalysis]
@@ -287,6 +288,14 @@ components:
         url:
           type: [string, 'null']
       allOf:
+        - if:
+            properties:
+              type:
+                const: UserReports
+          then:
+            properties:
+              title:
+                const: "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
         - if:
             properties:
               type:

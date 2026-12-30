@@ -108,12 +108,15 @@ class BilingualBenchmarkTests(
             )
 
             self.assertEqual(row.outcome, "success")
-            self.assertEqual(row.provider_calls, 2)
+            # Only Message Analyzer runs without evidence.
+            self.assertEqual(row.provider_calls, 1)
+            self.assertTrue(row.contract_valid)
+            self.assertGreater(row.charged_tokens, 0)
             self.assertEqual(
                 row.total_tokens, row.charged_tokens
             )
 
-    async def test_link_uses_only_writer_provider(self):
+    async def test_link_without_evidence_skips_writer(self):
         row = await measure_scan(
             "link",
             "bilingual",
@@ -123,7 +126,40 @@ class BilingualBenchmarkTests(
         )
 
         self.assertEqual(row.outcome, "success")
-        self.assertEqual(row.provider_calls, 1)
+        self.assertTrue(row.contract_valid)
+        self.assertEqual(row.provider_calls, 0)
+        self.assertEqual(row.total_tokens, 0)
+        self.assertEqual(row.charged_tokens, 0)
+
+    async def test_no_evidence_provider_accounting_all_modes(self):
+        expected_calls = {
+            "text": 1,
+            "link": 0,
+            "image": 1,
+        }
+
+        for route, calls in expected_calls.items():
+            for mode in ("single", "bilingual"):
+                with self.subTest(route=route, mode=mode):
+                    row = await measure_scan(
+                        route,
+                        mode,
+                        contract=make_contract(mode),
+                        budget_limit=20000,
+                        timeout_seconds=5,
+                    )
+
+                    self.assertEqual(row.outcome, "success")
+                    self.assertTrue(row.contract_valid)
+                    self.assertEqual(row.provider_calls, calls)
+                    self.assertEqual(
+                        row.total_tokens, row.charged_tokens
+                    )
+
+                    if calls == 0:
+                        self.assertEqual(row.charged_tokens, 0)
+                    else:
+                        self.assertGreater(row.charged_tokens, 0)
 
     async def test_report_is_content_free_and_provisional(self):
         report = await run_benchmark(

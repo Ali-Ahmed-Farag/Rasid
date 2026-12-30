@@ -283,19 +283,20 @@ class BilingualVerdictTests(unittest.TestCase):
         self.assertEqual(first.args[1], second.args[1])
         self.assertIsNot(first.args[1], second.args[1])
 
-    def test_unsupported_either_language_blocks_verdict(self):
+    def test_unsupported_language_removes_reason_pair(self):
         for language in ("ar", "en"):
             rejected = self.value["reasons"][0]["text"][language]
             sufficient = Mock(return_value=True)
 
-            with self.assertRaises(InvalidModelOutput):
-                self.assess(
-                    reason_is_supported=lambda text, evidence: (
-                        text != rejected
-                    ),
-                    evidence_is_sufficient=sufficient,
-                )
+            decision = self.assess(
+                reason_is_supported=lambda text, evidence: (
+                    text != rejected
+                ),
+                evidence_is_sufficient=sufficient,
+            )
 
+            self.assertFalse(decision.evidence_sufficient)
+            self.assertEqual(decision.retained_reason_indices, ())
             sufficient.assert_not_called()
 
     def test_policy_mutation_cannot_change_other_language_evidence(self):
@@ -342,25 +343,64 @@ class BilingualVerdictTests(unittest.TestCase):
             )
 
     def test_insufficient_evidence_and_explicit_unsure(self):
-        with self.assertRaises(EvidenceInsufficient):
-            self.assemble(
-                evidence_is_sufficient=lambda evidence, verdict: False
-            )
+        result = self.assemble(
+            evidence_is_sufficient=lambda evidence, verdict: False
+        )
+
+        response = result.response
+
+        self.assertEqual(response["verdict"], "Unsure")
+        self.assertIsNone(response["category"])
+        self.assertEqual(response["confidence"], 0)
+        self.assertEqual(response["reasons"], [])
+        self.assertEqual(response["sources"], [])
+        self.assertEqual(set(response["summary"]), {"ar", "en"})
+        self.assertNotEqual(
+            response["summary"], self.value["summary"]
+        )
 
         self.value.update(
             verdict="Unsure",
             category=None,
             reasons=[],
         )
-        result = self.assemble(
+
+        second = self.assemble(
             evidence_is_sufficient=lambda evidence, verdict: False
         )
 
-        self.assertEqual(result.response["verdict"], "Unsure")
-        self.assertIsNone(result.response["category"])
-        self.assertEqual(result.response["reasons"], [])
-        self.assertEqual(result.response["sources"], [])
+        self.assertEqual(
+            response["summary"], second.response["summary"]
+        )
 
+        self.contract.validate(response, input_type="text")
+
+    def test_filtered_bilingual_summary_is_fixed(self):
+        self.value["reasons"].append({
+            "text": {
+                "ar": "سبب غير مدعوم",
+                "en": "Unsupported reason",
+            },
+            "evidence_indices": [0],
+        })
+
+        result = self.assemble(
+            reason_is_supported=lambda text, evidence: (
+                text != "Unsupported reason"
+            )
+        )
+
+        response = result.response
+
+        self.assertEqual(response["verdict"], "Suspicious")
+        self.assertEqual(len(response["reasons"]), 1)
+        self.assertEqual(set(response["summary"]), {"ar", "en"})
+        self.assertNotEqual(
+            response["summary"], self.value["summary"]
+        )
+        self.assertEqual(result.reason_source_indices, ((0,),))
+
+        self.contract.validate(response, input_type="text")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

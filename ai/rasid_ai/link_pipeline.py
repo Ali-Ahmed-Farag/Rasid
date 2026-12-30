@@ -76,9 +76,32 @@ async def run_link_pipeline(
         if type(result) is not WriterAssembly:
             raise ServiceError("internal_error")
         response = contract.validate(result.response, input_type="link")
-        if response["agents"] != agents:
+        if result.status not in ("Succeeded", "Skipped"):
             raise ServiceError("internal_error")
-        return WriterAssembly(response, result.reason_source_indices)
+
+        expected_agents = {
+            **agents,
+            "verdictWriter": result.status,
+        }
+
+        if response["agents"] != expected_agents:
+            raise ServiceError("internal_error")
+
+        if result.status == "Skipped" and (
+            response["verdict"] != "Unsure"
+            or response["category"] is not None
+            or response["confidence"] != 0
+            or response["reasons"]
+            or response["sources"]
+            or result.reason_source_indices
+        ):
+            raise ServiceError("internal_error")
+
+        return WriterAssembly(
+            response,
+            result.reason_source_indices,
+            result.status,
+        )
 
     return await run_agent_pipeline(
         {
