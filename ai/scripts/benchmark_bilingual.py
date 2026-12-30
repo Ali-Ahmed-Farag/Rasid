@@ -8,6 +8,7 @@ import time
 from functools import partial
 from pathlib import Path
 
+from rasid_ai.analysis_bridge import extract_pipeline_response
 from rasid_ai.benchmark_metrics import (
     MODES,
     ROUTES,
@@ -310,7 +311,10 @@ async def measure_scan(
                 pipeline.outcomes
             )["verdictWriter"]
 
-            if writer_outcome.status != "Succeeded":
+            if writer_outcome.status not in (
+                "Succeeded", "Skipped"
+            ):
+                response = None
                 outcome = (
                     "timeout"
                     if writer_outcome.error_code == "ai_timeout"
@@ -318,7 +322,25 @@ async def measure_scan(
                 )
 
             elif route != "image":
-                response = writer_outcome.value.response
+                response = extract_pipeline_response(
+                    pipeline,
+                    contract=contract,
+                    input_type=route,
+                )
+
+            if (
+                writer_outcome.status == "Skipped"
+                and response is not None
+            ):
+                if (
+                    response["agents"]["verdictWriter"] != "Skipped"
+                    or response["verdict"] != "Unsure"
+                    or response["category"] is not None
+                    or response["confidence"] != 0
+                    or response["reasons"]
+                    or response["sources"]
+                ):
+                    raise InvalidModelOutput()
 
         if response is not None:
             try:

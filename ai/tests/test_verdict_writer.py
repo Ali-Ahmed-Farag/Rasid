@@ -334,19 +334,30 @@ class VerdictWriterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.response["sources"], [])
         self.contract.validate(result.response, input_type="text")
 
-    async def test_insufficient_evidence_blocks_non_unsure_verdict(self):
-        with self.assertRaises(EvidenceInsufficient):
-            await self.write(
-                evidence_is_sufficient=lambda evidence, verdict: False
-            )
-
+    async def test_insufficient_evidence_returns_unsure(self):
+        result = await self.write(
+            evidence_is_sufficient=lambda evidence, verdict: False
+        )
+        self.assertEqual(result.response["verdict"], "Unsure")
+        self.assertIsNone(result.response["category"])
+        self.assertEqual(result.response["confidence"], 0)
+        self.assertEqual(result.response["reasons"], [])
+        self.assertEqual(result.response["sources"], [])
         self.client.complete.assert_awaited_once()
+        self.assertEqual(result.status, "Succeeded")
+        self.assertEqual(
+            result.response["agents"]["verdictWriter"],
+            "Succeeded",
+        )
 
-    async def test_unsupported_reason_blocks_final_response(self):
-        with self.assertRaises(InvalidModelOutput):
-            await self.write(
-                reason_is_supported=lambda reason, evidence: False
-            )
+    async def test_unsupported_reason_returns_unsure(self):
+        result = await self.write(
+            reason_is_supported=lambda reason, evidence: False
+        )
+        self.assertEqual(result.response["verdict"], "Unsure")
+        self.assertEqual(result.response["reasons"], [])
+        self.assertEqual(result.response["sources"], [])
+        self.assertEqual(result.response["confidence"], 0)
 
     async def test_non_unsure_null_category_is_rejected(self):
         self.value["category"] = None
@@ -368,6 +379,7 @@ class VerdictWriterTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_empty_evidence_cannot_approve_non_unsure(self):
         self.value.update(reasons=[])
+
         self.client.complete.return_value = ProviderReply(
             json.dumps(self.value), 3, 2
         )
@@ -376,8 +388,20 @@ class VerdictWriterTests(unittest.IsolatedAsyncioTestCase):
             "Succeeded", [], [], evidence=()
         )
 
-        with self.assertRaises(EvidenceInsufficient):
-            await self.write(research=research)
+        result = await self.write(research=research)
+
+        self.client.complete.assert_not_awaited()
+        self.assertEqual(self.budget.charged, 0)
+        self.assertEqual(result.status, "Skipped")
+        self.assertEqual(
+            result.response["agents"]["verdictWriter"],
+            "Skipped",
+        )
+
+        self.assertEqual(result.response["verdict"], "Unsure")
+        self.assertIsNone(result.response["category"])
+        self.assertEqual(result.response["confidence"], 0)
+        self.assertEqual(result.response["sources"], [])
 
     async def test_empty_evidence_allows_explicit_unsure(self):
         self.value.update(

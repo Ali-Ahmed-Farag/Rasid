@@ -1,0 +1,38 @@
+HISTORICAL VERIFICATION SNAPSHOT — 2026-12-26
+Shared PII 1.1.0 evidence is historical.
+Current integration baseline: Shared PII 1.2.0.
+See the acceptance reports for current decisions.
+
+DS-T-008 and DS-T-009 technical acceptance verification
+Date: 2026-12-26
+Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d
+Environment: Google Cloud Shell / isolated Linux Docker
+
+Original implementation PRs: 65, 66, 72 (merged)
+
+LLM and provider boundaries: 46/46 PASS
+Message analysis and prompts: 68/68 PASS
+Shared privacy and Unicode: 32/32 PASS
+Multilingual and bilingual components: 97/97 PASS
+Unique focused test files: 32
+Combined focused regression: 243/243 PASS
+
+Shared PII version: 1.1.0
+Shared PII contract: 56/56 PASS
+Dependency consistency: PASS
+
+Failures: 0
+Errors: 0
+Skips: 0
+Network: disabled
+Working tree: clean
+Exit code: 0
+
+Prior full regression on identical source: 1110/1110 PASS
+Prior verification reference: Step 475
+
+Focused groups include related component tests.
+No additional full regression was executed in Step 477.
+Known-gap PII fixtures remain compatibility expectations.
+No real provider or production semantic evaluation.
+Both tasks remain In Progress.

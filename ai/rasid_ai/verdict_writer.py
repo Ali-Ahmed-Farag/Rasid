@@ -183,6 +183,47 @@ async def _write_verdict(
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout_seconds
 
+    from rasid_ai.writer_assembly import (
+        assemble_skipped_writer_response,
+    )
+
+    research = generation_options.get("research")
+    contract = generation_options["contract"]
+    bilingual = generator is generate_bilingual_verdict
+
+    if bilingual != isinstance(
+        contract, BilingualDraftResponseContract
+    ):
+        raise ServiceError("internal_error")
+
+    if (
+        not isinstance(content, str)
+        or not callable(generation_options.get("scrubber"))
+    ):
+        raise ServiceError("pii_scrub_failed")
+
+    if getattr(research, "evidence", None) == ():
+        # Validate the research bundle before local abstention.
+        # Invalid input must never become a successful verdict.
+        prepare_writer_evidence(
+            contract,
+            research,
+            evidence_scrubber=generation_options["scrubber"],
+            max_evidence=generation_options.get("max_evidence"),
+        )
+
+        result = assemble_skipped_writer_response(
+            contract,
+            fields,
+            input_type=input_type,
+            bilingual=bilingual,
+        )
+
+        if loop.time() >= deadline:
+            raise ServiceError("ai_timeout")
+
+        return result
+
     snapshot, bound = await generator(
         content,
         **generation_options,

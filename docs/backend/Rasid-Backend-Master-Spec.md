@@ -755,8 +755,8 @@ topDomains        = SUM(Count) GROUP BY Domain HAVING SUM(Count) >= k  ORDER BY 
 | `RASID_TREND_HMAC_KEYS` / `RASID_TREND_HMAC_CURRENT` | سر لكل إصدار، والإصدار الحالي |
 | `RASID_TRENDS_MIN_K` | 5 |
 | `RASID_PII_PATTERNS_PATH` / `RASID_PII_CASES_PATH` | مسار ملفات الـ DE |
-| `RASID_IMAGE_MAX_BYTES` / `_MAX_SIDE` / `_MAX_PIXELS` | 10485760 / 4096 / 16000000 |
-| `RASID_TEMP_DIR` / `RASID_TEMP_TTL_MINUTES` | `/var/rasid/tmp` / 15 |
+| `Image__MaxBytes` / `Image__MaxDimension` / `Image__MaxPixels` | 10485760 / 4096 / 16000000 (على MonsterASP: ‏`Image__MaxBytes=4194304`) |
+| `RASID_TEMP_DIR` / `RASID_TEMP_TTL_MINUTES` | `/app/tmp` في Docker (D28)، ومن غيره فولدر `rasid-tmp` تحت temp النظام / 15 |
 | `RASID_SCAN_DEADLINE_TEXT_S` / `_IMAGE_S` | 28 / 85 |
 | `RASID_AI_TIMEOUT_TEXT_S` / `_IMAGE_S` | 25 / 80 |
 | `RASID_JOB_LEASE_S` / `_HEARTBEAT_S` / `_MAX_ATTEMPTS` | 30 / 10 / 2 |

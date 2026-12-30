@@ -116,15 +116,29 @@ async def run_image_pipeline(
     writer = dict(pipeline.outcomes).get("verdictWriter")
     if writer is None:
         raise ServiceError("internal_error")
-    if writer.status != "Succeeded":
+    if writer.status not in ("Succeeded", "Skipped"):
         return ImagePipelineResult(None, pipeline)
-    if type(writer.value) is not WriterAssembly:
+    if (
+        type(writer.value) is not WriterAssembly
+        or writer.value.status != writer.status
+        or writer.error_code is not None
+    ):
         raise ServiceError("internal_error")
 
     response = contract.validate(
         {**writer.value.response, "ocrText": text[:20000]},
         input_type="image",
     )
+    if writer.status == "Skipped" and (
+        response["verdict"] != "Unsure"
+        or response["category"] is not None
+        or response["confidence"] != 0
+        or response["reasons"]
+        or response["sources"]
+        or writer.value.reason_source_indices
+    ):
+        raise ServiceError("internal_error")
+
     if response["agents"] != pipeline.agents:
         raise ServiceError("internal_error")
     if loop.time() >= deadline:

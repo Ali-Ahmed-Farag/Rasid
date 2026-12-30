@@ -150,27 +150,28 @@ class TextComponentTests(unittest.IsolatedAsyncioTestCase):
             "messageAnalyzer": "Succeeded",
             "linkChecker": "Skipped",
             "factResearcher": "Skipped",
-            "verdictWriter": "Succeeded",
+            "verdictWriter": "Skipped",
         })
         response = result.outcomes[-1][1].value.response
         self.assertEqual(response["verdict"], "Unsure")
         self.assertIsNone(response["category"])
         self.assertEqual(response["agents"], result.agents)
         self.contract.validate(response, input_type="text")
-        self.assertEqual(self.budget.charged, 10)
+        self.assertEqual(self.budget.charged, 5)
+        self.assertEqual(self.writer_client.call_count, 0)
         self.fetch.assert_not_called()
         self.embed.assert_not_called()
 
-    async def test_message_provider_failure_still_reaches_writer(self):
+    async def test_message_provider_failure_skips_writer_without_evidence(self):
         result = await self.execute(ProviderUnavailable())
 
         self.assertEqual(result.agents["messageAnalyzer"], "Failed")
-        self.assertEqual(result.agents["verdictWriter"], "Succeeded")
+        self.assertEqual(result.agents["verdictWriter"], "Skipped")
         response = result.outcomes[-1][1].value.response
         self.assertEqual(response["agents"], result.agents)
         self.assertEqual(response["verdict"], "Unsure")
-        self.assertEqual(self.writer_client.call_count, 1)
-        self.assertEqual(self.budget.charged, 18)
+        self.assertEqual(self.writer_client.call_count, 0)
+        self.assertEqual(self.budget.charged, 13)
 
     async def test_real_gate_failure_prevents_both_provider_calls(self):
         with self.assertRaises(ServiceError) as caught:
@@ -247,12 +248,12 @@ class TextComponentTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(result.agents["factResearcher"], "Failed")
-        self.assertEqual(result.agents["verdictWriter"], "Succeeded")
+        self.assertEqual(result.agents["verdictWriter"], "Skipped")
         response = result.outcomes[-1][1].value.response
         self.assertEqual(response["verdict"], "Unsure")
         self.assertEqual(response["sources"], [])
         self.assertEqual(response["agents"], result.agents)
-        self.assertEqual(self.writer_client.call_count, 1)
+        self.assertEqual(self.writer_client.call_count, 0)
 
 
     async def test_image_ocr_runs_actual_text_components(self):
@@ -283,8 +284,8 @@ class TextComponentTests(unittest.IsolatedAsyncioTestCase):
             result.response["agents"], result.pipeline.agents
         )
         self.assertEqual(self.message_client.call_count, 1)
-        self.assertEqual(self.writer_client.call_count, 1)
-        self.assertEqual(self.budget.charged, 10)
+        self.assertEqual(self.writer_client.call_count, 0)
+        self.assertEqual(self.budget.charged, 5)
         self.contract.validate(result.response, input_type="image")
 
     async def test_short_image_ocr_never_enters_text_components(self):

@@ -1,0 +1,73 @@
+=== SOURCE COMMIT ===
+5e47b829beeba7e5699212fce4c1c34edf42c75d
+=== DE CANDIDATE TESTS ===
+test_missing_and_extra_fields_rejected (test_embedding_candidate.ConfigValidationTests.test_missing_and_extra_fields_rejected) ... ok
+test_missing_file_and_bad_json (test_embedding_candidate.ConfigValidationTests.test_missing_file_and_bad_json) ... ok
+test_revision_format_enforced (test_embedding_candidate.ConfigValidationTests.test_revision_format_enforced) ... ok
+test_slug_and_size_rules (test_embedding_candidate.ConfigValidationTests.test_slug_and_size_rules) ... ok
+test_valid_synthetic_config_loads (test_embedding_candidate.ConfigValidationTests.test_valid_synthetic_config_loads) ... ok
+test_consumers_do_not_modify_shared_config (test_embedding_candidate.ContractTests.test_consumers_do_not_modify_shared_config) ... ok
+test_default_config_path_is_shared_canonical (test_embedding_candidate.ContractTests.test_default_config_path_is_shared_canonical) ... ok
+test_ds_embedding_contract_values (test_embedding_candidate.ContractTests.test_ds_embedding_contract_values) ... ok
+test_shared_config_exact_shape_and_values (test_embedding_candidate.ContractTests.test_shared_config_exact_shape_and_values) ... ok
+test_bad_hash_format_rejected (test_embedding_candidate.ManifestVerificationTests.test_bad_hash_format_rejected) ... ok
+test_identity_mismatches_rejected (test_embedding_candidate.ManifestVerificationTests.test_identity_mismatches_rejected) ... ok
+test_missing_license_rejected (test_embedding_candidate.ManifestVerificationTests.test_missing_license_rejected) ... ok
+test_wrong_file_count_rejected_at_verification (test_embedding_candidate.ManifestVerificationTests.test_wrong_file_count_rejected_at_verification) ... ok
+test_de_candidate_config_loads (test_embedding_candidate.RealFilesTests.test_de_candidate_config_loads) ... ok
+test_real_ds_manifest_verifies_against_de_config (test_embedding_candidate.RealFilesTests.test_real_ds_manifest_verifies_against_de_config) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.024s
+
+OK
+=== VERIFY ACTUAL MODEL ASSETS ===
+Local model assets verified.
+=== REAL DS/DE EMBEDDING COMPATIBILITY ===
+PASS: Shared model_id
+PASS: Shared model_slug
+PASS: Shared version
+PASS: Shared vector_size
+PASS: Shared configuration compatibility
+Tokenizer package: 0.22.2
+ONNX Runtime package: 1.32.0
+Verified initialization seconds: 14.745
+{"language": "english", "dimension": 1024, "finite": true, "norm": 0.99999996, "latency_ms": 191.751, "retrieval_validation": "PASS"}
+{"language": "arabic", "dimension": 1024, "finite": true, "norm": 1.00000005, "latency_ms": 187.044, "retrieval_validation": "PASS"}
+{"language": "egyptian", "dimension": 1024, "finite": true, "norm": 1.00000005, "latency_ms": 239.084, "retrieval_validation": "PASS"}
+{"language": "mixed", "dimension": 1024, "finite": true, "norm": 0.99999994, "latency_ms": 191.449, "retrieval_validation": "PASS"}
+=== REPEATED INFERENCE ===
+english PASS max_delta: 0.0
+arabic PASS max_delta: 0.0
+egyptian PASS max_delta: 0.0
+mixed PASS max_delta: 0.0
+=== TOKENIZER CONTRACT ===
+english PASS short_tokens: 11 truncated_tokens: 512
+arabic PASS short_tokens: 9 truncated_tokens: 512
+egyptian PASS short_tokens: 13 truncated_tokens: 512
+mixed PASS short_tokens: 11 truncated_tokens: 512
+=== RESOURCE EVIDENCE ===
+memory.current
+1935396864
+memory.peak
+1935396864
+memory.max
+3221225472
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+PASS: Real multilingual DS embeddings
+PASS: Retrieval vector compatibility
+PASS: Tokenizer boundary verification
+NOTE: DE encoder parity remains pending
+NOTE: Real Qdrant integration remains pending
+=== FINAL VERIFICATION ===
+PASS: Shared configuration unchanged
+PASS: Repository unchanged
+## feat/ds-t-007-integration-review
+=== STEP 473 COMPLETED ===
+Exit code: 0
