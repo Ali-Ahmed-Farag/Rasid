@@ -160,7 +160,7 @@ privacy review, and the applicable H-06 approval.
 
 ## 13. Closure Status
 
-DS-T-014 remains In Progress.
+Historical task status at evaluation time: In Progress.
 
 Implementation and evaluation evidence are available.
 Formal model acceptance, representative quality validation,
@@ -222,7 +222,7 @@ artifacts while retaining the current runtime configuration.
 This recommendation is not formal team approval.
 
 The extended synthetic evaluation is complete.
-DS-T-014 remains In Progress.
+Historical task status at evaluation time: In Progress.
 
 Production image analysis remains subject to H-06,
 H-01, dependency closure, and integration acceptance.
@@ -434,7 +434,7 @@ authorized data and agreed acceptance thresholds.
 Shared PII normalization, Python/.NET parity, H-01,
 H-06 and target deployment verification remain pending.
 
-DS-T-014 remains In Progress.
+Historical task status at evaluation time: In Progress.
 
 ### Evidence
 
@@ -486,4 +486,39 @@ Backend merge approval does not constitute approval of:
 - Production deployment readiness.
 - Official DS-T-014 completion.
 
-DS-T-014 remains In Progress.
+Historical task status at evaluation time: In Progress.
+
+## Historical Technical Verification — 2026-12-26
+
+Steps 467 and 468 completed the current-source regression.
+
+All 10 real OCR integration tests and all 1110 full DS
+regression test methods passed.
+
+H-06, image validation, short OCR, asset integrity and
+resource regression groups also passed.
+
+Historical representative evaluation and separate BD-95
+OCR privacy evidence were checked for consistency.
+
+The current baseline remains unchanged.
+
+See DS-T-014_CLOSURE_REVIEW.md for the consolidated
+technical evidence, limitations and acceptance conditions.
+
+Historical task status at evaluation time: In Progress.
+
+
+## Current task disposition — 2026-12-30
+
+DS-T-014: Complete (v1 technical).
+
+The preceding evaluation records are historical evidence.
+
+The current decision preserves the recorded limitations
+of Arabic, Egyptian Arabic and mixed-language OCR.
+
+Real screenshot validation and production quality thresholds
+remain pending.
+
+See DS-T-014_CLOSURE_REVIEW.md.

@@ -196,4 +196,23 @@ Backend merge approval does not constitute approval of:
 - Production deployment readiness.
 - Official DS-T-014 completion.
 
-DS-T-014 remains In Progress.
+Historical task status at this checkpoint: In Progress.
+
+
+## Current disposition — 2026-12-30
+
+DS-T-014 is Complete (v1 technical).
+
+Prior findings and evaluation checkpoints remain historical
+evidence and are preserved.
+
+OCR recognition errors may distort PII and prevent detection
+by Shared PII patterns.
+
+This limitation remains open under H-01.
+
+Raw OCR logging and persistence remain prohibited.
+Shared PII v1.2.0 and fail-closed behavior are required
+before any external use.
+
+No formal H-01 or production privacy approval is implied.
