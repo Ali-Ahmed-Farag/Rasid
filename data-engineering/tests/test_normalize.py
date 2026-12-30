@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pii.normalize import (  # noqa: E402
     DIACRITIC_CHARS,
+    INVISIBLE_MARK_CHARS,
     NORMALIZATION_ORDER,
     TATWEEL,
     normalize,
@@ -27,11 +28,11 @@ class NormalizationOrderTests(unittest.TestCase):
     def test_contract_order_is_exact(self) -> None:
         self.assertEqual(
             NORMALIZATION_ORDER,
-            ("digits_to_ascii", "strip_diacritics", "strip_tatweel"),
+            ("digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"),
         )
 
     def test_default_runs_all_three_steps(self) -> None:
-        text = "\u0660" + FATHA + TATWEEL_CH
+        text = "\u0660" + FATHA + TATWEEL_CH + "\u200e"
         self.assertEqual(normalize(text), "0")
 
     def test_steps_run_in_the_given_sequence(self) -> None:
@@ -42,6 +43,7 @@ class NormalizationOrderTests(unittest.TestCase):
             normalize("\u0660" + TATWEEL_CH, ("strip_tatweel",)),
             "\u0660",
         )
+        self.assertEqual(normalize("A\u200eB", ("strip_invisible_marks",)), "AB")
 
     def test_unknown_step_is_rejected(self) -> None:
         with self.assertRaises(KeyError):
@@ -100,6 +102,25 @@ class DiacriticAndTatweelTests(unittest.TestCase):
         self.assertFalse(DIACRITIC_CHARS & {"0", "1"})
 
 
+class InvisibleMarkTests(unittest.TestCase):
+    def test_exact_allow_list_contains_22_bd95_code_points(self) -> None:
+        expected = frozenset(
+            [chr(0x00AD), chr(0x061C)]
+            + [chr(c) for c in range(0x200B, 0x2010)]
+            + [chr(c) for c in range(0x202A, 0x202F)]
+            + [chr(c) for c in range(0x2060, 0x2065)]
+            + [chr(c) for c in range(0x2066, 0x206A)]
+            + [chr(0xFEFF)]
+        )
+        self.assertEqual(INVISIBLE_MARK_CHARS, expected)
+        self.assertEqual(len(INVISIBLE_MARK_CHARS), 22)
+
+    def test_only_allowlisted_marks_are_removed(self) -> None:
+        marked = "A" + "".join(sorted(INVISIBLE_MARK_CHARS)) + "B"
+        self.assertEqual(normalize(marked, ("strip_invisible_marks",)), "AB")
+        self.assertEqual(normalize("A\u200aB", ("strip_invisible_marks",)), "A\u200aB")
+
+
 class OffsetMapTests(unittest.TestCase):
     def test_map_length_matches_normalized_text(self) -> None:
         text = "سَلَام ٠١٠"
@@ -133,6 +154,12 @@ class OffsetMapTests(unittest.TestCase):
         text = "\u0627" + TATWEEL_CH + "\u0644"
         norm, origins = normalize_with_map(text)
         self.assertEqual(norm, "\u0627\u0644")
+        self.assertEqual(origins, [0, 2])
+
+    def test_deleted_invisible_mark_has_no_origin(self) -> None:
+        text = "a\u200eb"
+        norm, origins = normalize_with_map(text)
+        self.assertEqual(norm, "ab")
         self.assertEqual(origins, [0, 2])
 
     def test_digit_conversion_keeps_position_one_to_one(self) -> None:

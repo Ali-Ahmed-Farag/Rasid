@@ -66,7 +66,7 @@ public sealed class ReportReviewService : IReportReviewService
         var items = await reports
             .OrderBy(x => x.CreatedAt)
             .ThenBy(x => x.Id)
-            .Skip((query.Page - 1) * query.PageSize)
+            .Skip(query.Offset)
             .Take(query.PageSize)
             .Select(x => new AdminReportSummaryDto(x.Id, x.Status, x.CreatedAt))
             .ToListAsync(cancellationToken);

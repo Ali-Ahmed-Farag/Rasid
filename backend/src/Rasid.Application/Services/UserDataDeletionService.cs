@@ -56,6 +56,24 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
             cancellationToken);
         var isolation = isAdmin ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted;
 
+        var response = await DeleteWithRetryAsync(userId, isolation, cancellationToken);
+
+        if (response is not null)
+        {
+            return response;
+        }
+
+        // The user became an admin after the check above: start again with Serializable.
+        _db.ChangeTracker.Clear();
+
+        return (await DeleteWithRetryAsync(userId, IsolationLevel.Serializable, cancellationToken))!;
+    }
+
+    private async Task<DeleteMyDataResponse?> DeleteWithRetryAsync(
+        Guid userId,
+        IsolationLevel isolation,
+        CancellationToken cancellationToken)
+    {
         try
         {
             return await DeleteOnceAsync(userId, isolation, cancellationToken);
@@ -70,7 +88,8 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
         }
     }
 
-    private async Task<DeleteMyDataResponse> DeleteOnceAsync(
+    // Null means nothing was changed, because this user needs a Serializable transaction.
+    private async Task<DeleteMyDataResponse?> DeleteOnceAsync(
         Guid userId,
         IsolationLevel isolation,
         CancellationToken cancellationToken)
@@ -79,6 +98,11 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
 
         var user = await _db.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken)
             ?? throw Unauthorized();
+
+        if (user.Role == UserRole.Admin && isolation != IsolationLevel.Serializable)
+        {
+            return null;
+        }
 
         if (user.Role == UserRole.Admin
             && !await _db.Users.AnyAsync(
@@ -112,6 +136,11 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
 
         var sessions = tokens.Where(x => x.IsActive(now)).Select(x => x.SessionId).Distinct().Count();
 
+        var devices = await _db.Devices
+            .Where(x => x.UserId == userId)
+            .ToListAsync(cancellationToken);
+
+        _db.Devices.RemoveRange(devices);
         _db.Reports.RemoveRange(reports);
         _db.Scans.RemoveRange(scans);
         _db.RefreshTokens.RemoveRange(tokens);
@@ -127,8 +156,9 @@ public sealed class UserDataDeletionService : IUserDataDeletionService
             await _tempFiles.DeleteAsync(fileRef, CancellationToken.None);
         }
 
-        // D21: devices arrive in G8.
-        return new DeleteMyDataResponse(true, new DeletedCountsDto(scans.Count, reports.Count, 0, sessions));
+        return new DeleteMyDataResponse(
+            true,
+            new DeletedCountsDto(scans.Count, reports.Count, devices.Count, sessions));
     }
 
     // EF wraps transient errors, such as a deadlock (D31), in InvalidOperationException.

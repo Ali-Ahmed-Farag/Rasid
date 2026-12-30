@@ -8,10 +8,10 @@
   <ItemGroup Label="Testing">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="FluentAssertions" Version="6.12.2" />
-    <PackageVersion Include="WireMock.Net.Minimal" Version="2.37.0" />
+    <PackageVersion Include="FluentAssertions" Version="7.2.2" />
+    <PackageVersion Include="WireMock.Net.Minimal" Version="2.39.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.34" />
     <PackageVersion Include="Testcontainers.MsSql" Version="3.10.0" />
     <!-- تثبيت transitive: SSH.NET جاي من Testcontainers، والإصدارات القديمة فيها ثغرات High. -->
@@ -30,6 +30,11 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="8.0.1" />
   </ItemGroup>
 
+  <ItemGroup Label="Push">
+    <!-- Apache-2.0. FCM for Android (BD-81). -->
+    <PackageVersion Include="FirebaseAdmin" Version="3.5.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Persistence">
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
@@ -42,21 +47,23 @@
   </ItemGroup>
 
   <ItemGroup Label="Validation">
+    <!-- 8.0.5 is the last release before the 9.0.0 maintenance-fee license (D51). Don't upgrade without checking. -->
+    <PackageVersion Include="JsonSchema.Net" Version="8.0.5" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
   </ItemGroup>
 
   <ItemGroup Label="Security">
-    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
     <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="8.0.11" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="8.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.34" />
     <!-- تثبيت كل مكتبات IdentityModel على نفس الإصدار عشان ما يحصلش تعارض بين 7.1.x و7.7.x -->
-    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Logging" Version="8.25.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.25.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Logging" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
     <!-- Transitive pin: Microsoft.IdentityModel.Tokens 8.25.0 pulls vulnerable 10.0.2 (GHSA-jhxf-6qff-p2jg). -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>

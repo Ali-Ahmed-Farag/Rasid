@@ -227,7 +227,7 @@ frontend/              # مرجع React
 
 | التراك | التنفيذ |
 |---|---|
-| Backend | 🟨 G0–G7 خلصوا ([التشغيل](backend/README.md)) |
+| Backend | 🟨 G0–G8 خلصوا ([التشغيل](backend/README.md)) |
 | Data Science | 🟨 Runtime offline بـ Docker للتكامل، والتحليل الحقيقي لسه |
 | Data Engineering | 🟨 PII وSource Registry محلي |
 | UX/UI | 🟨 شاشتين (F-05 وF-10) |

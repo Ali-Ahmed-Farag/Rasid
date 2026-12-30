@@ -10,8 +10,14 @@
   <ItemGroup>
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="JsonSchema.Net" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <!-- Copy of ai/contracts (D52): the Docker build context is backend/ only. A test keeps them equal. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Schemas\model-quality-report.schema.json" LogicalName="model-quality-report.schema.json" />
   </ItemGroup>
 
   <ItemGroup>

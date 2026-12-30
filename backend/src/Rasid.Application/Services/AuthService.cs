@@ -203,8 +203,36 @@ public sealed class AuthService : IAuthService
             return;
         }
 
-        // TODO(G8): حذف جهاز request.DeviceId لما جدول Devices يتبني.
+        if (request.DeviceId is { } deviceId)
+        {
+            await RemoveDeviceAsync(userId, deviceId, cancellationToken);
+        }
+
         await RevokeSessionAsync(userId, token.SessionId, cancellationToken);
+    }
+
+    // Only the user's own device, so it stops receiving pushes after sign-out.
+    private async Task RemoveDeviceAsync(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await _db.Devices
+            .FirstOrDefaultAsync(d => d.Id == deviceId && d.UserId == userId, cancellationToken);
+
+        if (device is null)
+        {
+            return;
+        }
+
+        _db.Devices.Remove(device);
+
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Already removed, or moved to another user: nothing left to do.
+            _db.ChangeTracker.Clear();
+        }
     }
 
     // ---------- me ----------

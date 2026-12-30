@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rasid.Api.Extensions;
 using Rasid.Application.Common;
 using Rasid.Application.DTOs.Reports;
 using Rasid.Application.Interfaces;
@@ -22,6 +23,7 @@ public sealed class ReportsController : ControllerBase
 
     /// <summary>Reports a completed scan or a direct text. The text is scrubbed before it is saved.</summary>
     [HttpPost]
+    [RateLimit(RateLimitKind.Report)]
     [ProducesResponseType(typeof(ReportCreatedDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiError), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiError), StatusCodes.Status401Unauthorized)]
