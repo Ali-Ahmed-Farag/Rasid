@@ -5,8 +5,8 @@ Date: 2026-12-26
 Service: rasid-ai
 Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 
-Status: Technical regression passed.
-Formal acceptance remains pending.
+Status: Complete (v1 technical), effective upon authorized PR #169 merge.
+Formal H-05 and TD-SP-02 operational acceptance remain pending.
 
 ## 1. Implementation history
 
@@ -156,3 +156,60 @@ reviewed revision.
 
 Final consolidated closure remains pending completion
 of the PR-level acceptance requirements.
+
+## 9. Data Engineering technical closure decision
+
+Decision date: 2026-12-30.
+
+Reviewer: Ali Ahmed Farag — Data Engineering.
+
+Decision: APPROVED for Complete (v1 technical).
+
+DE confirms that the implemented safe-fetch controls
+and recorded regression evidence are sufficient for
+the scoped v1 technical milestone.
+
+No additional DE-specific technical requirement blocks
+this closure.
+
+### Operational ownership
+
+- Data Science owns fetcher implementation, security
+  fixtures and application-level behavior.
+- Backend 2 and Infrastructure own target deployment
+  outbound-network/egress restrictions and verification.
+- Applicable project owners must accept the operational policy.
+
+### Required evidence before real network fetching
+
+- Target-environment DNS and outbound restrictions.
+- Proxy and egress configuration.
+- Redirect and destination revalidation.
+- Operational timeout and resource limits.
+- Applicable privacy decisions.
+
+Real network fetching must remain disabled in development,
+integration, preview and production until the applicable
+controls are implemented and verified.
+
+### Consolidated closure decision
+
+Backend and Data Engineering technical acceptance
+requirements are satisfied.
+
+Final status upon authorized merge of PR #169:
+Complete (v1 technical).
+
+H-05, TD-SP-02 and applicable privacy obligations
+remain open.
+
+The earlier In Progress statements are historical.
+
+The 13 ONNX-dependent skipped tests remain a coverage
+follow-up before production acceptance.
+
+Final synchronized-head CI and reviewer confirmation
+remain required before merging.
+
+No operational risk acceptance, external provider
+activation or production approval is implied.

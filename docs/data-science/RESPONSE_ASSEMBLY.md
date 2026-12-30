@@ -1,6 +1,6 @@
 # Response Validation and Assembly
 
-Task: DS-T-006. Status: In progress.
+Task: DS-T-006. Status: Complete (v1 technical), effective upon authorized PR #169 merge.
 
 ## Current behavior
 
@@ -136,3 +136,47 @@ The locked Linux run passed 372 tests without failures, errors or skips.
 Actual governance approval, DE contracts, model/adapter integration and
 semantic support of explanations remain outstanding.
 The task remains In progress.
+
+## 2026-12-30 — Authorized v1 technical closure
+
+Backend and Data Engineering approved the scoped
+DS-T-006 v1 technical closure.
+
+CHG-11 records the approved public Source schema
+tightening and fixed UserReports title.
+
+DE confirmed compatibility with DE-T-060 and
+C-DE-14, with no objection to CHG-11.
+
+Public sources contain only type, title and url.
+
+UserReports uses the approved canonical Arabic title
+and a null URL.
+
+Internal identifiers and private report content
+remain excluded.
+
+Source approval remains fail-closed.
+
+The DE Qdrant payload contract and Point identity
+are not changed by CHG-11.
+
+Source provenance, licensing, attribution and
+display permission remain mandatory per source.
+
+Actual rights/display evidence is required before
+real sources are admitted or displayed.
+
+Real DE cleaning, Retrieval/Agent integration,
+semantic evidence support and B1/X-12 remain
+separate follow-ups.
+
+Earlier In Progress records are historical.
+
+See DS-T-006_ACCEPTANCE_REVIEW.md and the final
+closure record in IMPLEMENTATION_PROGRESS.md.
+
+Closure is effective upon authorized merge of
+PR #169 following final CI and reviewer confirmation.
+
+No production-readiness approval is implied.

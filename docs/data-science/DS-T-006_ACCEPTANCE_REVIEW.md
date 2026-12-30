@@ -5,14 +5,14 @@ Date: 2026-12-26
 Service: rasid-ai
 Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 
-Status: Technical regression passed.
-Formal acceptance remains pending.
+Status: Complete (v1 technical), effective upon authorized PR #169 merge.
+Source-governance and production integration obligations remain open.
 
 ## 1. Implementation history
 
 - Original implementation: PR #63.
 - Merge commit: 6d7782bee7f72f9f5512e84a7cc62336045a2fa0.
-- Existing response implementation remains unchanged.
+- At the historical initial review, the response implementation remained unchanged. Subsequent CHG-11 OpenAPI and runtime amendments are documented in Sections 8 and 9.
 
 ## 2. Verified response controls
 
@@ -195,3 +195,72 @@ external provider activation or production readiness.
 
 Final consolidated closure remains pending DE confirmation
 and successful CI on the updated PR.
+
+## 10. Data Engineering technical closure decision
+
+Decision date: 2026-12-30.
+
+Reviewer: Ali Ahmed Farag — Data Engineering.
+
+Decision: APPROVED for Complete (v1 technical),
+with source-governance boundaries retained.
+
+DE confirms compatibility with completed DE-T-060
+implementation and agreed C-DE-14 boundaries.
+
+DE has no objection to CHG-11 for the DS public
+response contract.
+
+### Accepted public source boundaries
+
+- Public Source objects contain only type, title and url.
+- UserReports uses the approved fixed Arabic title
+  and a null URL.
+- Internal Qdrant/evidence identifiers and private
+  report content are excluded from public sources.
+- The approved DE Qdrant payload contract remains separate.
+- CHG-11 does not add Qdrant payload fields or change
+  Point identity.
+- Source approval remains fail-closed.
+
+### Mandatory source-governance requirements
+
+Actual per-source provenance, licensing, attribution
+and display permission remain mandatory.
+
+URL validity or a test approval callback does not
+establish source rights.
+
+Actual governed-source artifacts and rights/display
+evidence are required before real sources are admitted
+or displayed.
+
+Real DE cleaning and real Retrieval/Agent integration
+remain separate follow-ups.
+
+### Consolidated closure decision
+
+Backend's numbered change-registration condition is
+satisfied by CHG-11.
+
+DE confirms that no DE-specific v1 technical blocker
+remains.
+
+Final status upon authorized merge of PR #169:
+Complete (v1 technical).
+
+Earlier In Progress and pending DE confirmation
+statements are historical.
+
+B1/X-12, H-01, H-04, H-05, source governance,
+semantic evidence support and production integration
+remain open.
+
+The 13 ONNX-dependent skipped tests remain a coverage
+follow-up before production acceptance.
+
+Final synchronized-head CI and reviewer confirmation
+remain required before merging.
+
+No external provider activation or production
+approval is implied.
