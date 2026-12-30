@@ -109,3 +109,50 @@ remain subject to their existing acceptance requirements.
 H-05 remains pending.
 
 DS-T-005 remains In Progress pending acceptance review.
+
+
+## 8. Backend technical closure decision
+
+Decision date: 2026-12-30
+
+Reviewer: Mohamed — Backend
+
+Reviewed revision: 7940867298a1ee654ee36f891759526e7bf96602
+
+Decision: APPROVED — Technical Closure
+
+Backend accepts the current technical implementation.
+
+TD-SP-02 and H-05 remain open and do not block v1 technical
+closure.
+
+### Mandatory deployment restriction
+
+Real network fetching must remain disabled in every deployment
+until the applicable outbound network and egress restrictions
+have been implemented and verified.
+
+This restriction applies to development, integration,
+preview and production deployments.
+
+### Outstanding obligations
+
+- TD-SP-02 and formal H-05 acceptance.
+- Target-environment DNS and outbound network verification.
+- Proxy and egress policy verification.
+- Operational timeout and resource measurements.
+- Applicable privacy and external-indicator decisions.
+- Percent-encoded URL and redirect privacy dispositions.
+
+The 13 skipped ONNX-dependent tests remain a coverage
+follow-up before production acceptance.
+
+### CI evidence
+
+Official Data Science CI run 52669663973 succeeded.
+
+Backend CI and Data Engineering CI also succeeded on the
+reviewed revision.
+
+Final consolidated closure remains pending completion
+of the PR-level acceptance requirements.

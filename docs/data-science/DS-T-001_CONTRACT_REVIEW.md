@@ -277,3 +277,106 @@ Earlier dated pending-review statements are historical and are
 superseded by this acceptance record.
 
 DS-T-001 closure is subject to successful closure verification and merge.
+
+
+## CHG-11 — Public Source and UserReports privacy constraints
+
+| Attribute | Value |
+|---|---|
+| Change ID | CHG-11 |
+| Registration date | 2026-12-30 |
+| Owner | Amr Nabil — Data Science |
+| Affected tracks | Data Science, Backend, Data Engineering |
+| Related tasks | DS-T-001, DS-T-006, DE-T-060 |
+| Shared contract | C-DE-14 |
+| Pull request | #169 |
+| Implementation revision | 7940867298a1ee654ee36f891759526e7bf96602 |
+| Backend content approval | Mohamed, 2026-12-30 |
+| DE closure confirmation | Pending |
+| Change classification | Response schema constraint tightening |
+
+### Frozen baseline
+
+The current OpenAPI 1.0.0 baseline was frozen following
+Backend review on 2026-12-25.
+
+This numbered change records the amendment to that baseline
+implemented in PR #169.
+
+### Previous behavior
+
+- Public Source objects did not explicitly prohibit extra properties.
+- The exact generic UserReports title remained unresolved.
+- Response assembly required a caller-supplied generic title.
+
+### Approved change
+
+1. Set Source.additionalProperties to false.
+2. Restrict public Source objects to type, title and url.
+3. Require the following fixed UserReports title:
+
+   `بلاغات مستخدمين مجهولي الهوية تمت مراجعتها`
+
+4. Preserve the existing null URL requirement for UserReports.
+5. Preserve the 300-character maximum title length.
+6. Reject noncanonical UserReports title overrides.
+7. Exclude internal evidence identifiers and private report content.
+
+### Affected artifacts
+
+- ai/openapi.yaml
+- ai/drafts/1.1.0-draft/openapi.yaml
+- ai/rasid_ai/sources.py
+- ai/rasid_ai/retrieval_evidence.py
+- Associated contract, retrieval and privacy regression tests.
+
+### Localization responsibility
+
+- Qdrant stores the approved fixed Arabic title.
+- Data Science emits the canonical Arabic title.
+- Backend selects the localized title using Accept-Language.
+- UI displays the Backend-provided title.
+
+The English display text is:
+
+`Reviewed anonymized user reports`
+
+No additional Qdrant payload field is introduced.
+
+### Compatibility assessment
+
+The change narrows the set of valid response objects.
+Previously accepted extra properties and noncanonical titles
+can now fail validation.
+
+No endpoint, request field or public evidence identifier is added.
+Existing conforming responses remain valid.
+
+The current contract version remains 1.0.0 in the implementation.
+The bilingual draft remains separate and inactive.
+
+### Verification evidence
+
+- Shared DE schema and DS consumer compatibility: 17/17.
+- UserReports privacy regression: 4/4.
+- Combined focused regression: 382/382.
+- Official DS CI run: 52669663973.
+- Tested revision: 7940867298a1ee654ee36f891759526e7bf96602.
+- Main suite: 1165 tests, 1152 passed and 13 skipped.
+- OCR suite: 10/10 passed.
+- Backend, Data Engineering and Data Science CI succeeded.
+
+The 13 ONNX-dependent tests require execution with the
+necessary dependencies before production acceptance.
+
+### Approval boundaries
+
+Backend approved the change content subject to numbered
+registration under the existing contract freeze.
+
+This entry records that registration.
+
+This change does not activate B1, approve X-12, close H-01,
+H-04 or H-05, or establish production readiness.
+
+No remaining privacy risk is accepted by this change.
