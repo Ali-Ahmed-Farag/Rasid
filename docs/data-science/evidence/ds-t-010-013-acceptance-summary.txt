@@ -1,3 +1,8 @@
+HISTORICAL VERIFICATION SNAPSHOT
+Shared PII 1.1.0 results are historical.
+Current baseline: Shared PII 1.2.0.
+See updated acceptance reports for current decisions.
+
 DS-T-010 through DS-T-013 technical acceptance verification
 Date: 2026-12-26
 Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d

@@ -8,7 +8,7 @@ Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 Status: Technical regression passed.
 Formal acceptance remains pending.
 
-## 1. Implementation history
+## 1. Implementation history — Historical
 
 - PR #86: verdict validation and evidence binding.
 - PR #99: offline writer invocation and integration.
@@ -17,7 +17,7 @@ Formal acceptance remains pending.
 The historical acceptance record predates the
 merged writer invocation checkpoint.
 
-## 2. Verified implementation
+## 2. Verified implementation — Historical
 
 - Registered writer prompt.
 - Existing LLM adapter integration.
@@ -37,7 +37,7 @@ merged writer invocation checkpoint.
 - Deadline enforcement.
 - Separate inactive bilingual writer path.
 
-## 3. Verification
+## 3. Verification — Historical
 
 - Verdict Writer and related test group: 96/96 passed.
 - Combined focused regression: 510/510 passed.
@@ -45,7 +45,7 @@ merged writer invocation checkpoint.
 - Shared PII v1.1.0: 56/56 passed.
 - No failures, errors or skips.
 
-## 4. Remaining acceptance
+## 4. Remaining acceptance — Historical
 
 - OQ-12, OQ-13 and OQ-19 decisions.
 - Approved semantic reason-support policy.
@@ -61,7 +61,7 @@ merged writer invocation checkpoint.
 - Applicable X-12 bilingual approval.
 - Backend Completed integration.
 
-## 5. Limitations
+## 5. Limitations — Historical
 
 Explicit Unsure support exists.
 
@@ -80,8 +80,111 @@ was performed in this review.
 
 DS-T-012 remains In Progress.
 
-## 6. Evidence
+## 6. Evidence — Historical
 
 - VERDICT_WRITER.md
 - AGENT_ERROR_HANDLING.md
 - evidence/ds-t-010-013-acceptance-summary.txt
+
+
+## Backend decision update
+
+Decision date: 2026-12-30
+
+Reviewer: Mohamed — Backend
+
+PR: #171
+
+Earlier Shared PII 1.1.0 evidence is historical.
+
+The current Shared PII integration baseline is 1.2.0
+following BD-95 and X-13 integration through PR #163.
+
+Backend decision: v1 policy approved subject to
+implementation and successful verification.
+
+### OQ-12 — Confidence
+
+- Confidence must remain within the existing contract range.
+- Confidence is an uncalibrated estimate.
+- Confidence cannot independently establish verdict support.
+- Unsure uses confidence zero and category null.
+- Final calibration remains an independent follow-up.
+
+### OQ-13 — Evidence support and abstention
+
+Every retained reason must reference valid evidence
+or an indicator identifier from the same request snapshot.
+
+Request-local identifier binding establishes structural
+support only. Semantic entailment remains unverified.
+
+Unsupported reasons must be removed.
+
+Evidence sufficiency must be reassessed after filtering.
+
+A non-Unsure verdict requires sufficient evidence
+and at least one retained supported reason.
+
+Insufficient evidence or unresolved material conflicts
+produce a successful abstention response:
+
+- HTTP 200.
+- verdict: Unsure.
+- category: null.
+- confidence: 0.
+- reasons: empty.
+- sources: empty.
+
+Whenever evidence is insufficient or any reason is removed,
+the summary must be replaced with a trusted fixed template.
+
+The bilingual draft requires fixed Arabic and English
+templates. Writer-generated summary content must not
+survive these fallback paths.
+
+Retrieval top-k, filtering and production score thresholds
+remain separate DS and DE decisions.
+
+### OQ-19 — Writer failure
+
+Technical failures must preserve their service errors:
+
+- Provider unavailability: 503 ai_unavailable.
+- Timeout: 504 ai_timeout.
+- Invalid output after permitted attempts: 500 internal_error.
+- Provider throttling: 429 rate_limited.
+- PII scrubbing failure: existing pii_scrub_failed contract.
+
+Technical failures must never be converted to a successful
+Unsure response.
+
+Backend maps 429 and 503 to ai_unavailable and maps
+504 to ai_timeout.
+
+### Writer execution status
+
+- Succeeded when execution completed successfully,
+  including a successful Unsure result.
+- Skipped when the writer was not invoked because
+  no evidence was available.
+- Technical failures propagate service errors.
+
+### Closure condition
+
+Implementation, focused regression and successful
+official CI are required before v1 technical completion.
+
+Real provider evaluation, semantic quality verification,
+confidence calibration and production retrieval thresholds
+remain separate obligations.
+
+Status: In Progress pending policy implementation
+and verification.
+
+
+### Approval boundaries
+
+No external provider activation, H-01, H-04, H-05,
+H-06, X-12 closure, final model quality acceptance
+or production readiness is implied.

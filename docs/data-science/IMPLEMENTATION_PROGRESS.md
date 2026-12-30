@@ -3954,7 +3954,7 @@ privacy limitations, quality evidence and follow-ups.
 
 No Production Readiness approval is implied.
 
-## DS-T-010 through DS-T-013 — Technical Acceptance Verification
+## DS-T-010 through DS-T-013 — Technical Acceptance Verification — Historical
 
 - Date: 2026-12-26.
 - Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d.
@@ -3972,3 +3972,27 @@ No Production Readiness approval is implied.
 - Existing provider, semantic, privacy and deployment acceptance remains pending.
 - All four tasks remain In Progress.
 - References: DS-T-010 through DS-T-013 acceptance review reports.
+
+
+## DS-T-010 through DS-T-013 — Backend decision update
+
+Date: 2026-12-30
+
+Reviewer: Mohamed — Backend
+
+Current Shared PII integration baseline: 1.2.0.
+
+| Task | Backend decision | Remaining condition |
+|---|---|---|
+| DS-T-010 | Conditional approval | DS-T-005 and DS-T-008 |
+| DS-T-011 | Conditional approval | DS-T-007 and DE payload confirmation |
+| DS-T-012 | v1 policies approved | Implementation, tests and CI |
+| DS-T-013 | Conditional approval | DS-T-009 through DS-T-012 |
+
+OQ-12, OQ-13 and OQ-19 v1 writer policies are recorded
+in DS-T-012_ACCEPTANCE_REVIEW.md.
+
+No task is marked complete by this documentation update.
+
+External providers remain disabled pending applicable
+authorization and privacy requirements.

@@ -8,13 +8,13 @@ Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 Status: Technical regression passed.
 Formal acceptance remains pending.
 
-## 1. Implementation history
+## 1. Implementation history — Historical
 
 - Original implementation: PR #102.
 - Merge commit: d3bd83a8bd2f6e0d9c5801071662f134f6341d13.
 - Original implementation is merged.
 
-## 2. Verified implementation
+## 2. Verified implementation — Historical
 
 - Explicit sequential agent execution.
 - Request-local agent outcomes.
@@ -35,7 +35,7 @@ Formal acceptance remains pending.
 - Request-local component measurements.
 - Existing offline runtime executors.
 
-## 3. Verification
+## 3. Verification — Historical
 
 - Orchestrator and related test group: 123/123 passed.
 - Additional privacy and language group: 61/61 passed.
@@ -44,7 +44,7 @@ Formal acceptance remains pending.
 - Shared PII v1.1.0: 56/56 passed.
 - No failures, errors or skips.
 
-## 4. Remaining acceptance
+## 4. Remaining acceptance — Historical
 
 - PD-02 and PD-03 coordination decisions.
 - OQ-19 writer-failure behavior.
@@ -60,7 +60,7 @@ Formal acceptance remains pending.
 - Target-environment resource and concurrency testing.
 - G9 deployment verification.
 
-## 5. Limitations
+## 5. Limitations — Historical
 
 Sequential execution remains an offline
 implementation choice pending PD-02/03.
@@ -80,9 +80,52 @@ was activated in this review.
 
 DS-T-013 remains In Progress.
 
-## 6. Evidence
+## 6. Evidence — Historical
 
 - ORCHESTRATOR.md
 - AGENT_ERROR_HANDLING.md
 - BACKEND_INTEGRATION_GUIDE.md
 - evidence/ds-t-010-013-acceptance-summary.txt
+
+
+## Backend decision update
+
+Decision date: 2026-12-30
+
+Reviewer: Mohamed — Backend
+
+PR: #171
+
+Earlier Shared PII 1.1.0 evidence is historical.
+
+The current Shared PII integration baseline is 1.2.0
+following BD-95 and X-13 integration through PR #163.
+
+Backend decision: CONDITIONAL.
+
+Required technical closure dependencies:
+
+- DS-T-009.
+- DS-T-010.
+- DS-T-011.
+- DS-T-012.
+
+Backend accepts the current agent status handling,
+job completion and error mapping for v1 scope.
+
+Sequential execution is accepted for v1.
+
+PD-02 and PD-03 remain open.
+
+Real agent wiring, G9 and formal H-01, H-05 and H-06
+acceptance remain independent obligations and do not
+block Backend v1 technical closure by themselves.
+
+Status: In Progress pending required dependency closure.
+
+
+### Approval boundaries
+
+No external provider activation, H-01, H-04, H-05,
+H-06, X-12 closure, final model quality acceptance
+or production readiness is implied.
