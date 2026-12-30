@@ -35,15 +35,28 @@ class SharedPiiTests(unittest.TestCase):
             (CONTRACTS / "cases.json").read_text(encoding="utf-8")
         )
 
-        self.assertEqual(instance.version, "1.2.0")
+        self.assertEqual(instance.version, "1.3.0")
         self.assertTrue(cases)
 
         for case in cases:
             with self.subTest(case=case["id"]):
-                self.assertTrue(
-                    instance.scrub(case["input"]) == case["expected"],
-                    "Shared PII output mismatch",
-                )
+                expected_failure = case.get("expectFailure", False)
+
+                self.assertIs(type(expected_failure), bool)
+
+                if expected_failure:
+                    with self.assertRaises(ServiceError) as caught:
+                        instance.scrub(case["input"])
+
+                    self.assertEqual(
+                        caught.exception.code,
+                        "pii_scrub_failed",
+                    )
+                else:
+                    self.assertTrue(
+                        instance.scrub(case["input"]) == case["expected"],
+                        "Shared PII output mismatch",
+                    )
 
     def test_multilingual_scrubbing(self):
         instance = SharedPii(CONTRACTS / "patterns.json")
@@ -67,8 +80,8 @@ class SharedPiiTests(unittest.TestCase):
 
         record = json.loads(self.output.getvalue())
 
-        self.assertEqual(instance.version, "1.2.0")
-        self.assertEqual(record["patternsVersion"], "1.2.0")
+        self.assertEqual(instance.version, "1.3.0")
+        self.assertEqual(record["patternsVersion"], "1.3.0")
         self.assertNotIn("regex", record)
 
     def test_missing_file_fails_closed(self):
@@ -165,13 +178,13 @@ class SharedPiiTests(unittest.TestCase):
 
                 self.assertEqual(
                     app.state.shared_pii.version,
-                    "1.2.0",
+                    "1.3.0",
                 )
 
                 record = json.loads(output.getvalue())
                 self.assertEqual(
                     record["patternsVersion"],
-                    "1.2.0",
+                    "1.3.0",
                 )
 
                 for sample in (
