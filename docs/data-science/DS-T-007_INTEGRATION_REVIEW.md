@@ -5,7 +5,7 @@ Date: 2026-12-26
 Service: rasid-ai
 Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 
-Status: Embedding compatibility verified.
+Status: Complete (v1 technical).
 Real Qdrant integration and formal acceptance remain pending.
 
 ## 1. Existing implementation
@@ -135,7 +135,7 @@ ranking quality or semantic evidence support.
 
 The model remains an initial integration candidate.
 
-## 8. Acceptance conditions
+## 8. Acceptance conditions (historical)
 
 DS-T-007 remains In Progress pending:
 
@@ -246,7 +246,7 @@ do not establish real Qdrant connectivity.
 Real Qdrant integration and numerical parity do not
 block Backend v1 technical closure acceptance.
 
-### 6. Data Engineering confirmation
+### 6. Data Engineering confirmation (historical)
 
 DE confirmation remains pending for:
 
@@ -267,7 +267,7 @@ The following remain outside this acceptance:
 - Cross-Encoder Numerical Parity Acceptance.
 - Production Readiness.
 
-### 8. Current disposition
+### 8. Current disposition (historical)
 
 Backend technical review: APPROVED.
 
@@ -307,7 +307,7 @@ No real Qdrant connection or external provider was used.
 
 The published schema was consumed without modifying DE artifacts.
 
-### Remaining acceptance
+### Remaining acceptance (historical)
 
 - DE confirmation of C-DE-14 compatibility.
 - DE confirmation of claims_current as the fixed read alias.
@@ -322,3 +322,55 @@ independent encoder parity, ONNX coverage, H-04, privacy,
 source governance and production readiness remain open.
 
 DS-T-007 remains In Progress.
+
+## DS-T-007 — Final technical closure
+
+Date: 2026-12-30
+Status: Complete (v1 technical)
+
+This record supersedes earlier pending component acceptance
+statements. Historical evidence remains preserved.
+
+### Approvals
+
+- Backend (Mohamed): APPROVED.
+- Data Engineering (Ali): APPROVED.
+- Scope: original v1 Retriever component acceptance criteria.
+
+### Verified evidence
+
+- Published C-DE-14 schema compatibility: 46/46 PASS.
+- Focused regression: 124 PASS, 13 ONNX-dependent skips.
+- Historical multilingual inference: 4/4 PASS.
+- Data Science CI run 52705065158: SUCCESS on 7f69d54.
+- BGE-M3 baseline: 1024 dimensions, dense cosine retrieval.
+
+### Accepted boundaries
+
+- Nine-field payload with closed enums and no additional fields.
+- DE retains semantic timestamp and defensive URL/IP validation.
+- Internal point identity remains separate from public Sources.
+- claims_current is the fixed read-only retrieval alias.
+- DS has no collection, alias mutation or write permissions.
+- DE owns alias lifecycle and promotion.
+- kb-init creates absent resources without moving existing aliases.
+
+### Open follow-ups
+
+- DS-T-019: actual Qdrant REST client, prepare() startup wiring
+  and real Qdrant integration.
+- G9: network, credentials, permissions and deployment verification.
+- Search configuration, score interpretation, threshold calibration,
+  filter whitelist, operators, compound/null/date semantics,
+  ordering, tie behavior and deterministic result deduplication.
+- Default limits and timeout budgets, if adopted.
+- Independent DE encoder numerical parity.
+- ONNX-dependent coverage for the 13 skipped tests.
+- Existing OQ and AGR decisions retain their recorded status.
+
+### Exclusions
+
+H-01, H-04, G9, X-12, privacy, source governance, provenance,
+licensing, attribution, display permission, final model promotion,
+encoder parity and Production Readiness remain outside this closure.
+External-provider activation remains unauthorized.

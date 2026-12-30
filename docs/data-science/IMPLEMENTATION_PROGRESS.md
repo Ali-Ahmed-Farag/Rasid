@@ -44,7 +44,7 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-004 | PII Scrub Integration + Fail-Closed | Complete (v1 technical), H-01 Pending |
 | DS-T-005 | Safe URL Fetcher H-05 | Complete (v1 technical) |
 | DS-T-006 | Response Schema + Sources Assembler | Complete (v1 technical) |
-| DS-T-007 | RAG Retriever + Alias/VectorSize | In progress |
+| DS-T-007 | RAG Retriever + Alias/VectorSize | Complete (v1 technical) |
 | DS-T-008 | LLM Provider Adapter | In progress |
 | DS-T-009 | messageAnalyzer | In progress |
 | DS-T-010 | linkChecker | In progress |
@@ -537,15 +537,21 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-007 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-002. DE config/alias/payload
 - Original deliverable: retriever + payload validator + mock Qdrant tests
 - Original acceptance criteria: read only. alias only. vectorSize mismatch refuses startup. payload required fields validated. No writes.
 - Original blocking decisions: OQ-13/15/18. AGR-1/8
-- Tests: Latest locked Linux runner passed 372 methods with zero failures, errors or skips, including 15 retrieval/source linkage methods. Three failure-detection checks and pip check passed.
+- Historical tests: Locked Linux runner passed 372 methods with zero failures, errors or skips, including 15 retrieval/source linkage methods. Three failure-detection checks and pip check passed.
 - Evidence: RETRIEVAL_SOURCES.md and the dated linkage record below supplement earlier retrieval and assembly evidence.
-- Current blockers: DE embeddings config/schema/fixtures/alias, real model assets, protocol/search decisions and actual adapter/startup integration. Preserve OQ-13/15/18 and AGR-1/8 statuses.
+- Historical blockers at initial review: DE embeddings config/schema/fixtures/alias, real model assets, protocol/search decisions and actual adapter/startup integration. Preserve OQ-13/15/18 and AGR-1/8 statuses.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): add alias-bound read-only retrieval components`. Resolve its hash from Git history.
+
+- Backend and Data Engineering: APPROVED for v1 technical closure.
+- C-DE-14 compatibility and claims_current confirmed.
+- Current verification: 46/46 schema checks, 124 focused passes,
+  13 ONNX-dependent skips.
+- Remaining integration obligations are tracked separately.
 
 ### DS-T-008 acceptance record
 
@@ -4097,7 +4103,7 @@ Merge method: Merge Commit.
 
 
 
-## DS-T-007 — Real Embedding Compatibility Verification
+## DS-T-007 — Real Embedding Compatibility Verification (historical)
 
 - Date: 2026-12-26.
 - Focused retrieval-related regression: 101/101 passed.
@@ -4115,7 +4121,7 @@ Merge method: Merge Commit.
 - Reference: DS-T-007_INTEGRATION_REVIEW.md.
 
 
-## DS-T-007 — Backend technical approval
+## DS-T-007 — Backend technical approval (historical)
 
 - Date: 2026-12-30.
 - Backend reviewer: Mohamed.
@@ -4141,7 +4147,7 @@ Reference: DS-T-007_INTEGRATION_REVIEW.md.
 No final model promotion, H-04 approval, parity acceptance
 or production readiness is implied.
 
-## DS-T-007 — Published DE contract verification
+## DS-T-007 — Published DE contract verification (historical)
 
 - Date: 2026-12-30.
 - Published DE-T-060 schema compatibility: 46/46 passed.
@@ -4154,3 +4160,55 @@ or production readiness is implied.
   readiness remain open.
 - Reference: DS-T-007_INTEGRATION_REVIEW.md.
 - Task status: In progress.
+
+## DS-T-007 — Final technical closure
+
+Date: 2026-12-30
+Status: Complete (v1 technical)
+
+This record supersedes earlier pending component acceptance
+statements. Historical evidence remains preserved.
+
+### Approvals
+
+- Backend (Mohamed): APPROVED.
+- Data Engineering (Ali): APPROVED.
+- Scope: original v1 Retriever component acceptance criteria.
+
+### Verified evidence
+
+- Published C-DE-14 schema compatibility: 46/46 PASS.
+- Focused regression: 124 PASS, 13 ONNX-dependent skips.
+- Historical multilingual inference: 4/4 PASS.
+- Data Science CI run 52705065158: SUCCESS on 7f69d54.
+- BGE-M3 baseline: 1024 dimensions, dense cosine retrieval.
+
+### Accepted boundaries
+
+- Nine-field payload with closed enums and no additional fields.
+- DE retains semantic timestamp and defensive URL/IP validation.
+- Internal point identity remains separate from public Sources.
+- claims_current is the fixed read-only retrieval alias.
+- DS has no collection, alias mutation or write permissions.
+- DE owns alias lifecycle and promotion.
+- kb-init creates absent resources without moving existing aliases.
+
+### Open follow-ups
+
+- DS-T-019: actual Qdrant REST client, prepare() startup wiring
+  and real Qdrant integration.
+- G9: network, credentials, permissions and deployment verification.
+- Search configuration, score interpretation, threshold calibration,
+  filter whitelist, operators, compound/null/date semantics,
+  ordering, tie behavior and deterministic result deduplication.
+- Default limits and timeout budgets, if adopted.
+- Independent DE encoder numerical parity.
+- ONNX-dependent coverage for the 13 skipped tests.
+- Existing OQ and AGR decisions retain their recorded status.
+
+### Exclusions
+
+H-01, H-04, G9, X-12, privacy, source governance, provenance,
+licensing, attribution, display permission, final model promotion,
+encoder parity and Production Readiness remain outside this closure.
+External-provider activation remains unauthorized.
