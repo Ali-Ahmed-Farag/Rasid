@@ -144,19 +144,19 @@ privacy review, and the applicable H-06 approval.
 
 ## 12. Evidence
 
-- `evidence/ds-ocr-baseline.log`
-- `evidence/ds-ocr-config-comparison.log`
-- `evidence/ds-ocr-diagnostics.log`
-- `evidence/ds-ocr-fixture-diagnosis.log`
-- `evidence/ds-ocr-language-isolation.log`
-- `evidence/ds-ocr-layout-baseline.log`
-- `evidence/ds-ocr-layout-best.log`
-- `evidence/ds-ocr-preprocessing.log`
-- `evidence/ds-ocr-regression-baseline.log`
-- `evidence/ds-ocr-regression-best.log`
-- `evidence/ds-ocr-tessdata-best.log`
-- `evidence/ds-ocr-validation-baseline.log`
-- `evidence/ds-ocr-validation-best.log`
+- `../evidence/ocr/ds-ocr-baseline.log`
+- `../evidence/ocr/ds-ocr-config-comparison.log`
+- `../evidence/ocr/ds-ocr-diagnostics.log`
+- `../evidence/ocr/ds-ocr-fixture-diagnosis.log`
+- `../evidence/ocr/ds-ocr-language-isolation.log`
+- `../evidence/ocr/ds-ocr-layout-baseline.log`
+- `../evidence/ocr/ds-ocr-layout-best.log`
+- `../evidence/ocr/ds-ocr-preprocessing.log`
+- `../evidence/ocr/ds-ocr-regression-baseline.log`
+- `../evidence/ocr/ds-ocr-regression-best.log`
+- `../evidence/ocr/ds-ocr-tessdata-best.log`
+- `../evidence/ocr/ds-ocr-validation-baseline.log`
+- `../evidence/ocr/ds-ocr-validation-best.log`
 
 ## 13. Closure Status
 
@@ -252,8 +252,8 @@ Status: Provisional DS-side boundary validation passed.
 
 Evidence:
 
-- evidence/ds-h06-image-boundaries.log
-- evidence/ds-h06-combined-tests.log
+- ../evidence/ocr/ds-h06-image-boundaries.log
+- ../evidence/ocr/ds-h06-combined-tests.log
 
 Limitations:
 
@@ -438,8 +438,8 @@ Historical task status at evaluation time: In Progress.
 
 ### Evidence
 
-- evidence/ds-ocr-representative.log
-- evidence/ds-ocr-representative-summary.json
+- ../evidence/ocr/ds-ocr-representative.log
+- ../evidence/ocr/ds-ocr-representative-summary.json
 - ai/evaluation/ocr/representative-cases.json
 - ai/scripts/evaluate_ocr_representative.py
 
@@ -503,7 +503,7 @@ OCR privacy evidence were checked for consistency.
 
 The current baseline remains unchanged.
 
-See DS-T-014_CLOSURE_REVIEW.md for the consolidated
+See ../closure-reports/DS-T-014_CLOSURE_REVIEW.md for the consolidated
 technical evidence, limitations and acceptance conditions.
 
 Historical task status at evaluation time: In Progress.

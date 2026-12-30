@@ -125,7 +125,7 @@ DS-T-011 remains Not started.
 
 ## 2026-12-19 retrieval/source integration helper
 
-See RETRIEVAL_SOURCES.md and the dated progress record for request-local
+See ../components/retrieval/RETRIEVAL_SOURCES.md and the dated progress record for request-local
 selection and source projection.
 The locked Linux run passed 372 tests without failures, errors or skips.
 Actual governance approval, DE contracts, model/adapter integration and

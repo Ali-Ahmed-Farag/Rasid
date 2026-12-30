@@ -225,7 +225,7 @@ Production monitoring verification and production
 dependency logging remain assigned to DS-T-019.
 
 The written DS-T-003 closure exception is recorded in
-DS-T-003_FINAL_CLOSURE_REPORT.md for reviewer confirmation.
+../closure-reports/DS-T-003_FINAL_CLOSURE_REPORT.md for reviewer confirmation.
 
 Earlier implementation checkpoints are historical evidence.
 The final closure report records the current acceptance status.

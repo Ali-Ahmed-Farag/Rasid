@@ -57,7 +57,7 @@ The final Windows run includes this correction; no Linux rerun is claimed.
 
 ## 2026-12-19 shared service-error update
 
-See AGENT_ERROR_HANDLING.md and the dated progress record for the
+See ../agents/AGENT_ERROR_HANDLING.md and the dated progress record for the
 357-test locked Linux run and current error classification.
 This update supersedes earlier isolation of malformed model output.
 Ordinary optional failures retain their existing isolation behavior.

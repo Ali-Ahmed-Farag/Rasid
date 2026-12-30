@@ -295,7 +295,7 @@ DS-T-002 remains In progress.
 
 ## 17. Evidence
 
-- evidence/ds-combined-runtime-benchmark.log
-- evidence/ds-combined-runtime-initial-failure.log
-- evidence/ds-ocr-fixture-diagnosis.log
+- ../evidence/runtime/ds-combined-runtime-benchmark.log
+- ../evidence/runtime/ds-combined-runtime-initial-failure.log
+- ../evidence/ocr/ds-ocr-fixture-diagnosis.log
 - ai/scripts/benchmark_combined_runtime.py

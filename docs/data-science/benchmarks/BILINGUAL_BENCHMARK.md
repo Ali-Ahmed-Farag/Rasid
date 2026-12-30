@@ -37,7 +37,7 @@
 
 ## Evidence
 
-See `evidence/bilingual-offline-benchmark.json`.
+See `../evidence/benchmarks/bilingual-offline-benchmark.json`.
 
 The report contains aggregate measurements without raw
 request content, prompts or model replies.

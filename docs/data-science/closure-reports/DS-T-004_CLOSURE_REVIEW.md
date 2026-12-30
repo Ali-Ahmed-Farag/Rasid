@@ -88,11 +88,11 @@ closure is asserted by this document.
 
 ## 7. Evidence
 
-- evidence/ds-t-004-closure-summary.txt
-- evidence/ds-external-privacy-regression.log
-- evidence/ds-shared-pii-unicode.log
-- evidence/ds-ocr-privacy-http.log
-- PRIVACY_DISPOSITION_REGISTER.md
+- ../evidence/closure/ds-t-004-closure-summary.txt
+- ../evidence/privacy/ds-external-privacy-regression.log
+- ../evidence/privacy/ds-shared-pii-unicode.log
+- ../evidence/privacy/ds-ocr-privacy-http.log
+- ../security/PRIVACY_DISPOSITION_REGISTER.md
 - PR #163: BD-95 integration evidence.
 - PR #164: DS-T-002 closure review.
 

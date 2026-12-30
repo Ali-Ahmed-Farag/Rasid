@@ -29,9 +29,9 @@ Date: 2026-12-22
 
 ## Related Documents
 
-- OCR_BENCHMARK.md
-- OCR_LICENSE_REVIEW.md
-- OCR_PII_FINDINGS.md
+- ../../benchmarks/OCR_BENCHMARK.md
+- ../../security/OCR_LICENSE_REVIEW.md
+- ../../security/OCR_PII_FINDINGS.md
 
 ## Remaining Work
 

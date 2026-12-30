@@ -28,8 +28,8 @@
 
 ## Evidence
 
-- evidence/bd95-final-regression.log
-- evidence/bd95-ocr-privacy-summary.json
+- ../evidence/privacy/bd95-final-regression.log
+- ../evidence/privacy/bd95-ocr-privacy-summary.json
 
 ## Limitations and residual risks
 

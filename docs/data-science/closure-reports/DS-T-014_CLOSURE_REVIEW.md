@@ -164,11 +164,11 @@ Formal DS-T-014 closure remains conditional on:
 
 ## 8. Evidence — Historical
 
-- DS-T-014_OCR_EVALUATION_REPORT.md
-- OCR_PII_FINDINGS.md
-- evidence/ds-ocr-representative-summary.json
-- evidence/ds-t-014-final-verification-summary.txt
-- PRIVACY_DISPOSITION_REGISTER.md
+- ../benchmarks/DS-T-014_OCR_EVALUATION_REPORT.md
+- ../security/OCR_PII_FINDINGS.md
+- ../evidence/ocr/ds-ocr-representative-summary.json
+- ../evidence/closure/ds-t-014-final-verification-summary.txt
+- ../security/PRIVACY_DISPOSITION_REGISTER.md
 - PR #163: BD-95 integration evidence.
 - PR #164: DS-T-002 closure review.
 - PR #165: DS-T-003 closure review.
