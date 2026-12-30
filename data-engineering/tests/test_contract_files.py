@@ -1,7 +1,8 @@
 """End-to-end validation of the shipped contract artifacts.
 
 These tests pin the on-disk `patterns.json` and `cases.json` to the
-authoritative contract (Master Spec v1.2.2 §§12.1, 15.3 / BD-90..93) and run
+authoritative contract (Master Spec v1.2.5 §§12.1, 15.3 / BD-90..95,
+plus the BD-96 candidate in HANDOFF §11.2) and run
 every case through the DE reference implementation.
 
 The fixtures are synthetic, reserved-safe strings. Passing them is evidence
@@ -19,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pii.dialect import validate_pattern_regex  # noqa: E402
-from pii.engine import scrub  # noqa: E402
+from pii.engine import ScrubFailedError, scrub  # noqa: E402
 from pii.loader import (  # noqa: E402
     ALLOWED_PLACEHOLDERS,
     ContractError,
@@ -35,6 +36,7 @@ CASES_PATH = CONTRACT_DIR / "cases.json"
 PATTERN_FILE_KEYS = {"version", "normalization", "patterns"}
 PATTERN_KEYS = {"id", "regex", "replacement"}
 CASE_KEYS = {"id", "input", "expected", "patternIds"}
+CASE_OPTIONAL_KEYS = CASE_KEYS | {"expectFailure"}
 
 
 def _load_raw(path: Path) -> object:
@@ -58,7 +60,7 @@ class ShippedPatternsTests(unittest.TestCase):
         version = self.raw["version"]
         self.assertIsInstance(version, str)
         self.assertTrue(version.strip())
-        self.assertEqual(version, "1.2.0")
+        self.assertEqual(version, "1.3.0")
         self.assertEqual(self.pattern_set.version, version)
 
     def test_normalization_is_the_four_contract_steps_in_order(self) -> None:
@@ -141,7 +143,10 @@ class ShippedCasesTests(unittest.TestCase):
     def test_every_case_has_exactly_four_fields(self) -> None:
         for item in self.raw:
             with self.subTest(case=item.get("id")):
-                self.assertEqual(set(item), CASE_KEYS)
+                # DS-15/BD-96: expectFailure is the only permitted optional key.
+                self.assertIn(set(item), (CASE_KEYS, CASE_OPTIONAL_KEYS))
+                if "expectFailure" in item:
+                    self.assertIs(item["expectFailure"], True)
 
     def test_case_ids_are_unique_and_non_empty(self) -> None:
         ids = [c["id"] for c in self.raw]
@@ -187,14 +192,20 @@ class EveryCasePassesTests(unittest.TestCase):
     def test_all_cases_pass(self) -> None:
         failures = []
         for case in self.cases:
+            if case.expect_failure:
+                with self.subTest(case=case.id):
+                    with self.assertRaises(ScrubFailedError):
+                        scrub(case.input, self.pattern_set)
+                continue
             actual = scrub(case.input, self.pattern_set)
             if actual != case.expected:
                 failures.append((case.id, actual, case.expected))
         self.assertEqual(failures, [])
 
     def test_case_count_matches_coverage_claim(self) -> None:
-        # 68 hand-computed cases: the 56-case v1.1.0 baseline plus 12 BD-95 regressions.
-        self.assertEqual(len(self.cases), 68)
+        # 69 hand-computed cases: the 56-case v1.1.0 baseline plus 12 BD-95
+        # regressions plus the DS-15 expectFailure fixture (BD-96 candidate).
+        self.assertEqual(len(self.cases), 69)
 
     def test_digit_scripts_are_covered(self) -> None:
         blob = "".join(c.input for c in self.cases)
@@ -245,6 +256,16 @@ class EveryCasePassesTests(unittest.TestCase):
     def test_scrub_is_deterministic_across_runs(self) -> None:
         for case in self.cases:
             with self.subTest(case=case.id):
+                if case.expect_failure:
+                    messages = []
+                    for _ in range(2):
+                        try:
+                            scrub(case.input, self.pattern_set)
+                        except ScrubFailedError as exc:
+                            messages.append(str(exc))
+                    self.assertEqual(len(messages), 2)
+                    self.assertEqual(messages[0], messages[1])
+                    continue
                 self.assertEqual(
                     scrub(case.input, self.pattern_set),
                     scrub(case.input, self.pattern_set),
