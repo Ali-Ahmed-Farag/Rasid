@@ -111,10 +111,10 @@ class EvidenceHandoffTests(unittest.IsolatedAsyncioTestCase):
             sourceType="UserReports", title="FICTIONAL_PRIVATE_REPORT"
         )
         result = self.handoff(
-            batch, user_reports_title="Fictional generic report source"
+            batch, user_reports_title="بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
         )
         self.assertEqual(
-            result.sources[0]["title"], "Fictional generic report source"
+            result.sources[0]["title"], "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
         )
         self.assertEqual(result.evidence[0].source_index, 0)
 

@@ -13,8 +13,8 @@ public static class SwaggerExtensions
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc(PublicDoc, new OpenApiInfo { Title = "Rasid API", Version = "1.0.0" });
-            options.SwaggerDoc(InternalDoc, new OpenApiInfo { Title = "Rasid Internal API", Version = "1.0.0" });
+            options.SwaggerDoc(PublicDoc, new OpenApiInfo { Title = "Rasid API", Version = "1.0.1" });
+            options.SwaggerDoc(InternalDoc, new OpenApiInfo { Title = "Rasid Internal API", Version = "1.0.1" });
 
             // v1 للعملاء من غير /internal، و internal وثيقة منفصلة.
             options.DocInclusionPredicate((docName, api) =>

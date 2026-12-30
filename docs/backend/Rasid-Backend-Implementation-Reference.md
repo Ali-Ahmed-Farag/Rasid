@@ -103,7 +103,7 @@ rasid/backend/
 │   │   │   ├── 🟩 ImageOptions.cs
 │   │   │   ├── 🟩 TrendOptions.cs
 │   │   │   ├── ⬜ TrendHmacOptions.cs
-│   │   │   ├── ⬜ RateLimitOptions.cs
+│   │   │   ├── 🟩 RateLimitOptions.cs
 │   │   │   ├── ⬜ FcmOptions.cs
 │   │   │   ├── 🟩 PiiOptions.cs
 │   │   │   ├── 🟩 InternalAuthOptions.cs
@@ -320,7 +320,7 @@ rasid/backend/
 │       ├── Extensions/
 │       │   ├── 🟩 JwtExtensions.cs
 │       │   ├── 🟩 AuthorizationExtensions.cs   # policies من Permissions
-│       │   ├── ⬜ RateLimitingExtensions.cs
+│       │   ├── 🟩 RateLimitingExtensions.cs
 │       │   ├── 🟩 SwaggerExtensions.cs   # وثيقتين: v1 للعملاء + internal
 │       │   ├── 🟩 LoggingExtensions.cs   # Serilog بـ allowlist (BD-84)
 │       │   ├── 🟩 WebApplicationExtensions.cs   # migrate + seed + health + fail-fast للـ patterns
@@ -350,7 +350,7 @@ rasid/backend/
     ├── ⬜ Rasid.Contract.Tests/
     │   ├── 🟩 PiiParityTests.cs   # نفس cases.json على .NET وPython (البوابة في backend-ci.yml)
     │   ├── ⬜ AiResponseSchemaTests.cs
-    │   └── ⬜ OpenApiSnapshotTests.cs
+    │   └── 🟩 OpenApiSnapshotTests.cs
     ├── 🟩 Rasid.Infrastructure.Tests/   # اتبنت ومش مكتوبة في الأصل
     ├── 🟩 Rasid.Architecture.Tests/
     └── ⬜ Rasid.Api.IntegrationTests/   # Testcontainers.MsSql + WireMock (AI stub)
@@ -386,7 +386,7 @@ rasid/backend/
 - ⬜ **2. الصور والـ AI الحقيقي** (`BE-T-020..024`) — جداول الاتجاهات والـ Ledger وlogin الـ pipelines وRCSI، `POST /api/scans/image`، worker الصور والـ scavenger، دمج `rasid-ai` الحقيقي، rate limiting والكاش
 - 🟩 **3. البلاغات والـ DE** (`BE-T-030..034`) — **G5 خلص (BE-T-030):** `IScrubber` وparity، البلاغات، مراجعة الإدارة، المسارات الداخلية، حذف بيانات المستخدم
 - ⬜ **4. الاتجاهات والإدارة والتنبيهات** (`BE-T-040..043`) — `trends`، المستخدمين والتدقيق، تقرير الجودة، التنبيهات + FCM
-- ⬜ **5. تحصين وتشغيل** (`BE-T-050..054`) — بوابات CI، سيناريوهات الاختبار الإلزامية، Compose الكامل وrunbook، قياس latency والذاكرة، مراجعة أمان
+- ⬜ **5. تحصين وتشغيل** (`BE-T-050..054`) — بوابات CI، سيناريوهات الاختبار الإلزامية، Compose الكامل وrunbook، قياس latency والذاكرة، مراجعة أمان. **G9-A:** ‏rate limiting وOpenAPI gate وrunbook ومراجعة الأمان خلصوا، وCompose الكامل وقياس latency والذاكرة مؤجلين للمرحلة B
 
 > ما فيش تواريخ (X-09). الأولوية لـ **المرحلتين 0 و1** عشان باقي الفريق يتحرك.
 
@@ -514,6 +514,22 @@ rasid/backend/
 
 ---
 
+## 3.5) قرارات G9 — المرحلة A (MonsterASP المجاني)
+
+- 🟩 **D55 أ:** عدادات الـ rate limit في الذاكرة بـ `Microsoft.AspNetCore.RateLimiting`.
+- 🟩 **D56 أ:** ‏`ForwardedHeaders` من شبكات معروفة بس (`ForwardedHeaders:KnownNetworks`). مقفول على MonsterASP لأن مفيش proxy.
+- 🟩 **A1:** ‏refresh لكل IP، وlogin وregister كل واحد بعداده، وطلب الإلغاء مش داخل حدود الفحص، والصور بتتحسب ضمن حدود الفحص، والطلبات الفاشلة بتتحسب.
+- 🟩 **D57 أ:** ‏snapshot للمستندين (`v1` و`internal`) في `backend/openapi/`، وأي تغيير محتاج رفع `info.version`.
+- 🟩 **D58 أ:** الـ migrations عند بدء التطبيق.
+- 🟩 **D61 أ:** الأسرار متغيرات بيئة من لوحة التحكم.
+- 🟩 **D63:** ‏`rasid-ai` على Vercel بوضع `offline-bilingual-draft`.
+- 🟩 **D64 أ:** أول Admin بتشغيلة واحدة في `Staging` وبعدها `Production`.
+- 🟩 **D65 أ:** النشر بـ Web Deploy (`backend/tools/deploy-monster.ps1`).
+- 🟩 **A4:** حد الصور على الاستضافة `Image__MaxBytes=4194304`، ورسالة `file_too_large` من غير رقم، وSwagger مفتوح مؤقتًا، والتشغيل في `docs/backend/RUNBOOK.md`.
+- ⬜ **المرحلة B (VPS):** مؤجلة، ومعاها D59 وD60 وD62.
+
+---
+
 ## 4) الحزم (NuGet) و`Program.cs`
 
 |     | الحزمة                                                                | الاستخدام                                                      |
@@ -526,7 +542,7 @@ rasid/backend/
 | 🟩  | `FirebaseAdmin` 3.5.0                                                       | Push لأندرويد (FCM)                                            |
 | 🟩  | بدون مكتبة: parser خاص (D8)                                           | قراءة header الصورة فقط، من غير decode (X-11 للصور اتقفل)      |
 | ⬜  | مكتبة Public Suffix List مثل `Nager.PublicSuffix`                     | استخراج النطاق المسجّل (**X-11: تحقق من الترخيص**)             |
-| ⬜  | `Microsoft.AspNetCore.RateLimiting` (مدمجة)                           | Rate limiting                                                  |
+| 🟩  | `Microsoft.AspNetCore.RateLimiting` (مدمجة)                           | Rate limiting                                                  |
 | 🟩  | `xunit` + `Testcontainers.MsSql` + `Microsoft.AspNetCore.Mvc.Testing` | الاختبارات                                                     |
 | ⬜  | `WireMock.Net`                                                        | AI stub في الاختبارات                                          |
 | 🟩  | `JsonSchema.Net` 8.0.5 (MIT)                                | Contract tests وتقرير الجودة                                   |
