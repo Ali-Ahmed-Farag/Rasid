@@ -152,6 +152,64 @@ class CliFailedCaseTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in payload["results"]], ["good", "bad"])
 
 
+class CliExpectFailureTests(unittest.TestCase):
+    """DS-15: expectFailure passes only on the canonical scrub failure."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmpdir = Path(self._tmp.name)
+
+    def _cases(self, doc) -> Path:
+        return write_json(self.tmpdir / "cases.json", doc)
+
+    def test_expected_failure_passes_with_canonical_actual(self) -> None:
+        cases = self._cases([
+            {"id": "ds15", "input": "29901011234567", "expected": "",
+             "patternIds": ["phone_eg_local"], "expectFailure": True},
+            {"id": "fine", "input": "call 01012345678",
+             "expected": "call [PHONE]", "patternIds": ["phone_eg_local"]},
+        ])
+        proc = run_cli("--json", "--patterns", str(PATTERNS), "--cases", str(cases))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertEqual((payload["passed"], payload["failed"]), (2, 0))
+        self.assertTrue(payload["results"][0]["pass"])
+        self.assertEqual(payload["results"][0]["actual"], "scrub_failed: phone_eg_local")
+        # No input value leaks into stdout.
+        self.assertNotIn("29901011234567", proc.stdout)
+
+    def test_successful_scrub_does_not_satisfy_expect_failure(self) -> None:
+        cases = self._cases([
+            {"id": "should_fail", "input": "call 01012345678", "expected": "",
+             "patternIds": ["phone_eg_local"], "expectFailure": True},
+        ])
+        proc = run_cli("--json", "--patterns", str(PATTERNS), "--cases", str(cases))
+        self.assertEqual(proc.returncode, 1)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["failed"], 1)
+        self.assertFalse(payload["results"][0]["pass"])
+        self.assertEqual(payload["results"][0]["actual"], "call [PHONE]")
+
+    def test_unrelated_exception_never_satisfies_expect_failure(self) -> None:
+        # Runner level: a non-ScrubFailedError propagates (the CLI turns
+        # it into exit 2) — it must never be reported as a passing case.
+        cases = self._cases([
+            {"id": "ds15", "input": "29901011234567", "expected": "",
+             "patternIds": ["phone_eg_local"], "expectFailure": True},
+        ])
+        from unittest import mock
+
+        sys.path.insert(0, str(DATA_ENGINEERING))
+        import pii.cli as cli_module
+
+        with mock.patch.object(
+            cli_module, "scrub", side_effect=ValueError("boom-no-content")
+        ):
+            with self.assertRaises(ValueError):
+                cli_module.run(str(PATTERNS), str(cases))
+
+
 class CliConfigurationErrorTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

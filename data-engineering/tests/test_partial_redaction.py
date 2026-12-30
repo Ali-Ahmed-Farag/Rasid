@@ -7,9 +7,11 @@ Approved 2026-12-20:
 - Partial Redaction Guard on merged BD-90 spans for seven labeled patterns;
   a guarded span must be followed by an approved delimiter or end of input.
 
-The failure cases live here (they raise ScrubFailedError) and are NOT added
-to cases.json; cases.json only gets success cases. Backend should reuse the
-same scenarios in its .NET tests.
+The failure cases on the guarded patterns live here (they raise
+ScrubFailedError) and are NOT added to cases.json; cases.json gets
+success cases plus — since DS-15 — explicit ``expectFailure: true``
+cases, which pass only on the canonical ScrubFailedError. Backend must
+mirror both scenario sets in its .NET tests.
 """
 
 from __future__ import annotations
