@@ -12,7 +12,7 @@
   <data name="not_found" xml:space="preserve"><value>المورد غير موجود.</value></data>
   <data name="model_quality_unavailable" xml:space="preserve"><value>مفيش تقرير جودة منشور لسه.</value></data>
   <data name="conflict" xml:space="preserve"><value>الطلب بيتعارض مع الحالة الحالية.</value></data>
-  <data name="file_too_large" xml:space="preserve"><value>الصورة أكبر من الحد المسموح (10 ميجا).</value></data>
+  <data name="file_too_large" xml:space="preserve"><value>الصورة أكبر من الحد المسموح.</value></data>
   <data name="unsupported_media_type" xml:space="preserve"><value>نوع الملف مش مدعوم. المسموح JPEG وPNG وWebP.</value></data>
   <data name="image_unsupported" xml:space="preserve"><value>الصورة مش واضحة أو مش مدعومة.</value></data>
   <data name="pii_scrub_failed" xml:space="preserve"><value>مقدرناش نحمي البيانات الحساسة في النص، فما اتحفظش.</value></data>
