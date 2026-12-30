@@ -157,3 +157,123 @@ No final model promotion or production readiness is claimed.
 - RETRIEVAL_SOURCES.md
 - config/embeddings.json
 - ai/model-assets/bge-m3-candidate.json
+
+
+## Backend technical closure decision
+
+Decision date: 2026-12-30
+
+Reviewer: Mohamed — Backend 1 and Backend 2
+
+PR: #168
+
+Backend decision: APPROVED — Technical Closure.
+
+The following decisions supersede earlier pending
+Backend integration requirements.
+
+### 1. Qdrant connectivity
+
+| Property | Approved configuration |
+|---|---|
+| Protocol | REST |
+| Internal network | net-kb |
+| Port | 6333 |
+| Endpoint configuration | RASID_QDRANT_URL |
+| Credential configuration | RASID_QDRANT_API_KEY |
+
+Deployment configuration and network wiring belong to G9.
+
+### 2. Access control
+
+The rasid-ai service requires read-only Qdrant access.
+
+Write access is restricted to pipelines and kb-init.
+
+Each client service receives its own credential value
+through RASID_QDRANT_API_KEY.
+
+Credentials must be injected through environment secrets.
+No credential values are recorded in this document.
+
+Implementation and operational verification remain
+assigned to G9.
+
+### 3. Startup dependencies
+
+The required startup sequence is:
+
+1. Qdrant becomes healthy.
+2. kb-init completes successfully.
+3. models-init completes successfully before rasid-ai starts.
+4. rasid-ai starts after all required prerequisites succeed.
+
+No ordering between models-init and kb-init is implied
+beyond their respective dependencies.
+
+### 4. Service responsibility boundaries
+
+rasid-ai is a read-only retrieval consumer.
+
+It must not perform:
+
+- Collection creation or modification.
+- Point upserts.
+- Point deletion.
+- Alias creation or management.
+
+Collection lifecycle and ingestion remain outside
+the Data Science runtime responsibility.
+
+### 5. Deferred integration work
+
+| Obligation | Destination |
+|---|---|
+| Actual Qdrant client implementation | DS-T-019 |
+| Retrieval prepare() startup wiring | DS-T-019 |
+| Real Qdrant integration verification | DS-T-019 |
+| Compose and service networking | G9 |
+| Credential provisioning | G9 |
+| Target environment resource verification | G9 / DS-T-019 |
+| Cross-Encoder numerical parity | Separate DS/DE follow-up |
+
+The actual Qdrant client and prepare() startup wiring
+have not yet been implemented.
+
+Existing embedding and retrieval component tests
+do not establish real Qdrant connectivity.
+
+Real Qdrant integration and numerical parity do not
+block Backend v1 technical closure acceptance.
+
+### 6. Data Engineering confirmation
+
+DE confirmation remains pending for:
+
+- Compatibility with the approved C-DE-14 payload.
+- claims_current as the fixed retrieval alias.
+
+No DE approval is inferred from Backend acceptance.
+
+### 7. Acceptance boundaries
+
+Backend approves Complete (v1 technical) once the
+remaining DE confirmations and PR conditions are met.
+
+The following remain outside this acceptance:
+
+- Final Model Promotion.
+- H-04 approval.
+- Cross-Encoder Numerical Parity Acceptance.
+- Production Readiness.
+
+### 8. Current disposition
+
+Backend technical review: APPROVED.
+
+Data Engineering confirmation: PENDING.
+
+Final consolidated closure: PENDING.
+
+DS-T-007 remains In Progress until the remaining
+closure conditions are satisfied.
