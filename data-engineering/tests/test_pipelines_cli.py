@@ -72,6 +72,8 @@ class CliTests(unittest.TestCase):
             ["verify-manifests", "--manifest", "/x"],
             ["verify-manifests", "--manifests-only", "--verify-data", "--manifest", "/x"],
             ["verify-manifests", "--manifests-only", "--data-root", "/x", "--manifest", "/x"],
+            ["verify-manifests", "--manifests-only", "--calibration-report", "/x", "--manifest", "/x"],
+            ["calibration-evaluate"],
             [
                 "verify-manifests",
                 "--verify-data",
@@ -108,19 +110,33 @@ class CliTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("MANIFEST_UNREADABLE", err)
 
-    def test_verify_data_requires_data_root_and_fails_closed_on_overlap(self):
-        path = self._manifest()
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        (Path(tmp.name) / "a.bin").write_bytes(b"x")
+    def test_verify_data_requires_calibration_report_and_rejects_digest_override(self):
         code, out, err = _stdout_for(
-            ["verify-manifests", "--verify-data", "--manifest", str(path), "--data-root", tmp.name]
+            ["verify-manifests", "--verify-data", "--manifest", "/m", "--data-root", "/d"]
         )
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 2)
         self.assertEqual(out, "")
-        self.assertIn("DATA_HASH_MISMATCH", err)
+        self.assertIn("--calibration-report", err)
 
-    def test_verify_data_hash_match_still_fails_closed_on_content_overlap(self):
+        code, out, err = _stdout_for(
+            [
+                "verify-manifests",
+                "--verify-data",
+                "--manifest",
+                "/m",
+                "--data-root",
+                "/d",
+                "--calibration-report",
+                "/r",
+                "--approved-calibration-digest",
+                "a" * 64,
+            ]
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("unknown argument: --approved-calibration-digest", err)
+
+    def test_verify_data_uses_tracked_pin_and_fails_while_pending(self):
         import hashlib
 
         path = self._manifest()
@@ -128,16 +144,118 @@ class CliTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         import json as _json
 
+        data_root = Path(tmp.name) / "data"
+        data_root.mkdir()
         doc = _json.loads(path.read_text(encoding="utf-8"))
-        (Path(tmp.name) / "a.bin").write_bytes(b"x")
+        (data_root / "a.bin").write_bytes(b"x")
         doc["files"]["a.bin"] = hashlib.sha256(b"x").hexdigest()
         path.write_text(_json.dumps(doc), encoding="utf-8")
+        from duplicates.approval import canonical_report_digest
+        from duplicates.calibration import CALIBRATION_FRAMEWORK_VERSION
+        from duplicates.config import (
+            authoritative_embedding_config,
+            authoritative_model_identity,
+            authoritative_vector_size,
+        )
+        from duplicates.cosine import COSINE_ALGORITHM_VERSION
+        from duplicates.engine import ENGINE_VERSION
+        from duplicates.exact import NORMALIZATION_VERSION
+        from duplicates.ngram import NGRAM_ALGORITHM_VERSION
+
+        cfg = authoritative_embedding_config()
+        report = {
+            "action": "calibration-report",
+            "status": "final_accepted",
+            "calibrationVersion": CALIBRATION_FRAMEWORK_VERSION,
+            "sampleId": "framework-fixture-only",
+            "sampleVersion": "v0",
+            "normalizationVersion": NORMALIZATION_VERSION,
+            "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+            "engineVersion": ENGINE_VERSION,
+            "cosineAlgorithmVersion": COSINE_ALGORITHM_VERSION,
+            "thresholdStatus": "final",
+            "approvalState": "approved",
+            "recall": 1.0,
+            "modelIdentity": authoritative_model_identity(cfg),
+            "expectedVectorDimension": authoritative_vector_size(cfg),
+        }
+        report_path = Path(tmp.name) / "report.json"
+        report_path.write_text(_json.dumps(report), encoding="utf-8")
         code, out, err = _stdout_for(
-            ["verify-manifests", "--verify-data", "--manifest", str(path), "--data-root", tmp.name]
+            [
+                "verify-manifests",
+                "--verify-data",
+                "--manifest",
+                str(path),
+                "--data-root",
+                str(data_root),
+                "--calibration-report",
+                str(report_path),
+            ]
         )
         self.assertEqual(code, 1)
         self.assertEqual(out, "")
-        self.assertIn("CONTENT_OVERLAP_UNVERIFIED", err)
+        self.assertIn("APPROVAL_PIN_PENDING", err)
+
+        # Even a modified report cannot override the pending tracked pin.
+        modified = dict(report, recall=0.96)
+        (Path(tmp.name) / "modified.json").write_text(_json.dumps(modified), encoding="utf-8")
+        code, out, err = _stdout_for(
+            [
+                "verify-manifests",
+                "--verify-data",
+                "--manifest",
+                str(path),
+                "--data-root",
+                str(data_root),
+                "--calibration-report",
+                str(Path(tmp.name) / "modified.json"),
+            ]
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("APPROVAL_PIN_PENDING", err)
+        self.assertNotEqual(canonical_report_digest(report), canonical_report_digest(modified))
+
+    def test_calibration_evaluate_outputs_content_free_report(self):
+        from duplicates.calibration import CALIBRATION_FRAMEWORK_VERSION
+        from duplicates.config import authoritative_embedding_config, authoritative_model_identity
+        from duplicates.engine import ENGINE_VERSION, TEMPORARY_NEAR_DUPLICATE_THRESHOLD
+        from duplicates.exact import NORMALIZATION_VERSION
+        from duplicates.ngram import NGRAM_ALGORITHM_VERSION
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        calibration = {
+            "calibrationVersion": CALIBRATION_FRAMEWORK_VERSION,
+            "sampleId": "framework-fixture-only",
+            "sampleVersion": "v0",
+            "sourceProvenance": "synthetic framework CLI test; not genuine",
+            "sampleAuthorized": True,
+            "normalizationVersion": NORMALIZATION_VERSION,
+            "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+            "engineVersion": ENGINE_VERSION,
+            "threshold": TEMPORARY_NEAR_DUPLICATE_THRESHOLD,
+            "thresholdStatus": "temporary",
+            "approved": False,
+            "modelIdentity": authoritative_model_identity(authoritative_embedding_config()),
+        }
+        pairs = [
+            {"pairId": "p1", "label": "duplicate", "textA": "hello", "textB": "HELLO"},
+            {"pairId": "p2", "label": "non_duplicate", "textA": "hello", "textB": "unrelated"},
+        ]
+        cal_path = base / "calibration.json"
+        pairs_path = base / "pairs.json"
+        cal_path.write_text(json.dumps(calibration), encoding="utf-8")
+        pairs_path.write_text(json.dumps(pairs), encoding="utf-8")
+        code, out, err = _stdout_for(
+            ["calibration-evaluate", "--calibration", str(cal_path), "--pairs", str(pairs_path)]
+        )
+        self.assertEqual(code, 0)
+        report = json.loads(out)
+        self.assertEqual(report["status"], "temporary_unapproved")
+        self.assertEqual(report["pairCount"], 2)
+        self.assertNotIn("hello", out)
 
     def test_pii_cases_delegates_to_existing_cli_contract(self):
         # Explicit paths keep this test independent of the working directory.
