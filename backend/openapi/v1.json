@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "Rasid API",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "paths": {
     "/api/admin/alerts": {
@@ -2398,7 +2398,7 @@
           }
         ],
         "requestBody": {
-          "description": "صورة واحدة JPEG أو PNG أو WebP، بحد أقصى 10 MiB و4096 بكسل للضلع.",
+          "description": "صورة واحدة JPEG أو PNG أو WebP، و4096 بكسل للضلع كحد أقصى. حد الحجم حسب إعداد السيرفر (4 MiB على الاستضافة الحالية، و10 MiB افتراضيًا).",
           "content": {
             "multipart/form-data": {
               "schema": {

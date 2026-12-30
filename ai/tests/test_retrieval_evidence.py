@@ -215,13 +215,15 @@ class RetrievalEvidenceTests(unittest.IsolatedAsyncioTestCase):
         }]
         batch = await self.retrieve()
         with self.assertRaises(ServiceError):
-            self.sources(batch, [0])
+            self.sources(batch, [0], user_reports_title="private")
+        default = self.sources(batch, [0])
+        self.assertIsNone(default[0]["url"])
         result = self.sources(
-            batch, [0], user_reports_title="Fictional generic title"
+            batch, [0], user_reports_title="بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
         )
         self.assertEqual(result, [{
             "type": "UserReports",
-            "title": "Fictional generic title",
+            "title": "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها",
             "url": None,
         }])
 
@@ -283,7 +285,7 @@ class RetrievalEvidenceTests(unittest.IsolatedAsyncioTestCase):
         batch = await self.retrieve()
         sources = self.sources(
             batch, list(range(5)),
-            user_reports_title="Fictional generic title",
+            user_reports_title="بلاغات مستخدمين مجهولي الهوية تمت مراجعتها",
         )
         self.assertEqual(
             [(s["type"], s["url"]) for s in sources], values

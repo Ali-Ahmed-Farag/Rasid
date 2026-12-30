@@ -1,0 +1,21 @@
+digraph G { graph [dpi=220, fontname="Liberation Serif", pad=0.2, rankdir=TB, nodesep=0.4, ranksep=0.55]; node [fontname="Liberation Serif", fontsize=13, color="#2F5496", style=filled, fillcolor="#EAF1FB"]; edge [fontname="Liberation Serif", fontsize=11, color="#333333"];
+
+node [shape=box, style="rounded,filled", width=2.1, height=0.6];
+web [label="Web App (React)\n[planned]", style="rounded,filled,dashed"];
+app [label="Android App (Flutter)\n[planned]", style="rounded,filled,dashed"];
+api [label="Backend API\n(ASP.NET Core 8)"]; worker [label="Background Worker"];
+sql [label="SQL Server", shape=cylinder, style=filled];
+ai [label="AI Service (Python)\n[real analysis planned]", style="rounded,filled,dashed"];
+qd [label="Qdrant\n(knowledge base)\n[planned]", shape=cylinder, style="filled,dashed"];
+llm [label="External LLM Provider\n[planned]", style="rounded,filled,dashed"];
+de [label="Data Pipelines\n[partly implemented]", style="rounded,filled,dashed"];
+pg [label="PostgreSQL\n[planned]", shape=cylinder, style="filled,dashed"];
+{rank=same; web; app} {rank=same; api; worker; sql} {rank=same; qd; llm; pg}
+web -> api [label=" HTTPS"]; app -> api [label=" HTTPS"];
+api -> sql [constraint=false, style=invis];
+api -> worker [style=invis];
+api:s -> sql:s [dir=both, constraint=false];
+worker -> sql [dir=both]; worker -> ai [label=" analysis request"];
+ai -> qd [dir=both]; ai -> llm [dir=both]; de -> qd; de -> pg [dir=both]; de -> api [label=" accepted reports", style=dashed];
+
+}

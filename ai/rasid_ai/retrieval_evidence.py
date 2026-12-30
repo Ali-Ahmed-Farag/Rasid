@@ -10,7 +10,7 @@ from rasid_ai.errors import ServiceError
 from rasid_ai.pii_gate import scrub_text
 from rasid_ai.retrieval_vectors import RetrievalValidationError
 from rasid_ai.response_assembler import assemble_response
-from rasid_ai.sources import build_sources
+from rasid_ai.sources import USER_REPORTS_TITLE, build_sources
 
 
 class _EvidenceBatch:
@@ -259,7 +259,7 @@ def build_retrieval_handoff(
             descriptor = contract.validate_source({
                 "type": payload["sourceType"],
                 "title": (
-                    user_reports_title
+                    USER_REPORTS_TITLE
                     if payload["sourceType"] == "UserReports"
                     else payload["title"]
                 ),

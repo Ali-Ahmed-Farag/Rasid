@@ -142,7 +142,11 @@ class ContractTests(unittest.TestCase):
                 self.assertEqual(
                     validator.is_valid({
                         "type": source_type,
-                        "title": "Fictional source",
+                        "title": (
+                            "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
+                            if source_type == "UserReports"
+                            else "Fictional source"
+                        ),
                         "url": url,
                     }),
                     expected,
