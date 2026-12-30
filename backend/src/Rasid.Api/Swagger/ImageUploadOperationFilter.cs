@@ -22,7 +22,7 @@ public sealed class ImageUploadOperationFilter : IOperationFilter
         operation.RequestBody = new OpenApiRequestBody
         {
             Required = true,
-            Description = "صورة واحدة JPEG أو PNG أو WebP، بحد أقصى 10 MiB و4096 بكسل للضلع.",
+            Description = "صورة واحدة JPEG أو PNG أو WebP، و4096 بكسل للضلع كحد أقصى. حد الحجم حسب إعداد السيرفر (4 MiB على الاستضافة الحالية، و10 MiB افتراضيًا).",
             Content =
             {
                 ["multipart/form-data"] = new OpenApiMediaType
