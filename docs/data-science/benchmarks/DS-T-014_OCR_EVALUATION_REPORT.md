@@ -521,4 +521,4 @@ of Arabic, Egyptian Arabic and mixed-language OCR.
 Real screenshot validation and production quality thresholds
 remain pending.
 
-See DS-T-014_CLOSURE_REVIEW.md.
+See ../closure-reports/DS-T-014_CLOSURE_REVIEW.md.

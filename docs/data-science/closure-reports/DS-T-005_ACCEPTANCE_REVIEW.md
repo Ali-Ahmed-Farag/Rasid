@@ -82,9 +82,9 @@ DS-T-005 remains In Progress.
 
 ## 6. Evidence
 
-- FETCH_REJECTIONS.md
-- SAFE_URL_FETCHER.md
-- evidence/ds-t-005-006-acceptance-summary.txt
+- ../components/fetcher/FETCH_REJECTIONS.md
+- ../components/fetcher/SAFE_URL_FETCHER.md
+- ../evidence/closure/ds-t-005-006-acceptance-summary.txt
 
 
 ## 7. Synchronization regression update

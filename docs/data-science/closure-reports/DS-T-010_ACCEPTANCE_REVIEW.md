@@ -116,10 +116,10 @@ Historical checkpoint: DS-T-010 remained In Progress.
 
 ## 6. Evidence — Historical
 
-- LINK_CHECKER.md
-- FETCH_REJECTIONS.md
-- PRIVACY_DISPOSITION_REGISTER.md
-- evidence/ds-t-010-013-acceptance-summary.txt
+- ../components/agents/LINK_CHECKER.md
+- ../components/fetcher/FETCH_REJECTIONS.md
+- ../security/PRIVACY_DISPOSITION_REGISTER.md
+- ../evidence/closure/ds-t-010-013-acceptance-summary.txt
 
 
 ## Backend decision update

@@ -117,10 +117,10 @@ Historical status: DS-T-009 was In Progress.
 
 ## 8. Evidence — Historical
 
-- MESSAGE_ANALYZER.md
-- PROMPT_REGISTRY.md
-- PRIVACY_DISPOSITION_REGISTER.md
-- evidence/ds-t-008-009-acceptance-summary.txt
+- ../components/agents/MESSAGE_ANALYZER.md
+- ../components/llm/PROMPT_REGISTRY.md
+- ../security/PRIVACY_DISPOSITION_REGISTER.md
+- ../evidence/closure/ds-t-008-009-acceptance-summary.txt
 
 
 ## Backend technical closure decision

@@ -131,10 +131,10 @@ Historical checkpoint: DS-T-013 remained In Progress.
 
 ## 6. Evidence — Historical
 
-- ORCHESTRATOR.md
-- AGENT_ERROR_HANDLING.md
-- BACKEND_INTEGRATION_GUIDE.md
-- evidence/ds-t-010-013-acceptance-summary.txt
+- ../architecture/ORCHESTRATOR.md
+- ../components/agents/AGENT_ERROR_HANDLING.md
+- ../integration/BACKEND_INTEGRATION_GUIDE.md
+- ../evidence/closure/ds-t-010-013-acceptance-summary.txt
 
 
 ## Backend decision update

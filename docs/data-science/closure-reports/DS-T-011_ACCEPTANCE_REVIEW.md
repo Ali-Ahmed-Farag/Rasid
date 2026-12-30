@@ -123,10 +123,10 @@ Historical checkpoint: DS-T-011 remained In Progress.
 
 ## 6. Evidence — Historical
 
-- FACT_RESEARCHER.md
-- RETRIEVAL.md
-- RETRIEVAL_SOURCES.md
-- evidence/ds-t-010-013-acceptance-summary.txt
+- ../components/agents/FACT_RESEARCHER.md
+- ../components/retrieval/RETRIEVAL.md
+- ../components/retrieval/RETRIEVAL_SOURCES.md
+- ../evidence/closure/ds-t-010-013-acceptance-summary.txt
 
 
 ## Backend decision update

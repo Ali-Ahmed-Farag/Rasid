@@ -454,9 +454,9 @@ Do not revise frozen labels solely because of detector errors.
 
 ## 19. References
 
-- [Rasid Architecture](../Rasid-Architecture-v1.0-Final.md)
-- [DE Design](../data-engineering/design.md)
-- [DE Tasks](../data-engineering/task.md)
+- [Rasid Architecture](../../Rasid-Architecture-v1.0-Final.md)
+- [DE Design](../../data-engineering/design.md)
+- [DE Tasks](../../data-engineering/task.md)
 
 ## 20. Approval Boundaries
 

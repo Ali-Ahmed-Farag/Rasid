@@ -88,10 +88,10 @@ DS-T-006 remains In Progress.
 
 ## 7. Evidence
 
-- RETRIEVAL_SOURCES.md
+- ../components/retrieval/RETRIEVAL_SOURCES.md
 - ai/openapi.yaml
 - ai/drafts/1.1.0-draft/openapi.yaml
-- evidence/ds-t-005-006-acceptance-summary.txt
+- ../evidence/closure/ds-t-005-006-acceptance-summary.txt
 
 
 ## 8. Shared contract compatibility update
@@ -155,7 +155,7 @@ subject to registration as a numbered change.
 
 ### Resolution
 
-CHG-11 is registered in DS-T-001_CONTRACT_REVIEW.md.
+CHG-11 is registered in ../contracts/DS-T-001_CONTRACT_REVIEW.md.
 
 The change covers the closed public Source schema and the
 approved fixed UserReports title.

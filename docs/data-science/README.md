@@ -34,6 +34,15 @@ Technical closure and acceptance records.
 - [DS-T-002_FINAL_CLOSURE_REPORT](closure-reports/DS-T-002_FINAL_CLOSURE_REPORT.md)
 - [DS-T-003_FINAL_CLOSURE_REPORT](closure-reports/DS-T-003_FINAL_CLOSURE_REPORT.md)
 - [DS-T-004_CLOSURE_REVIEW](closure-reports/DS-T-004_CLOSURE_REVIEW.md)
+- [DS-T-005_ACCEPTANCE_REVIEW](closure-reports/DS-T-005_ACCEPTANCE_REVIEW.md)
+- [DS-T-006_ACCEPTANCE_REVIEW](closure-reports/DS-T-006_ACCEPTANCE_REVIEW.md)
+- [DS-T-007_INTEGRATION_REVIEW](closure-reports/DS-T-007_INTEGRATION_REVIEW.md)
+- [DS-T-008_ACCEPTANCE_REVIEW](closure-reports/DS-T-008_ACCEPTANCE_REVIEW.md)
+- [DS-T-009_ACCEPTANCE_REVIEW](closure-reports/DS-T-009_ACCEPTANCE_REVIEW.md)
+- [DS-T-010_ACCEPTANCE_REVIEW](closure-reports/DS-T-010_ACCEPTANCE_REVIEW.md)
+- [DS-T-011_ACCEPTANCE_REVIEW](closure-reports/DS-T-011_ACCEPTANCE_REVIEW.md)
+- [DS-T-012_ACCEPTANCE_REVIEW](closure-reports/DS-T-012_ACCEPTANCE_REVIEW.md)
+- [DS-T-013_ACCEPTANCE_REVIEW](closure-reports/DS-T-013_ACCEPTANCE_REVIEW.md)
 - [DS-T-014_CLOSURE_REVIEW](closure-reports/DS-T-014_CLOSURE_REVIEW.md)
 
 ### components/agents
@@ -92,6 +101,7 @@ Runtime and deployment handoffs.
 Backend and service integration guides.
 
 - [BACKEND_INTEGRATION_GUIDE](integration/BACKEND_INTEGRATION_GUIDE.md)
+- [DE-T-032_DS_REVIEW_PROTOCOL](integration/DE-T-032_DS_REVIEW_PROTOCOL.md)
 - [DS-T-002_BACKEND_HANDOFF](integration/DS-T-002_BACKEND_HANDOFF.md)
 
 ### security
@@ -121,7 +131,7 @@ repository structure at the time of execution.
 | --- | ---: |
 | [benchmarks](evidence/benchmarks/) | 1 |
 | [ci](evidence/ci/) | 6 |
-| [closure](evidence/closure/) | 4 |
+| [closure](evidence/closure/) | 8 |
 | [deployment](evidence/deployment/) | 1 |
 | [embeddings](evidence/embeddings/) | 10 |
 | [models](evidence/models/) | 14 |
@@ -150,11 +160,21 @@ evidence paths to their current locations.
 | `BD-95_DS_INTEGRATION_REPORT.md` | [security/BD-95_DS_INTEGRATION_REPORT.md](security/BD-95_DS_INTEGRATION_REPORT.md) |
 | `BILINGUAL_BENCHMARK.md` | [benchmarks/BILINGUAL_BENCHMARK.md](benchmarks/BILINGUAL_BENCHMARK.md) |
 | `CI_TESTS.md` | [testing/CI_TESTS.md](testing/CI_TESTS.md) |
+| `DE-T-032_DS_REVIEW_PROTOCOL.md` | [integration/DE-T-032_DS_REVIEW_PROTOCOL.md](integration/DE-T-032_DS_REVIEW_PROTOCOL.md) |
 | `DS-T-001_CONTRACT_REVIEW.md` | [contracts/DS-T-001_CONTRACT_REVIEW.md](contracts/DS-T-001_CONTRACT_REVIEW.md) |
 | `DS-T-002_BACKEND_HANDOFF.md` | [integration/DS-T-002_BACKEND_HANDOFF.md](integration/DS-T-002_BACKEND_HANDOFF.md) |
 | `DS-T-002_FINAL_CLOSURE_REPORT.md` | [closure-reports/DS-T-002_FINAL_CLOSURE_REPORT.md](closure-reports/DS-T-002_FINAL_CLOSURE_REPORT.md) |
 | `DS-T-003_FINAL_CLOSURE_REPORT.md` | [closure-reports/DS-T-003_FINAL_CLOSURE_REPORT.md](closure-reports/DS-T-003_FINAL_CLOSURE_REPORT.md) |
 | `DS-T-004_CLOSURE_REVIEW.md` | [closure-reports/DS-T-004_CLOSURE_REVIEW.md](closure-reports/DS-T-004_CLOSURE_REVIEW.md) |
+| `DS-T-005_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-005_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-005_ACCEPTANCE_REVIEW.md) |
+| `DS-T-006_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-006_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-006_ACCEPTANCE_REVIEW.md) |
+| `DS-T-007_INTEGRATION_REVIEW.md` | [closure-reports/DS-T-007_INTEGRATION_REVIEW.md](closure-reports/DS-T-007_INTEGRATION_REVIEW.md) |
+| `DS-T-008_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-008_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-008_ACCEPTANCE_REVIEW.md) |
+| `DS-T-009_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-009_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-009_ACCEPTANCE_REVIEW.md) |
+| `DS-T-010_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-010_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-010_ACCEPTANCE_REVIEW.md) |
+| `DS-T-011_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-011_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-011_ACCEPTANCE_REVIEW.md) |
+| `DS-T-012_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-012_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-012_ACCEPTANCE_REVIEW.md) |
+| `DS-T-013_ACCEPTANCE_REVIEW.md` | [closure-reports/DS-T-013_ACCEPTANCE_REVIEW.md](closure-reports/DS-T-013_ACCEPTANCE_REVIEW.md) |
 | `DS-T-014_CLOSURE_REVIEW.md` | [closure-reports/DS-T-014_CLOSURE_REVIEW.md](closure-reports/DS-T-014_CLOSURE_REVIEW.md) |
 | `DS-T-014_OCR_EVALUATION_REPORT.md` | [benchmarks/DS-T-014_OCR_EVALUATION_REPORT.md](benchmarks/DS-T-014_OCR_EVALUATION_REPORT.md) |
 | `DS-T-017_CONTRACT_COMPATIBILITY.md` | [contracts/DS-T-017_CONTRACT_COMPATIBILITY.md](contracts/DS-T-017_CONTRACT_COMPATIBILITY.md) |
@@ -240,6 +260,10 @@ evidence paths to their current locations.
 | `evidence/ds-t-002-final-closure-summary.txt` | [evidence/closure/ds-t-002-final-closure-summary.txt](evidence/closure/ds-t-002-final-closure-summary.txt) |
 | `evidence/ds-t-003-final-closure-summary.txt` | [evidence/closure/ds-t-003-final-closure-summary.txt](evidence/closure/ds-t-003-final-closure-summary.txt) |
 | `evidence/ds-t-004-closure-summary.txt` | [evidence/closure/ds-t-004-closure-summary.txt](evidence/closure/ds-t-004-closure-summary.txt) |
+| `evidence/ds-t-005-006-acceptance-summary.txt` | [evidence/closure/ds-t-005-006-acceptance-summary.txt](evidence/closure/ds-t-005-006-acceptance-summary.txt) |
+| `evidence/ds-t-007-real-embedding-verification.log` | [evidence/closure/ds-t-007-real-embedding-verification.log](evidence/closure/ds-t-007-real-embedding-verification.log) |
+| `evidence/ds-t-008-009-acceptance-summary.txt` | [evidence/closure/ds-t-008-009-acceptance-summary.txt](evidence/closure/ds-t-008-009-acceptance-summary.txt) |
+| `evidence/ds-t-010-013-acceptance-summary.txt` | [evidence/closure/ds-t-010-013-acceptance-summary.txt](evidence/closure/ds-t-010-013-acceptance-summary.txt) |
 | `evidence/ds-t-014-final-verification-summary.txt` | [evidence/closure/ds-t-014-final-verification-summary.txt](evidence/closure/ds-t-014-final-verification-summary.txt) |
 | `evidence/ds-tiff-regression.log` | [evidence/ocr/ds-tiff-regression.log](evidence/ocr/ds-tiff-regression.log) |
 | `evidence/ds-unicode-privacy.log` | [evidence/privacy/ds-unicode-privacy.log](evidence/privacy/ds-unicode-privacy.log) |

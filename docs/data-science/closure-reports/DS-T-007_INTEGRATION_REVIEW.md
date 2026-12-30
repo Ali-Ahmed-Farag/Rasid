@@ -150,11 +150,11 @@ No final model promotion or production readiness is claimed.
 
 ## 9. Evidence
 
-- evidence/ds-t-007-real-embedding-verification.log
-- evidence/bge-m3-real-inference.log
-- evidence/bge-m3-cpu-benchmark.md
-- RETRIEVAL.md
-- RETRIEVAL_SOURCES.md
+- ../evidence/closure/ds-t-007-real-embedding-verification.log
+- ../evidence/embeddings/bge-m3-real-inference.log
+- ../evidence/embeddings/bge-m3-cpu-benchmark.md
+- ../components/retrieval/RETRIEVAL.md
+- ../components/retrieval/RETRIEVAL_SOURCES.md
 - config/embeddings.json
 - ai/model-assets/bge-m3-candidate.json
 

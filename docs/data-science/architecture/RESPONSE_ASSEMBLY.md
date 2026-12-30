@@ -173,7 +173,7 @@ separate follow-ups.
 
 Earlier In Progress records are historical.
 
-See DS-T-006_ACCEPTANCE_REVIEW.md and the final
+See ../closure-reports/DS-T-006_ACCEPTANCE_REVIEW.md and the final
 closure record in IMPLEMENTATION_PROGRESS.md.
 
 Closure is effective upon authorized merge of

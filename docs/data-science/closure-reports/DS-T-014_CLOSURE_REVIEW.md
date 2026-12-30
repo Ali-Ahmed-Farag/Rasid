@@ -253,7 +253,7 @@ Current provisional runtime configuration:
 - Local CPU execution.
 
 The existing license inventory is documented in
-OCR_LICENSE_REVIEW.md.
+../security/OCR_LICENSE_REVIEW.md.
 
 Final engine and license acceptance remain pending.
 No automatic fallback or model promotion is introduced.
@@ -427,7 +427,7 @@ The current baseline includes:
 - Local CPU execution.
 
 The component inventory is documented in
-OCR_LICENSE_REVIEW.md.
+../security/OCR_LICENSE_REVIEW.md.
 
 Production licensing and redistribution acceptance
 remain pending.

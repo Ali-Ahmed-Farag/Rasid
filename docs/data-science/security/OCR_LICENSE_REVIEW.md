@@ -36,4 +36,4 @@ remain applicable.
 
 Production and redistribution acceptance remain pending.
 
-See DS-T-014_CLOSURE_REVIEW.md.
+See ../closure-reports/DS-T-014_CLOSURE_REVIEW.md.

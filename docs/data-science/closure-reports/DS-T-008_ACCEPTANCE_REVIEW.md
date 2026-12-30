@@ -101,10 +101,10 @@ Historical status: DS-T-008 was In Progress.
 
 ## 7. Evidence — Historical
 
-- LLM_ADAPTER.md
-- AGENT_ERROR_HANDLING.md
-- PRIVACY_DISPOSITION_REGISTER.md
-- evidence/ds-t-008-009-acceptance-summary.txt
+- ../components/llm/LLM_ADAPTER.md
+- ../components/agents/AGENT_ERROR_HANDLING.md
+- ../security/PRIVACY_DISPOSITION_REGISTER.md
+- ../evidence/closure/ds-t-008-009-acceptance-summary.txt
 
 
 ## Backend technical closure decision

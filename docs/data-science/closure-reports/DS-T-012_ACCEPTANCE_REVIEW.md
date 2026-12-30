@@ -135,9 +135,9 @@ Historical checkpoint: DS-T-012 remained In Progress.
 
 ## 6. Evidence — Historical
 
-- VERDICT_WRITER.md
-- AGENT_ERROR_HANDLING.md
-- evidence/ds-t-010-013-acceptance-summary.txt
+- ../components/agents/VERDICT_WRITER.md
+- ../components/agents/AGENT_ERROR_HANDLING.md
+- ../evidence/closure/ds-t-010-013-acceptance-summary.txt
 
 
 ## Backend decision update
