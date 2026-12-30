@@ -12,6 +12,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from duplicates.approval import (  # noqa: E402
+    CANONICALIZATION_VERSION,
+    DIGEST_ALGORITHM,
+    canonical_report_digest,
+)
 from pipelines.manifests import (  # noqa: E402
     ManifestError,
     ManifestVerificationError,
@@ -168,39 +173,137 @@ class ManifestCrossChecksTests(TempManifestMixin, unittest.TestCase):
 
 
 class ManifestDataVerificationTests(TempManifestMixin, unittest.TestCase):
-    def test_matching_data_hash_passes_when_overlap_gate_acknowledged(self):
+    def _approved_report(self):
+        # Framework fixture only: NOT genuine labeled calibration evidence.
+        from duplicates.calibration import (
+            CALIBRATION_FRAMEWORK_VERSION,
+            evaluate_labeled_pairs,
+        )
+        from duplicates.engine import ENGINE_VERSION, TEMPORARY_NEAR_DUPLICATE_THRESHOLD
+        from duplicates.exact import NORMALIZATION_VERSION
+        from duplicates.ngram import NGRAM_ALGORITHM_VERSION
+
+        calibration = {
+            "calibrationVersion": CALIBRATION_FRAMEWORK_VERSION,
+            "sampleId": "framework-fixture-only",
+            "sampleVersion": "v0",
+            "sourceProvenance": "synthetic framework integration test; not genuine",
+            "sampleAuthorized": True,
+            "normalizationVersion": NORMALIZATION_VERSION,
+            "ngramAlgorithmVersion": NGRAM_ALGORITHM_VERSION,
+            "engineVersion": ENGINE_VERSION,
+            "threshold": TEMPORARY_NEAR_DUPLICATE_THRESHOLD,
+            "thresholdStatus": "final",
+            "approved": True,
+        }
+        pairs = [
+            {"pairId": "p1", "label": "duplicate", "textA": "hello", "textB": "HELLO"},
+            {"pairId": "p2", "label": "non_duplicate", "textA": "hello", "textB": "unrelated"},
+        ]
+        return evaluate_labeled_pairs(pairs, calibration)
+
+    def _pin_for(self, report, *, digest=None, name="pin.json"):
+        doc = {
+            "contract": "de-calibration-approval-pin",
+            "version": 1,
+            "status": "APPROVED",
+            "approvalState": "APPROVED",
+            "canonicalization": CANONICALIZATION_VERSION,
+            "digestAlgorithm": DIGEST_ALGORITHM,
+            "expectedReportDigest": digest or canonical_report_digest(report),
+            "sampleId": "framework-fixture-only",
+            "sampleVersion": "v0",
+            "modelIdentity": None,
+            "approvedBy": "fixture",
+            "approvalReference": "fixture",
+            "notes": "isolated test fixture",
+        }
+        return self.write_json(doc, name)
+
+    def test_matching_data_hash_passes_with_approved_calibration_report(self):
         root, digest = self._root_with_file()
         path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
+        report = self._approved_report()
+        pin = self._pin_for(report)
         evidence = verify_manifest_data(
-            path, root, content_overlap_verified=True
+            path,
+            root,
+            overlap_report=report,
+            approval_pin_path=pin,
         )
         self.assertEqual(evidence["mode"], "verify-data")
         self.assertEqual(evidence["fileCount"], 1)
+        self.assertEqual(evidence["calibrationSampleId"], "framework-fixture-only")
 
-    def test_default_fails_closed_for_unimplemented_overlap_check(self):
+    def test_missing_or_temporary_calibration_fails_closed(self):
         root, digest = self._root_with_file()
         path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
         with self.assertRaises(ManifestVerificationError) as caught:
             verify_manifest_data(path, root)
         self.assertEqual(caught.exception.reason, "CONTENT_OVERLAP_UNVERIFIED")
 
+        report = self._approved_report()
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_manifest_data(path, root, overlap_report=report)
+        self.assertEqual(caught.exception.reason, "APPROVAL_PIN_PENDING")
+
+        pin = self._pin_for(report)
+        temporary = dict(report, status="temporary_unapproved")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_manifest_data(
+                path,
+                root,
+                overlap_report=temporary,
+                approval_pin_path=pin,
+            )
+        self.assertEqual(caught.exception.reason, "CALIBRATION_APPROVAL_DIGEST_MISMATCH")
+
+        stale = dict(report, normalizationVersion="old-normalize-v0")
+        stale_pin = self._pin_for(stale, name="stale-pin.json")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_manifest_data(
+                path,
+                root,
+                overlap_report=stale,
+                approval_pin_path=stale_pin,
+            )
+        self.assertEqual(caught.exception.reason, "CALIBRATION_NOT_APPROVED")
+
+        bad_pin = self._pin_for(report, digest="z" * 64, name="bad-pin.json")
+        with self.assertRaises(ManifestVerificationError) as caught:
+            verify_manifest_data(
+                path,
+                root,
+                overlap_report=report,
+                approval_pin_path=bad_pin,
+            )
+        self.assertEqual(caught.exception.reason, "APPROVAL_PIN_DIGEST_INVALID")
+
     def test_hash_mismatch_missing_and_unexpected_files_fail(self):
         root, digest = self._root_with_file()
         bad_hash = "f" * 64
+        report = self._approved_report()
+        pin = self._pin_for(report)
         path = self.write_json(manifest_doc(files={"part-000.parquet": bad_hash}))
         with self.assertRaises(ManifestVerificationError) as caught:
-            verify_manifest_data(path, root, content_overlap_verified=True)
+            verify_manifest_data(
+                path, root, overlap_report=report, approval_pin_path=pin
+            )
         self.assertEqual(caught.exception.reason, "DATA_HASH_MISMATCH")
 
         path = self.write_json(manifest_doc(files={"missing.parquet": digest}))
         with self.assertRaises(ManifestVerificationError) as caught:
-            verify_manifest_data(path, root, content_overlap_verified=True)
+            verify_manifest_data(
+                path, root, overlap_report=report, approval_pin_path=pin
+            )
         self.assertEqual(caught.exception.reason, "DATA_FILE_MISSING")
 
         (root / "extra.txt").write_bytes(b"extra")
         path = self.write_json(manifest_doc(files={"part-000.parquet": digest}))
         with self.assertRaises(ManifestVerificationError) as caught:
-            verify_manifest_data(path, root, content_overlap_verified=True)
+            verify_manifest_data(
+                path, root, overlap_report=report, approval_pin_path=pin
+            )
         self.assertEqual(caught.exception.reason, "DATA_FILE_UNEXPECTED")
 
     def test_invalid_data_root_fails(self):

@@ -19,7 +19,8 @@ from pipelines.manifest_toolkit import (  # noqa: E402
 )
 from pipelines.manifests import (  # noqa: E402
     ManifestVerificationError,
-    verify_manifest_data,
+    load_manifest,
+    verify_hash_parity,
     verify_restore,
 )
 
@@ -161,7 +162,7 @@ class ManifestToolkitTests(unittest.TestCase):
         )
         (self.source / "part-000.bin").write_bytes(b"alpha")
         with self.assertRaises(ManifestVerificationError) as caught:
-            verify_manifest_data(manifest, self.source, content_overlap_verified=True)
+            verify_hash_parity(load_manifest(manifest), self.source)
         self.assertEqual(caught.exception.reason, "DATA_HASH_MISMATCH")
 
 
