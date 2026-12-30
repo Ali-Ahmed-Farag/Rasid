@@ -1,7 +1,7 @@
 # مرجع الباك إند — منصة راصد (Rasid)
 
 > **ASP.NET Core 8 Web API + EF Core + SQL Server + BackgroundServices + JWT** — Clean Architecture
-> هذا الملف مرجع التنفيذ للباك إند، ومطابق لـ `Rasid-Backend-Master-Spec.md` (v1.2.5) ولعقود `rasid-ai` و`rasid-pipelines`. لو فيه تعارض، الـ Master Spec هو المرجع.
+> هذا الملف مرجع التنفيذ للباك إند، ومطابق لـ `Rasid-Backend-Master-Spec.md` (v1.2.6) ولعقود `rasid-ai` و`rasid-pipelines`. لو فيه تعارض، الـ Master Spec هو المرجع.
 
 ## طريقة الاستخدام
 
