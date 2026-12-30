@@ -6,7 +6,7 @@ Service: rasid-ai
 Source commit: 5e47b829beeba7e5699212fce4c1c34edf42c75d
 
 Status: Complete (v1 technical).
-Real Qdrant integration and formal acceptance remain pending.
+Real Qdrant integration remains pending under DS-T-019.
 
 ## 1. Existing implementation
 
