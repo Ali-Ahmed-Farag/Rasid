@@ -3996,3 +3996,29 @@ No task is marked complete by this documentation update.
 
 External providers remain disabled pending applicable
 authorization and privacy requirements.
+
+
+## DS-T-012 and DS-T-013 — Writer policy implementation
+
+- Date: 2026-12-30.
+- PR: #171.
+- Implementation revision: 415d030a0f852e2c2d19d380dc1b9de97f5b670e.
+- OQ-12 provisional confidence behavior implemented.
+- OQ-13 request-bound evidence filtering implemented.
+- OQ-19 technical failure separation implemented.
+- Fixed summary protection implemented.
+- Single-language and bilingual draft regression verified.
+- Writer execution status propagation implemented.
+- Bilingual benchmark: 9/9 passed.
+- Focused regression: 295/295 passed.
+- Docker main suite: 1152 passed and 13 skipped.
+- Real OCR integration: 10/10 passed.
+- No OpenAPI contract changes.
+
+Semantic support, confidence calibration and real
+provider evaluation remain separate follow-ups.
+
+DS-T-012 awaits official CI and final acceptance recording.
+DS-T-013 awaits DS-T-009 through DS-T-012 closure.
+
+No other task status is changed by this update.

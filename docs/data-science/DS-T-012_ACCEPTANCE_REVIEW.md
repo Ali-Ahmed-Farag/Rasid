@@ -188,3 +188,109 @@ and verification.
 No external provider activation, H-01, H-04, H-05,
 H-06, X-12 closure, final model quality acceptance
 or production readiness is implied.
+
+
+## Implemented v1 writer policies
+
+Verification date: 2026-12-30
+
+Implementation commit: 415d030a0f852e2c2d19d380dc1b9de97f5b670e
+
+Backend-approved v1 policy implementation for
+OQ-12, OQ-13 and OQ-19.
+
+### Confidence and abstention
+
+- Validate confidence against the existing contract.
+- Preserve valid confidence for supported decisive verdicts.
+- Normalize Unsure confidence to zero.
+- Set category to null during abstention.
+- Return empty reasons and sources during abstention.
+- Preserve the existing OpenAPI response structure.
+
+Confidence remains uncalibrated.
+
+### Structural evidence support
+
+- Preserve request-bound evidence snapshots.
+- Validate evidence references against the current snapshot.
+- Evaluate reasons independently.
+- Remove unsupported reasons.
+- Remove unsupported bilingual reason pairs.
+- Reassess sufficiency using evidence referenced by retained reasons.
+- Rebuild public source attribution after filtering.
+- Prevent removed evidence from supplying retained citations.
+
+Evidence references provide structural support.
+
+Semantic entailment and factual correctness remain
+unverified and require separate evaluation.
+
+### Summary protection
+
+A trusted fixed summary replaces writer-generated wording
+when evidence is insufficient or any reason is removed.
+
+The active response uses a fixed Arabic template.
+The inactive bilingual draft uses Arabic and English templates.
+
+No bilingual production activation is implied.
+
+### Writer execution
+
+| Scenario | Writer status | Result |
+|---|---|---|
+| Valid supported execution | Succeeded | Validated verdict |
+| Executed but insufficient evidence | Succeeded | Unsure |
+| No available research evidence | Skipped | Local Unsure |
+| Technical failure | Error propagation | Existing service error |
+
+The no-evidence path avoids writer provider calls
+and writer token charges.
+
+Technical failures remain distinct from evidence insufficiency.
+
+### Benchmark reconciliation
+
+The synthetic benchmark now accepts validated local
+abstention responses with a skipped writer.
+
+Expected offline provider call counts without evidence:
+
+- Text: one Message Analyzer call.
+- Link: zero provider calls.
+- Image: one Message Analyzer call.
+
+Accounting remains consistent with actual synthetic
+provider usage.
+
+The benchmark does not establish production latency,
+real tokenizer costs or semantic quality.
+
+### Verification evidence
+
+- Bilingual benchmark: 9/9 passed.
+- Focused regression: 295/295 passed.
+- Full Docker main suite: 1165 tests.
+- Passed: 1152.
+- ONNX-dependent skipped tests: 13.
+- Real OCR integration: 10/10 passed.
+- Failures: zero.
+- Errors: zero.
+
+The benchmark group is included in the focused regression.
+
+The 13 skipped tests remain a coverage follow-up
+before production acceptance.
+
+### Current disposition
+
+Backend-approved implementation requirements have
+been implemented and locally verified.
+
+Official GitHub CI and final consolidated PR verification
+remain required before recording final task closure.
+
+No confidence calibration, real provider quality acceptance,
+production retrieval threshold approval, H-01, H-04,
+H-05, H-06, X-12 or production readiness is implied.

@@ -129,3 +129,34 @@ Status: In Progress pending required dependency closure.
 No external provider activation, H-01, H-04, H-05,
 H-06, X-12 closure, final model quality acceptance
 or production readiness is implied.
+
+
+## Writer integration verification update
+
+Date: 2026-12-30
+
+Implementation commit: 415d030a0f852e2c2d19d380dc1b9de97f5b670e
+
+The writer execution status is propagated through
+text, link and image pipeline integration.
+
+Validated skipped-writer abstention is distinguished
+from technical writer failure.
+
+Backend accepts sequential execution for v1.
+
+PD-02 and PD-03 remain open.
+
+Local Docker regression completed successfully,
+including real OCR integration.
+
+Remaining technical closure dependencies:
+
+- DS-T-009.
+- DS-T-010.
+- DS-T-011.
+- DS-T-012.
+
+DS-T-013 remains In Progress pending dependency closure.
+
+No production orchestration approval is implied.
