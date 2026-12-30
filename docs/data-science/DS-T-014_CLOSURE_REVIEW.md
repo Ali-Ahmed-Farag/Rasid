@@ -183,3 +183,175 @@ acceptance conditions are resolved.
 
 No production readiness, final model promotion, H-01,
 H-06, X-12 or X-13 closure is claimed.
+
+
+## 10. Backend decision update
+
+Review date: 2026-12-30
+
+Reviewers: Backend 1 and Backend 2, communicated by Mohamed.
+
+This section updates the historical acceptance conditions
+recorded in the preceding sections.
+
+### 10.1 Dependency reconciliation
+
+- DS-T-002 completed through PR #164.
+- DS-T-003 completed through PR #165.
+- DS-T-004 v1 technical closure through PR #166.
+- BD-95 and X-13 integrated through PR #163.
+- Shared PII patternsVersion 1.2.0.
+
+Formal H-01 acceptance remains separate.
+
+### 10.2 OQ-03 and H-06
+
+The original Data Science Architecture identifies OQ-03
+as the final H-06 values.
+
+Original decision owners: Backend, DS and Flutter.
+
+Backend approves the following BD-40 v1 constraints:
+
+| Constraint | Value |
+|---|---|
+| Maximum upload size | 10 MiB |
+| Formats | JPEG, PNG, WebP |
+| Maximum side | 4096 pixels |
+| Maximum total pixels | 16,000,000 |
+| Animated images | Rejected |
+| Temporary storage TTL | 15 minutes |
+| Scavenger interval | 5 minutes |
+| Retention after analysis | Prohibited |
+
+Temporary files must be removed after analysis.
+TTL and scavenging provide residual cleanup protection.
+
+The Vercel experimental deployment limit is separate
+from the H-06 contract.
+
+Flutter and DS confirmation remain subject to recording.
+Formal H-06 approval is not claimed by this update.
+
+### 10.3 OQ-41
+
+Resolved under BD-28.
+
+OCR text shorter than five characters produces Unsure.
+
+### 10.4 OQ-09 and licensing
+
+Backend has no objection to the recorded libraries.
+
+Current provisional runtime configuration:
+
+- Tesseract OCR 5.5.0.
+- Arabic and English traineddata.
+- eng+ara language configuration.
+- Page segmentation mode 3.
+- Local CPU execution.
+
+The existing license inventory is documented in
+OCR_LICENSE_REVIEW.md.
+
+Final engine and license acceptance remain pending.
+No automatic fallback or model promotion is introduced.
+
+### 10.5 OCR privacy requirements
+
+Backend requires:
+
+- Shared PII v1.2.0 before any external use of OCR text.
+- Fail-closed behavior on scrubbing failure.
+- No raw OCR content in logs.
+- No raw OCR persistence.
+
+Known limitation:
+
+Recognition errors may alter sensitive information and
+prevent an otherwise applicable PII pattern from matching.
+
+This limitation remains recorded for privacy review.
+No residual privacy risk acceptance is implied.
+
+External provider activation remains unauthorized
+under this decision.
+
+### 10.6 Quality evaluation proposal
+
+Backend proposes reporting CER, WER and exact matches
+without a mandatory v1 accuracy threshold.
+
+Historical synthetic evaluation:
+
+| Language | Exact | CER | WER |
+|---|---:|---:|---:|
+| English | 20/20 | 0.00% | 0.00% |
+| Modern Standard Arabic | 8/20 | 43.24% | 55.00% |
+| Egyptian Arabic | 13/20 | 19.93% | 22.92% |
+| Mixed | 8/20 | 38.86% | 42.00% |
+| Overall | 49/80 | 24.93% | 29.75% |
+
+Arabic and mixed-language recognition remain quality risks.
+
+Before production:
+
+- Establish appropriate acceptance thresholds.
+- Obtain written authorization for evaluation screenshots.
+- Use team-created screenshots containing fictional data.
+- Keep independent evaluation data separate from tuning.
+- Report quality separately for each language group.
+
+UX confirmation of the Arabic OCR accuracy warning
+remains pending.
+
+### 10.7 Deployment and resources
+
+Backend confirms that G9 and VPS availability do not
+block v1 closure by themselves.
+
+Target-environment verification is transferred to
+G9 and DS-T-019, including:
+
+- Resource and memory verification.
+- Concurrent OCR execution.
+- Cleanup and temporary storage behavior.
+- Deployment-specific integration verification.
+
+### 10.8 Updated regression evidence
+
+Local synchronized revision:
+6e3221492bea2ac467eac26772e4369bde6b6130
+
+Main revision:
+afb1b65f9047dc88471a4a0a896c1bd86503c9fe
+
+Official Docker test runner executed locally:
+
+- Main suite: 1161 tests.
+- Passed: 1148.
+- ONNX-dependent skipped tests: 13.
+- Real OCR integration: 10/10 passed.
+- No failures or errors.
+
+Skipped ONNX coverage remains a pre-production follow-up.
+
+### 10.9 Current disposition
+
+Backend H-06 values approved.
+
+OQ-03 definition identified.
+OQ-41 resolved.
+OQ-09 final engine and license acceptance pending.
+
+Outstanding decisions include Flutter confirmation,
+applicable team privacy and licensing approval,
+and UX warning confirmation.
+
+Any authorized deferral must be explicitly recorded
+by the applicable decision owners.
+
+DS-T-014 remains In Progress pending final acceptance.
+
+No production readiness, final OCR quality acceptance
+or external provider activation is implied.
