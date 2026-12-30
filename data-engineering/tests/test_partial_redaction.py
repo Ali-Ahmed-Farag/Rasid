@@ -325,9 +325,12 @@ class NationalIdTests(unittest.TestCase):
             scrub("الرقم القومي: 29901011234567x", SHIPPED)
 
     def test_unlabeled_national_id_is_a_known_gap(self) -> None:
-        # DS15: unlabeled IDs are not detected in v1; phone_* partially
-        # matches and the leading 3 digits stay visible (documented gap).
-        self.assertEqual(scrub("29901011234567", SHIPPED), "299[PHONE]")
+        # DS15 superseded this pin (Phone Numeric-Fragment Guard): the
+        # unlabeled National ID still has no id_labeled match, but the
+        # phone fragment match now FAILS CLOSED instead of leaking the
+        # leading digits as "299[PHONE]". Labeled IDs above are unaffected.
+        with self.assertRaises(ScrubFailedError):
+            scrub("29901011234567", SHIPPED)
 
 
 class NoPartialValueVisibleTests(unittest.TestCase):
@@ -349,6 +352,77 @@ class NoPartialValueVisibleTests(unittest.TestCase):
         self.assertEqual(scrub("id " + "1" * 20, SHIPPED), "[ID]")
         self.assertEqual(scrub("card " + "4" * 19, SHIPPED), "[CARD]")
         self.assertEqual(scrub("account " + "A" * 34, SHIPPED), "[ACCOUNT]")
+
+
+class PhoneNumericFragmentGuardTests(unittest.TestCase):
+    """DS-15: a phone match that is only a fragment of a longer numeric
+    sequence must fail closed (canonical ScrubFailedError, no partial
+    output). Adjacent complete phone matches remain allowed."""
+
+    def test_ds15_prefix_fragment_fails_closed(self) -> None:
+        with self.assertRaises(ScrubFailedError) as caught:
+            scrub("29901011234567", SHIPPED)
+        # Canonical failure carries only the pattern id, never input text.
+        self.assertNotIn("29901011234567", str(caught.exception))
+        self.assertEqual(str(caught.exception), "scrub_failed: phone_eg_local")
+
+    def test_suffix_fragment_fails_closed(self) -> None:
+        with self.assertRaises(ScrubFailedError):
+            scrub("010123456789", SHIPPED)  # valid phone + trailing digit
+
+    def test_leading_uncovered_digit_fails_closed(self) -> None:
+        with self.assertRaises(ScrubFailedError):
+            scrub("901012345678", SHIPPED)
+
+    def test_valid_complete_egyptian_phone_passes(self) -> None:
+        self.assertEqual(scrub("call 01012345678 today", SHIPPED), "call [PHONE] today")
+        self.assertEqual(scrub("01012345678", SHIPPED), "[PHONE]")
+
+    def test_two_complete_adjacent_phones_stay_separate(self) -> None:
+        self.assertEqual(
+            scrub("0101234567801012345678", SHIPPED), "[PHONE][PHONE]"
+        )
+
+    def test_labeled_national_id_fully_containing_phone_passes(self) -> None:
+        self.assertEqual(scrub("الهوية: 29901011234567", SHIPPED), "[ID]")
+
+    def test_labeled_card_overlap_containment_passes(self) -> None:
+        self.assertEqual(scrub("البطاقة: 0101234567890123", SHIPPED), "[CARD]")
+
+    def test_phone_contribution_survives_transitive_merge(self) -> None:
+        # Phone match is not the first contributor: the labeled pattern
+        # starts earlier and merges with the phone match transitively;
+        # the phone flag must survive so fragment neighbors are checked
+        # against the MERGED span bounds.
+        ps = make_set(
+            ("account_labeled", r"account [0-9]{14}", "[ACCOUNT]"),
+            ("phone_eg_local", r"01[0-9]{2}(?:[- ]?[0-9]){7}", "[PHONE]"),
+        )
+        # Merged account+phone span is fully redacted as one unit.
+        self.assertEqual(scrub("account 29901011234567", ps), "[ACCOUNT]")
+
+    def test_uncovered_digit_after_transitively_merged_span_fails(self) -> None:
+        ps = make_set(
+            ("account_labeled", r"account [0-9]{14}", "[ACCOUNT]"),
+            ("phone_eg_local", r"01[0-9]{2}(?:[- ]?[0-9]){7}", "[PHONE]"),
+        )
+        with self.assertRaises(ScrubFailedError):
+            scrub("account 299010112345678", ps)  # extra digit past merged end
+
+    def test_unrelated_patterns_unaffected(self) -> None:
+        self.assertEqual(scrub("mail me at a@x.com ok", SHIPPED), "mail me at [EMAIL] ok")
+        self.assertEqual(scrub("no digits here", SHIPPED), "no digits here")
+
+    def test_known_limitation_no_phone_match_stays_unchanged(self) -> None:
+        # Documented gap (Backend-identified, NOT solved by this guard):
+        # no phone pattern matches at all, so nothing is redacted.
+        self.assertEqual(scrub("29912311234567", SHIPPED), "29912311234567")
+
+    def test_known_limitation_separated_prefix_not_covered(self) -> None:
+        # Documented gap: a space separates the prefix digits, so the
+        # immediate-neighbor check does not fire. Pinned to make any
+        # future behavior change deliberate.
+        self.assertEqual(scrub("299 01011234567", SHIPPED), "299 [PHONE]")
 
 
 if __name__ == "__main__":
