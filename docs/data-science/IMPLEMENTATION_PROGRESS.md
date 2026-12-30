@@ -45,8 +45,8 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-005 | Safe URL Fetcher H-05 | Complete (v1 technical) |
 | DS-T-006 | Response Schema + Sources Assembler | Complete (v1 technical) |
 | DS-T-007 | RAG Retriever + Alias/VectorSize | Complete (v1 technical) |
-| DS-T-008 | LLM Provider Adapter | In progress |
-| DS-T-009 | messageAnalyzer | In progress |
+| DS-T-008 | LLM Provider Adapter | Complete (v1 technical) |
+| DS-T-009 | messageAnalyzer | Complete (v1 technical) |
 | DS-T-010 | linkChecker | In progress |
 | DS-T-011 | factResearcher | In progress |
 | DS-T-012 | verdictWriter + Unsure Policy | In progress |
@@ -555,27 +555,29 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-008 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-002/004
 - Original deliverable: adapter + stub provider + error mapping tests
 - Original acceptance criteria: No call before scrub. No identity or account data. Map timeouts and unavailability to `ai_timeout`/`ai_unavailable` and follow IC-03 for throttling and invalid output. No key in logs. retries within limit.
 - Original blocking decisions: OQ-01/25/30/TD-SP-03. H-01
-- Tests: Latest locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
+- Historical tests: Locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
 - Evidence: AGENT_ERROR_HANDLING.md and the dated shared service-error record below supplement this task's earlier component evidence.
-- Current blockers: Provider/model/privacy approval, real DE scrub rules, tokenizer/usage verification, provider construction and orchestrator integration. Preserve OQ-01/25/30 and TD-SP-03 statuses.
+- Historical blockers at initial review: Provider/model/privacy approval, real DE scrub rules, tokenizer/usage verification, provider construction and orchestrator integration. Preserve OQ-01/25/30 and TD-SP-03 statuses.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): add gated LLM calls, token accounting and bounded retries`. Resolve its hash from Git history.
+- Technical closure: Backend approved; see DS-T-008_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-009 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-004/006/008
 - Original deliverable: agent + prompt v1 + schema tests
 - Original acceptance criteria: schema-valid. Each claim/link from text. No PII to LLM. isolated failure. No logs.
 - Original blocking decisions: OQ-10/11 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Latest locked Linux runner passed 388 methods without failures, errors or skips. Three new prompt-version methods verify both hashes, historical-file rejection and actual client/counter input. Three failure-detection checks and pip check passed.
+- Historical tests: Locked Linux runner passed 388 methods without failures, errors or skips. Three new prompt-version methods verify both hashes, historical-file rejection and actual client/counter input. Three failure-detection checks and pip check passed.
 - Evidence: PROMPT_REGISTRY.md, MESSAGE_ANALYZER.md and the dated v2 alignment record below supplement earlier component evidence.
-- Current blockers: Real DE phone/scrub rules and parity, production wiring, provider/prompt evaluation and orchestrator-level dependency and failure decisions remain outstanding.
+- Historical blockers at initial review: Real DE phone/scrub rules and parity, production wiring, provider/prompt evaluation and orchestrator-level dependency and failure decisions remain outstanding.
 - Git commits: The local-link correction is recorded under `fix(ds): keep message URLs out of provider input`. Resolve its resulting hash from Git history.
+- Technical closure: Backend approved; see DS-T-009_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-010 acceptance record
 
@@ -4212,3 +4214,88 @@ H-01, H-04, G9, X-12, privacy, source governance, provenance,
 licensing, attribution, display permission, final model promotion,
 encoder parity and Production Readiness remain outside this closure.
 External-provider activation remains unauthorized.
+
+
+## DS-T-008 and DS-T-009 — Technical Acceptance Verification — Historical
+
+- Date: 2026-12-26.
+- Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d.
+- Original implementation PRs #65, #66 and #72 are merged.
+- LLM and provider boundaries: 46/46 passed.
+- Message analysis and prompts: 68/68 passed.
+- Shared privacy and Unicode: 32/32 passed.
+- Multilingual and bilingual components: 97/97 passed.
+- Combined focused regression: 243/243 passed.
+- Shared PII v1.1.0 contract: 56/56 passed.
+- Dependency consistency passed.
+- No failures, errors or skips.
+- Previous full regression on identical source: 1110/1110.
+- Provider selection, H-01, X-12 and applicable X-13 acceptance remain pending.
+- Real provider wiring and multilingual semantic evaluation remain pending.
+- Both tasks remain In Progress.
+- References: DS-T-008_ACCEPTANCE_REVIEW.md and DS-T-009_ACCEPTANCE_REVIEW.md.
+
+
+## DS-T-008 and DS-T-009 — Backend decision update (historical)
+
+- Date: 2026-12-30.
+- Reviewer: Mohamed — Backend.
+- PR: #170.
+- Current Shared PII baseline: 1.2.0.
+- Earlier Shared PII 1.1.0 evidence is historical.
+
+### DS-T-008 — LLM Adapter
+
+- Backend technical closure: APPROVED.
+- BD-32 remains the provisional token budget reference.
+- Initial budget: 6000 combined input and output tokens.
+- Credentials: environment secrets only.
+- Provider, model, TD-SP-03 and tokenizer integration deferred.
+- No external provider activation.
+- Consolidated PR closure pending remaining dependencies.
+
+### DS-T-009 — Message Analyzer
+
+- Backend technical closure: CONDITIONAL.
+- Required dependency: DS-T-006 closure.
+- OQ-10 and OQ-11 follow BD-26 and BD-35.
+- X-12 remains open.
+- Shared phone extraction and real provider evaluation deferred.
+- Status: In Progress pending dependency closure.
+
+### Boundaries
+
+No H-01, H-04, H-05, H-06, X-12 or production
+readiness approval is implied.
+
+References:
+
+- DS-T-008_ACCEPTANCE_REVIEW.md
+- DS-T-009_ACCEPTANCE_REVIEW.md
+
+## DS-T-008 and DS-T-009 — Final technical closure
+
+Date: 2026-12-30
+
+- DS-T-008: Complete (v1 technical).
+- DS-T-009: Complete (v1 technical).
+- Backend approval recorded for both components.
+- DS-T-006 dependency satisfied through merged PR #169.
+- Historical focused regression: 243/243 PASS.
+- Shared PII 1.2.0 is the current integration baseline.
+- BD-32 remains provisional.
+- OQ-10 and OQ-11 follow BD-26 and BD-35.
+- Provider selection, TD-SP-03, tokenizer verification,
+  shared phone extraction parity and real evaluation remain open.
+- See DS-T-008_ACCEPTANCE_REVIEW.md and
+  DS-T-009_ACCEPTANCE_REVIEW.md for acceptance boundaries.
+
+### Acceptance boundaries
+
+- Shared PII 1.2.0 remains the current integration baseline.
+- Shared PII 1.1.0 verification is historical.
+- External provider activation remains unauthorized.
+- Real provider evaluation and production wiring remain deferred.
+- H-01, H-04, H-05, H-06, X-12 and applicable X-13
+  decisions retain their existing status.
+- Production Readiness is outside this closure.
