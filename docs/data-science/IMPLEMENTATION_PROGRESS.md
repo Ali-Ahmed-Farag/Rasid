@@ -42,11 +42,11 @@ current verification. Earlier checkpoints remain historical evidence.
 | DS-T-002 | Service Skeleton + Config + Health | Complete |
 | DS-T-003 | No-Content Logging & Observability | Complete |
 | DS-T-004 | PII Scrub Integration + Fail-Closed | Complete (v1 technical), H-01 Pending |
-| DS-T-005 | Safe URL Fetcher H-05 | In progress |
-| DS-T-006 | Response Schema + Sources Assembler | In progress |
-| DS-T-007 | RAG Retriever + Alias/VectorSize | In progress |
-| DS-T-008 | LLM Provider Adapter | In progress |
-| DS-T-009 | messageAnalyzer | In progress |
+| DS-T-005 | Safe URL Fetcher H-05 | Complete (v1 technical) |
+| DS-T-006 | Response Schema + Sources Assembler | Complete (v1 technical) |
+| DS-T-007 | RAG Retriever + Alias/VectorSize | Complete (v1 technical) |
+| DS-T-008 | LLM Provider Adapter | Complete (v1 technical) |
+| DS-T-009 | messageAnalyzer | Complete (v1 technical) |
 | DS-T-010 | linkChecker | In progress |
 | DS-T-011 | factResearcher | In progress |
 | DS-T-012 | verdictWriter + Unsure Policy | In progress |
@@ -513,63 +513,71 @@ A listed decision is a source-plan dependency, not proof of a new active blocker
 
 ### DS-T-005 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-002
 - Original deliverable: safe fetcher + fixtures + security tests
 - Original acceptance criteria: All H-05 fixtures pass. No internal connection/metadata. No public proxy. No complete URL in logs. Test evidence ready.
 - Original blocking decisions: H-05 acceptance evidence (TD-SP-02) — implementation can begin
 - Tests: Latest locked Linux runner passed 398 methods without failures, errors or skips, including ten new rejection-classification methods. Three failure-detection checks and pip check passed.
 - Evidence: FETCH_REJECTIONS.md and the dated classification record below supplement the existing fetcher and link-agent evidence.
-- Current blockers: Operational policy values, target-environment measurements, remaining acceptance evidence and Backend 2/Infrastructure outbound restrictions. Preserve TD-SP-02 status.
+- Remaining operational follow-ups: H-05, TD-SP-02, operational policy acceptance, target-environment DNS and outbound restrictions, proxy/egress verification, redirect and destination revalidation, resource and timeout measurements, and applicable privacy decisions. No remaining scoped v1 technical blocker.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): implement bounded URL fetching with H-05 controls`. Resolve its hash from Git history.
 
 ### DS-T-006 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-001
 - Original deliverable: schema validator + sources builder + tests
 - Original acceptance criteria: every source complies. No unretrieved source. Each enum valid. `agents` complete. schema tests pass.
 - Original blocking decisions: OQ-10/11/34 — closed by a B1 decision (initial, awaiting X-12) (see §6)
 - Tests: Latest locked Linux runner passed 372 methods with zero failures, errors or skips, including 15 retrieval/source linkage methods. Three failure-detection checks and pip check passed.
 - Evidence: RETRIEVAL_SOURCES.md and the dated linkage record below supplement earlier retrieval and assembly evidence.
-- Current blockers: Actual provenance/license/display approval, real DE cleaning, generic UserReports title, explanation grounding and production integration remain. Schema alignment requires contract-owner review.
+- Remaining follow-ups: B1/X-12, source provenance, licensing, attribution and display permission, real DE cleaning, real Retrieval/Agent integration, semantic evidence support and production integration. C-DE-14 and CHG-11 technical compatibility confirmed. No remaining scoped v1 technical blocker.
 - Git commits: The final-agent correction is recorded under `fix(ds): enforce exact final agent fields`. Resolve its resulting hash from Git history.
 
 ### DS-T-007 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-002. DE config/alias/payload
 - Original deliverable: retriever + payload validator + mock Qdrant tests
 - Original acceptance criteria: read only. alias only. vectorSize mismatch refuses startup. payload required fields validated. No writes.
 - Original blocking decisions: OQ-13/15/18. AGR-1/8
-- Tests: Latest locked Linux runner passed 372 methods with zero failures, errors or skips, including 15 retrieval/source linkage methods. Three failure-detection checks and pip check passed.
+- Historical tests: Locked Linux runner passed 372 methods with zero failures, errors or skips, including 15 retrieval/source linkage methods. Three failure-detection checks and pip check passed.
 - Evidence: RETRIEVAL_SOURCES.md and the dated linkage record below supplement earlier retrieval and assembly evidence.
-- Current blockers: DE embeddings config/schema/fixtures/alias, real model assets, protocol/search decisions and actual adapter/startup integration. Preserve OQ-13/15/18 and AGR-1/8 statuses.
+- Historical blockers at initial review: DE embeddings config/schema/fixtures/alias, real model assets, protocol/search decisions and actual adapter/startup integration. Preserve OQ-13/15/18 and AGR-1/8 statuses.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): add alias-bound read-only retrieval components`. Resolve its hash from Git history.
+
+- Backend and Data Engineering: APPROVED for v1 technical closure.
+- C-DE-14 compatibility and claims_current confirmed.
+- Current verification: 46/46 schema checks, 124 focused passes,
+  13 ONNX-dependent skips.
+- Remaining integration obligations are tracked separately.
 
 ### DS-T-008 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-002/004
 - Original deliverable: adapter + stub provider + error mapping tests
 - Original acceptance criteria: No call before scrub. No identity or account data. Map timeouts and unavailability to `ai_timeout`/`ai_unavailable` and follow IC-03 for throttling and invalid output. No key in logs. retries within limit.
 - Original blocking decisions: OQ-01/25/30/TD-SP-03. H-01
-- Tests: Latest locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
+- Historical tests: Locked Linux runner passed 357 tests with zero failures, errors or skips. Six new service-error methods exercise HTTP propagation and optional-feed isolation. Three failure-detection checks and pip check passed.
 - Evidence: AGENT_ERROR_HANDLING.md and the dated shared service-error record below supplement this task's earlier component evidence.
-- Current blockers: Provider/model/privacy approval, real DE scrub rules, tokenizer/usage verification, provider construction and orchestrator integration. Preserve OQ-01/25/30 and TD-SP-03 statuses.
+- Historical blockers at initial review: Provider/model/privacy approval, real DE scrub rules, tokenizer/usage verification, provider construction and orchestrator integration. Preserve OQ-01/25/30 and TD-SP-03 statuses.
 - Git commits: Implementation checkpoint is recorded under `feat(ds): add gated LLM calls, token accounting and bounded retries`. Resolve its hash from Git history.
+- Technical closure: Backend approved; see DS-T-008_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-009 acceptance record
 
-- Status: In progress
+- Status: Complete (v1 technical)
 - Original dependencies: DS-T-004/006/008
 - Original deliverable: agent + prompt v1 + schema tests
 - Original acceptance criteria: schema-valid. Each claim/link from text. No PII to LLM. isolated failure. No logs.
 - Original blocking decisions: OQ-10/11 — closed by a B1 decision (initial, awaiting X-12) (see §6)
-- Tests: Latest locked Linux runner passed 388 methods without failures, errors or skips. Three new prompt-version methods verify both hashes, historical-file rejection and actual client/counter input. Three failure-detection checks and pip check passed.
+- Historical tests: Locked Linux runner passed 388 methods without failures, errors or skips. Three new prompt-version methods verify both hashes, historical-file rejection and actual client/counter input. Three failure-detection checks and pip check passed.
 - Evidence: PROMPT_REGISTRY.md, MESSAGE_ANALYZER.md and the dated v2 alignment record below supplement earlier component evidence.
-- Current blockers: Real DE phone/scrub rules and parity, production wiring, provider/prompt evaluation and orchestrator-level dependency and failure decisions remain outstanding.
+- Historical blockers at initial review: Real DE phone/scrub rules and parity, production wiring, provider/prompt evaluation and orchestrator-level dependency and failure decisions remain outstanding.
 - Git commits: The local-link correction is recorded under `fix(ds): keep message URLs out of provider input`. Resolve its resulting hash from Git history.
+- Technical closure: Backend approved; see DS-T-009_ACCEPTANCE_REVIEW.md.
 
 ### DS-T-010 acceptance record
 
@@ -3953,6 +3961,345 @@ See DS-T-014_CLOSURE_REVIEW.md for the complete decision,
 privacy limitations, quality evidence and follow-ups.
 
 No Production Readiness approval is implied.
+
+## DS-T-005 and DS-T-006 — Technical Acceptance Verification — Historical
+
+- Date: 2026-12-26.
+- Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d.
+- Original implementation PRs #62 and #63 are merged.
+- Safe fetch and URL security group: 76/76 passed.
+- Response and source contract group: 90/90 passed.
+- Related privacy and link group: 98/98 passed.
+- Combined focused regression: 264/264 passed.
+- Full DS regression: 1110/1110 passed.
+- No failures, errors or skips.
+- H-05 operational and deployment acceptance remains pending.
+- X-12, provenance and semantic support remain pending.
+- Both tasks remain In Progress.
+- References: DS-T-005_ACCEPTANCE_REVIEW.md and DS-T-006_ACCEPTANCE_REVIEW.md.
+
+## DS-T-005 and DS-T-006 — Final Authorized v1 Technical Closure
+
+Decision date: 2026-12-30.
+Closure PR: #169.
+
+Final status upon successful review and merge:
+
+- DS-T-005: Complete (v1 technical).
+- DS-T-006: Complete (v1 technical).
+
+### Backend decision
+
+Mohamed approved DS-T-005 technical closure.
+
+For DS-T-006, Backend approved the contract amendment
+subject to numbered registration under the frozen baseline.
+CHG-11 registration satisfies that documentation condition.
+
+B1/X-12 and real Retrieval/Agent integration remain open.
+
+### Data Engineering decision
+
+Ali Ahmed Farag approved both tasks for Complete
+(v1 technical) in PR #169 on 2026-12-30.
+
+DE confirmed that no additional DE-specific technical
+requirement blocks either scoped closure.
+
+DE confirmed compatibility with the completed DE-T-060
+implementation and agreed C-DE-14 boundaries, and recorded
+no objection to CHG-11.
+
+### DS-T-005 operational ownership
+
+- Data Science: fetcher implementation, security fixtures
+  and application-level behavior.
+- Backend 2 and Infrastructure: target deployment outbound
+  network and egress restrictions and their verification.
+- Applicable project owners: operational policy acceptance.
+
+Before real network fetching is enabled, evidence must cover:
+
+- Target-environment DNS and outbound restrictions.
+- Proxy and egress configuration.
+- Redirect and destination revalidation.
+- Operational timeout and resource limits.
+- Applicable privacy decisions.
+
+Real network fetching must remain disabled in development,
+integration, preview and production until the applicable
+controls are implemented and verified.
+
+This is an operational restriction, not evidence that
+target-environment enforcement has already been verified.
+
+H-05 and TD-SP-02 remain open.
+
+### DS-T-006 source-governance boundaries
+
+- Public Source objects contain only type, title and url.
+- UserReports uses the approved fixed title and a null URL.
+- Internal Qdrant/evidence identifiers and private report
+  content must not be exposed in public sources.
+- The DE Qdrant payload contract and Point identity remain
+  separate and unchanged by CHG-11.
+- Source approval remains fail-closed.
+
+Per-source provenance, licensing, attribution and display
+permission remain mandatory.
+
+URL validity and synthetic approval callbacks do not
+establish source rights.
+
+Actual governed-source artifacts and rights/display
+evidence are required before real sources are admitted
+or displayed.
+
+Real DE cleaning and real Retrieval/Agent integration
+remain separate follow-ups.
+
+### Historical verification
+
+The earlier 1110-test regression and subsequent 382-test
+focused regression remain historical evidence.
+
+Official DS CI run 52669663973 on revision
+7940867298a1ee654ee36f891759526e7bf96602 recorded:
+
+- Main suite: 1165 tests.
+- Passed: 1152.
+- Skipped: 13.
+- Real OCR: 10/10 passed.
+- CI conclusion: SUCCESS.
+
+The 13 ONNX-dependent skipped tests remain a coverage
+limitation requiring follow-up before production acceptance.
+
+Final synchronized-head CI evidence must be verified
+separately before merging PR #169.
+
+### Open obligations and exclusions
+
+- H-01: Open.
+- H-04: Open.
+- H-05: Open.
+- TD-SP-02: Open.
+- X-12: Open.
+- B1 decisions: Provisional.
+- Source governance: Open.
+- Real DE cleaning: Follow-up.
+- Real Retrieval/Agent integration: Follow-up.
+- Semantic evidence support: Follow-up.
+- Percent-encoded URL and redirect privacy: Open.
+- External provider activation: Not authorized.
+- Production Readiness: Not established.
+
+Earlier DS-T-005 and DS-T-006 In Progress records are
+historical checkpoints and are superseded for scoped
+v1 technical status by this authorized closure record.
+
+Technical closure becomes effective upon merging PR #169
+after successful final-head CI and reviewer confirmation.
+
+Merge method: Merge Commit.
+
+
+
+## DS-T-007 — Real Embedding Compatibility Verification (historical)
+
+- Date: 2026-12-26.
+- Focused retrieval-related regression: 101/101 passed.
+- DE candidate configuration tests: 15/15 passed.
+- Actual pinned model assets verified offline.
+- Shared DE/DS configuration compatibility verified.
+- Real multilingual inference: 4/4 passed.
+- Retrieval vector validation: 4/4 passed.
+- Repeated inference: 4/4 passed.
+- Tokenizer boundary verification: 4/4 passed.
+- Shared configuration unchanged.
+- Real Qdrant integration remains pending.
+- Independent DE encoder parity remains pending.
+- DS-T-007 remains In Progress.
+- Reference: DS-T-007_INTEGRATION_REVIEW.md.
+
+
+## DS-T-007 — Backend technical approval (historical)
+
+- Date: 2026-12-30.
+- Backend reviewer: Mohamed.
+- Backend technical closure: APPROVED.
+- Qdrant protocol: REST.
+- Internal network: net-kb.
+- Qdrant port: 6333.
+- Endpoint: RASID_QDRANT_URL.
+- Credential: RASID_QDRANT_API_KEY.
+- Retrieval access: read-only.
+- Write operations: pipelines and kb-init only.
+- Startup: healthy Qdrant and successful kb-init and models-init.
+- Actual Qdrant client: not implemented, assigned to DS-T-019.
+- prepare() startup wiring: not implemented, assigned to DS-T-019.
+- Compose and deployment verification: G9 / DS-T-019.
+- Real Qdrant integration: deferred.
+- Independent encoder parity: pending.
+- DE payload and claims_current confirmation: pending.
+- Final status: In Progress pending consolidated closure.
+
+Reference: DS-T-007_INTEGRATION_REVIEW.md.
+
+No final model promotion, H-04 approval, parity acceptance
+or production readiness is implied.
+
+## DS-T-007 — Published DE contract verification (historical)
+
+- Date: 2026-12-30.
+- Published DE-T-060 schema compatibility: 46/46 passed.
+- Focused regression: 124 passed, 13 ONNX-dependent skips.
+- Shared embedding identity and vector dimension 1024: PASS.
+- Dependency consistency: PASS.
+- Backend technical approval retained.
+- DE confirmation and final technical closure remain pending.
+- Real Qdrant integration, encoder parity, H-04 and production
+  readiness remain open.
+- Reference: DS-T-007_INTEGRATION_REVIEW.md.
+- Task status: In progress.
+
+## DS-T-007 — Final technical closure
+
+Date: 2026-12-30
+Status: Complete (v1 technical)
+
+This record supersedes earlier pending component acceptance
+statements. Historical evidence remains preserved.
+
+### Approvals
+
+- Backend (Mohamed): APPROVED.
+- Data Engineering (Ali): APPROVED.
+- Scope: original v1 Retriever component acceptance criteria.
+
+### Verified evidence
+
+- Published C-DE-14 schema compatibility: 46/46 PASS.
+- Focused regression: 124 PASS, 13 ONNX-dependent skips.
+- Historical multilingual inference: 4/4 PASS.
+- Data Science CI run 52705065158: SUCCESS on 7f69d54.
+- BGE-M3 baseline: 1024 dimensions, dense cosine retrieval.
+
+### Accepted boundaries
+
+- Nine-field payload with closed enums and no additional fields.
+- DE retains semantic timestamp and defensive URL/IP validation.
+- Internal point identity remains separate from public Sources.
+- claims_current is the fixed read-only retrieval alias.
+- DS has no collection, alias mutation or write permissions.
+- DE owns alias lifecycle and promotion.
+- kb-init creates absent resources without moving existing aliases.
+
+### Open follow-ups
+
+- DS-T-019: actual Qdrant REST client, prepare() startup wiring
+  and real Qdrant integration.
+- G9: network, credentials, permissions and deployment verification.
+- Search configuration, score interpretation, threshold calibration,
+  filter whitelist, operators, compound/null/date semantics,
+  ordering, tie behavior and deterministic result deduplication.
+- Default limits and timeout budgets, if adopted.
+- Independent DE encoder numerical parity.
+- ONNX-dependent coverage for the 13 skipped tests.
+- Existing OQ and AGR decisions retain their recorded status.
+
+### Exclusions
+
+H-01, H-04, G9, X-12, privacy, source governance, provenance,
+licensing, attribution, display permission, final model promotion,
+encoder parity and Production Readiness remain outside this closure.
+External-provider activation remains unauthorized.
+
+
+## DS-T-008 and DS-T-009 — Technical Acceptance Verification — Historical
+
+- Date: 2026-12-26.
+- Source: 5e47b829beeba7e5699212fce4c1c34edf42c75d.
+- Original implementation PRs #65, #66 and #72 are merged.
+- LLM and provider boundaries: 46/46 passed.
+- Message analysis and prompts: 68/68 passed.
+- Shared privacy and Unicode: 32/32 passed.
+- Multilingual and bilingual components: 97/97 passed.
+- Combined focused regression: 243/243 passed.
+- Shared PII v1.1.0 contract: 56/56 passed.
+- Dependency consistency passed.
+- No failures, errors or skips.
+- Previous full regression on identical source: 1110/1110.
+- Provider selection, H-01, X-12 and applicable X-13 acceptance remain pending.
+- Real provider wiring and multilingual semantic evaluation remain pending.
+- Both tasks remain In Progress.
+- References: DS-T-008_ACCEPTANCE_REVIEW.md and DS-T-009_ACCEPTANCE_REVIEW.md.
+
+
+## DS-T-008 and DS-T-009 — Backend decision update (historical)
+
+- Date: 2026-12-30.
+- Reviewer: Mohamed — Backend.
+- PR: #170.
+- Current Shared PII baseline: 1.2.0.
+- Earlier Shared PII 1.1.0 evidence is historical.
+
+### DS-T-008 — LLM Adapter
+
+- Backend technical closure: APPROVED.
+- BD-32 remains the provisional token budget reference.
+- Initial budget: 6000 combined input and output tokens.
+- Credentials: environment secrets only.
+- Provider, model, TD-SP-03 and tokenizer integration deferred.
+- No external provider activation.
+- Consolidated PR closure pending remaining dependencies.
+
+### DS-T-009 — Message Analyzer
+
+- Backend technical closure: CONDITIONAL.
+- Required dependency: DS-T-006 closure.
+- OQ-10 and OQ-11 follow BD-26 and BD-35.
+- X-12 remains open.
+- Shared phone extraction and real provider evaluation deferred.
+- Status: In Progress pending dependency closure.
+
+### Boundaries
+
+No H-01, H-04, H-05, H-06, X-12 or production
+readiness approval is implied.
+
+References:
+
+- DS-T-008_ACCEPTANCE_REVIEW.md
+- DS-T-009_ACCEPTANCE_REVIEW.md
+
+## DS-T-008 and DS-T-009 — Final technical closure
+
+Date: 2026-12-30
+
+- DS-T-008: Complete (v1 technical).
+- DS-T-009: Complete (v1 technical).
+- Backend approval recorded for both components.
+- DS-T-006 dependency satisfied through merged PR #169.
+- Historical focused regression: 243/243 PASS.
+- Shared PII 1.2.0 is the current integration baseline.
+- BD-32 remains provisional.
+- OQ-10 and OQ-11 follow BD-26 and BD-35.
+- Provider selection, TD-SP-03, tokenizer verification,
+  shared phone extraction parity and real evaluation remain open.
+- See DS-T-008_ACCEPTANCE_REVIEW.md and
+  DS-T-009_ACCEPTANCE_REVIEW.md for acceptance boundaries.
+
+### Acceptance boundaries
+
+- Shared PII 1.2.0 remains the current integration baseline.
+- Shared PII 1.1.0 verification is historical.
+- External provider activation remains unauthorized.
+- Real provider evaluation and production wiring remain deferred.
+- H-01, H-04, H-05, H-06, X-12 and applicable X-13
+  decisions retain their existing status.
+- Production Readiness is outside this closure.
+
 
 ## DS-T-010 through DS-T-013 — Technical Acceptance Verification — Historical
 

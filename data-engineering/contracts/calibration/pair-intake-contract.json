@@ -1,0 +1,85 @@
+{
+    "contract": "de-calibration-pair-intake",
+    "version": 1,
+    "status": "PENDING_OWNER_DECISION",
+    "evaluatorReference": "data-engineering/duplicates/calibration.py:evaluate_labeled_pairs",
+    "cliReference": "data-engineering/pipelines/cli.py:calibration-evaluate",
+    "acceptedPairShape": {
+        "type": "object",
+        "required": ["pairId", "label", "textA", "textB"],
+        "properties": {
+            "pairId": {
+                "type": "string",
+                "description": "Unique, stable pair identifier (non-empty; uniqueness enforced by the evaluator)."
+            },
+            "label": {
+                "type": "string",
+                "enum": ["duplicate", "non_duplicate"],
+                "description": "Exact label contract implemented by evaluate_labeled_pairs."
+            },
+            "textA": {
+                "type": "string",
+                "description": "First genuine original record text (not stored in Git, logs, or audit docs)."
+            },
+            "textB": {
+                "type": "string",
+                "description": "Second genuine original record text (not stored in Git, logs, or audit docs)."
+            },
+            "vectorA": {
+                "type": "array",
+                "items": {"type": "number"},
+                "description": "Optional vector for textA; if vectorA or vectorB is present, both are required and must match the authoritative embedding config vectorSize."
+            },
+            "vectorB": {
+                "type": "array",
+                "items": {"type": "number"},
+                "description": "Optional vector for textB; paired with vectorA."
+            }
+        },
+        "additionalProperties": "ignored_by_evaluator_pending_owner_contract"
+    },
+    "calibrationMetadataShape": {
+        "type": "object",
+        "required": [
+            "calibrationVersion",
+            "sampleId",
+            "sampleVersion",
+            "sourceProvenance",
+            "sampleAuthorized",
+            "normalizationVersion",
+            "ngramAlgorithmVersion",
+            "engineVersion",
+            "threshold",
+            "thresholdStatus",
+            "approved"
+        ],
+        "optional": ["modelIdentity"],
+        "description": "Exact fields validated by duplicates.calibration.validate_calibration; no new evaluator field names are invented."
+    },
+    "dataPolicy": {
+        "allowed": "Only genuine, authorized, purpose-appropriate records and human-reviewed labeled pairs from accepted sources.",
+        "prohibited": [
+            "Synthetic records or synthetic pairs as calibration evidence",
+            "Test Set records or derivatives",
+            "Unauthorized or unapproved sources",
+            "Fabricated labels or inferred ground truth",
+            "PII or raw record text in Git, logs, or audit documentation"
+        ],
+        "labelingSafeguards": [
+            "Human review of every label",
+            "Exclude ambiguous cases until adjudicated",
+            "Shared topics or shared entities are not automatically duplicates",
+            "Review boundary cases near the temporary 0.90 threshold",
+            "No arbitrary minimum sample size beyond official acceptance criteria"
+        ]
+    },
+    "openOwnerDecisions": [
+        "Authorized genuine labeled-pair source, owner, provenance, and access restrictions",
+        "Stable record references, source identifier/revision, sample manifest/hash linkage",
+        "Label guide version and human review/adjudication evidence format",
+        "Pair discovery method and sampling methodology",
+        "Whether the evaluator should be extended to require provenance metadata fields (currently ignored by evaluate_labeled_pairs)",
+        "Representativeness and known limitations of the supplied sample"
+    ],
+    "notes": "This file documents the actual evaluator contract and the missing owner decisions. No genuine pairs, record text, PII, or labels are included."
+}
