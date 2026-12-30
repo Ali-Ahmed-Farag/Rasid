@@ -85,3 +85,27 @@ DS-T-005 remains In Progress.
 - FETCH_REJECTIONS.md
 - SAFE_URL_FETCHER.md
 - evidence/ds-t-005-006-acceptance-summary.txt
+
+
+## 7. Synchronization regression update
+
+Review date: 2026-12-30
+
+Following synchronization with main, the focused fetch test
+selection using test_fetch*.py passed 65/65 tests.
+
+This selection is narrower than the historical 76-test group.
+The historical evidence remains unchanged.
+
+The combined DS-T-005 and DS-T-006 focused regression passed
+382/382 tests with no failures, errors or skips.
+
+These results establish local regression evidence only.
+
+TD-SP-02, target-environment network verification, operational
+limits, egress enforcement and applicable privacy decisions
+remain subject to their existing acceptance requirements.
+
+H-05 remains pending.
+
+DS-T-005 remains In Progress pending acceptance review.

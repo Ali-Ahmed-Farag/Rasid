@@ -31,7 +31,7 @@ The current regression covers:
 - Rejection of invalid source selections.
 - Ordered deduplication and bounded source lists.
 - Public source field projection.
-- Explicit generic UserReports title requirement.
+- Approved fixed UserReports title enforcement.
 - Sanitized response validation failures.
 
 ## 3. Language and contract compatibility
@@ -67,7 +67,7 @@ Focused tests are included in the full regression count.
 - X-12 approval where applicable.
 - Governed DE source metadata and provenance.
 - Actual license and source-display approval.
-- Approved generic UserReports title.
+- Generic UserReports title resolved through C-DE-14. See Section 8.
 - Applicable shared PII and cleaning integration.
 - Real retrieval and agent integration.
 - Semantic support for retained reasons and sources.
@@ -92,3 +92,49 @@ DS-T-006 remains In Progress.
 - ai/openapi.yaml
 - ai/drafts/1.1.0-draft/openapi.yaml
 - evidence/ds-t-005-006-acceptance-summary.txt
+
+
+## 8. Shared contract compatibility update
+
+Review date: 2026-12-30
+
+The approved C-DE-14 UserReports title is:
+
+`بلاغات مستخدمين مجهولي الهوية تمت مراجعتها`
+
+The following constraints are implemented:
+
+- Fixed Arabic title in DS response assembly.
+- Backend localization through Accept-Language.
+- UI displays the Backend-provided localized title.
+- Null URL for UserReports.
+- Maximum source title length of 300 characters.
+- Public source fields restricted to type, title and url.
+- Internal evidence identifiers excluded from public sources.
+- Caller-provided noncanonical report titles rejected.
+- Retrieved private report titles replaced with the approved title.
+
+Backend localization is a downstream responsibility.
+The local DS tests do not independently verify Backend rendering.
+
+### Verification
+
+- Shared DE schema and DS RetrievalPayloadContract: 17/17 passed.
+- Public source privacy regression: 4/4 passed.
+- Combined focused DS regression: 382/382 passed.
+- No failures, errors or skips in the focused regression.
+
+The four privacy tests are included in the 382-test total.
+
+### Acceptance boundaries
+
+This update resolves the generic UserReports title requirement.
+
+It does not establish actual source licensing, display permission,
+production provenance, semantic correctness or real-agent readiness.
+
+H-01, H-04, H-05 and X-12 retain their existing status.
+
+No external provider activation or production approval is implied.
+
+DS-T-006 remains In Progress pending acceptance review.

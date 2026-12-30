@@ -4,6 +4,9 @@ from rasid_ai.errors import ServiceError
 from rasid_ai.response_contract import ResponseContract
 
 
+USER_REPORTS_TITLE = "بلاغات مستخدمين مجهولي الهوية تمت مراجعتها"
+
+
 def build_sources(
     contract: ResponseContract,
     retrieved_evidence: list[dict],
@@ -17,7 +20,7 @@ def build_sources(
     it from LLM-proposed sources. Indices are internal implementation values,
     not additions to the public response contract.
 
-    The approved generic UserReports title must be supplied when needed.
+    UserReports uses the approved fixed Arabic title.
     """
     failed = False
     result = []
@@ -40,9 +43,12 @@ def build_sources(
                 "url": evidence["url"],
             }
             if source["type"] == "UserReports":
-                if not isinstance(user_reports_title, str):
-                    raise ValueError("Generic report title is unavailable.")
-                source["title"] = user_reports_title
+                if (
+                    user_reports_title is not None
+                    and user_reports_title != USER_REPORTS_TITLE
+                ):
+                    raise ValueError("Invalid UserReports title override.")
+                source["title"] = USER_REPORTS_TITLE
 
             source = contract.validate_source(source)
             key = (source["type"], source["url"] or source["title"])
