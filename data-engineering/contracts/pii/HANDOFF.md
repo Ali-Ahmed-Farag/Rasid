@@ -5,7 +5,7 @@
 **Verification date:** 2026-12-20
 **Source of truth:** `docs/backend/Rasid-Backend-Master-Spec.md` **v1.2.2** (BD-90..BD-93, §12.1, §15.3) and `docs/backend/Rasid-Backend-Implementation-Reference.md` (PII section), as read from `origin/main` `7fa4419adfa67fdf3cf285d061c4261781c5bf2d` on 2026-12-20.
 
-> **Scope statement (read first).** Everything in this document is DE-owned. The Python reference implementation and its tests describe *this* implementation only. **They do not prove .NET parity, and they do not prove Data Science AI-side enforcement.** Backend 2 owns the .NET/Python parity gate; DS owns H-01 enforcement in `rasid-ai`. Evidence from those tracks is still outstanding and belongs to DE-T-110.
+> **Scope statement (read first).** Everything in this document is DE-owned. The Python reference implementation and its tests describe *this* implementation only and do not, by themselves, prove .NET parity or Data Science AI-side enforcement. The BD-96 implementation was integrated by PR #208 and is now on `main` at merge commit `06d70daa370dbf083697a2fb002ea1a8c60ef030`; post-merge Backend, DE, and DS CI results for that commit are recorded in §11.2. These bounded BD-96 implementation/CI results do not close DS-15, broader H-01 or H-05, complete PII coverage, External Provider activation, or Production Readiness.
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## 2. Patterns version and schema
 
-- `patternsVersion`: **`1.3.0`** (BD-96 approved 2026-12-31 within its defined scope — see §11.2; the candidate is not on `main` until PR #208 merges; `1.2.0` is the X-13-approved preceding version). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
+- `patternsVersion`: **`1.3.0`** (BD-96 approved 2026-12-31 within its defined scope and merged into `main` by PR #208 at `06d70daa370dbf083697a2fb002ea1a8c60ef030`; `1.2.0` remains the historically X-13-approved version for BD-90..95 only). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
 - `normalization`: exactly `["digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"]` — in that order, no other steps.
 - 13 patterns; each pattern object has **only** `id`, `regex`, `replacement`. **There is no `flags` field.**
 - Loader is strict: unknown/missing keys, empty `patterns`, duplicate `id`, non-string `version`, and a `replacement` outside the allow-list all fail the load (exit 2).
@@ -137,7 +137,7 @@ Containment still works exactly as before: a larger labeled match (National ID, 
 - `299 01011234567`: a space separates the prefix digits; immediate-neighbor detection does not cover it (still yields `299 [PHONE]` today).
 - Non-ASCII digits that normalization does not convert (e.g. Devanagari, the BD-92 known gap) remain a gap.
 
-**Parity/DS expectations:** .NET must reproduce this guard on merged spans with the same `phone_*` contribution rule, boundary rule, and canonical failure (error carries the pattern id only). The DS gate must treat the failure as a hard block (no knowledge/prompt/test use, no fallback, no raw logging). Cross-team evidence remains pending (see §11.2).
+**Parity/DS expectations:** .NET must reproduce this guard on merged spans with the same `phone_*` contribution rule, boundary rule, and canonical failure (error carries the pattern id only). The DS gate must treat the failure as a hard block (no knowledge/prompt/test use, no fallback, no raw logging). BD-96 implementation/integration evidence is now present on `main` through PR #208; post-merge Backend CI run `52894134160` and DS CI run `52894134229` both succeeded on merge commit `06d70daa370dbf083697a2fb002ea1a8c60ef030`. The DE CI run `52894134104` also succeeded, but its trend-SQL integration job skipped its SQL setup/integration steps due to path filtering. These results do not close DS-15 or broader H-01/H-05 gates (see §11.2).
 
 ---
 
@@ -246,22 +246,22 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 - Reproduce BD-93: reject zero-length patterns at load (message = pattern id only) and raise `ScrubFailedException` at runtime.
 - Verify the `\s` → explicit-class substitution survives the port (§6 note).
 - Answer Q1–Q3 above.
-- **Evidence still owed:** .NET implementation + its own test results. Not provided by DE.
+- **BD-96 evidence:** the .NET guard/parity implementation and tests are included in PR #208, now merged to `main`; Backend CI run `52894134160` completed SUCCESS on the merge commit. This is Backend-owned evidence, not a DE implementation claim. Broader Backend/Production Readiness gates remain separately controlled.
 
 ### Backend 2 (.NET/Python parity CI, root CI)
 
 - Build the parity gate comparing .NET output with `pii-cases --json` output over `cases.json`.
-- Pin both sides to `patternsVersion 1.3.0` (BD-96, approved within its defined scope) and fail on drift; until PR #208 merges, `main` still runs `1.2.0`.
+- Pin both sides to `patternsVersion 1.3.0` (BD-96, approved within its defined scope) and fail on drift; PR #208 is merged and `main` now contains `1.3.0` at `06d70daa370dbf083697a2fb002ea1a8c60ef030`.
 - Update .NET normalization validation to the exact four-step order, including `strip_invisible_marks` after `strip_tatweel`.
 - Keep the root CI/Compose/.env changes in your own track — DE did not touch them.
-- **Evidence still owed:** CI run showing .NET == Python over all 68 cases. Not provided by DE.
+- **BD-96 evidence:** Backend CI run `52894134160` completed SUCCESS on the post-merge commit. The pre-merge Backend CI evidence on PR HEAD is retained above as historical evidence; the DE handoff does not own or independently certify the Backend parity gate.
 
 ### Data Science (`rasid-ai`, H-01)
 
-- After formal approval, update exact-version checks (including the current `logging_policy.py` allow-list) from `1.1.0` to `1.2.0` before this contract is integrated.
+- The BD-96 integration in PR #208 updated the DS-side contract/version handling to `patternsVersion 1.3.0`; PR #208 is merged into `main` at `06d70daa370dbf083697a2fb002ea1a8c60ef030`.
 - Enforce fail-closed in-memory scrubbing before any LLM/external-embedding call, using this shared contract.
 - A scrub failure must prevent the content from becoming knowledge, test or prompt — no fallback, no logging of raw/pre-scrub text, no stored mapping.
-- **Evidence still owed:** AI-side enforcement tests showing the gate fires on scrub failure. Not provided by DE.
+- **BD-96 evidence:** DS CI run `52894134229` completed SUCCESS on the post-merge commit, and the PR carried the BD-96 fail-closed integration coverage. This bounded result does not by itself close DS-15 or the broader H-01 runtime/privacy acceptance gate; those remain open until their complete owner evidence is accepted.
 
 ---
 
@@ -269,8 +269,8 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 
 - DE technical review: **recommended for acceptance**, with the exact allow-list and offset-map boundary semantics described above. Normalization is detection-only; output is rebuilt from the original text.
 - Proposed shared version: `1.2.0`; cases: 68 synthetic fixtures (the 56-case v1.1.0 baseline plus 12 bilingual BD-95 regressions).
-- **Formal approval gate:** the current Team Decisions Register lists X-13 as open and scopes it to C-DE-01..07 and BD-90..94. X-13 must explicitly include BD-95 / this CHG before the change is considered formally approved. This handoff does not grant team approval.
-- Python/.NET parity and DS integration remain pending; H-01 and DS-T-014 remain open until their owners verify them.
+- **Approval history:** X-13 was approved on 2026-12-26 for `C-DE-01..07`, BD-90..95, and `patternsVersion 1.2.0`, based on the evidence recorded for PR #163. This is the historical scope of X-13; BD-96 is a separate CHG and does not retroactively expand X-13.
+- The BD-95 approval record remains distinct from BD-96's later code/CI evidence. H-01 and DS-T-014 remain separate gates and are not closed merely by the X-13 approval or PR #208 merge.
 
 ## 11.2 BD-96 / CHG — Phone Numeric-Fragment Guard, `expectFailure`, and `patternsVersion 1.3.0` (APPROVED 2026-12-31, defined scope only)
 
@@ -279,7 +279,7 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 - **Python/.NET parity required:** the .NET scrubber must reproduce §5.2 exactly (phone contribution OR-preserved through BD-90 merges, both-boundary ASCII-digit check with the adjacent-complete-phone exception, canonical failure with pattern id only), and the .NET case runner must implement the `expectFailure` semantics in §5.2; Backend 2 parity CI must pin both sides to `1.3.0` and fail on drift.
 - **Required DS Gate fail-closed behavior:** any scrub failure (including DS-15 fragments) blocks before LLM/external embeddings; no fallback, no raw/pre-scrub content in logs/traces, no stored mapping.
 - **Compatibility/migration:** successful-case outputs are unchanged (`1.2.0` cases still pass verbatim under `1.3.0` executables); only fragment inputs change from partial output to failure. DS allow-list/exact-version checks move `1.2.0 → 1.3.0` with their integration commits (DS integration in PR #208 HEAD `d3d6d00…`).
-- **Approval status (recorded 2026-12-31 in the Team Decisions Register, BD-96 entry):** Backend — formal GitHub `APPROVED` review by `mohamedeltramsy71-dev` (2026-12-30) on PR #208 HEAD `d3d6d004ddc3174f433853a6e2d7bb3da652bad8`; Data Science — explicit team approval confirmed by the project owner (no individual reviewer name or GitHub review permalink is claimed); Data Engineering — explicit approval by the project owner/DE owner on 2026-12-31 (no separate GitHub review is claimed). **BD-96 is approved within its defined scope above** (`patternsVersion 1.3.0` candidate). X-13 remains scoped to BD-90..95 at `1.2.0` and is not retroactively expanded. This approval is **not** a merge: PR #208 (https://github.com/Ali-Ahmed-Farag/Rasid/pull/208) contains the implementation and integration evidence (DE commits, Backend parity commit `aa014da…`, DS integration commit `d3d6d00…`), and `main` must not be described as running `1.3.0` until that merge actually happens.
+- **Approval status (recorded 2026-12-31 in the Team Decisions Register, BD-96 entry):** Backend — formal GitHub `APPROVED` review by `mohamedeltramsy71-dev` (2026-12-30) on PR #208 HEAD `d3d6d004ddc3174f433853a6e2d7bb3da652bad8`; Data Science — explicit team approval confirmed by the project owner (no individual reviewer name or GitHub review permalink is claimed); Data Engineering — explicit approval by the project owner/DE owner on 2026-12-31 (no separate GitHub review is claimed). **BD-96 is approved within its defined scope above** (`patternsVersion 1.3.0` candidate). X-13 remains scoped to BD-90..95 at `1.2.0` and is not retroactively expanded. **Merge and post-merge status:** PR #208 was merged and closed at `2026-12-31T03:28:55Z`. Merge commit: `06d70daa370dbf083697a2fb002ea1a8c60ef030`; `main` points to the same SHA and contains tree `c7d08d2ec035a85c8faf9d6d7e60f84fa7478f63`. The first parent is pre-merge `main` `11c455544ae083d38b2321bd9101afaa2a9563ef`; the second parent is PR HEAD `aa09dcae0673289d51fe460355c9c6d90f4c953b`. Therefore `patternsVersion 1.3.0` is now on `main` within the BD-96 scope. Post-merge CI on the merge commit: Backend run `52894134160` SUCCESS; DE run `52894134104` SUCCESS; DS run `52894134229` SUCCESS. In the DE run, the `de-trend-sql-integration` job concluded SUCCESS but its SQL setup/integration steps were `SKIPPED` by path filtering, not executed. The earlier PR-head CI evidence (Backend `52738790620`, DE `52738790474`, DS `52738790516`) remains pre-merge evidence for PR HEAD `d3d6d004ddc3174f433853a6e2d7bb3da652bad8`. This merge does not close DS-15, H-01, or H-05, and does not approve External Provider activation, Production Readiness, complete PII coverage, or deployment.
 - **Known limitations carried forward** (not solved by BD-96, each needs its own owner decision): `29912311234567` (no phone match), `299 01011234567` (separated prefix), Devanagari/non-converted digits (BD-92 gap). No National-ID pattern or normalization change is proposed here.
 
 ## 12. What this handoff does **not** claim
