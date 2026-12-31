@@ -28,7 +28,7 @@
 
 ## 2. Patterns version and schema
 
-- `patternsVersion`: **`1.3.0`** (BD-96 approved 2026-12-31 within its defined scope — see §11.2; the candidate is not on `main` until PR #208 merges; `1.2.0` is the X-13-approved preceding version). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
+- `patternsVersion`: **`1.3.0`** (BD-96 approved 2026-12-31 within its defined scope — see §11.2 — and present on `main` after PR #208 merged at `06d70daa370dbf083697a2fb002ea1a8c60ef030` on 2026-12-31T03:28:55Z. `1.2.0` remains the historically X-13-approved version for BD-90..95; X-13 was not retroactively expanded). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
 - `normalization`: exactly `["digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"]` — in that order, no other steps.
 - 13 patterns; each pattern object has **only** `id`, `regex`, `replacement`. **There is no `flags` field.**
 - Loader is strict: unknown/missing keys, empty `patterns`, duplicate `id`, non-string `version`, and a `replacement` outside the allow-list all fail the load (exit 2).
@@ -137,7 +137,7 @@ Containment still works exactly as before: a larger labeled match (National ID, 
 - `299 01011234567`: a space separates the prefix digits; immediate-neighbor detection does not cover it (still yields `299 [PHONE]` today).
 - Non-ASCII digits that normalization does not convert (e.g. Devanagari, the BD-92 known gap) remain a gap.
 
-**Parity/DS expectations:** .NET must reproduce this guard on merged spans with the same `phone_*` contribution rule, boundary rule, and canonical failure (error carries the pattern id only). The DS gate must treat the failure as a hard block (no knowledge/prompt/test use, no fallback, no raw logging). Cross-team evidence remains pending (see §11.2).
+**Parity/DS expectations:** .NET must reproduce this guard on merged spans with the same `phone_*` contribution rule, boundary rule, and canonical failure (error carries the pattern id only). The DS gate must treat the failure as a hard block (no knowledge/prompt/test use, no fallback, no raw logging). Implementation and integration evidence for BD-96/DS-15 is present in merged PR #208; post-merge Backend, DE, and DS CI are SUCCESS. This does not close DS-15, H-01, or H-05; remaining runtime, safe-trace/log, and per-subset evidence is still required under DE-T-110.
 
 ---
 
@@ -251,17 +251,17 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 ### Backend 2 (.NET/Python parity CI, root CI)
 
 - Build the parity gate comparing .NET output with `pii-cases --json` output over `cases.json`.
-- Pin both sides to `patternsVersion 1.3.0` (BD-96, approved within its defined scope) and fail on drift; until PR #208 merges, `main` still runs `1.2.0`.
+- Pin both sides to `patternsVersion 1.3.0` (BD-96, approved within its defined scope) and fail on drift. PR #208 is merged; `main` contains `1.3.0` from merge commit `06d70daa370dbf083697a2fb002ea1a8c60ef030`.
 - Update .NET normalization validation to the exact four-step order, including `strip_invisible_marks` after `strip_tatweel`.
 - Keep the root CI/Compose/.env changes in your own track — DE did not touch them.
 - **Evidence still owed:** CI run showing .NET == Python over all 68 cases. Not provided by DE.
 
 ### Data Science (`rasid-ai`, H-01)
 
-- After formal approval, update exact-version checks (including the current `logging_policy.py` allow-list) from `1.1.0` to `1.2.0` before this contract is integrated.
+- Keep exact-version checks (including the `logging_policy.py` allow-list) aligned to `patternsVersion 1.3.0`; the DS integration change is included in PR #208, now merged. Remaining H-01 evidence and broader DS-15 closure are still open.
 - Enforce fail-closed in-memory scrubbing before any LLM/external-embedding call, using this shared contract.
 - A scrub failure must prevent the content from becoming knowledge, test or prompt — no fallback, no logging of raw/pre-scrub text, no stored mapping.
-- **Evidence still owed:** AI-side enforcement tests showing the gate fires on scrub failure. Not provided by DE.
+- **Evidence boundary:** DS-15 fail-closed Text/Link/Image integration evidence was reported separately and included in PR #208; post-merge DS CI is SUCCESS. This handoff does not certify complete H-01 runtime enforcement, safe trace/log inspection, or closure of DS-15; those remain tracked in DE-T-110.
 
 ---
 
@@ -278,14 +278,14 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 - **Cases:** 69 synthetic fixtures (68-case baseline + `phone_numeric_fragment_ds15` with `"expectFailure": true`, `expected: ""`). `expectFailure` must be a real boolean; failure cases pass only on the canonical `ScrubFailedError`; Backend loaders that enforce exact case keys must accept the new optional key (documented migration point — DE does not implement the .NET runner).
 - **Python/.NET parity required:** the .NET scrubber must reproduce §5.2 exactly (phone contribution OR-preserved through BD-90 merges, both-boundary ASCII-digit check with the adjacent-complete-phone exception, canonical failure with pattern id only), and the .NET case runner must implement the `expectFailure` semantics in §5.2; Backend 2 parity CI must pin both sides to `1.3.0` and fail on drift.
 - **Required DS Gate fail-closed behavior:** any scrub failure (including DS-15 fragments) blocks before LLM/external embeddings; no fallback, no raw/pre-scrub content in logs/traces, no stored mapping.
-- **Compatibility/migration:** successful-case outputs are unchanged (`1.2.0` cases still pass verbatim under `1.3.0` executables); only fragment inputs change from partial output to failure. DS allow-list/exact-version checks move `1.2.0 → 1.3.0` with their integration commits (DS integration in PR #208 HEAD `d3d6d00…`).
-- **Approval status (recorded 2026-12-31 in the Team Decisions Register, BD-96 entry):** Backend — formal GitHub `APPROVED` review by `mohamedeltramsy71-dev` (2026-12-30) on PR #208 HEAD `d3d6d004ddc3174f433853a6e2d7bb3da652bad8`; Data Science — explicit team approval confirmed by the project owner (no individual reviewer name or GitHub review permalink is claimed); Data Engineering — explicit approval by the project owner/DE owner on 2026-12-31 (no separate GitHub review is claimed). **BD-96 is approved within its defined scope above** (`patternsVersion 1.3.0` candidate). X-13 remains scoped to BD-90..95 at `1.2.0` and is not retroactively expanded. This approval is **not** a merge: PR #208 (https://github.com/Ali-Ahmed-Farag/Rasid/pull/208) contains the implementation and integration evidence (DE commits, Backend parity commit `aa014da…`, DS integration commit `d3d6d00…`), and `main` must not be described as running `1.3.0` until that merge actually happens.
+- **Compatibility/migration:** successful-case outputs are unchanged (`1.2.0` cases still pass verbatim under `1.3.0` executables); only fragment inputs change from partial output to failure. DS allow-list/exact-version checks moved `1.2.0 → 1.3.0` in the DS integration commit on PR #208 HEAD `d3d6d00…`, and that change is now present on `main` through merge commit `06d70daa…`.
+- **Approval status (recorded 2026-12-31 in the Team Decisions Register, BD-96 entry):** Backend — formal GitHub `APPROVED` review by `mohamedeltramsy71-dev` (2026-12-30) on PR #208 HEAD `d3d6d004ddc3174f433853a6e2d7bb3da652bad8`; Data Science — explicit team approval confirmed by the project owner (no individual reviewer name or GitHub review permalink is claimed); Data Engineering — explicit approval by the project owner/DE owner on 2026-12-31 (no separate GitHub review is claimed). **BD-96 is approved within its defined scope above** (`patternsVersion 1.3.0`). X-13 remains historically scoped to BD-90..95 at `1.2.0` and is not retroactively expanded. PR #208 (https://github.com/Ali-Ahmed-Farag/Rasid/pull/208) is CLOSED/MERGED; merge time `2026-12-31T03:28:55Z`, merge commit `06d70daa370dbf083697a2fb002ea1a8c60ef030`. `main` was verified at that same SHA (tree `c7d08d2ec035a85c8faf9d6d7e60f84fa7478f63`; parents `11c455544ae083d38b2321bd9101afaa2a9563ef` and `aa09dcae0673289d51fe460355c9c6d90f4c953b`), so `patternsVersion 1.3.0` is now present on `main`. Pre-merge CI evidence on PR HEAD `d3d6d00…` remains historical: Backend `52738790620` SUCCESS, DE `52738790474` SUCCESS (trend-SQL steps SKIPPED by path filtering), DS `52738790516` SUCCESS. Post-merge CI on merge commit: Backend `52894134160` SUCCESS, DE `52894134104` SUCCESS, DS `52894134229` SUCCESS; DE trend-SQL integration steps were SKIPPED by path filtering and are not counted as executed tests.
 - **Known limitations carried forward** (not solved by BD-96, each needs its own owner decision): `29912311234567` (no phone match), `299 01011234567` (separated prefix), Devanagari/non-converted digits (BD-92 gap). No National-ID pattern or normalization change is proposed here.
 
 ## 12. What this handoff does **not** claim
 
 - It does **not** claim .NET parity. Backend 2 must produce that evidence.
-- It does **not** claim DS AI-side enforcement. DS must produce that evidence.
+- It does **not** claim complete H-01 / DS-15 closure. PR #208 includes DS-15 fail-closed integration evidence, but runtime owner/version proof, safe trace/log inspection, and the remaining H-01/H-05 acceptance evidence are still open and must be recorded under DE-T-110.
 - It does **not** claim complete PII detection. The pattern set is a bounded, contract-shaped starting point with the explicit gaps in §10.
 - The test fixtures are synthetic, reserved-safe strings. They are **not** real personal data, and passing them is **not** proof of real-world coverage.
 - It does **not** amend the Team Decisions Register, the Architecture, or any Backend-owned document. Backend documents continue to record `C-DE-01..07` as `B1_PROPOSED_PENDING_TEAM_REVIEW`; the owner-reported team approval for this execution (2026-12-20) is recorded in `data-engineering/docs/task.md` §8 only.
