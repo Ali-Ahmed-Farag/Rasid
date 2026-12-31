@@ -283,6 +283,15 @@
     ]
   },
   {
+    "id": "phone_numeric_fragment_ds15",
+    "input": "29901011234567",
+    "expected": "",
+    "patternIds": [
+      "phone_eg_local"
+    ],
+    "expectFailure": true
+  },
+  {
     "id": "emoji_around_phone",
     "input": "hi 😀 01012345678 ok",
     "expected": "hi 😀 [PHONE] ok",

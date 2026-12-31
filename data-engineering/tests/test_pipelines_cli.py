@@ -273,7 +273,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         payload = json.loads(out)
         self.assertEqual(payload["failed"], 0)
-        self.assertEqual(payload["patternsVersion"], "1.2.0")
+        self.assertEqual(payload["patternsVersion"], "1.3.0")
         self.assertEqual(err, "")
 
     def test_pii_cases_requires_json(self):

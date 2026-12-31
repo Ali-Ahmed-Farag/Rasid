@@ -4,7 +4,7 @@ from pathlib import Path
 
 from rasid_ai.errors import ServiceError
 
-EXPECTED_PATTERNS_VERSION = "1.2.0"
+EXPECTED_PATTERNS_VERSION = "1.3.0"
 
 
 class SharedPiiLoadError(RuntimeError):

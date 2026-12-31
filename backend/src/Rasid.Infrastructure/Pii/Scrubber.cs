@@ -5,7 +5,7 @@ using Rasid.Application.Interfaces;
 namespace Rasid.Infrastructure.Pii;
 
 /// <summary>
-/// Mandatory PII scrub (BD-90, BD-93, Partial Redaction Guard). Detection runs on the normalized text
+/// Mandatory PII scrub (BD-90, BD-93, Partial Redaction Guard, BD-96 phone numeric-fragment guard). Detection runs on the normalized text
 /// (UTF-16 units); replacement runs on the ORIGINAL text through the offset map. Fail-closed: any failure
 /// throws ScrubFailedException and a partial result is never returned. Nothing here logs.
 /// </summary>
@@ -87,16 +87,18 @@ public sealed class Scrubber : IScrubber
 
         for (var order = 0; order < patterns.Count; order++)
         {
-            var guarded = GuardedPatternIds.Contains(patterns[order].Id);
+            var id = patterns[order].Id;
+            var guardId = GuardedPatternIds.Contains(id) ? id : null;
+            var phoneId = id.StartsWith("phone_", StringComparison.Ordinal) ? id : null;
 
             foreach (System.Text.RegularExpressions.Match match in patterns[order].Regex.Matches(normalized.Text))
             {
                 if (match.Length == 0)
                 {
-                    throw new ScrubFailedException();
+                    throw ScrubFailedException.ForPattern(id);
                 }
 
-                hits.Add(new Hit(match.Index, match.Index + match.Length, order, patterns[order].Replacement, guarded));
+                hits.Add(new Hit(match.Index, match.Index + match.Length, order, patterns[order].Replacement, guardId, phoneId));
             }
         }
 
@@ -113,36 +115,26 @@ public sealed class Scrubber : IScrubber
             return byLength != 0 ? byLength : a.Order.CompareTo(b.Order);
         });
 
+        var spans = Merge(hits);
+
+        // Runs over all merged spans first, like the Python reference: it needs every phone span at once.
+        CheckPhoneNumericFragments(spans, normalized.Text);
+
         var builder = new StringBuilder(text.Length);
         var position = 0;
-        var i = 0;
 
-        while (i < hits.Count)
+        foreach (var span in spans)
         {
-            var first = hits[i];
-            var end = first.End;
-            var guarded = first.Guarded;
-            i++;
-
-            // Merge anything sharing at least one char (transitive). Adjacent spans stay separate.
-            // A guarded contributor is never dropped, whether it extends the span or sits inside it.
-            while (i < hits.Count && hits[i].Start < end)
-            {
-                end = Math.Max(end, hits[i].End);
-                guarded |= hits[i].Guarded;
-                i++;
-            }
-
             // Partial Redaction Guard: checked once, on the merged span, on the normalized text.
-            if (guarded && end < normalized.Text.Length && !Delimiters.Contains(normalized.Text[end]))
+            if (span.GuardId is not null && span.End < normalized.Text.Length && !Delimiters.Contains(normalized.Text[span.End]))
             {
-                throw new ScrubFailedException();
+                throw ScrubFailedException.ForPattern(span.GuardId);
             }
 
-            var (originalStart, originalEnd) = normalized.ToOriginalRange(first.Start, end);
+            var (originalStart, originalEnd) = normalized.ToOriginalRange(span.Start, span.End);
 
             builder.Append(text, position, originalStart - position);
-            builder.Append(first.Replacement);
+            builder.Append(span.Replacement);
             position = originalEnd;
         }
 
@@ -151,5 +143,68 @@ public sealed class Scrubber : IScrubber
         return new ScrubResult(builder.ToString(), version);
     }
 
-    private readonly record struct Hit(int Start, int End, int Order, string Replacement, bool Guarded);
+    /// <summary>
+    /// Merges anything sharing at least one char (transitive); adjacent spans stay separate. Guarded and phone
+    /// contributors are never dropped, whether they extend the span or sit inside it.
+    /// </summary>
+    private static List<Span> Merge(List<Hit> hits)
+    {
+        var spans = new List<Span>();
+
+        foreach (var hit in hits)
+        {
+            if (spans.Count > 0 && hit.Start < spans[^1].End)
+            {
+                var previous = spans[^1];
+                spans[^1] = previous with
+                {
+                    End = Math.Max(previous.End, hit.End),
+                    GuardId = FirstOrdinal(previous.GuardId, hit.GuardId),
+                    PhoneId = FirstOrdinal(previous.PhoneId, hit.PhoneId),
+                };
+            }
+            else
+            {
+                spans.Add(new Span(hit.Start, hit.End, hit.Replacement, hit.GuardId, hit.PhoneId));
+            }
+        }
+
+        return spans;
+    }
+
+    /// <summary>
+    /// BD-96 (DS-15): an ASCII digit touching a span that a phone pattern contributed to means the match is only a
+    /// fragment of a longer number, unless that digit belongs to another phone span (two complete adjacent numbers).
+    /// </summary>
+    private static void CheckPhoneNumericFragments(List<Span> spans, string normalized)
+    {
+        for (var i = 0; i < spans.Count; i++)
+        {
+            var span = spans[i];
+            if (span.PhoneId is null)
+            {
+                continue;
+            }
+
+            // Spans are ordered and disjoint, so only the direct neighbor can cover the adjacent char.
+            var coveredBefore = i > 0 && spans[i - 1].PhoneId is not null && spans[i - 1].End == span.Start;
+            var coveredAfter = i + 1 < spans.Count && spans[i + 1].PhoneId is not null && spans[i + 1].Start == span.End;
+
+            var fragmentBefore = !coveredBefore && span.Start > 0 && char.IsAsciiDigit(normalized[span.Start - 1]);
+            var fragmentAfter = !coveredAfter && span.End < normalized.Length && char.IsAsciiDigit(normalized[span.End]);
+
+            if (fragmentBefore || fragmentAfter)
+            {
+                throw ScrubFailedException.ForPattern(span.PhoneId);
+            }
+        }
+    }
+
+    /// <summary>The reported pattern id is the alphabetically first contributor (same as the Python reference).</summary>
+    private static string? FirstOrdinal(string? current, string? candidate) =>
+        current is null || (candidate is not null && string.CompareOrdinal(candidate, current) < 0) ? candidate : current;
+
+    private readonly record struct Hit(int Start, int End, int Order, string Replacement, string? GuardId, string? PhoneId);
+
+    private sealed record Span(int Start, int End, string Replacement, string? GuardId, string? PhoneId);
 }

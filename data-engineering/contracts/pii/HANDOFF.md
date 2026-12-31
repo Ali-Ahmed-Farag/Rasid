@@ -28,12 +28,12 @@
 
 ## 2. Patterns version and schema
 
-- `patternsVersion`: **`1.2.0`** (BD-95 proposal, 2026-12-26; `1.1.0` is the preceding version). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
+- `patternsVersion`: **`1.3.0`** (BD-96 approved 2026-12-31 within its defined scope — see §11.2; the candidate is not on `main` until PR #208 merges; `1.2.0` is the X-13-approved preceding version). `cases.json` has no version field by contract (flat array), so the version lives in `patterns.json` only.
 - `normalization`: exactly `["digits_to_ascii", "strip_diacritics", "strip_tatweel", "strip_invisible_marks"]` — in that order, no other steps.
 - 13 patterns; each pattern object has **only** `id`, `regex`, `replacement`. **There is no `flags` field.**
 - Loader is strict: unknown/missing keys, empty `patterns`, duplicate `id`, non-string `version`, and a `replacement` outside the allow-list all fail the load (exit 2).
 
-`cases.json` is a **flat array** of objects with exactly `id`, `input`, `expected`, `patternIds`. Comparison of `actual` with `expected` is **literal** (BD-91). `patternIds` is treated as **metadata for traceability only** — it does not influence which patterns run (see §10, open question 2).
+`cases.json` is a **flat array** of objects with exactly `id`, `input`, `expected`, `patternIds`, plus the optional `expectFailure` boolean (DS-15, BD-96 proposal §11.2; absent means false). Comparison of `actual` with `expected` is **literal** (BD-91); for `expectFailure: true` cases the runner instead requires the canonical scrub failure and ignore `expected` (which stays a string for schema compatibility). `patternIds` is treated as **metadata for traceability only** — it does not influence which patterns run (see §10, open question 2).
 
 ---
 
@@ -114,6 +114,30 @@ The guard runs on the **merged spans after BD-90**, never on an individual match
 | exempt pattern + non-delimiter | `EM123z` (exempt `email`) | success, `[EMAIL]z` |
 
 `.NET parity requirement:` implement the guard on merged spans with the same scope, exceptions, delimiters and UTF-16 counting, and run the scenarios above in .NET tests.
+
+---
+
+## 5.2 Phone Numeric-Fragment Guard (DS-15, implemented in Python; BD-96 proposal §11.2)
+
+The guard runs **after BD-90 merged spans are built**, on the normalized UTF-16 view, and only for spans with a contributing `phone_*` match. Every merged span keeps the set of contributing phone pattern ids (`Span.phone_ids`), OR-preserved across merges exactly like `guard_ids` — contribution survives transitive merges and does not depend on which match supplied the placeholder.
+
+For each phone-contributing merged span, the character immediately **before** `start` and immediately **after** `end` is inspected:
+
+- an ASCII digit (`0`–`9`) that belongs to a **different** phone-contributing merged span → allowed (this is the complete-adjacent-phones case: `0101234567801012345678` → `[PHONE][PHONE]`, unchanged);
+- an ASCII digit covered by **no** other phone-contributing span → **fail closed** with the canonical `ScrubFailedError` (deterministic first contributing phone id alphabetically; DS-15 input `29901011234567` must never again produce `299[PHONE]`);
+- any non-digit, another span's non-digit boundary, or end/start of input → allowed.
+
+Containment still works exactly as before: a larger labeled match (National ID, card, account) that merges with and fully covers the phone match is checked at the *merged* bounds, so labeled values remain fully redacted (e.g. `الهوية: 29901011234567` → `[ID]`). Unrelated patterns are unaffected, and adjacent spans are never merged merely to satisfy the guard.
+
+**`expectFailure` test semantics (DS-15):** a `cases.json` entry with `"expectFailure": true` passes **only** if the canonical `ScrubFailedError` occurs; the runner reports `actual` as the content-free `scrub_failed: <pattern_id>` string. A successful scrub is a failed case (exit 1 with the scrubbed output shown, as with any wrong expectation); any other exception propagates and fails the run (exit 2) — empty/arbitrary output never counts as the expected failure. Absent `expectFailure` means the historical success expectation, unchanged.
+
+**Known gaps — explicitly NOT solved by this guard** (Backend-identified; do not claim otherwise; each needs its own owner decision, no pattern/normalization change is made here):
+
+- `29912311234567`: no `phone_*` pattern matches at all, so nothing is redacted (guard never engages).
+- `299 01011234567`: a space separates the prefix digits; immediate-neighbor detection does not cover it (still yields `299 [PHONE]` today).
+- Non-ASCII digits that normalization does not convert (e.g. Devanagari, the BD-92 known gap) remain a gap.
+
+**Parity/DS expectations:** .NET must reproduce this guard on merged spans with the same `phone_*` contribution rule, boundary rule, and canonical failure (error carries the pattern id only). The DS gate must treat the failure as a hard block (no knowledge/prompt/test use, no fallback, no raw logging). Cross-team evidence remains pending (see §11.2).
 
 ---
 
@@ -227,7 +251,7 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 ### Backend 2 (.NET/Python parity CI, root CI)
 
 - Build the parity gate comparing .NET output with `pii-cases --json` output over `cases.json`.
-- Pin both sides to `patternsVersion 1.2.0` and fail on drift.
+- Pin both sides to `patternsVersion 1.3.0` (BD-96, approved within its defined scope) and fail on drift; until PR #208 merges, `main` still runs `1.2.0`.
 - Update .NET normalization validation to the exact four-step order, including `strip_invisible_marks` after `strip_tatweel`.
 - Keep the root CI/Compose/.env changes in your own track — DE did not touch them.
 - **Evidence still owed:** CI run showing .NET == Python over all 68 cases. Not provided by DE.
@@ -247,6 +271,16 @@ Coverage: the 22 required test areas are covered by `test_normalize.py` (order, 
 - Proposed shared version: `1.2.0`; cases: 68 synthetic fixtures (the 56-case v1.1.0 baseline plus 12 bilingual BD-95 regressions).
 - **Formal approval gate:** the current Team Decisions Register lists X-13 as open and scopes it to C-DE-01..07 and BD-90..94. X-13 must explicitly include BD-95 / this CHG before the change is considered formally approved. This handoff does not grant team approval.
 - Python/.NET parity and DS integration remain pending; H-01 and DS-T-014 remain open until their owners verify them.
+
+## 11.2 BD-96 / CHG — Phone Numeric-Fragment Guard, `expectFailure`, and `patternsVersion 1.3.0` (APPROVED 2026-12-31, defined scope only)
+
+- **What changes:** engine semantics, not regexes. The Phone Numeric-Fragment Guard (§5.2) makes fragment inputs that previously returned partially redacted output (e.g. `299[PHONE]`) fail closed with the canonical scrub failure, even though every regex/placeholder is unchanged. Because outputs change for those inputs, this is a behavior-affecting contract change under C-DE-07 (any change bumps `version`); `1.3.0` (minor) is proposed because the schema/placeholders/patterns are unchanged and the only contract extension (`expectFailure`, optional bool) is backward-compatible for successful cases, while the guard itself is a fail-closed tightening within the same major contract.
+- **Cases:** 69 synthetic fixtures (68-case baseline + `phone_numeric_fragment_ds15` with `"expectFailure": true`, `expected: ""`). `expectFailure` must be a real boolean; failure cases pass only on the canonical `ScrubFailedError`; Backend loaders that enforce exact case keys must accept the new optional key (documented migration point — DE does not implement the .NET runner).
+- **Python/.NET parity required:** the .NET scrubber must reproduce §5.2 exactly (phone contribution OR-preserved through BD-90 merges, both-boundary ASCII-digit check with the adjacent-complete-phone exception, canonical failure with pattern id only), and the .NET case runner must implement the `expectFailure` semantics in §5.2; Backend 2 parity CI must pin both sides to `1.3.0` and fail on drift.
+- **Required DS Gate fail-closed behavior:** any scrub failure (including DS-15 fragments) blocks before LLM/external embeddings; no fallback, no raw/pre-scrub content in logs/traces, no stored mapping.
+- **Compatibility/migration:** successful-case outputs are unchanged (`1.2.0` cases still pass verbatim under `1.3.0` executables); only fragment inputs change from partial output to failure. DS allow-list/exact-version checks move `1.2.0 → 1.3.0` with their integration commits (DS integration in PR #208 HEAD `d3d6d00…`).
+- **Approval status (recorded 2026-12-31 in the Team Decisions Register, BD-96 entry):** Backend — formal GitHub `APPROVED` review by `mohamedeltramsy71-dev` (2026-12-30) on PR #208 HEAD `d3d6d004ddc3174f433853a6e2d7bb3da652bad8`; Data Science — explicit team approval confirmed by the project owner (no individual reviewer name or GitHub review permalink is claimed); Data Engineering — explicit approval by the project owner/DE owner on 2026-12-31 (no separate GitHub review is claimed). **BD-96 is approved within its defined scope above** (`patternsVersion 1.3.0` candidate). X-13 remains scoped to BD-90..95 at `1.2.0` and is not retroactively expanded. This approval is **not** a merge: PR #208 (https://github.com/Ali-Ahmed-Farag/Rasid/pull/208) contains the implementation and integration evidence (DE commits, Backend parity commit `aa014da…`, DS integration commit `d3d6d00…`), and `main` must not be described as running `1.3.0` until that merge actually happens.
+- **Known limitations carried forward** (not solved by BD-96, each needs its own owner decision): `29912311234567` (no phone match), `299 01011234567` (separated prefix), Devanagari/non-converted digits (BD-92 gap). No National-ID pattern or normalization change is proposed here.
 
 ## 12. What this handoff does **not** claim
 

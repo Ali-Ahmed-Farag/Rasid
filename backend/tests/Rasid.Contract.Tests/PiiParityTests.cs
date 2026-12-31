@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Rasid.Application.Common.Exceptions;
 using Rasid.Application.Options;
 using Rasid.Infrastructure.Pii;
 
@@ -56,8 +57,22 @@ public class PiiParityTests
         foreach (var item in document.RootElement.EnumerateArray())
         {
             var id = item.GetProperty("id").GetString()!;
-            var actual = scrubber.Scrub(item.GetProperty("input").GetString()!).Text;
-            var pass = string.Equals(actual, item.GetProperty("expected").GetString(), StringComparison.Ordinal);
+            var input = item.GetProperty("input").GetString()!;
+            var expectFailure = item.TryGetProperty("expectFailure", out var flag) && flag.GetBoolean();
+
+            string actual;
+            bool pass;
+            try
+            {
+                actual = scrubber.Scrub(input).Text;
+                pass = !expectFailure && string.Equals(actual, item.GetProperty("expected").GetString(), StringComparison.Ordinal);
+            }
+            catch (ScrubFailedException ex) when (expectFailure && ex.PatternId is not null)
+            {
+                // Same content-free string as pii-cases. Any other exception fails the test.
+                actual = $"scrub_failed: {ex.PatternId}";
+                pass = true;
+            }
 
             results.Add(new Dictionary<string, object> { ["id"] = id, ["actual"] = actual, ["pass"] = pass });
 

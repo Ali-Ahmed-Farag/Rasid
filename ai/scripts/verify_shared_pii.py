@@ -6,7 +6,38 @@ import sys
 from pathlib import Path
 
 from rasid_ai.shared_pii import SharedPii
+from rasid_ai.errors import ServiceError
 from rasid_ai.pii_gate import scrub_text
+
+
+
+def verify_case(case, scrubber):
+    """Validate a shared fixture without exposing its contents."""
+    if type(case) is not dict:
+        return False
+
+    expected_failure = case.get("expectFailure", False)
+
+    if type(expected_failure) is not bool:
+        return False
+
+    if type(case.get("input")) is not str:
+        return False
+
+    if type(case.get("expected")) is not str:
+        return False
+
+    try:
+        actual = scrub_text(case["input"], scrubber)
+    except ServiceError as exc:
+        return expected_failure and exc.code == "pii_scrub_failed"
+    except Exception:
+        return False
+
+    if expected_failure:
+        return False
+
+    return actual == case["expected"]
 
 
 def main():
@@ -28,27 +59,13 @@ def main():
     print("Shared PII version:", shared_pii.version)
     print("Shared PII cases:", len(cases))
 
-    for case in cases:
-        case_id = case["id"]
-
-        try:
-            actual = scrub_text(
-                case["input"],
-                shared_pii.scrub,
-            )
-
-            if actual != case["expected"]:
-                failed += 1
-                print(f"FAIL {case_id}: output mismatch")
-                continue
-
-        except Exception:
+    for index, case in enumerate(cases, 1):
+        if verify_case(case, shared_pii.scrub):
+            passed += 1
+            print(f"PASS case {index}")
+        else:
             failed += 1
-            print(f"FAIL {case_id}: integration error")
-            continue
-
-        passed += 1
-        print(f"PASS {case_id}")
+            print(f"FAIL case {index}")
 
     print("\n=== Shared PII Integration Summary ===")
     print("Total:", len(cases))

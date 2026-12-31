@@ -104,9 +104,28 @@ class AdversarialInputTests(unittest.TestCase):
         self.assertIn("[TOKEN]", out)
 
     def test_digit_flood(self) -> None:
+        # DS-15: a 10,000-digit flood is phone fragments, never a complete
+        # phone — the guard fails closed fast and deterministically
+        # instead of returning partial redactions.
+        from pii.engine import ScrubFailedError
+
         text = "0123456789" * 1000
-        out = self._assert_fast_and_deterministic(text)
-        self.assertIn("[PHONE]", out)
+        messages = []
+        for _ in range(2):
+            started = time.perf_counter()
+            try:
+                out = scrub(text, self.pattern_set)
+            except ScrubFailedError as exc:
+                messages.append(str(exc))
+                self.assertLess(
+                    time.perf_counter() - started,
+                    TIME_BOUND_SECONDS,
+                    "fragment failure must stay fast",
+                )
+            else:
+                self.fail(f"digit flood must fail closed, got redaction: {out[:40]!r}")
+        self.assertEqual(messages[0], messages[1])
+        self.assertEqual(messages[0], "scrub_failed: phone_eg_local")
 
     def test_arabic_label_flood(self) -> None:
         text = "كلمة" * 3000

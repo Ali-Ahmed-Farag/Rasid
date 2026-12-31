@@ -54,6 +54,7 @@ def build_offline_executors(
         link=partial(
             execute_link_analysis,
             contract=contract,
+            scrubber=scrubber,
             link_agent=offline_links,
             writer_agent=writer,
             token_limit=token_limit,

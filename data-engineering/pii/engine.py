@@ -95,6 +95,10 @@ class Span:
     # span (review 2026-12-21: a lost contributor hid a partial disclosure).
     # compare=False keeps the historical Span(a, b, repl) equality.
     guard_ids: frozenset[str] = field(default_factory=frozenset, compare=False)
+    # Phone Numeric-Fragment Guard bookkeeping (DS-15): every ``phone_*``
+    # pattern id that contributed a match to this merged span, OR-preserved
+    # across merges exactly like guard_ids. compare=False keeps equality.
+    phone_ids: frozenset[str] = field(default_factory=frozenset, compare=False)
 
 
 def merge_matches(matches: list[RawMatch]) -> list[Span]:
@@ -106,18 +110,22 @@ def merge_matches(matches: list[RawMatch]) -> list[Span]:
             if m.pattern_id in GUARDED_PATTERN_IDS
             else frozenset()
         )
+        phone = (
+            frozenset({m.pattern_id}) if m.pattern_id.startswith("phone_") else frozenset()
+        )
         if spans and m.start < spans[-1].end:  # shares >= 1 character
             prev = spans[-1]
             # Whether m extends, equals or sits inside prev.end, its guarded
-            # identity must be kept: never lose a guarded contributor.
+            # and phone identities must be kept: never lose a contributor.
             spans[-1] = Span(
                 prev.start,
                 max(prev.end, m.end),
                 prev.replacement,
                 prev.guard_ids | guarded,
+                prev.phone_ids | phone,
             )
         else:
-            spans.append(Span(m.start, m.end, m.replacement, guarded))
+            spans.append(Span(m.start, m.end, m.replacement, guarded, phone))
     return spans
 
 
@@ -134,6 +142,33 @@ def check_no_partial_redaction(span: Span, text: str) -> None:
         return
     if span.end < len(text) and text[span.end] not in ALLOWED_DELIMITERS:
         raise ScrubFailedError(sorted(span.guard_ids)[0])
+
+
+def check_phone_numeric_fragment(spans: list[Span], text: str) -> None:
+    """Phone Numeric-Fragment Guard (DS-15) over all merged spans.
+
+    For every merged span with a ``phone_*`` contributor, the character
+    immediately before and after the span (normalized UTF-16 view) must
+    not be an ASCII digit belonging to no *other* phone-contributing
+    span — an uncovered neighboring digit means the phone match is only
+    a fragment of a longer numeric sequence (e.g. the tail of a
+    14-digit National ID ``29901011234567`` matching ``01…``), and
+    redacting it would leak the remaining digits. Two complete adjacent
+    phone matches are allowed: each boundary digit belongs to the other
+    phone-contributing span. Fail-closed via the canonical
+    ``ScrubFailedError`` (deterministic first contributing phone id).
+    """
+
+    phone_spans = [span for span in spans if span.phone_ids]
+    for span in phone_spans:
+        for pos in (span.start - 1, span.end):
+            if 0 <= pos < len(text) and text[pos] in "0123456789":
+                covered = any(
+                    other is not span and other.start <= pos < other.end
+                    for other in phone_spans
+                )
+                if not covered:
+                    raise ScrubFailedError(sorted(span.phone_ids)[0])
 
 
 def map_span_to_original(span: Span, origins: list[int]) -> tuple[int, int]:
@@ -153,6 +188,7 @@ def scrub(text: str, pattern_set: PatternSet) -> str:
     view, view_origins = to_utf16_view(normalized, origins)
     matches = find_raw_matches(view, pattern_set.patterns)
     spans = merge_matches(matches)
+    check_phone_numeric_fragment(spans, view)
     out: list[str] = []
     cursor = 0
     for span in spans:

@@ -79,6 +79,11 @@ class Case:
     input: str
     expected: str
     pattern_ids: tuple[str, ...]
+    # DS-15: when True the case passes ONLY when the canonical
+    # ScrubFailedError occurs; ``expected`` is then ignored by runners
+    # (kept as a string for schema compatibility). Default False keeps
+    # every pre-existing case byte-compatible.
+    expect_failure: bool = False
 
 
 def _read_json(path: Path, label: str) -> object:
@@ -177,14 +182,25 @@ def load_cases(path: str | Path, known_ids: frozenset[str]) -> list[Case]:
     seen: set[str] = set()
     for idx, item in enumerate(doc):
         label = f"cases[{idx}]"
-        obj = _require_keys(item, _CASE_KEYS, label)
-        case_id = obj_id(obj, label)
+        if type(item) is not dict:
+            raise ContractError(f"{label}: expected an object")
+        keys = set(item)
+        missing = sorted(_CASE_KEYS - keys)
+        if missing:
+            raise ContractError(f"{label}: missing key(s): {', '.join(missing)}")
+        unknown = sorted(keys - (_CASE_KEYS | {"expectFailure"}))
+        if unknown:
+            raise ContractError(f"{label}: unknown key(s): {', '.join(unknown)}")
+        case_id = obj_id(item, label)
         if case_id in seen:
             raise ContractError(f"{label}: duplicate id: {case_id}")
         seen.add(case_id)
-        input_text = obj["input"]
-        expected = obj["expected"]
-        pattern_ids = obj["patternIds"]
+        input_text = item["input"]
+        expected = item["expected"]
+        pattern_ids = item["patternIds"]
+        expect_failure = item.get("expectFailure", False)
+        if type(expect_failure) is not bool:
+            raise ContractError(f"{case_id}: expectFailure must be a boolean")
         if not isinstance(input_text, str):
             raise ContractError(f"{case_id}: input must be a string")
         if not isinstance(expected, str):
@@ -196,7 +212,9 @@ def load_cases(path: str | Path, known_ids: frozenset[str]) -> list[Case]:
         for ref in pattern_ids:
             if ref not in known_ids:
                 raise ContractError(f"{case_id}: unknown patternIds entry: {ref}")
-        cases.append(Case(case_id, input_text, expected, tuple(pattern_ids)))
+        cases.append(
+            Case(case_id, input_text, expected, tuple(pattern_ids), expect_failure)
+        )
 
     return cases
 

@@ -62,16 +62,57 @@ public class ScrubberTests
         using var document = JsonDocument.Parse(File.ReadAllText(PiiContractFiles.CasesPath));
         var item = document.RootElement.EnumerateArray().Single(e => e.GetProperty("id").GetString() == id);
 
-        var result = RealScrubber().Scrub(item.GetProperty("input").GetString()!);
+        var scrubber = RealScrubber();
+        var input = item.GetProperty("input").GetString()!;
+
+        if (item.TryGetProperty("expectFailure", out var flag) && flag.GetBoolean())
+        {
+            var act = () => scrubber.Scrub(input);
+
+            act.Should().Throw<ScrubFailedException>("case {0}", id).Which.PatternId.Should().NotBeNull();
+            return;
+        }
+
+        var result = scrubber.Scrub(input);
 
         result.Text.Should().Be(item.GetProperty("expected").GetString(), "case {0}", id);
-        result.PatternsVersion.Should().Be("1.2.0");
+        result.PatternsVersion.Should().Be("1.3.0");
     }
 
     [Fact]
     public void Shared_cases_file_is_not_empty()
     {
         CaseIds().Should().NotBeEmpty();
+    }
+
+    // ---------- phone numeric-fragment guard (DS-15, BD-96) ----------
+
+    [Theory]
+    [InlineData("29901011234567")] // prefix fragment
+    [InlineData("010123456789")] // suffix fragment
+    [InlineData("\u0662\u0669\u0669\u0660\u0661\u0660\u0661\u0661\u0662\u0663\u0664\u0665\u0666\u0667")] // Arabic digits
+    [InlineData("299\u200b01011234567")] // invisible mark does not hide the prefix
+    [InlineData("01012345678 and 29901011234567")] // a valid phone does not excuse a later fragment
+    public void Phone_match_inside_a_longer_number_fails_closed(string input)
+    {
+        var scrubber = RealScrubber();
+
+        var act = () => scrubber.Scrub(input);
+
+        var thrown = act.Should().Throw<ScrubFailedException>().Which;
+        thrown.PatternId.Should().Be("phone_eg_local");
+        thrown.Message.Should().NotContain("0101");
+        thrown.InnerException.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("01012345678", "[PHONE]")]
+    [InlineData("0101234567801012345678", "[PHONE][PHONE]")]
+    [InlineData("call 01012345678.", "call [PHONE].")]
+    [InlineData("national id 29901011234567", "[ID]")] // labeled match covers the phone-like tail
+    public void Complete_phones_and_covering_labels_are_still_redacted(string input, string expected)
+    {
+        RealScrubber().Scrub(input).Text.Should().Be(expected);
     }
 
     // ---------- overlap policy (BD-90 / D15) ----------
@@ -243,9 +284,29 @@ public class ScrubberTests
         foreach (var input in inputs)
         {
             var watch = Stopwatch.StartNew();
-            _ = scrubber.Scrub(input);
+            try
+            {
+                _ = scrubber.Scrub(input);
+            }
+            catch (ScrubFailedException ex) when (ex.PatternId is not null)
+            {
+                // Digit floods are rejected by the phone numeric-fragment guard (BD-96). Only speed matters here.
+            }
+
             watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(5));
         }
+    }
+
+    [Fact]
+    public void Digit_floods_fail_closed_under_the_phone_guard()
+    {
+        var scrubber = RealScrubber();
+
+        var zeros = () => scrubber.Scrub(new string('0', 10_000));
+        var repeated = () => scrubber.Scrub(string.Concat(Enumerable.Repeat("0101 ", 2_000)));
+
+        zeros.Should().Throw<ScrubFailedException>().Which.PatternId.Should().Be("phone_intl_00");
+        repeated.Should().Throw<ScrubFailedException>().Which.PatternId.Should().Be("phone_eg_local");
     }
 
     [Fact]

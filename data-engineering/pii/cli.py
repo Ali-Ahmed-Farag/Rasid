@@ -104,6 +104,20 @@ def run(patterns_path: str, cases_path: str) -> tuple[dict, int]:
     results: list[dict] = []
     passed = 0
     for case in cases:
+        if case.expect_failure:
+            # Passes ONLY on the canonical ScrubFailedError. The reported
+            # ``actual`` is the content-free canonical failure string
+            # (pattern id only, never input text). A successful scrub is
+            # a FAILED case (exit 1); any other exception propagates and
+            # fails the run — it never satisfies the expectation.
+            try:
+                actual = scrub(case.input, pattern_set)
+            except ScrubFailedError as exc:
+                passed += 1
+                results.append({"id": case.id, "actual": str(exc), "pass": True})
+                continue
+            results.append({"id": case.id, "actual": actual, "pass": False})
+            continue
         try:
             actual = scrub(case.input, pattern_set)
         except ScrubFailedError as exc:

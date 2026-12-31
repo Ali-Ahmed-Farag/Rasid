@@ -413,6 +413,24 @@ class CasesSchemaTests(TempFileMixin, unittest.TestCase):
         cases = load_cases(self._cases(doc), self.KNOWN)
         self.assertEqual(cases[0].pattern_ids, ())
 
+    def test_expect_failure_defaults_false_and_true_parses(self) -> None:
+        doc = [
+            {"id": "plain", "input": "a", "expected": "a", "patternIds": []},
+            {"id": "will_fail", "input": "29901011234567", "expected": "",
+             "patternIds": ["p1"], "expectFailure": True},
+        ]
+        cases = load_cases(self._cases(doc), self.KNOWN)
+        self.assertFalse(cases[0].expect_failure)
+        self.assertTrue(cases[1].expect_failure)
+
+    def test_expect_failure_must_be_a_real_boolean(self) -> None:
+        for bad in (1, 0, "true", None, []):
+            with self.subTest(expectFailure=bad):
+                doc = [{"id": "c1", "input": "a", "expected": "a",
+                        "patternIds": [], "expectFailure": bad}]
+                with self.assertRaises(ContractError):
+                    load_cases(self._cases(doc), self.KNOWN)
+
 
 if __name__ == "__main__":
     unittest.main()
