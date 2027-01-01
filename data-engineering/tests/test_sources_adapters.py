@@ -31,6 +31,13 @@ from sources.adapters import (  # noqa: E402
 )
 from test_qdrant_payload import valid_payload  # noqa: E402
 
+try:
+    import pyarrow as _real_pa
+    import pyarrow.parquet as _real_pq
+except ImportError:  # real pyarrow is exercised only where installed (CI)
+    _real_pa = None
+    _real_pq = None
+
 SYN_BASE_PAYLOAD = valid_payload("FactCheck")
 REV = "a33b6be24c79b6df9b472ee1bbc57bf9a40b4917"
 ACQ = {"acquiredAt": "2026-12-30"}
@@ -405,6 +412,41 @@ class AraFactsMappingTests(unittest.TestCase):
     def test_payload_output_is_contract_valid(self):
         out = self._drive([self._ara_row()])
         self.assertEqual(validate_payload(out[0]), out[0])
+
+
+@unittest.skipUnless(
+    _real_pa is not None, "real pyarrow unavailable; install pyarrow==17.0.0 to run"
+)
+class RealParquetLoadTests(unittest.TestCase):
+    """Genuine pyarrow round-trip for adapters._load_parquet_rows.
+
+    Deliberately outside every fake sys.modules fixture above: when the
+    real library is installed (CI de-pii-tests installs the pinned
+    pyarrow==17.0.0) the tiny synthetic file is written and read back
+    with the real pyarrow.parquet implementation. Without the library
+    this class skips and must not be counted as coverage.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.rows = [
+            {"ClaimID": "C1", "claim": "synthetic claim one", "claim_type": 0},
+            {"ClaimID": "C2", "claim": "synthetic claim two", "claim_type": 1},
+        ]
+        self.file = self.base / "tiny.parquet"
+        _real_pq.write_table(_real_pa.Table.from_pylist(self.rows), str(self.file))
+
+    def test_real_parquet_exact_round_trip(self):
+        self.assertEqual(ad._load_parquet_rows(self.file), self.rows)
+
+    def test_corrupt_bytes_fail_closed(self):
+        corrupt = self.base / "corrupt.parquet"
+        corrupt.write_bytes(b"not a parquet file")
+        with self.assertRaises(AdapterError) as caught:
+            ad._load_parquet_rows(corrupt)
+        self.assertEqual(caught.exception.reason, "SOURCE_SCHEMA_MISMATCH")
 
 
 class AdapterRegistryTests(unittest.TestCase):
