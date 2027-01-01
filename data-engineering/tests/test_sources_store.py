@@ -66,12 +66,17 @@ class CommittedStoreTests(unittest.TestCase):
             self.assertEqual(len(pins[0]["sha256"]), 64)  # never truncated
             self.assertGreaterEqual(len(pins[0]["file"]), 8)
 
-    def test_committed_pins_match_approval_records(self):
-        task = (Path(__file__).resolve().parents[1] / "docs" / "task.md").read_text(encoding="utf-8")
-        self.assertIn("01e06be3ca6d28124102c00f36006f00a1870e728a00dd414b5a9189cecded61", task)
-        sources = load_approved_sources()
-        ara_sha = sources["arafacts"]["pins"][0]["sha256"]
-        self.assertTrue(ara_sha in task and len(ara_sha) == 64)
+    def test_committed_arafacts_pin_sha_is_exact_approved_value(self):
+        # Direct exact-value pin; no dependency on local-only docs
+        # (the local-only DE task document is intentionally unpublished,
+        # so CI over tracked files alone must be able to run this).
+        source = get_approved_source("arafacts")
+        ara_sha = source["pins"][0]["sha256"]
+        self.assertEqual(
+            ara_sha,
+            "01e06be3ca6d28124102c00f36006f00a1870e728a00dd414b5a9189cecded61",
+        )
+        self.assertEqual(len(ara_sha), 64)
 
     def test_loading_is_deterministic(self):
         first = json.dumps(load_approved_sources(), sort_keys=True)
