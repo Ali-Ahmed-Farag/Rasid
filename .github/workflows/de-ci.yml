@@ -59,6 +59,12 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install real Parquet dependency (pyarrow)
+        if: steps.changes.outputs.de == 'true'
+        run: |
+          python -m pip install --no-cache-dir pyarrow==17.0.0
+          python -c "import pyarrow, pyarrow.parquet; assert pyarrow.__version__ == '17.0.0', pyarrow.__version__"
+
       - name: Run DE unit tests
         if: steps.changes.outputs.de == 'true'
         run: python -m unittest discover -s data-engineering/tests
