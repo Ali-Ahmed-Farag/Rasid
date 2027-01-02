@@ -132,6 +132,21 @@ def _validate_binding(binding: object) -> QdrantDestinationBinding:
         raise IngestionGuardError(REASON_DESTINATION_MISMATCH) from None
     if not _binding_fields_valid(alias, purpose, collection):
         raise IngestionGuardError(REASON_DESTINATION_MISMATCH)
+    # Syntactic validity is not authority: the supplied binding must
+    # equal the complete expected binding re-derived from the
+    # canonical embedding configuration (claims_current / kb /
+    # claims_v1_<modelSlug>). A caller-constructed or forged binding
+    # with a regex-valid but incorrect collection therefore fails
+    # here, and an unloadable/invalid canonical config fails closed
+    # as DESTINATION_UNAVAILABLE (via claims_current_binding) with
+    # no fallback destination.
+    expected = claims_current_binding()
+    if (alias, purpose, collection) != (
+        expected.destination_alias,
+        expected.destination_purpose,
+        expected.collection_name,
+    ):
+        raise IngestionGuardError(REASON_DESTINATION_MISMATCH)
     return binding
 
 

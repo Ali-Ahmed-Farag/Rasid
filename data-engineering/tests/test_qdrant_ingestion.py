@@ -523,6 +523,107 @@ class PurposeDestinationBindingTests(unittest.TestCase):
             claims_current_binding("/nonexistent/embeddings.json")
         self.assertEqual(caught.exception.reason, REASON_DESTINATION_UNAVAILABLE)
 
+    def test_10_binding_must_equal_canonical_config_binding(self) -> None:
+        # Correct binding (canonical and value-equal forged) passes.
+        for binding in (claims_current_binding(), forged_binding()):
+            prepared = prepare_point(
+                cleaned_result(),
+                binding=binding,
+                source_id="synthetic-source",
+                record_id="record-001",
+            )
+            self.assertEqual(prepared.collection_name, "claims_v1_bge-m3")
+        # Regex-valid but incorrect collection (forged or constructed)
+        # and incorrect alias/purpose all fail authoritative comparison.
+        for binding in (
+            forged_binding(collection_name="claims_v1_wrong"),
+            QdrantDestinationBinding(
+                destination_alias="claims_current",
+                destination_purpose="kb",
+                collection_name="claims_v1_wrong",
+            ),
+            forged_binding(destination_alias="claims_evil"),
+            forged_binding(destination_purpose="baseline"),
+        ):
+            with self.subTest(binding=binding):
+                with self.assertRaises(IngestionGuardError) as caught:
+                    prepare_point(
+                        cleaned_result(),
+                        binding=binding,
+                        source_id="synthetic-source",
+                        record_id="record-001",
+                    )
+                self.assertEqual(caught.exception.reason, REASON_DESTINATION_MISMATCH)
+
+    def test_11_unavailable_or_invalid_config_fails_closed(self) -> None:
+        import json
+        import tempfile
+        from unittest import mock
+
+        from qdrant import ingestion
+        from sources.embedding_candidate import (
+            CandidateConfigError,
+            load_candidate_config as real_load_candidate_config,
+        )
+
+        binding = claims_current_binding()
+        with mock.patch.object(
+            ingestion,
+            "load_candidate_config",
+            side_effect=CandidateConfigError("candidate config: unreadable"),
+        ):
+            with self.assertRaises(IngestionGuardError) as caught:
+                prepare_point(
+                    cleaned_result(),
+                    binding=binding,
+                    source_id="synthetic-source",
+                    record_id="record-001",
+                )
+            self.assertEqual(caught.exception.reason, REASON_DESTINATION_UNAVAILABLE)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_config = Path(tmp) / "embeddings.json"
+            bad_config.write_text(
+                json.dumps(
+                    {
+                        "modelId": "synthetic-model",
+                        "version": "a" * 40,
+                        "modelSlug": "BAD_SLUG!",
+                        "vectorSize": 1024,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(
+                ingestion,
+                "load_candidate_config",
+                side_effect=lambda _path=None: real_load_candidate_config(bad_config),
+            ):
+                with self.assertRaises(IngestionGuardError) as caught:
+                    prepare_point(
+                        cleaned_result(),
+                        binding=binding,
+                        source_id="synthetic-source",
+                        record_id="record-001",
+                    )
+                self.assertEqual(
+                    caught.exception.reason, REASON_DESTINATION_UNAVAILABLE
+                )
+
+    def test_12_no_writer_callable_accepted_on_any_entry_point(self) -> None:
+        self.assertNotIn("writer", inspect.signature(prepare_point).parameters)
+        self.assertNotIn("writer", inspect.signature(ingest_payload).parameters)
+        evil = EvilDestinationWriter()
+        with self.assertRaises(TypeError):
+            prepare_point(  # type: ignore[call-arg]
+                cleaned_result(),
+                binding=claims_current_binding(),
+                writer=evil,
+                source_id="synthetic-source",
+                record_id="record-001",
+            )
+        self.assertEqual(evil.writes, [])
+
     def assert_purpose_rejected_invalid(self, forged):
         with self.assertRaises(IngestionGuardError) as caught:
             prepare_point(
