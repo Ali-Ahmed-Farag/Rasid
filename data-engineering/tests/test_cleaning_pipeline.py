@@ -87,6 +87,89 @@ class SourceGateTests(unittest.TestCase):
             clean_records(lying, [content_record()], purpose="kb", pattern_set=PATTERNS)
         self.assertEqual(caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED")
 
+    def test_explicit_scrub_failed_is_never_upgraded(self):
+        source = complete_record()
+        source["scrubStatus"] = {"result": "failed", "patternsVersion": PATTERNS.version}
+        original = copy.deepcopy(source)
+        with self.assertRaises(CleaningPipelineError) as caught:
+            clean_records(source, [content_record()], purpose="kb", pattern_set=PATTERNS)
+        self.assertEqual(caught.exception.reason, "SOURCE_NOT_ELIGIBLE:REJECTED")
+        self.assertEqual(source, original)  # caller record unmutated; no receipt issued
+
+    def test_not_run_scrub_status_is_deferred_not_upgraded(self):
+        source = complete_record()
+        source["scrubStatus"] = {"result": "not_run", "patternsVersion": None}
+        original = copy.deepcopy(source)
+        with self.assertRaises(CleaningPipelineError) as caught:
+            clean_records(source, [content_record()], purpose="kb", pattern_set=PATTERNS)
+        self.assertEqual(caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED")
+        self.assertEqual(source, original)
+
+    def test_passed_missing_or_stale_version_re_scrubbed_at_current(self):
+        for version in (None, "0.0.0-fixture"):
+            with self.subTest(patternsVersion=version):
+                source = complete_record()
+                source["scrubStatus"] = {"result": "passed", "patternsVersion": version}
+                original = copy.deepcopy(source)
+                result = clean_records(
+                    source, [content_record()], purpose="kb", pattern_set=PATTERNS
+                )
+                self.assertEqual(result.source_decision, "ACCEPTED")
+                self.assertEqual(result.patterns_version, PATTERNS.version)
+                self.assertIn("[EMAIL]", result.payloads[0]["text"])
+                self.assertEqual(source, original)  # historical record untouched
+
+    def test_stale_passed_without_successful_scrub_is_not_accepted(self):
+        guard_vector = "token " + "a" * 128 + "@x.com" + "_SECRET9"
+        cases = (
+            ("empty", []),
+            ("rejected-before-scrub", [content_record(title="   ")]),
+            ("scrub-failure-only", [content_record(text=guard_vector)]),
+        )
+        for version in (None, "0.0.0-fixture"):
+            for label, records in cases:
+                with self.subTest(patternsVersion=version, case=label):
+                    source = complete_record()
+                    source["scrubStatus"] = {
+                        "result": "passed",
+                        "patternsVersion": version,
+                    }
+                    original = copy.deepcopy(source)
+                    with self.assertRaises(CleaningPipelineError) as caught:
+                        clean_records(
+                            source, records, purpose="kb", pattern_set=PATTERNS
+                        )
+                    self.assertEqual(
+                        caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED"
+                    )
+                    self.assertEqual(source, original)
+
+    def test_stale_passed_plus_other_deferral_stops_before_any_scrub(self):
+        for version in (None, "0.0.0-fixture"):
+            with self.subTest(patternsVersion=version):
+                source = complete_record()
+                source["scrubStatus"] = {
+                    "result": "passed",
+                    "patternsVersion": version,
+                }
+                source["provenance"]["documented"] = False
+                original = copy.deepcopy(source)
+                with mock.patch(
+                    "cleaning.pipeline.scrub"
+                ) as scrub_mock:
+                    with self.assertRaises(CleaningPipelineError) as caught:
+                        clean_records(
+                            source,
+                            [content_record()],
+                            purpose="kb",
+                            pattern_set=PATTERNS,
+                        )
+                self.assertEqual(
+                    caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED"
+                )
+                scrub_mock.assert_not_called()
+                self.assertEqual(source, original)
+
 
 class ContentValidationTests(unittest.TestCase):
     def test_invalid_content_shapes_and_labels_rejected(self):

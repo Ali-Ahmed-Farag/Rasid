@@ -48,7 +48,11 @@ from pii.engine import ScrubFailedError, scrub
 from sources.registry import REGISTRY_SCHEMA_VERSION, validate_record
 from sources.gate import Decision, evaluate
 
-from .pipeline import CleaningPipelineError, _authoritative_pattern_set
+from .pipeline import (
+    CleaningPipelineError,
+    _authoritative_pattern_set,
+    _solely_scrub_version_deferred,
+)
 from .receipt import CLEANING_PIPELINE_VERSION
 
 BASELINE_PURPOSE = "baseline"
@@ -282,12 +286,26 @@ def clean_baseline_records(
         raise BaselineCleaningError(exc.reason) from None
 
     decision_record = copy.deepcopy(source_record)
-    decision_record["scrubStatus"] = {
-        "result": "passed",
-        "patternsVersion": pattern_set.version,
-    }
+    # Scrub-evidence timing (Source Gate contract): explicit "failed"
+    # stays REJECTED and "not_run" stays DEFERRED exactly as supplied.
+    # A historical "passed" at a missing/stale version is NOT stamped
+    # current up front: refresh is allowed only after this path has
+    # actually scrubbed at least one record successfully with the
+    # verified authoritative set (re-evaluated below, before any
+    # receipt is built). Until then the gate sees the record as-is.
+    scrub_status = decision_record["scrubStatus"]
+    _needs_refresh = (
+        scrub_status["result"] == "passed"
+        and scrub_status["patternsVersion"] != pattern_set.version
+    )
     gate = evaluate(decision_record, pattern_set.version)
-    if gate.decision is not Decision.ACCEPTED or not gate.build_eligible:
+    if gate.decision is Decision.REJECTED:
+        raise BaselineCleaningError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
+    if _needs_refresh and not _solely_scrub_version_deferred(gate):
+        raise BaselineCleaningError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
+    if not _needs_refresh and (
+        gate.decision is not Decision.ACCEPTED or not gate.build_eligible
+    ):
         raise BaselineCleaningError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
 
     reason_counts: Counter[str] = Counter()
@@ -321,6 +339,21 @@ def clean_baseline_records(
             continue
         accepted.append(cleaned)
         label_counts[cleaned["label"]] += 1
+
+    if _needs_refresh:
+        if not accepted:
+            # No record reached successful scrub (empty batch, every
+            # record rejected before scrub, or every scrub failed):
+            # there is no actual scrub evidence to refresh from, so
+            # no ACCEPTED decision or receipt may be issued.
+            raise BaselineCleaningError("SOURCE_NOT_ELIGIBLE:DEFERRED")
+        decision_record["scrubStatus"] = {
+            "result": "passed",
+            "patternsVersion": pattern_set.version,
+        }
+        gate = evaluate(decision_record, pattern_set.version)
+        if gate.decision is not Decision.ACCEPTED or not gate.build_eligible:
+            raise BaselineCleaningError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
 
     quality = build_evidence(
         "baseline-quality-report",

@@ -166,6 +166,80 @@ class BaselineCleaningPathTests(unittest.TestCase):
             self._clean([baseline_record()], source=deferred)
         self.assertEqual(caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED")
 
+    def test_explicit_scrub_failed_is_never_upgraded(self):
+        source = complete_record()
+        source["scrubStatus"] = {"result": "failed", "patternsVersion": PATTERNS.version}
+        original = copy.deepcopy(source)
+        with self.assertRaises(BaselineCleaningError) as caught:
+            self._clean([baseline_record()], source=source)
+        self.assertEqual(caught.exception.reason, "SOURCE_NOT_ELIGIBLE:REJECTED")
+        self.assertEqual(source, original)  # caller record unmutated; no receipt issued
+
+    def test_not_run_scrub_status_is_deferred_not_upgraded(self):
+        source = complete_record()
+        source["scrubStatus"] = {"result": "not_run", "patternsVersion": None}
+        original = copy.deepcopy(source)
+        with self.assertRaises(BaselineCleaningError) as caught:
+            self._clean([baseline_record()], source=source)
+        self.assertEqual(caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED")
+        self.assertEqual(source, original)
+
+    def test_passed_missing_or_stale_version_re_scrubbed_at_current(self):
+        for version in (None, "0.0.0-fixture"):
+            with self.subTest(patternsVersion=version):
+                source = complete_record()
+                source["scrubStatus"] = {"result": "passed", "patternsVersion": version}
+                original = copy.deepcopy(source)
+                result = self._clean([baseline_record()], source=source)
+                self.assertEqual(result.source_decision, "ACCEPTED")
+                self.assertEqual(result.patterns_version, PATTERNS.version)
+                self.assertEqual(len(result.records), 1)
+                self.assertEqual(source, original)  # historical record untouched
+
+    def test_stale_passed_without_successful_scrub_is_not_accepted(self):
+        guard_vector = "token " + "a" * 128 + "@x.com" + "_SECRET9"
+        cases = (
+            ("empty", []),
+            ("rejected-before-scrub", [baseline_record(title="   ")]),
+            ("scrub-failure-only", [baseline_record(text=guard_vector)]),
+        )
+        for version in (None, "0.0.0-fixture"):
+            for label, records in cases:
+                with self.subTest(patternsVersion=version, case=label):
+                    source = complete_record()
+                    source["scrubStatus"] = {
+                        "result": "passed",
+                        "patternsVersion": version,
+                    }
+                    original = copy.deepcopy(source)
+                    with self.assertRaises(BaselineCleaningError) as caught:
+                        self._clean(records, source=source)
+                    self.assertEqual(
+                        caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED"
+                    )
+                    self.assertEqual(source, original)
+
+    def test_stale_passed_plus_other_deferral_stops_before_any_scrub(self):
+        from unittest import mock
+
+        for version in (None, "0.0.0-fixture"):
+            with self.subTest(patternsVersion=version):
+                source = complete_record()
+                source["scrubStatus"] = {
+                    "result": "passed",
+                    "patternsVersion": version,
+                }
+                source["provenance"]["documented"] = False
+                original = copy.deepcopy(source)
+                with mock.patch("cleaning.baseline.scrub") as scrub_mock:
+                    with self.assertRaises(BaselineCleaningError) as caught:
+                        self._clean([baseline_record()], source=source)
+                self.assertEqual(
+                    caught.exception.reason, "SOURCE_NOT_ELIGIBLE:DEFERRED"
+                )
+                scrub_mock.assert_not_called()
+                self.assertEqual(source, original)
+
     def test_pattern_content_integrity_shared_with_payload_path(self):
         from dataclasses import replace
 

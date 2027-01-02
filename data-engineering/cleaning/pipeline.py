@@ -41,7 +41,12 @@ from pipelines.runlog import build_evidence
 from pii.engine import ScrubFailedError, scrub
 from pii.loader import ContractError, load_patterns
 from qdrant.payload import PayloadValidationError, validate_payload
-from sources.gate import Decision, evaluate
+from sources.gate import (
+    SCRUB_VERSION_MISMATCH,
+    SCRUB_VERSION_MISSING,
+    Decision,
+    evaluate,
+)
 from sources.registry import (
     REGISTRY_SCHEMA_VERSION,
     default_patterns_path,
@@ -50,6 +55,14 @@ from sources.registry import (
 
 from .receipt import CLEANING_PIPELINE_VERSION, CleaningResult
 from .receipt import _PRODUCER_TOKEN as _CLEANING_PRODUCER_TOKEN
+
+_SCRUB_VERSION_REASONS = frozenset({SCRUB_VERSION_MISSING, SCRUB_VERSION_MISMATCH})
+
+
+def _solely_scrub_version_deferred(gate) -> bool:
+    return bool(gate.reasons) and set(gate.reasons) <= _SCRUB_VERSION_REASONS
+
+
 _CONTENT_FIELDS = frozenset(
     {
         "sourceType",
@@ -208,12 +221,26 @@ def clean_records(
     # (shared guarantee with the baseline path).
     pattern_set = _authoritative_pattern_set(pattern_set)
     decision_record = copy.deepcopy(source_record)
-    decision_record["scrubStatus"] = {
-        "result": "passed",
-        "patternsVersion": pattern_set.version,
-    }
+    # Scrub-evidence timing (Source Gate contract): explicit "failed"
+    # stays REJECTED and "not_run" stays DEFERRED exactly as supplied.
+    # A historical "passed" at a missing/stale version is NOT stamped
+    # current up front: refresh is allowed only after this pipeline
+    # has actually scrubbed at least one record successfully with the
+    # verified authoritative set (re-evaluated below, before any
+    # receipt is built). Until then the gate sees the record as-is.
+    scrub_status = decision_record["scrubStatus"]
+    _needs_refresh = (
+        scrub_status["result"] == "passed"
+        and scrub_status["patternsVersion"] != pattern_set.version
+    )
     gate = evaluate(decision_record, pattern_set.version)
-    if gate.decision is not Decision.ACCEPTED or not gate.build_eligible:
+    if gate.decision is Decision.REJECTED:
+        raise CleaningPipelineError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
+    if _needs_refresh and not _solely_scrub_version_deferred(gate):
+        raise CleaningPipelineError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
+    if not _needs_refresh and (
+        gate.decision is not Decision.ACCEPTED or not gate.build_eligible
+    ):
         raise CleaningPipelineError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
 
     reason_counts: Counter[str] = Counter()
@@ -254,6 +281,21 @@ def clean_records(
             reason_counts[f"{exc.reason}:{field}"] += 1
             continue
         accepted.append(validated)
+
+    if _needs_refresh:
+        if not accepted:
+            # No record reached successful scrub (empty batch, every
+            # record rejected before scrub, or every scrub failed):
+            # there is no actual scrub evidence to refresh from, so
+            # no ACCEPTED decision or receipt may be issued.
+            raise CleaningPipelineError("SOURCE_NOT_ELIGIBLE:DEFERRED")
+        decision_record["scrubStatus"] = {
+            "result": "passed",
+            "patternsVersion": pattern_set.version,
+        }
+        gate = evaluate(decision_record, pattern_set.version)
+        if gate.decision is not Decision.ACCEPTED or not gate.build_eligible:
+            raise CleaningPipelineError(f"SOURCE_NOT_ELIGIBLE:{gate.decision.value}")
 
     quality = build_evidence(
         "quality-report",
