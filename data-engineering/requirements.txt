@@ -2,3 +2,10 @@
 # Requires the Microsoft ODBC Driver 18 for SQL Server runtime (msodbcsql18)
 # plus unixODBC on the host; CI installs those OS packages separately.
 pyodbc==5.5.0
+# Parquet reader for sources/adapters.py (AraFacts pinned file only; lazy
+# import so all other DE code stays standard-library). Version 17.0.0
+# verified on 2026-12-30 against PyPI metadata: requires_python >=3.8,
+# cp311 wheels for macOS x86_64/arm64 and manylinux_2_17 x86_64/aarch64
+# (matches CI Python 3.11 and the local target). Not installed globally
+# by DE-T-030; absent dependency fails closed as PARQUET_DEPENDENCY_UNAVAILABLE.
+pyarrow==17.0.0

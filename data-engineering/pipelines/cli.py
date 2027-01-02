@@ -8,6 +8,8 @@ Commands:
     manifest-build --purpose P --dataset-version V --source-evidence S --schema-evidence SC --processing-evidence PR --config-evidence CF --data-root PATH --leakage-report-digest SHA --manifest-out PATH [--known-manifest PATH ...]
     restore-verify --manifest PATH --restore-root PATH
     copy-version --manifest PATH --source-root PATH --target-root PATH
+    clean --source PATH --purpose P --records PATH [--patterns PATH]
+    build-artifact --source-id ID --dataset-path PATH --out-root PATH --manifest-out PATH --dataset-version V --leakage-report-digest SHA [--known-manifest PATH ...]
 
 Exit codes:
     0 = success
@@ -33,6 +35,15 @@ from pathlib import Path
 
 from pii import cli as pii_cli
 
+from cleaning.pipeline import CleaningPipelineError, clean_records
+from cleaning.artifacts import (
+    ArtifactBuildError,
+    build_cleaned_artifact,
+    build_manifest_for_artifact,
+    guard_manifest_data_root,
+)
+from sources.adapters import AdapterError
+from sources.store import SourceStoreError
 from duplicates.calibration import CalibrationError, evaluate_labeled_pairs
 from duplicates.config import (
     AuthoritativeConfigError,
@@ -66,7 +77,9 @@ USAGE = (
     "  manifest-build ...  (see command help in module docstring)\n"
     "  restore-verify --manifest PATH --restore-root PATH\n"
     "  copy-version --manifest PATH --source-root PATH --target-root PATH\n"
-    "  calibration-evaluate --calibration PATH --pairs PATH"
+    "  calibration-evaluate --calibration PATH --pairs PATH\n"
+    "  clean --source PATH --purpose P --records PATH\n"
+    "  build-artifact --source-id ID --dataset-path PATH --out-root PATH --manifest-out PATH --dataset-version V --leakage-report-digest SHA"
 )
 
 
@@ -313,6 +326,12 @@ def _cmd_manifest_build(args: list[str], logger: RunLogger) -> int:
     if parsed is None:
         return 2
     try:
+        guard_manifest_data_root(parsed["--data-root"])
+    except ArtifactBuildError as exc:
+        logger.emit("manifest-build.failed", reason=exc.reason)
+        print(f"manifest build failed: {exc.reason}", file=sys.stderr)
+        return 1
+    try:
         doc = build_manifest(
             purpose=parsed["--purpose"],
             dataset_version=parsed["--dataset-version"],
@@ -416,6 +435,101 @@ def _cmd_calibration_evaluate(args: list[str], logger: RunLogger) -> int:
     return 0
 
 
+def _cmd_clean(args: list[str], logger: RunLogger) -> int:
+    parsed = _parse_flags(args, ("--source", "--purpose", "--records"), repeatable=("--patterns",))
+    if parsed is None:
+        return 2
+    if "--patterns" in parsed and len(parsed["--patterns"]) != 1:
+        print(f"{USAGE}\n--patterns may be supplied at most once", file=sys.stderr)
+        return 2
+    try:
+        source = json.loads(Path(parsed["--source"]).read_text(encoding="utf-8"))
+        records = json.loads(Path(parsed["--records"]).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        logger.emit("clean.failed", reason="CLEAN_INPUT_UNREADABLE")
+        print("clean input error: CLEAN_INPUT_UNREADABLE", file=sys.stderr)
+        return 2
+    pattern_set = None
+    if "--patterns" in parsed:
+        from pii.loader import load_patterns
+
+        try:
+            pattern_set = load_patterns(parsed["--patterns"][0])
+        except Exception:
+            logger.emit("clean.failed", reason="PATTERNS_UNREADABLE")
+            print("clean input error: PATTERNS_UNREADABLE", file=sys.stderr)
+            return 2
+    try:
+        result = clean_records(
+            source,
+            records,
+            purpose=parsed["--purpose"],
+            pattern_set=pattern_set,
+        )
+    except CleaningPipelineError as exc:
+        logger.emit("clean.failed", reason=exc.reason)
+        print(f"cleaning failed: {exc.reason}", file=sys.stderr)
+        return 1
+    logger.emit(
+        "clean.ok",
+        purpose=result.quality_report.get("purpose"),
+        acceptedCount=result.quality_report.get("acceptedCount"),
+        rejectedCount=result.quality_report.get("rejectedCount"),
+    )
+    # Content-free stdout invariant: cleaned payloads are never printed.
+    # They remain available in-process through the typed CleaningResult
+    # returned by clean_records; no output file is written by this command.
+    _write_json(
+        {
+            "qualityReport": result.quality_report,
+            "lineage": result.lineage,
+        }
+    )
+    return 0
+
+
+def _cmd_build_artifact(args: list[str], logger: RunLogger) -> int:
+    parsed = _parse_flags(
+        args, ("--source-id", "--dataset-path", "--out-root", "--manifest-out", "--dataset-version", "--leakage-report-digest"),
+        repeatable=("--known-manifest",),
+    )
+    if parsed is None:
+        return 2
+    try:
+        # Trusted chain, same process: committed store -> pin verify ->
+        # adapter -> clean_records -> artifact. The store path is never
+        # caller-supplied here; --purpose does not exist (purpose comes
+        # from the committed approved roles).
+        summary = build_cleaned_artifact(
+            parsed["--source-id"],
+            parsed["--dataset-path"],
+            parsed["--out-root"],
+        )
+        from sources.registry import load_current_patterns_version
+
+        evidence = build_manifest_for_artifact(
+            summary,
+            parsed["--manifest-out"],
+            dataset_version=parsed["--dataset-version"],
+            leakage_report_digest=parsed["--leakage-report-digest"],
+            patterns_version=load_current_patterns_version(),
+            known_manifest_paths=parsed.get("--known-manifest", []),
+        )
+    except (SourceStoreError, AdapterError, ArtifactBuildError, CleaningPipelineError) as exc:
+        reason = getattr(exc, "reason", "BUILD_FAILED")
+        logger.emit("build-artifact.failed", reason=reason)
+        print(f"build failed: {reason}", file=sys.stderr)
+        return 1
+    except (ManifestToolkitError, ManifestError, ManifestVerificationError) as exc:
+        reason = getattr(exc, "reason", "MANIFEST_BUILD_FAILED")
+        logger.emit("build-artifact.failed", reason=reason)
+        print(f"build failed: {reason}", file=sys.stderr)
+        return 1
+    logger.emit("build-artifact.ok", sourceId=summary["sourceId"], recordCount=summary["recordCount"])
+    _write_json({"build": summary, "manifest": evidence})
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     for stream in (sys.stdout, sys.stderr):
@@ -444,6 +558,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_copy_version(rest, logger)
     if command == "calibration-evaluate":
         return _cmd_calibration_evaluate(rest, logger)
+    if command == "clean":
+        return _cmd_clean(rest, logger)
+    if command == "build-artifact":
+        return _cmd_build_artifact(rest, logger)
     print(f"{USAGE}\nunknown command: {command}", file=sys.stderr)
     return 2
 

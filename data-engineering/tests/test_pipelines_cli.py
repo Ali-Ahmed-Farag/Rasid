@@ -412,5 +412,138 @@ class ToolkitCliTests(unittest.TestCase):
         self.assertIn("VERSION_OVERWRITE", err)
 
 
+class CleanCommandTests(unittest.TestCase):
+    def test_clean_command_is_content_free_and_reports_only(self):
+        from test_source_gate import complete_record
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        source_path = base / "source.json"
+        records_path = base / "records.json"
+        source_path.write_text(json.dumps(complete_record()), encoding="utf-8")
+        records_path.write_text(
+            json.dumps(
+                [
+                    {
+                        "sourceType": "FactCheck",
+                        "title": "Synthetic title",
+                        "url": "https://example.org/fact-check",
+                        "text": "اتصل على test@example.com أو ٠١٠١٢٣٤٥٦٧٨",
+                        "category": "Scam",
+                        "sourceName": "Synthetic Source",
+                        "license": "Synthetic License Fixture",
+                        "datasetVersion": "synthetic-v1",
+                        "ingestedAt": "2026-12-26T00:00:00Z",
+                        "purpose": "kb",
+                    }
+                ]
+            ),
+            encoding="utf-8",
+        )
+        code, out, err = _stdout_for(
+            [
+                "clean",
+                "--source",
+                str(source_path),
+                "--purpose",
+                "kb",
+                "--records",
+                str(records_path),
+            ]
+        )
+        self.assertEqual(code, 0)
+        payload = json.loads(out)
+        # Content-free stdout invariant: reports only, never payloads.
+        self.assertEqual(set(payload), {"qualityReport", "lineage"})
+        self.assertEqual(payload["qualityReport"]["acceptedCount"], 1)
+        self.assertEqual(payload["lineage"]["purpose"], "kb")
+        self.assertNotIn("payloads", payload)
+        self.assertNotIn("test@example.com", out)
+        self.assertNotIn("test@example.com", err)
+        self.assertNotIn("[EMAIL]", out)
+        self.assertNotIn("Synthetic title", out)
+        self.assertNotIn("اتصل على", out)
+        # No destination file is written by the clean command.
+        self.assertEqual(
+            sorted(p.name for p in base.iterdir()), ["records.json", "source.json"]
+        )
+
+    def test_clean_command_rejected_source_exit_1_no_payloads(self):
+        from test_source_gate import complete_record
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        source = complete_record()
+        source["license"]["allowsUse"] = False
+        source_path = base / "source.json"
+        records_path = base / "records.json"
+        source_path.write_text(json.dumps(source), encoding="utf-8")
+        records_path.write_text("[]", encoding="utf-8")
+        code, out, err = _stdout_for(
+            [
+                "clean",
+                "--source",
+                str(source_path),
+                "--purpose",
+                "kb",
+                "--records",
+                str(records_path),
+            ]
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("SOURCE_NOT_ELIGIBLE:REJECTED", err)
+
+    def test_clean_command_output_is_deterministic_and_content_free_on_partial(self):
+        from test_source_gate import complete_record
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        source_path = base / "source.json"
+        records_path = base / "records.json"
+        source_path.write_text(json.dumps(complete_record()), encoding="utf-8")
+        good = {
+            "sourceType": "FactCheck",
+            "title": "Synthetic title",
+            "url": "https://example.org/fact-check",
+            "text": "اتصل على test@example.com",
+            "category": "Scam",
+            "sourceName": "Synthetic Source",
+            "license": "Synthetic License Fixture",
+            "datasetVersion": "synthetic-v1",
+            "ingestedAt": "2026-12-26T00:00:00Z",
+            "purpose": "kb",
+        }
+        wrong_purpose = dict(good, purpose="baseline", text="اتصل على test@example.com")
+        records_path.write_text(
+            json.dumps([good, wrong_purpose], ensure_ascii=False), encoding="utf-8"
+        )
+        argv = [
+            "clean",
+            "--source",
+            str(source_path),
+            "--purpose",
+            "kb",
+            "--records",
+            str(records_path),
+        ]
+        code1, out1, err1 = _stdout_for(argv)
+        code2, out2, err2 = _stdout_for(argv)
+        self.assertEqual((code1, code2), (0, 0))
+        # build_evidence carries no timestamps, so stdout is fully
+        # deterministic for identical inputs.
+        self.assertEqual(out1, out2)
+        self.assertEqual(err1, err2)
+        payload = json.loads(out1)
+        self.assertEqual(set(payload), {"qualityReport", "lineage"})
+        self.assertEqual(payload["qualityReport"]["acceptedCount"], 1)
+        self.assertEqual(payload["qualityReport"]["rejectedCount"], 1)
+        self.assertNotIn("test@example.com", out1 + err1)
+        self.assertNotIn("[EMAIL]", out1)
+
+
 if __name__ == "__main__":
     unittest.main()
