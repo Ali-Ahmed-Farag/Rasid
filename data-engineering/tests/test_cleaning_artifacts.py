@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -28,6 +29,7 @@ import sources.adapters as ad  # noqa: E402
 from cleaning.artifacts import (  # noqa: E402
     ARTIFACT_FILENAME,
     EVIDENCE_FILENAME,
+    METADATA_FILENAME,
     ArtifactBuildError,
     build_cleaned_artifact,
     guard_manifest_data_root,
@@ -459,6 +461,182 @@ class RealSourceBlockTests(TrustedBuildTestCase):
         self.assertEqual(caught.exception.reason, "SOURCE_ARCHIVE_INVALID")
 
 
+class ManifestGuardHardeningTests(unittest.TestCase):
+    """guard_manifest_data_root: legacy pass, recognized outputs fail closed."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+
+    def _entry(self, filename, data):
+        return {
+            "file": filename,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "byteLength": len(data),
+        }
+
+    def _valid_dir(self, name="case", *, with_metadata=True):
+        root = self.base / name
+        root.mkdir(parents=True)
+        artifact_data = b'{"synthetic": 1}\n'
+        (root / ARTIFACT_FILENAME).write_bytes(artifact_data)
+        evidence = {
+            "recordCount": 1,
+            "artifact": self._entry(ARTIFACT_FILENAME, artifact_data),
+        }
+        if with_metadata:
+            metadata_data = b'{"synthetic": 2}\n'
+            (root / METADATA_FILENAME).write_bytes(metadata_data)
+            entry = self._entry(METADATA_FILENAME, metadata_data)
+            entry["recordCount"] = 1
+            evidence["metadata"] = entry
+        (root / EVIDENCE_FILENAME).write_text(
+            json.dumps(evidence), encoding="utf-8"
+        )
+        return root
+
+    def _assert_guard_fails(self, root, reason):
+        with self.assertRaises(ArtifactBuildError) as caught:
+            guard_manifest_data_root(root)
+        self.assertEqual(caught.exception.reason, reason)
+
+    def test_plain_legacy_directory_passes(self):
+        root = self.base / "plain"
+        root.mkdir()
+        (root / "generic.bin").write_bytes(b"generic")
+        guard_manifest_data_root(root)
+
+    def test_artifact_without_evidence_fails(self):
+        root = self.base / "noevidence"
+        root.mkdir()
+        (root / ARTIFACT_FILENAME).write_bytes(b"{}\n")
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_FILE_MISSING")
+
+    def test_evidence_symlink_fails(self):
+        root = self._valid_dir("evsym")
+        target = self.base / "evidence-copy.json"
+        target.write_bytes((root / EVIDENCE_FILENAME).read_bytes())
+        (root / EVIDENCE_FILENAME).unlink()
+        (root / EVIDENCE_FILENAME).symlink_to(target)
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_FILE_MISSING")
+
+    def test_broken_evidence_symlink_fails(self):
+        root = self.base / "brokenev"
+        root.mkdir()
+        (root / ARTIFACT_FILENAME).write_bytes(b"{}\n")
+        (root / EVIDENCE_FILENAME).symlink_to(self.base / "missing-target.json")
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_FILE_MISSING")
+
+    def test_artifact_symlink_fails(self):
+        root = self._valid_dir("artsym")
+        data = (root / ARTIFACT_FILENAME).read_bytes()
+        outside = self.base / "outside.jsonl"
+        outside.write_bytes(data)
+        (root / ARTIFACT_FILENAME).unlink()
+        (root / ARTIFACT_FILENAME).symlink_to(outside)
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_FILE_MISSING")
+
+    def test_metadata_symlink_fails(self):
+        root = self._valid_dir("metasym")
+        data = (root / METADATA_FILENAME).read_bytes()
+        outside = self.base / "outside-metadata.jsonl"
+        outside.write_bytes(data)
+        (root / METADATA_FILENAME).unlink()
+        (root / METADATA_FILENAME).symlink_to(outside)
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_FILE_MISSING")
+
+    def test_noncanonical_artifact_path_rejected(self):
+        for bad_file in ("../escape.jsonl", "/tmp/escape.jsonl", "other.jsonl"):
+            with self.subTest(file=bad_file):
+                root = self._valid_dir("pathcase")
+                evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+                evidence["artifact"]["file"] = bad_file
+                (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+                self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_SHAPE_INVALID")
+                shutil.rmtree(root)
+
+    def test_invalid_sha256_rejected(self):
+        for bad_sha in ("A" * 64, "a" * 63, "g" * 64, 123):
+            with self.subTest(sha256=bad_sha):
+                root = self._valid_dir("shacase")
+                evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+                evidence["artifact"]["sha256"] = bad_sha
+                (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+                self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_SHAPE_INVALID")
+                shutil.rmtree(root)
+
+    def test_invalid_byte_length_rejected(self):
+        for bad_len in (True, -1, "12", 1.5):
+            with self.subTest(byteLength=bad_len):
+                root = self._valid_dir("lencase")
+                evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+                evidence["artifact"]["byteLength"] = bad_len
+                (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+                self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_SHAPE_INVALID")
+                shutil.rmtree(root)
+
+    def test_tampered_artifact_bytes_fail(self):
+        root = self._valid_dir("tamperart")
+        (root / ARTIFACT_FILENAME).write_bytes(b'{"synthetic": 9}\n')
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_MISMATCH")
+
+    def test_tampered_metadata_bytes_fail(self):
+        root = self._valid_dir("tampermeta")
+        (root / METADATA_FILENAME).write_bytes(b'{"synthetic": 9}\n')
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_MISMATCH")
+
+    def test_metadata_without_evidence_entry_fails(self):
+        root = self._valid_dir("meta_noentry")
+        evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+        del evidence["metadata"]
+        (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_FILE_MISSING")
+
+    def test_evidence_claims_missing_metadata_fails(self):
+        root = self._valid_dir("meta_missing")
+        (root / METADATA_FILENAME).unlink()
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_FILE_MISSING")
+
+    def test_top_level_record_count_validated(self):
+        for bad in (True, -1, "1", 1.5, None):
+            with self.subTest(recordCount=bad):
+                root = self._valid_dir("topcount")
+                evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+                evidence["recordCount"] = bad
+                (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+                self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_SHAPE_INVALID")
+                shutil.rmtree(root)
+        root = self._valid_dir("topcount_missing")
+        evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+        del evidence["recordCount"]
+        (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+        self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_SHAPE_INVALID")
+
+    def test_top_level_record_count_valid_values_pass(self):
+        for good in (0, 1, 7):
+            with self.subTest(recordCount=good):
+                root = self._valid_dir("topcount_ok")
+                evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+                evidence["recordCount"] = good
+                (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+                guard_manifest_data_root(root)
+                shutil.rmtree(root)
+
+    def test_metadata_record_count_validated(self):
+        for bad in (True, -1, "1", 1.5):
+            with self.subTest(recordCount=bad):
+                root = self._valid_dir("metacount")
+                evidence = json.loads((root / EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+                evidence["metadata"]["recordCount"] = bad
+                (root / EVIDENCE_FILENAME).write_text(json.dumps(evidence), encoding="utf-8")
+                self._assert_guard_fails(root, "ARTIFACT_EVIDENCE_SHAPE_INVALID")
+                shutil.rmtree(root)
+
+    def test_valid_intact_artifact_and_metadata_passes(self):
+        guard_manifest_data_root(self._valid_dir("valid"))
+
+
 class CliBuildArtifactTests(unittest.TestCase):
     def _run(self, argv):
         from pipelines import cli
@@ -508,7 +686,7 @@ class CliBuildArtifactTests(unittest.TestCase):
         root.mkdir()
         (root / "artifact.jsonl").write_bytes(b"forged\n")
         (root / EVIDENCE_FILENAME).write_text(
-            json.dumps({"artifact": {"file": ARTIFACT_FILENAME, "sha256": "a" * 64, "byteLength": 7}}),
+            json.dumps({"recordCount": 1, "artifact": {"file": ARTIFACT_FILENAME, "sha256": "a" * 64, "byteLength": 7}}),
             encoding="utf-8",
         )
         code, out, err = self._run(
@@ -520,6 +698,24 @@ class CliBuildArtifactTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(out, "")
         self.assertIn("ARTIFACT_EVIDENCE_MISMATCH", err)
+        self.assertFalse((base / "m.json").exists())
+
+    def test_manifest_build_missing_evidence_fails_closed_no_manifest(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        root = base / "data"
+        root.mkdir()
+        (root / ARTIFACT_FILENAME).write_bytes(b"forged\n")
+        code, out, err = self._run(
+            ["manifest-build", "--purpose", "kb", "--dataset-version", "v1",
+             "--source-evidence", "s", "--schema-evidence", "s", "--processing-evidence", "s",
+             "--config-evidence", "s", "--data-root", str(root),
+             "--leakage-report-digest", "c" * 64, "--manifest-out", str(base / "m.json")]
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("ARTIFACT_EVIDENCE_FILE_MISSING", err)
         self.assertFalse((base / "m.json").exists())
 
     def test_legacy_manifest_path_still_works_for_plain_dirs(self):

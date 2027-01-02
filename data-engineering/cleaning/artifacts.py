@@ -296,32 +296,84 @@ def guard_manifest_data_root(data_root: str | Path) -> None:
     This is a consistency guard for trusted-build outputs (integrity),
     never an origin proof: origin is established only by re-running
     ``build_cleaned_artifact`` from the committed store and pinned bytes.
+
+    Legacy compatibility: a plain data directory containing none of
+    the recognized cleaned-artifact filenames is a no-op. Once any
+    recognized file (artifact, metadata, or evidence) is present,
+    valid non-symlink evidence is required, every claimed file must
+    be the canonical regular non-symlink file inside the root, and
+    its bytes must match the recorded SHA-256 and byte length.
+    Presence is tested with lexists so broken symlinks count as
+    present (and therefore fail closed below, never pass silently).
     """
 
     root = Path(data_root)
+    artifact_path = root / ARTIFACT_FILENAME
+    metadata_path = root / METADATA_FILENAME
     evidence_path = root / EVIDENCE_FILENAME
-    if not evidence_path.is_file() or evidence_path.is_symlink():
+    if not any(
+        os.path.lexists(path)
+        for path in (artifact_path, metadata_path, evidence_path)
+    ):
         return
+    if evidence_path.is_symlink() or not evidence_path.is_file():
+        raise ArtifactBuildError("ARTIFACT_EVIDENCE_FILE_MISSING")
     try:
         evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         raise ArtifactBuildError("ARTIFACT_EVIDENCE_UNREADABLE") from None
     if type(evidence) is not dict:
         raise ArtifactBuildError("ARTIFACT_EVIDENCE_UNREADABLE")
-    artifact = evidence.get("artifact")
-    if type(artifact) is not dict or set(artifact) != {"file", "sha256", "byteLength"}:
+    # Top-level recordCount (written by build_cleaned_artifact) must be
+    # an exact non-bool integer >= 0; missing/malformed -> shape-invalid.
+    top_record_count = evidence.get("recordCount")
+    if type(top_record_count) is not int or top_record_count < 0:
         raise ArtifactBuildError("ARTIFACT_EVIDENCE_SHAPE_INVALID")
-    target = root / str(artifact["file"])
-    if not target.is_file() or target.is_symlink():
+
+    def _digest_fields_valid(entry: object, expected_file: str, keys: set) -> bool:
+        return (
+            type(entry) is dict
+            and set(entry) == keys
+            and entry["file"] == expected_file
+            and type(entry["sha256"]) is str
+            and len(entry["sha256"]) == 64
+            and all(c in "0123456789abcdef" for c in entry["sha256"])
+            and type(entry["byteLength"]) is int
+            and entry["byteLength"] >= 0
+        )
+
+    artifact = evidence.get("artifact")
+    if not _digest_fields_valid(
+        artifact, ARTIFACT_FILENAME, {"file", "sha256", "byteLength"}
+    ):
+        raise ArtifactBuildError("ARTIFACT_EVIDENCE_SHAPE_INVALID")
+    metadata = evidence.get("metadata")
+    if metadata is not None:
+        if not _digest_fields_valid(
+            metadata,
+            METADATA_FILENAME,
+            {"file", "sha256", "byteLength", "recordCount"},
+        ) or type(metadata["recordCount"]) is not int or metadata["recordCount"] < 0:
+            raise ArtifactBuildError("ARTIFACT_EVIDENCE_SHAPE_INVALID")
+    elif os.path.lexists(metadata_path):
+        # Metadata bytes present without corresponding evidence.
         raise ArtifactBuildError("ARTIFACT_EVIDENCE_FILE_MISSING")
-    digest = hashlib.sha256()
-    size = 0
-    with target.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-            size += len(chunk)
-    if digest.hexdigest() != artifact["sha256"] or size != artifact["byteLength"]:
-        raise ArtifactBuildError("ARTIFACT_EVIDENCE_MISMATCH")
+
+    def _verify_file(path: Path, entry: dict) -> None:
+        if path.is_symlink() or not path.is_file():
+            raise ArtifactBuildError("ARTIFACT_EVIDENCE_FILE_MISSING")
+        digest = hashlib.sha256()
+        size = 0
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+                size += len(chunk)
+        if digest.hexdigest() != entry["sha256"] or size != entry["byteLength"]:
+            raise ArtifactBuildError("ARTIFACT_EVIDENCE_MISMATCH")
+
+    _verify_file(artifact_path, artifact)
+    if metadata is not None:
+        _verify_file(metadata_path, metadata)
 
 
 __all__ = [
